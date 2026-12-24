@@ -1,0 +1,77 @@
+name: Publicar todo
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      publicar:
+        description: "Publicar los parcheadores en Releases"
+        type: boolean
+        default: false
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+jobs:
+  preparar:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Descomprimir el ZIP
+        run: |
+          set -e
+          Z=nucleodual64.zip
+          if [ -f "$Z" ]; then
+            if unzip -Z1 "$Z" | grep -iE '\.(apk|nds|jks|keystore)$'; then echo "El ZIP trae archivos que no deben publicarse"; exit 1; fi
+            unzip -o -q "$Z" -x '.github/*'
+            rm "$Z"
+            sed -i "s|https://github.com/manu5429/NucleoDual64-Android|$GITHUB_SERVER_URL/$GITHUB_REPOSITORY|g" web/index.html
+            git config user.name github-actions
+            git config user.email github-actions@users.noreply.github.com
+            git add -A
+            git commit -m "Proyecto descomprimido"
+            git push
+          fi
+          test -f CMakeLists.txt || { echo "Falta subir nucleodual64.zip"; exit 1; }
+      - name: Compilar el motor de 64 bits
+        run: |
+          set -e
+          sed -i 's/seedless_libarchive/archive_static/; s/target_link_libraries(recon_fn PRIVATE/target_link_libraries(recon_fn/' CMakeLists.txt
+          git clone --depth 1 --branch v5.3.0 https://github.com/lua/lua.git core/third_party/lua
+          sudo apt-get update -qq && sudo apt-get install -y -qq ninja-build
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "ndk;25.2.9519653" >/dev/null || true
+          cmake -S . -B build -G Ninja -DCMAKE_TOOLCHAIN_FILE="$ANDROID_HOME/ndk/25.2.9519653/build/cmake/android.toolchain.cmake" -DANDROID_ABI=arm64-v8a -DANDROID_PLATFORM=android-26 -DCMAKE_BUILD_TYPE=Release
+          cmake --build build -j"$(nproc)"
+          S=$(sha256sum build/libdrastic_arm64.so | cut -d' ' -f1)
+          echo "Motor compilado: $S"
+          grep -q "$S" web/index.html || echo "::warning::El motor compilado no es el mismo que va en web/parche.bin"
+      - name: Crear los parcheadores
+        run: |
+          set -e
+          cp build/libdrastic_arm64.so parcheador-64bits/
+          sed -i "s/if len(sys.argv) != 3:/if len(sys.argv) not in (2, 3):/; s#open(sys.argv\[2\], 'rb')#open(sys.argv[2] if len(sys.argv) == 3 else os.path.dirname(os.path.abspath(__file__)) + '/libdrastic_arm64.so', 'rb')#" parcheador-64bits/parchear.py
+          sed -i 's/^No incluye el motor libdrastic_arm64.so.*/Incluye libdrastic_arm64.so (SeedlessDS-Core, reconstruido a partir de DraStic; GPL)./; s/python parchear.py TuDrastic.apk libdrastic_arm64.so/python parchear.py TuDrastic.apk/' parcheador-64bits/LEEME.txt
+          for v in 32 64; do
+            cp LICENSE LICENCIAS.md NOTICE.md parcheador-${v}bits/
+            (cd parcheador-${v}bits && zip -qr ../parcheador-${v}bits.zip .)
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: parcheadores
+          path: parcheador-*bits.zip
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: web
+      - if: inputs.publicar
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v2.7-${{ github.run_number }}
+          name: NucleoDual64 2.7 BETA (unofficial)
+          files: parcheador-*bits.zip
+  pagina:
+    needs: preparar
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+    steps:
+      - uses: actions/deploy-pages@v4
