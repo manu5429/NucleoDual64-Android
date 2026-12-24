@@ -1,0 +1,33 @@
+# Copia este archivo como drastic_wfc_cfg.txt en la carpeta Android/data/<paquete>/files
+# (la misma donde estan wfc_infra.txt y drastic_wfc_native.txt). Se lee al llegar StartDCF; no hace falta recompilar.
+# Numeros: decimales, o hexadecimales con 0x. Los tiempos @ms son decimales, contados desde StartDCF.
+# Quita el # de la linea que quieras probar.
+
+# Valores del callback de StartDCF (por defecto 14 y 14):
+#dcf4 14
+#dcf8 14
+
+# Bandera dcf_flag que se escribe por defecto (u32 en Status+MP+4 = Status+0x10 con MPOffset=C) si vale 0.
+# Es la que lee WM_SetDCFData del juego; con 0 devuelve error 3 y no envia nada. EndDCF la vuelve a poner a 0:
+#   dcfflag 0  = no tocar    dcfflag 1 = escribir 1 solo si vale 0 (defecto)    dcfflag 2 = forzar
+#dcfflag 0
+
+# Muestreo del PC del ARM9 cada 50 ms (por defecto activo):
+#pcsample 1
+
+# Escribir en el bloque de estado del WM (offset desde Status):
+#status32 0x10 1 @0
+#status16 0x00 11 @100
+
+# Escribir en la RAM principal (direccion absoluta):
+#ram32 0x02xxxxxx 1 @500
+
+# Cambiar el estado del WM (0..11):
+#state 11 @200
+
+# Mandar un callback del WM al juego: api y pares offset:valor
+# (ejemplo: indicacion 0x80 con tipo 16 en +4, estado 11 en +8)
+#cb 0x80 4:16 6:0 8:11 10:0 @1000
+
+# Volcado extra de la RAM (drastic_ram_cfg.bin)
+#dumpram @8000

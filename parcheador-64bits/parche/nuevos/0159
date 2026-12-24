@@ -1,0 +1,58 @@
+.class public Lcom/dsemu/drastic/ui/CoverAll$M;
+.super Ljava/lang/Object;
+
+# interfaces
+.implements Landroid/content/DialogInterface$OnClickListener;
+
+
+# instance fields
+.field private final a:Landroid/app/Activity;
+
+
+# direct methods
+.method public constructor <init>(Landroid/app/Activity;)V
+    .locals 0
+
+    invoke-direct {p0}, Ljava/lang/Object;-><init>()V
+
+    iput-object p1, p0, Lcom/dsemu/drastic/ui/CoverAll$M;->a:Landroid/app/Activity;
+
+    return-void
+.end method
+
+
+# virtual methods
+.method public onClick(Landroid/content/DialogInterface;I)V
+    .locals 2
+
+    iget-object v0, p0, Lcom/dsemu/drastic/ui/CoverAll$M;->a:Landroid/app/Activity;
+
+    const/4 v1, 0x3
+
+    if-ne p2, v1, :cond_0
+
+    invoke-static {v0}, Lcom/dsemu/drastic/Multiplayer;->firmwareMenuClick(Landroid/app/Activity;)V
+
+    return-void
+
+    :cond_0
+    if-nez p2, :cond_1
+
+    invoke-static {v0}, Lcom/dsemu/drastic/OwnCfg;->show(Landroid/app/Activity;)V
+
+    return-void
+
+    :cond_1
+    const/4 v1, 0x1
+
+    if-ne p2, v1, :cond_2
+
+    invoke-static {v0}, Lcom/dsemu/drastic/ui/CoverAll;->start(Landroid/app/Activity;)V
+
+    return-void
+
+    :cond_2
+    invoke-static {v0}, Lcom/dsemu/drastic/ui/CoverAll;->restoreAll(Landroid/app/Activity;)V
+
+    return-void
+.end method

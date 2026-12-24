@@ -1,0 +1,68 @@
+.class public Lcom/dsemu/drastic/SaveIo$X;
+.super Ljava/lang/Object;
+
+# interfaces
+.implements Landroid/content/DialogInterface$OnClickListener;
+
+
+# instance fields
+.field private final a:Landroid/app/Activity;
+
+.field private final b:I
+
+
+# direct methods
+.method public constructor <init>(Landroid/app/Activity;I)V
+    .locals 0
+
+    invoke-direct {p0}, Ljava/lang/Object;-><init>()V
+
+    iput-object p1, p0, Lcom/dsemu/drastic/SaveIo$X;->a:Landroid/app/Activity;
+
+    iput p2, p0, Lcom/dsemu/drastic/SaveIo$X;->b:I
+
+    return-void
+.end method
+
+
+# virtual methods
+.method public onClick(Landroid/content/DialogInterface;I)V
+    .locals 3
+
+    iget-object v0, p0, Lcom/dsemu/drastic/SaveIo$X;->a:Landroid/app/Activity;
+
+    sget-object v1, Lcom/dsemu/drastic/SaveIo;->game:Lcom/dsemu/drastic/filesystem/b;
+
+    iget v2, p0, Lcom/dsemu/drastic/SaveIo$X;->b:I
+
+    invoke-static {v0, v1, v2}, Lcom/dsemu/drastic/SaveIo;->restore(Landroid/content/Context;Lcom/dsemu/drastic/filesystem/b;I)Z
+
+    move-result v1
+
+    if-eqz v1, :cond_0
+
+    const-string v1, "Guardado restaurado. Inicia el juego para cargarlo"
+
+    const-string v2, "Save restored. Start the game to load it"
+
+    invoke-static/range {v2 .. v2}, Lcom/dsemu/drastic/Lang;->t(Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v2
+
+    invoke-static {v0, v1, v2}, Lcom/dsemu/drastic/SaveIo;->toast(Landroid/content/Context;Ljava/lang/String;Ljava/lang/String;)V
+
+    return-void
+
+    :cond_0
+    const-string v1, "No se pudo restaurar el respaldo"
+
+    const-string v2, "Could not restore the backup"
+
+    invoke-static/range {v2 .. v2}, Lcom/dsemu/drastic/Lang;->t(Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v2
+
+    invoke-static {v0, v1, v2}, Lcom/dsemu/drastic/SaveIo;->toast(Landroid/content/Context;Ljava/lang/String;Ljava/lang/String;)V
+
+    return-void
+.end method

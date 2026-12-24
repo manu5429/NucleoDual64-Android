@@ -1,0 +1,411 @@
+.class public Lcom/dsemu/drastic/OwnCfg;
+.super Ljava/lang/Object;
+
+# interfaces
+.implements Landroid/content/DialogInterface$OnClickListener;
+
+
+# instance fields
+.field private final act:Landroid/app/Activity;
+
+.field private final mode:I
+
+.field private final name:Ljava/lang/String;
+
+.field private names:[Ljava/lang/String;
+
+
+# direct methods
+.method private constructor <init>(Landroid/app/Activity;ILjava/lang/String;)V
+    .locals 0
+
+    invoke-direct {p0}, Ljava/lang/Object;-><init>()V
+
+    iput-object p1, p0, Lcom/dsemu/drastic/OwnCfg;->act:Landroid/app/Activity;
+
+    iput p2, p0, Lcom/dsemu/drastic/OwnCfg;->mode:I
+
+    iput-object p3, p0, Lcom/dsemu/drastic/OwnCfg;->name:Ljava/lang/String;
+
+    return-void
+.end method
+
+.method private static items(Landroid/app/Activity;Landroid/app/AlertDialog$Builder;[Ljava/lang/String;[Ljava/lang/String;)V
+    .locals 3
+
+    new-instance v0, Lcom/dsemu/drastic/OwnCfg;
+
+    const/4 v1, 0x0
+
+    const/4 v2, 0x0
+
+    invoke-direct {v0, p0, v1, v2}, Lcom/dsemu/drastic/OwnCfg;-><init>(Landroid/app/Activity;ILjava/lang/String;)V
+
+    iput-object p2, v0, Lcom/dsemu/drastic/OwnCfg;->names:[Ljava/lang/String;
+
+    invoke-virtual {p1, p3, v0}, Landroid/app/AlertDialog$Builder;->setItems([Ljava/lang/CharSequence;Landroid/content/DialogInterface$OnClickListener;)Landroid/app/AlertDialog$Builder;
+
+    return-void
+.end method
+
+.method private next(ILjava/lang/String;)Lcom/dsemu/drastic/OwnCfg;
+    .locals 2
+
+    new-instance v0, Lcom/dsemu/drastic/OwnCfg;
+
+    iget-object v1, p0, Lcom/dsemu/drastic/OwnCfg;->act:Landroid/app/Activity;
+
+    invoke-direct {v0, v1, p1, p2}, Lcom/dsemu/drastic/OwnCfg;-><init>(Landroid/app/Activity;ILjava/lang/String;)V
+
+    return-object v0
+.end method
+
+.method private remove(Ljava/lang/String;)V
+    .locals 6
+
+    iget-object v0, p0, Lcom/dsemu/drastic/OwnCfg;->act:Landroid/app/Activity;
+
+    const/4 v1, 0x0
+
+    invoke-virtual {v0, p1, v1}, Landroid/app/Activity;->getSharedPreferences(Ljava/lang/String;I)Landroid/content/SharedPreferences;
+
+    move-result-object v0
+
+    invoke-interface {v0}, Landroid/content/SharedPreferences;->edit()Landroid/content/SharedPreferences$Editor;
+
+    move-result-object v1
+
+    invoke-interface {v0}, Landroid/content/SharedPreferences;->getAll()Ljava/util/Map;
+
+    move-result-object v0
+
+    invoke-interface {v0}, Ljava/util/Map;->keySet()Ljava/util/Set;
+
+    move-result-object v0
+
+    invoke-interface {v0}, Ljava/util/Set;->iterator()Ljava/util/Iterator;
+
+    move-result-object v0
+
+    iget-object v2, p0, Lcom/dsemu/drastic/OwnCfg;->name:Ljava/lang/String;
+
+    const-string v3, "|"
+
+    invoke-virtual {v2, v3}, Ljava/lang/String;->concat(Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v2
+
+    :cond_0
+    :goto_0
+    invoke-interface {v0}, Ljava/util/Iterator;->hasNext()Z
+
+    move-result v3
+
+    if-eqz v3, :cond_1
+
+    invoke-interface {v0}, Ljava/util/Iterator;->next()Ljava/lang/Object;
+
+    move-result-object v3
+
+    check-cast v3, Ljava/lang/String;
+
+    invoke-virtual {v3, v2}, Ljava/lang/String;->startsWith(Ljava/lang/String;)Z
+
+    move-result v4
+
+    if-eqz v4, :cond_0
+
+    invoke-interface {v1, v3}, Landroid/content/SharedPreferences$Editor;->remove(Ljava/lang/String;)Landroid/content/SharedPreferences$Editor;
+
+    goto :goto_0
+
+    :cond_1
+    invoke-interface {v1}, Landroid/content/SharedPreferences$Editor;->commit()Z
+
+    return-void
+.end method
+
+.method public static show(Landroid/app/Activity;)V
+    .locals 9
+
+    move-object v8, p0
+
+    const-string v0, "gamecfg2"
+
+    const/4 v1, 0x0
+
+    invoke-virtual {p0, v0, v1}, Landroid/app/Activity;->getSharedPreferences(Ljava/lang/String;I)Landroid/content/SharedPreferences;
+
+    move-result-object v0
+
+    invoke-interface {v0}, Landroid/content/SharedPreferences;->getAll()Ljava/util/Map;
+
+    move-result-object v0
+
+    invoke-interface {v0}, Ljava/util/Map;->keySet()Ljava/util/Set;
+
+    move-result-object v0
+
+    invoke-interface {v0}, Ljava/util/Set;->iterator()Ljava/util/Iterator;
+
+    move-result-object v0
+
+    new-instance v2, Ljava/util/TreeSet;
+
+    invoke-direct {v2}, Ljava/util/TreeSet;-><init>()V
+
+    :cond_0
+    :goto_0
+    invoke-interface {v0}, Ljava/util/Iterator;->hasNext()Z
+
+    move-result v3
+
+    if-eqz v3, :cond_1
+
+    invoke-interface {v0}, Ljava/util/Iterator;->next()Ljava/lang/Object;
+
+    move-result-object v3
+
+    check-cast v3, Ljava/lang/String;
+
+    const/16 v4, 0x7c
+
+    invoke-virtual {v3, v4}, Ljava/lang/String;->lastIndexOf(I)I
+
+    move-result v4
+
+    if-lez v4, :cond_0
+
+    invoke-virtual {v3, v1, v4}, Ljava/lang/String;->substring(II)Ljava/lang/String;
+
+    move-result-object v3
+
+    invoke-virtual {v2, v3}, Ljava/util/TreeSet;->add(Ljava/lang/Object;)Z
+
+    goto :goto_0
+
+    :cond_1
+    new-instance v0, Landroid/app/AlertDialog$Builder;
+
+    invoke-direct {v0, p0}, Landroid/app/AlertDialog$Builder;-><init>(Landroid/content/Context;)V
+
+    const-string v3, "Juegos con configuraci\u00f3n propia"
+
+    invoke-virtual {v0, v3}, Landroid/app/AlertDialog$Builder;->setTitle(Ljava/lang/CharSequence;)Landroid/app/AlertDialog$Builder;
+
+    const-string v3, "Cerrar"
+
+    const/4 v4, 0x0
+
+    invoke-virtual {v0, v3, v4}, Landroid/app/AlertDialog$Builder;->setNegativeButton(Ljava/lang/CharSequence;Landroid/content/DialogInterface$OnClickListener;)Landroid/app/AlertDialog$Builder;
+
+    invoke-virtual {v2}, Ljava/util/TreeSet;->size()I
+
+    move-result v3
+
+    if-nez v3, :cond_2
+
+    const-string v1, "Ning\u00fan juego usa configuraci\u00f3n propia todav\u00eda."
+
+    invoke-static/range {v1 .. v1}, Lcom/dsemu/drastic/Lang;->t(Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v1
+
+    invoke-virtual {v0, v1}, Landroid/app/AlertDialog$Builder;->setMessage(Ljava/lang/CharSequence;)Landroid/app/AlertDialog$Builder;
+
+    goto :goto_2
+
+    :cond_2
+    new-array v4, v3, [Ljava/lang/String;
+
+    invoke-virtual {v2, v4}, Ljava/util/TreeSet;->toArray([Ljava/lang/Object;)[Ljava/lang/Object;
+
+    new-array v5, v3, [Ljava/lang/String;
+
+    const-string v2, "gamecfg_off"
+
+    invoke-virtual {p0, v2, v1}, Landroid/app/Activity;->getSharedPreferences(Ljava/lang/String;I)Landroid/content/SharedPreferences;
+
+    move-result-object v2
+
+    :goto_1
+    if-ge v1, v3, :cond_4
+
+    aget-object v6, v4, v1
+
+    aput-object v6, v5, v1
+
+    const-string v7, "|"
+
+    invoke-virtual {v6, v7}, Ljava/lang/String;->concat(Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v7
+
+    const/4 p0, 0x0
+
+    invoke-interface {v2, v7, p0}, Landroid/content/SharedPreferences;->getBoolean(Ljava/lang/String;Z)Z
+
+    move-result v7
+
+    if-eqz v7, :cond_3
+
+    const-string v7, " (ahora usa la general)"
+
+    invoke-static/range {v7 .. v7}, Lcom/dsemu/drastic/Lang;->t(Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v7
+
+    invoke-virtual {v6, v7}, Ljava/lang/String;->concat(Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v6
+
+    aput-object v6, v5, v1
+
+    :cond_3
+    add-int/lit8 v1, v1, 0x1
+
+    goto :goto_1
+
+    :cond_4
+    invoke-static {v8, v0, v4, v5}, Lcom/dsemu/drastic/OwnCfg;->items(Landroid/app/Activity;Landroid/app/AlertDialog$Builder;[Ljava/lang/String;[Ljava/lang/String;)V
+
+    :goto_2
+    invoke-virtual {v0}, Landroid/app/AlertDialog$Builder;->show()Landroid/app/AlertDialog;
+
+    return-void
+.end method
+
+
+# virtual methods
+.method public onClick(Landroid/content/DialogInterface;I)V
+    .locals 6
+
+    iget v0, p0, Lcom/dsemu/drastic/OwnCfg;->mode:I
+
+    iget-object v1, p0, Lcom/dsemu/drastic/OwnCfg;->act:Landroid/app/Activity;
+
+    iget-object v2, p0, Lcom/dsemu/drastic/OwnCfg;->name:Ljava/lang/String;
+
+    const/4 v3, 0x1
+
+    if-eq v0, v3, :cond_0
+
+    const/4 v3, 0x2
+
+    if-eq v0, v3, :cond_1
+
+    const/4 v3, 0x3
+
+    if-eq v0, v3, :cond_2
+
+    iget-object v0, p0, Lcom/dsemu/drastic/OwnCfg;->names:[Ljava/lang/String;
+
+    aget-object v2, v0, p2
+
+    new-instance v0, Landroid/app/AlertDialog$Builder;
+
+    invoke-direct {v0, v1}, Landroid/app/AlertDialog$Builder;-><init>(Landroid/content/Context;)V
+
+    invoke-virtual {v0, v2}, Landroid/app/AlertDialog$Builder;->setTitle(Ljava/lang/CharSequence;)Landroid/app/AlertDialog$Builder;
+
+    const/4 v3, 0x1
+
+    invoke-direct {p0, v3, v2}, Lcom/dsemu/drastic/OwnCfg;->next(ILjava/lang/String;)Lcom/dsemu/drastic/OwnCfg;
+
+    move-result-object v3
+
+    const-string v4, "Editar"
+
+    invoke-static/range {v4 .. v4}, Lcom/dsemu/drastic/Lang;->t(Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v4
+
+    invoke-virtual {v0, v4, v3}, Landroid/app/AlertDialog$Builder;->setPositiveButton(Ljava/lang/CharSequence;Landroid/content/DialogInterface$OnClickListener;)Landroid/app/AlertDialog$Builder;
+
+    const/4 v3, 0x2
+
+    invoke-direct {p0, v3, v2}, Lcom/dsemu/drastic/OwnCfg;->next(ILjava/lang/String;)Lcom/dsemu/drastic/OwnCfg;
+
+    move-result-object v3
+
+    const-string v4, "Borrar"
+
+    invoke-virtual {v0, v4, v3}, Landroid/app/AlertDialog$Builder;->setNeutralButton(Ljava/lang/CharSequence;Landroid/content/DialogInterface$OnClickListener;)Landroid/app/AlertDialog$Builder;
+
+    const-string v4, "Cancelar"
+
+    const/4 v3, 0x0
+
+    invoke-virtual {v0, v4, v3}, Landroid/app/AlertDialog$Builder;->setNegativeButton(Ljava/lang/CharSequence;Landroid/content/DialogInterface$OnClickListener;)Landroid/app/AlertDialog$Builder;
+
+    invoke-virtual {v0}, Landroid/app/AlertDialog$Builder;->show()Landroid/app/AlertDialog;
+
+    return-void
+
+    :cond_0
+    invoke-static {v1, v2}, Lcom/dsemu/drastic/GameCfg;->editName(Landroid/content/Context;Ljava/lang/String;)V
+
+    return-void
+
+    :cond_1
+    new-instance v0, Landroid/app/AlertDialog$Builder;
+
+    invoke-direct {v0, v1}, Landroid/app/AlertDialog$Builder;-><init>(Landroid/content/Context;)V
+
+    const-string v3, "\u00bfBorrar la configuraci\u00f3n propia de "
+
+    invoke-static/range {v3 .. v3}, Lcom/dsemu/drastic/Lang;->t(Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v3
+
+    invoke-virtual {v3, v2}, Ljava/lang/String;->concat(Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v3
+
+    const-string v4, "? El juego volver\u00e1 a usar la general."
+
+    invoke-static/range {v4 .. v4}, Lcom/dsemu/drastic/Lang;->t(Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v4
+
+    invoke-virtual {v3, v4}, Ljava/lang/String;->concat(Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v3
+
+    invoke-virtual {v0, v3}, Landroid/app/AlertDialog$Builder;->setMessage(Ljava/lang/CharSequence;)Landroid/app/AlertDialog$Builder;
+
+    const/4 v3, 0x3
+
+    invoke-direct {p0, v3, v2}, Lcom/dsemu/drastic/OwnCfg;->next(ILjava/lang/String;)Lcom/dsemu/drastic/OwnCfg;
+
+    move-result-object v3
+
+    const-string v4, "Borrar"
+
+    invoke-virtual {v0, v4, v3}, Landroid/app/AlertDialog$Builder;->setPositiveButton(Ljava/lang/CharSequence;Landroid/content/DialogInterface$OnClickListener;)Landroid/app/AlertDialog$Builder;
+
+    const-string v4, "Cancelar"
+
+    const/4 v3, 0x0
+
+    invoke-virtual {v0, v4, v3}, Landroid/app/AlertDialog$Builder;->setNegativeButton(Ljava/lang/CharSequence;Landroid/content/DialogInterface$OnClickListener;)Landroid/app/AlertDialog$Builder;
+
+    invoke-virtual {v0}, Landroid/app/AlertDialog$Builder;->show()Landroid/app/AlertDialog;
+
+    return-void
+
+    :cond_2
+    const-string v0, "gamecfg2"
+
+    invoke-direct {p0, v0}, Lcom/dsemu/drastic/OwnCfg;->remove(Ljava/lang/String;)V
+
+    const-string v0, "gamecfg_off"
+
+    invoke-direct {p0, v0}, Lcom/dsemu/drastic/OwnCfg;->remove(Ljava/lang/String;)V
+
+    invoke-static {}, Lcom/dsemu/drastic/GameCfg;->refresh()V
+
+    invoke-static {v1}, Lcom/dsemu/drastic/OwnCfg;->show(Landroid/app/Activity;)V
+
+    return-void
+.end method

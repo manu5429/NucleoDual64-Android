@@ -1,0 +1,20 @@
+<b>F: Läuft diese Version auf meinem Handy?
+A: Nur auf Handys mit 64-Bit-Prozessor (arm64), also fast allen aus den letzten Jahren. Ist dein Handy 32-Bit, startet die App nicht.
+
+<b>F: Warum kann ich in einem Raum oder mit WFC keine Save States benutzen?
+A: Weil Save States die Spieler aus dem Takt bringen. Solange du in einem Raum bist oder WFC nutzt, speichere mit dem normalen Spielstand des Spiels. Sobald du den Raum verlässt oder WFC ausschaltest, gehen sie wieder.
+
+<b>F: Mein Freund sieht meinen Raum nicht. Was tun?
+A: Erstelle den Raum VOR dem Öffnen des Spiels. Beide müssen im selben WLAN sein, ohne VPN und ohne mobile Daten, und der Router darf keine „Client-Isolation“ haben. Wenn er trotzdem nicht erscheint, kann dein Freund mit deiner IP beitreten. Für Freunde in einem anderen Netzwerk nimm ZeroTier. Mehr dazu in Abschnitt {a} unter Hilfe > Anleitung.
+
+<b>F: WFC verbindet sich nicht. Was soll ich prüfen?
+A: Nach einer DNS-Änderung musst du den Emulator ganz schließen und neu öffnen. Öffne das Spiel ohne einen lokalen Raum zu erstellen, schalte Cheats aus und probiere einen anderen DNS oder ein VPN. Die WFC-Server werden von der Community betrieben und sind manchmal down. Siehe Abschnitt {b}.
+
+<b>F: Welche Dateien brauche ich für die DS-Firmware?
+A: Drei Dateien von deiner eigenen Konsole: nds_bios_arm7.bin, nds_bios_arm9.bin und nds_firmware.bin (auch bios7.bin, bios9.bin und firmware.bin werden akzeptiert). Wähle den Ordner unter Einstellungen > Firmware und BIOS und stelle dann in den 3 Punkten der Spieleliste „Firmware und BIOS verwenden: JA“ ein. Siehe Abschnitt {d}.
+
+<b>F: Kann ich zwei Spiele gleichzeitig öffnen?
+A: Ja, mit der 2. Instanz: Einstellungen > 2. Instanz. Maximal 2, am besten im geteilten Bildschirm. Siehe Abschnitt {c}.
+
+<b>F: Ich habe ein Pokémon in ein anderes Spiel übertragen. Kann ich es zurückholen?
+A: Nein. Beim Übertragen verlässt es das alte Spiel und kommt nicht zurück. Sichere vorher deine Spielstände. Siehe Abschnitt {e}.

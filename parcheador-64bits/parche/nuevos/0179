@@ -1,0 +1,101 @@
+.class public final Lo0/Lp;
+.super Ljava/lang/Object;
+
+
+# static fields
+.field static last:I
+
+
+# direct methods
+.method public static reset()V
+    .locals 1
+
+    const/4 v0, 0x0
+
+    sput v0, Lo0/Lp;->last:I
+
+    return-void
+.end method
+
+.method public static sync(Landroid/content/Context;IZ)V
+    .locals 6
+
+    invoke-static {p0}, Lcom/dsemu/drastic/Stick;->joy(Landroid/content/Context;)Z
+
+    move-result v0
+
+    if-eqz v0, :cond_0
+
+    const/4 v0, 0x2
+
+    goto :goto_0
+
+    :cond_0
+    const/4 v0, 0x1
+
+    :goto_0
+    sget v1, Lo0/Lp;->last:I
+
+    if-ne v1, v0, :cond_1
+
+    return-void
+
+    :cond_1
+    sput v0, Lo0/Lp;->last:I
+
+    const/4 v1, 0x2
+
+    if-ne v0, v1, :cond_3
+
+    if-eqz p2, :cond_2
+
+    const-string v2, "lp_d_low.png"
+
+    goto :goto_1
+
+    :cond_2
+    const-string v2, "lp_d.png"
+
+    goto :goto_1
+
+    :cond_3
+    if-eqz p2, :cond_4
+
+    const-string v2, "lp_j_low.png"
+
+    goto :goto_1
+
+    :cond_4
+    const-string v2, "lp_j.png"
+
+    :goto_1
+    :try_start_0
+    invoke-virtual {p0}, Landroid/content/Context;->getAssets()Landroid/content/res/AssetManager;
+
+    move-result-object v3
+
+    invoke-virtual {v3, v2}, Landroid/content/res/AssetManager;->open(Ljava/lang/String;)Ljava/io/InputStream;
+
+    move-result-object v3
+
+    invoke-static {v3}, Landroid/graphics/BitmapFactory;->decodeStream(Ljava/io/InputStream;)Landroid/graphics/Bitmap;
+
+    move-result-object v4
+
+    invoke-virtual {v3}, Ljava/io/InputStream;->close()V
+
+    const/16 v5, 0xde1
+
+    invoke-static {v5, p1}, Landroid/opengl/GLES20;->glBindTexture(II)V
+
+    const/4 v2, 0x0
+
+    invoke-static {v5, v2, v2, v2, v4}, Landroid/opengl/GLUtils;->texSubImage2D(IIIILandroid/graphics/Bitmap;)V
+
+    invoke-virtual {v4}, Landroid/graphics/Bitmap;->recycle()V
+    :try_end_0
+    .catch Ljava/lang/Exception; {:try_start_0 .. :try_end_0} :catch_0
+
+    :catch_0
+    return-void
+.end method

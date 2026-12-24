@@ -1,0 +1,133 @@
+.class public Lcom/dsemu/drastic/Bar;
+.super Ljava/lang/Object;
+
+
+# direct methods
+.method public static paint(Landroid/app/Activity;)V
+    .locals 8
+
+    :try_start_0
+    instance-of v0, p0, Lcom/dsemu/drastic/DraSticActivity;
+
+    if-nez v0, :cond_0
+
+    instance-of v0, p0, Lcom/dsemu/drastic/ui/RomSelector;
+
+    if-nez v0, :cond_0
+
+    instance-of v0, p0, Lcom/dsemu/drastic/ui/Settings;
+
+    if-eqz v0, :cond_3
+
+    :cond_0
+    sget v0, Landroid/os/Build$VERSION;->SDK_INT:I
+
+    const/16 v1, 0x1c
+
+    if-lt v0, v1, :cond_3
+
+    invoke-virtual {p0}, Landroid/app/Activity;->getResources()Landroid/content/res/Resources;
+
+    move-result-object v0
+
+    invoke-virtual {v0}, Landroid/content/res/Resources;->getConfiguration()Landroid/content/res/Configuration;
+
+    move-result-object v1
+
+    iget v1, v1, Landroid/content/res/Configuration;->orientation:I
+
+    const/4 v2, 0x1
+
+    if-ne v1, v2, :cond_3
+
+    invoke-virtual {p0}, Landroid/app/Activity;->getWindow()Landroid/view/Window;
+
+    move-result-object v6
+
+    invoke-virtual {v6}, Landroid/view/Window;->getAttributes()Landroid/view/WindowManager$LayoutParams;
+
+    move-result-object v3
+
+    iput v2, v3, Landroid/view/WindowManager$LayoutParams;->layoutInDisplayCutoutMode:I
+
+    invoke-virtual {v6, v3}, Landroid/view/Window;->setAttributes(Landroid/view/WindowManager$LayoutParams;)V
+
+    const-string v1, "menu_bg_header"
+
+    const-string v2, "color"
+
+    invoke-virtual {p0}, Landroid/content/Context;->getPackageName()Ljava/lang/String;
+
+    move-result-object v3
+
+    invoke-virtual {v0, v1, v2, v3}, Landroid/content/res/Resources;->getIdentifier(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)I
+
+    move-result v1
+
+    invoke-virtual {v0, v1}, Landroid/content/res/Resources;->getColor(I)I
+
+    move-result v5
+
+    goto :goto_0
+
+    invoke-static {}, Lcom/dsemu/drastic/GameCfg;->isEditing()Z
+
+    move-result v1
+
+    if-eqz v1, :cond_2
+
+    invoke-static {p0}, Lcom/dsemu/drastic/ThemedActivity;->isDark(Landroid/content/Context;)Z
+
+    move-result v1
+
+    if-eqz v1, :cond_1
+
+    const v5, -0xf0c4cb
+
+    goto :goto_0
+
+    :cond_1
+    const v5, -0xff96a4
+
+    :cond_2
+    :goto_0
+    const-string v1, "menu_bg_center"
+
+    const-string v2, "color"
+
+    invoke-virtual {p0}, Landroid/content/Context;->getPackageName()Ljava/lang/String;
+
+    move-result-object v3
+
+    invoke-virtual {v0, v1, v2, v3}, Landroid/content/res/Resources;->getIdentifier(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)I
+
+    move-result v1
+
+    invoke-virtual {v0, v1}, Landroid/content/res/Resources;->getColor(I)I
+
+    move-result v1
+
+    invoke-virtual {v6, v5}, Landroid/view/Window;->setStatusBarColor(I)V
+
+    const v2, 0x1020002
+
+    invoke-virtual {p0, v2}, Landroid/app/Activity;->findViewById(I)Landroid/view/View;
+
+    move-result-object v7
+
+    if-eqz v7, :cond_3
+
+    new-instance v2, Lcom/dsemu/drastic/Bar$a;
+
+    invoke-direct {v2, v5, v1}, Lcom/dsemu/drastic/Bar$a;-><init>(II)V
+
+    invoke-virtual {v7, v2}, Landroid/view/View;->setOnApplyWindowInsetsListener(Landroid/view/View$OnApplyWindowInsetsListener;)V
+
+    invoke-virtual {v7}, Landroid/view/View;->requestApplyInsets()V
+    :try_end_0
+    .catch Ljava/lang/Throwable; {:try_start_0 .. :try_end_0} :catch_0
+
+    :catch_0
+    :cond_3
+    return-void
+.end method

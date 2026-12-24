@@ -1,0 +1,162 @@
+.class Lcom/dsemu/drastic/ui/Elem$Back;
+.super Ljava/lang/Object;
+
+# interfaces
+.implements Landroid/content/DialogInterface$OnClickListener;
+.implements Landroid/content/DialogInterface$OnCancelListener;
+
+
+# annotations
+.annotation system Ldalvik/annotation/EnclosingClass;
+    value = Lcom/dsemu/drastic/ui/Elem;
+.end annotation
+
+.annotation system Ldalvik/annotation/InnerClass;
+    accessFlags = 0x8
+    name = "Back"
+.end annotation
+
+
+# instance fields
+.field final a:Landroid/app/Activity;
+
+.field final key:Ljava/lang/String;
+
+.field final to:I
+
+.field final type:I
+
+
+# direct methods
+.method constructor <init>(Landroid/app/Activity;IILjava/lang/String;)V
+    .locals 0
+
+    .prologue
+    invoke-direct {p0}, Ljava/lang/Object;-><init>()V
+
+    iput-object p1, p0, Lcom/dsemu/drastic/ui/Elem$Back;->a:Landroid/app/Activity;
+
+    iput p2, p0, Lcom/dsemu/drastic/ui/Elem$Back;->to:I
+
+    iput p3, p0, Lcom/dsemu/drastic/ui/Elem$Back;->type:I
+
+    iput-object p4, p0, Lcom/dsemu/drastic/ui/Elem$Back;->key:Ljava/lang/String;
+
+    return-void
+.end method
+
+
+# virtual methods
+.method go()V
+    .locals 3
+
+    .prologue
+    iget v0, p0, Lcom/dsemu/drastic/ui/Elem$Back;->to:I
+
+    if-nez v0, :cond_0
+
+    iget-object v0, p0, Lcom/dsemu/drastic/ui/Elem$Back;->a:Landroid/app/Activity;
+
+    invoke-static {v0}, Lcom/dsemu/drastic/ui/Customize;->showMenu(Landroid/app/Activity;)V
+
+    :goto_0
+    return-void
+
+    :cond_0
+    iget v0, p0, Lcom/dsemu/drastic/ui/Elem$Back;->to:I
+
+    const/4 v1, 0x1
+
+    if-ne v0, v1, :cond_1
+
+    iget-object v0, p0, Lcom/dsemu/drastic/ui/Elem$Back;->a:Landroid/app/Activity;
+
+    invoke-static {v0}, Lcom/dsemu/drastic/ui/Elem;->menuTypes(Landroid/app/Activity;)V
+
+    goto :goto_0
+
+    :cond_1
+    iget v0, p0, Lcom/dsemu/drastic/ui/Elem$Back;->to:I
+
+    const/4 v1, 0x2
+
+    if-ne v0, v1, :cond_2
+
+    iget-object v0, p0, Lcom/dsemu/drastic/ui/Elem$Back;->a:Landroid/app/Activity;
+
+    iget v1, p0, Lcom/dsemu/drastic/ui/Elem$Back;->type:I
+
+    invoke-static {v0, v1}, Lcom/dsemu/drastic/ui/Elem;->list(Landroid/app/Activity;I)V
+
+    goto :goto_0
+
+    :cond_2
+    iget v0, p0, Lcom/dsemu/drastic/ui/Elem$Back;->to:I
+
+    const/4 v1, 0x3
+
+    if-ne v0, v1, :cond_3
+
+    iget-object v0, p0, Lcom/dsemu/drastic/ui/Elem$Back;->a:Landroid/app/Activity;
+
+    invoke-static {v0}, Lcom/dsemu/drastic/ui/ElemMenu;->backFromSkin(Landroid/app/Activity;)V
+
+    goto :goto_0
+
+    :cond_3
+    iget v0, p0, Lcom/dsemu/drastic/ui/Elem$Back;->to:I
+
+    const/4 v1, 0x4
+
+    if-ne v0, v1, :cond_4
+
+    iget-object v0, p0, Lcom/dsemu/drastic/ui/Elem$Back;->a:Landroid/app/Activity;
+
+    iget-object v1, p0, Lcom/dsemu/drastic/ui/Elem$Back;->key:Ljava/lang/String;
+
+    invoke-static {v0, v1}, Lcom/dsemu/drastic/ui/Elem;->skinPreview(Landroid/app/Activity;Ljava/lang/String;)V
+
+    goto :goto_0
+
+    :cond_4
+    iget v0, p0, Lcom/dsemu/drastic/ui/Elem$Back;->to:I
+
+    const/4 v1, 0x6
+
+    if-ne v0, v1, :cond_5
+
+    iget-object v0, p0, Lcom/dsemu/drastic/ui/Elem$Back;->a:Landroid/app/Activity;
+
+    invoke-static {v0}, Lcom/dsemu/drastic/ui/Elem;->menu(Landroid/app/Activity;)V
+
+    goto :goto_0
+
+    :cond_5
+    iget-object v0, p0, Lcom/dsemu/drastic/ui/Elem$Back;->a:Landroid/app/Activity;
+
+    iget v1, p0, Lcom/dsemu/drastic/ui/Elem$Back;->type:I
+
+    iget-object v2, p0, Lcom/dsemu/drastic/ui/Elem$Back;->key:Ljava/lang/String;
+
+    invoke-static {v0, v1, v2}, Lcom/dsemu/drastic/ui/Elem;->preview(Landroid/app/Activity;ILjava/lang/String;)V
+
+    goto :goto_0
+.end method
+
+.method public onCancel(Landroid/content/DialogInterface;)V
+    .locals 0
+
+    .prologue
+    invoke-virtual {p0}, Lcom/dsemu/drastic/ui/Elem$Back;->go()V
+
+    return-void
+.end method
+
+.method public onClick(Landroid/content/DialogInterface;I)V
+    .locals 0
+
+    .prologue
+    invoke-virtual {p0}, Lcom/dsemu/drastic/ui/Elem$Back;->go()V
+
+    return-void
+.end method

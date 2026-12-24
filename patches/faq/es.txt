@@ -1,0 +1,20 @@
+<b>P: ¿Funciona esta versión en mi teléfono?
+R: Solo en teléfonos con procesador de 64 bits (arm64), que son casi todos los de los últimos años. Si tu teléfono es de 32 bits, la app no va a abrir.
+
+<b>P: ¿Por qué no puedo usar los estados guardados en una sala o con WFC?
+R: Porque los estados guardados desincronizan a los jugadores. Mientras estés en una sala o usando WFC, guarda con el guardado normal del juego. Al salir de la sala o apagar el WFC vuelven a funcionar.
+
+<b>P: Mi amigo no ve mi sala. ¿Qué hago?
+R: Crea la sala ANTES de abrir el juego. Los dos deben estar en el mismo Wi-Fi, sin VPN y sin datos móviles, y el router no debe tener «aislamiento de clientes». Si aun así no aparece, tu amigo puede entrar escribiendo tu IP. Para amigos en otra red usa ZeroTier. Más detalles en el punto {a} de Ayuda > Instrucciones.
+
+<b>P: El WFC no conecta. ¿Qué reviso?
+R: Después de cambiar el DNS hay que cerrar el emulador del todo y abrirlo otra vez. Abre el juego sin crear una sala local, apaga los trucos y prueba con otro DNS o con una VPN. Los servidores del WFC son de la comunidad y a veces están caídos. Mira el punto {b}.
+
+<b>P: ¿Qué archivos necesito para usar el firmware del DS?
+R: Tres archivos de tu propia consola: nds_bios_arm7.bin, nds_bios_arm9.bin y nds_firmware.bin (también acepta bios7.bin, bios9.bin y firmware.bin). Elige su carpeta en Ajustes > Firmware y BIOS y luego pon «Usar Firmware y Bios: SÍ» en los 3 puntos de la lista de juegos. Mira el punto {d}.
+
+<b>P: ¿Puedo tener dos juegos abiertos a la vez?
+R: Sí, con la 2da instancia: Ajustes > 2da Instancia. El máximo es 2, y conviene ponerlas en pantalla dividida. Mira el punto {c}.
+
+<b>P: Pasé un Pokémon a otro juego. ¿Puedo devolverlo?
+R: No. Al pasarlo sale del juego viejo y no vuelve. Haz una copia de tus guardados antes. Mira el punto {e}.

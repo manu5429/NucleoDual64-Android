@@ -1,0 +1,73 @@
+#!/usr/bin/env python3
+"""Uso: python parchear.py TuDrastic-r2.6.0.4a.apk libdrastic_arm64.so
+Necesita Java y, en esta carpeta, apktool.jar (2.9.3) y uber-apk-signer.jar (1.3.0)."""
+import sys, os, json, zlib, shutil, subprocess, tempfile, glob
+from comun import *
+
+def main():
+    if len(sys.argv) != 3:
+        sys.exit(__doc__)
+    aqui = os.path.dirname(os.path.abspath(__file__))
+    jar, firmador = aqui + '/apktool.jar', aqui + '/uber-apk-signer.jar'
+    for j in (jar, firmador):
+        if not os.path.exists(j):
+            sys.exit('Falta ' + os.path.basename(j))
+    with open(sys.argv[2], 'rb') as f:
+        motor = f.read()
+    if motor[:4] != b'\x7fELF' or motor[18:20] != b'\xb7\x00':
+        sys.exit('El motor debe ser una libreria .so de 64 bits (arm64).')
+    with open(sys.argv[1], 'rb') as f:
+        if sha(f.read()) != ORIGINAL:
+            sys.exit('Ese APK no es el DraStic r2.6.0.4a original. No se hizo nada.')
+    with open(aqui + '/parche/plan.json', encoding='utf-8') as f:
+        plan = json.load(f)
+    with tempfile.TemporaryDirectory() as tmp:
+        d = tmp + '/d'
+        desarmar(jar, sys.argv[1], d)
+        copias = {dst: leer(d, src) for dst, src in plan['copias'].items()}
+        hechos = {r: aplicar(leer(d, c['base']), c['ops']) for r, c in plan.get('deltas', {}).items()}
+        for r, c in plan.get('pixeles', {}).items():
+            w, h, px = png_rgba(leer(d, c['base']))
+            with open(f"{aqui}/parche/nuevos/{c['archivo']}", 'rb') as f:
+                hechos[r] = png_nuevo(w, h, xor(px, zlib.decompress(f.read())))
+        def escribir(ruta, data):
+            p = os.path.join(d, ruta)
+            os.makedirs(os.path.dirname(p), exist_ok=True)
+            with open(p, 'wb') as f:
+                f.write(data)
+        def base(ruta, esperado):
+            data = leer(d, ruta)
+            if sha(data) != esperado:
+                sys.exit('No coincide ' + ruta + '. Usa apktool 2.9.3.')
+            return data
+        for r, c in plan['texto'].items():
+            lineas = base(r, c['sha']).split(b'\n')
+            for i1, i2, nuevas in reversed(c['ops']):
+                lineas[i1:i2] = [x.encode() for x in nuevas]
+            escribir(r, b'\n'.join(lineas))
+        for r, c in plan['bytes'].items():
+            data = bytearray(base(r, c['sha']))
+            for i, v in c['ops']:
+                data[i] = v
+            escribir(r, bytes(data))
+        for r in plan['borrar']:
+            os.remove(os.path.join(d, r))
+        for r, data in copias.items():
+            escribir(r, data)
+        for r, data in hechos.items():
+            escribir(r, data)
+        for r, nombre in plan['nuevos'].items():
+            with open(f'{aqui}/parche/nuevos/{nombre}', 'rb') as f:
+                escribir(r, f.read())
+        nombres = set(plan['nombres'])
+        for r, c in plan['derivados'].items():
+            escribir(r, aplicar(renombrar(leer(d, c['base']), nombres), c['ops']))
+        escribir(MOTOR, motor)
+        sin_firma = tmp + '/DraStic-mod.apk'
+        subprocess.run(['java', '-jar', jar, 'b', '-o', sin_firma, d], check=True)
+        subprocess.run(['java', '-jar', firmador, '-a', sin_firma, '-o', tmp + '/firmado'], check=True)
+        salida = 'DraStic-mod-64bits (unofficial).apk'
+        shutil.copy(glob.glob(tmp + '/firmado/*.apk')[0], salida)
+        print('Listo:', salida)
+
+main()

@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="btn_normal">#ff5c7cfa</color>
+    <color name="btn_pressed">#ff4c6ae0</color>
+    <color name="item_big">#ffffffff</color>
+    <color name="item_big_disabled">#ff817b7b</color>
+    <color name="item_highlight">#ff7c9cff</color>
+    <color name="item_highlight_ripple">#337c9cff</color>
+    <color name="item_selection">#ff9db4ff</color>
+    <color name="item_small">#ffeeeeee</color>
+    <color name="layoutbg">#ff11141c</color>
+    <color name="listbgcol">#ff1a1e29</color>
+    <color name="listbgnorm">#ff11141c</color>
+    <color name="menu_bg_center">#ff11141c</color>
+    <color name="menu_bg_detail">#ff1a1e29</color>
+    <color name="menu_bg_header">#ff1a1e29</color>
+    <color name="menu_game_bg">#ff1a1e29</color>
+    <color name="normalbg">#ff11141c</color>
+    <color name="pressedbg">#207c9cff</color>
+    <color name="separator_vertical">#ff2a3042</color>
+    <color name="item_hint">#ffbdbdbd</color>
+    <color name="menu_ver_text">#ffbdbdbd</color>
+    <color name="dm_bg_path">#ff151821</color>
+    <color name="dm_icon">#ffffffff</color>
+    <color name="dm_list_div">#ff232733</color>
+    <color name="dm_text">#ffffffff</color>
+    <color name="dm_text_dim">#ffbbbbbb</color>
+    <color name="dm_text_sub">#ffcccccc</color>
+</resources>

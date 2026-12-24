@@ -1,0 +1,51 @@
+<t1>11. Passar Pokémon entre gerações (Pal Park e Poké Transfer)
+
+Você pode passar seus Pokémon de um jogo mais antigo para um mais novo, como nos consoles de verdade:
+- Da 3ª geração (GBA: Ruby, Sapphire, Emerald, FireRed, LeafGreen) para a 4ª geração (Diamond, Pearl, Platinum, HeartGold, SoulSilver), usando o Pal Park.
+- Da 4ª geração para a 5ª geração (Black, White, Black 2, White 2), usando o Poké Transfer.
+
+Aviso: ao passá-los, os Pokémon SAEM do jogo antigo e não podem voltar. Faça antes uma cópia de segurança dos seus saves: na tela do jogo (onde aparece "Start game") use "Export save (.sav / .dsv)". Estas funções são experimentais e podem falhar dependendo do jogo.
+
+<t2>11.1 Da 3ª geração (GBA) para a 4ª: Pal Park
+
+O jogo da 4ª geração lê o jogo de GBA como se estivesse no slot 2 do DS. Para isso, você precisa colocar a ROM de GBA e o save dela em uma pasta especial.
+
+<b>Passo a passo
+1. Abra a pasta DraStic do seu celular e entre na pasta "slot2". Se ela não existir, crie-a.
+2. Copie para lá a ROM de GBA (.gba) e o save dela (.sav).
+3. Dê a eles o MESMO nome da ROM do jogo da 4ª geração. Exemplo: se o seu jogo é "Pokemon Platinum.nds", os arquivos serão "Pokemon Platinum.gba" e "Pokemon Platinum.sav".
+4. Abra o jogo da 4ª geração. O jogo de GBA carrega sozinho.
+5. Dentro do jogo, vá ao Pal Park (ele abre quando você avança o suficiente na história) e escolha passar Pokémon do jogo de GBA. Dá para passar até 6 por vez.
+6. Salve o jogo da 4ª geração.
+
+<b>Notas
+- O save de GBA precisa ser um .sav normal de GBA (como os do VBA ou gpSP). Um .dsv não funciona.
+- Se você sempre usa o mesmo jogo de GBA, pode chamá-los de slot2_gamepak.gba e slot2_gamepak.sav. Eles são usados pelos jogos que não têm um arquivo com o próprio nome.
+- Não confunda: o save do jogo da 4ª geração é outro arquivo e não vai em slot2.
+- O Pal Park altera o save de GBA. Faça uma cópia antes.
+
+<t2>11.2 Da 4ª geração para a 5ª: Poké Transfer
+
+Aqui você precisa de 2 jogos abertos ao mesmo tempo, como se fossem 2 consoles: um da 4ª geração e um da 5ª. O jogo da 5ª geração envia um programa (o Poké Transporter) ao jogo da 4ª geração pelo Download Play do DS, e dali você passa os Pokémon. Por isso são usados a 2ª instância, o Firmware e BIOS e o save da 4ª geração.
+
+<b>O que você precisa
+- Um jogo da 4ª geração (Diamond, Pearl, Platinum, HeartGold ou SoulSilver) com seu save (.sav). O Platinum funciona.
+- Um jogo da 5ª geração (Black, White, Black 2 ou White 2) com seu save, avançado o suficiente na história para o Poké Transfer estar disponível.
+- Firmware e BIOS já configurados (veja 10.4). São 3 arquivos do seu próprio console: nds_bios_arm7.bin, nds_bios_arm9.bin e nds_firmware.bin.
+- Um jogo em cada instância (veja 10.3).
+
+<b>Passo a passo
+1. Prepare o save do jogo da 4ª geração. Se ele vier de outro lugar, na tela do jogo use "Import save (.sav / .dsv)". Antes, faça uma cópia com "Export save". Deixe nos boxes os Pokémon que quer passar e salve o jogo.
+2. Configure o Firmware e BIOS com os 3 arquivos (veja 10.4).
+3. Vá em Settings > 2ª instância e toque em "Abrir 2ª instância". Faça isso antes de abrir qualquer jogo. Coloque as duas em tela dividida.
+4. Na instância 1, na lista de jogos, toque nos 3 pontos > "Usar firmware e BIOS" e escolha SIM. Esse ajuste vale só para essa instância. Na instância 2, deixe em NÃO.
+5. Na instância 2, abra o jogo da 5ª geração. Cada instância tem sua própria pasta de saves: se o save desse jogo estiver em outro lugar, importe-o nessa instância. Entre no Poké Transfer e inicie a transferência até aparecer que está esperando o outro console.
+6. Na instância 1, abra o jogo da 4ª geração. Como ele usa o firmware, abre o menu do DS. Toque em "DS Download Play" e procure o programa enviado pelo jogo da 5ª geração. Aceite e baixe.
+7. Siga as instruções nas duas telas: escolha até 6 Pokémon dos boxes e passe-os.
+8. Ao terminar, salve no jogo da 5ª geração. Os Pokémon já estão lá.
+
+<b>Dicas
+- Se falhar, feche os dois jogos e comece de novo. Abra primeiro o jogo da 5ª geração e espere; depois abra o da 4ª.
+- Mantenha as duas instâncias visíveis (tela dividida) para que nenhuma pause.
+- Se o menu do DS não aparecer, confira se "Usar firmware e BIOS" está em SIM nessa instância e se os 3 arquivos estão corretos.
+- Toda vez que você passa Pokémon, eles saem do jogo da 4ª geração. Não é possível devolvê-los.

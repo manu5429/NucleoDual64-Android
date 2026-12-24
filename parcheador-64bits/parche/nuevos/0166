@@ -1,0 +1,61 @@
+.class Lcom/dsemu/drastic/ui/Customize$c;
+.super Ljava/lang/Object;
+
+# interfaces
+.implements Landroid/content/DialogInterface$OnClickListener;
+
+
+# instance fields
+.field final e:Landroid/app/Activity;
+
+
+# direct methods
+.method constructor <init>(Landroid/app/Activity;)V
+    .locals 0
+
+    iput-object p1, p0, Lcom/dsemu/drastic/ui/Customize$c;->e:Landroid/app/Activity;
+
+    invoke-direct {p0}, Ljava/lang/Object;-><init>()V
+
+    return-void
+.end method
+
+
+# virtual methods
+.method public onClick(Landroid/content/DialogInterface;I)V
+    .locals 4
+
+    iget-object v0, p0, Lcom/dsemu/drastic/ui/Customize$c;->e:Landroid/app/Activity;
+
+    invoke-static {v0}, Lcom/dsemu/drastic/ui/Customize;->restore(Landroid/content/Context;)I
+
+    move-result v1
+
+    invoke-static {}, Lcom/dsemu/drastic/ui/Customize;->isEs()Z
+
+    move-result v2
+
+    if-eqz v2, :cond_0
+
+    const-string v2, "Elementos originales restaurados"
+
+    goto :goto_0
+
+    :cond_0
+    const-string v2, "Original elements restored"
+
+    invoke-static/range {v2 .. v2}, Lcom/dsemu/drastic/Lang;->t(Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v2
+
+    :goto_0
+    const/4 v3, 0x0
+
+    invoke-static {v0, v2, v3}, Landroid/widget/Toast;->makeText(Landroid/content/Context;Ljava/lang/CharSequence;I)Landroid/widget/Toast;
+
+    move-result-object v2
+
+    invoke-virtual {v2}, Landroid/widget/Toast;->show()V
+
+    return-void
+.end method

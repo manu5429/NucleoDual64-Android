@@ -1,0 +1,3053 @@
+.class public Lcom/dsemu/drastic/SaveIo;
+.super Ljava/lang/Object;
+
+
+# static fields
+.field public static game:Lcom/dsemu/drastic/filesystem/b;
+
+.field public static raw:Z
+
+
+# direct methods
+.method public static base(Ljava/lang/String;)Ljava/lang/String;
+    .locals 2
+
+    const/16 v0, 0x2e
+
+    invoke-virtual {p0, v0}, Ljava/lang/String;->lastIndexOf(I)I
+
+    move-result v0
+
+    if-lez v0, :cond_0
+
+    const/4 v1, 0x0
+
+    invoke-virtual {p0, v1, v0}, Ljava/lang/String;->substring(II)Ljava/lang/String;
+
+    move-result-object p0
+
+    :cond_0
+    return-object p0
+.end method
+
+.method public static chooseAction(Landroid/app/Activity;I)V
+    .locals 5
+
+    new-instance v0, Landroid/app/AlertDialog$Builder;
+
+    invoke-direct {v0, p0}, Landroid/app/AlertDialog$Builder;-><init>(Landroid/content/Context;)V
+
+    new-instance v1, Ljava/lang/StringBuilder;
+
+    invoke-direct {v1}, Ljava/lang/StringBuilder;-><init>()V
+
+    const-string v2, "Respaldo "
+
+    const-string v3, "Backup "
+
+    invoke-static/range {v3 .. v3}, Lcom/dsemu/drastic/Lang;->t(Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v3
+
+    invoke-static {v2, v3}, Lcom/dsemu/drastic/SaveIo;->tr(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v2
+
+    invoke-virtual {v1, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    invoke-virtual {v1, p1}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
+
+    invoke-virtual {v1}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+
+    move-result-object v1
+
+    invoke-virtual {v0, v1}, Landroid/app/AlertDialog$Builder;->setTitle(Ljava/lang/CharSequence;)Landroid/app/AlertDialog$Builder;
+
+    const-string v1, "\u00bfQu\u00e9 quieres hacer con este respaldo?"
+
+    const-string v2, "What do you want to do with this backup?"
+
+    invoke-static/range {v2 .. v2}, Lcom/dsemu/drastic/Lang;->t(Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v2
+
+    invoke-static {v1, v2}, Lcom/dsemu/drastic/SaveIo;->tr(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v1
+
+    invoke-virtual {v0, v1}, Landroid/app/AlertDialog$Builder;->setMessage(Ljava/lang/CharSequence;)Landroid/app/AlertDialog$Builder;
+
+    const-string v1, "Restaurar"
+
+    const-string v2, "Restore"
+
+    invoke-static/range {v2 .. v2}, Lcom/dsemu/drastic/Lang;->t(Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v2
+
+    invoke-static {v1, v2}, Lcom/dsemu/drastic/SaveIo;->tr(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v1
+
+    new-instance v2, Lcom/dsemu/drastic/SaveIo$Y;
+
+    const/4 v3, 0x0
+
+    invoke-direct {v2, p0, p1, v3}, Lcom/dsemu/drastic/SaveIo$Y;-><init>(Landroid/app/Activity;II)V
+
+    invoke-virtual {v0, v1, v2}, Landroid/app/AlertDialog$Builder;->setPositiveButton(Ljava/lang/CharSequence;Landroid/content/DialogInterface$OnClickListener;)Landroid/app/AlertDialog$Builder;
+
+    const-string v1, "Borrar"
+
+    const-string v2, "Delete"
+
+    invoke-static/range {v2 .. v2}, Lcom/dsemu/drastic/Lang;->t(Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v2
+
+    invoke-static {v1, v2}, Lcom/dsemu/drastic/SaveIo;->tr(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v1
+
+    new-instance v2, Lcom/dsemu/drastic/SaveIo$Y;
+
+    const/4 v3, 0x1
+
+    invoke-direct {v2, p0, p1, v3}, Lcom/dsemu/drastic/SaveIo$Y;-><init>(Landroid/app/Activity;II)V
+
+    invoke-virtual {v0, v1, v2}, Landroid/app/AlertDialog$Builder;->setNeutralButton(Ljava/lang/CharSequence;Landroid/content/DialogInterface$OnClickListener;)Landroid/app/AlertDialog$Builder;
+
+    const-string v1, "Cancelar"
+
+    const-string v2, "Cancel"
+
+    invoke-static/range {v2 .. v2}, Lcom/dsemu/drastic/Lang;->t(Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v2
+
+    invoke-static {v1, v2}, Lcom/dsemu/drastic/SaveIo;->tr(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v1
+
+    const/4 v2, 0x0
+
+    invoke-virtual {v0, v1, v2}, Landroid/app/AlertDialog$Builder;->setNegativeButton(Ljava/lang/CharSequence;Landroid/content/DialogInterface$OnClickListener;)Landroid/app/AlertDialog$Builder;
+
+    invoke-virtual {v0}, Landroid/app/AlertDialog$Builder;->show()Landroid/app/AlertDialog;
+
+    return-void
+.end method
+
+.method public static confirmDelete(Landroid/app/Activity;Lcom/dsemu/drastic/filesystem/b;)V
+    .locals 8
+
+    if-eqz p1, :cond_2
+
+    sput-object p1, Lcom/dsemu/drastic/SaveIo;->game:Lcom/dsemu/drastic/filesystem/b;
+
+    invoke-static {p0, p1}, Lcom/dsemu/drastic/SaveIo;->detect(Landroid/content/Context;Lcom/dsemu/drastic/filesystem/b;)I
+
+    move-result v0
+
+    if-gez v0, :cond_0
+
+    const-string v1, "Este juego no tiene partida guardada"
+
+    const-string v2, "This game has no save data"
+
+    invoke-static/range {v2 .. v2}, Lcom/dsemu/drastic/Lang;->t(Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v2
+
+    invoke-static {p0, v1, v2}, Lcom/dsemu/drastic/SaveIo;->toast(Landroid/content/Context;Ljava/lang/String;Ljava/lang/String;)V
+
+    return-void
+
+    :cond_0
+    const-string v1, ".dsv"
+
+    if-eqz v0, :cond_1
+
+    const-string v1, ".sav"
+
+    :cond_1
+    invoke-interface {p1, p0}, Lcom/dsemu/drastic/filesystem/b;->g(Landroid/content/Context;)Ljava/lang/String;
+
+    move-result-object v2
+
+    invoke-static {v2}, Lcom/dsemu/drastic/SaveIo;->base(Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v2
+
+    const-string v3, "Juego: "
+
+    const-string v4, "Game: "
+
+    invoke-static/range {v4 .. v4}, Lcom/dsemu/drastic/Lang;->t(Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v4
+
+    invoke-static {v3, v4}, Lcom/dsemu/drastic/SaveIo;->tr(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v3
+
+    invoke-virtual {v3, v2}, Ljava/lang/String;->concat(Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v3
+
+    const-string v4, "\nArchivo: "
+
+    const-string v5, "\nFile: "
+
+    invoke-static/range {v5 .. v5}, Lcom/dsemu/drastic/Lang;->t(Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v5
+
+    invoke-static {v4, v5}, Lcom/dsemu/drastic/SaveIo;->tr(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v4
+
+    invoke-virtual {v3, v4}, Ljava/lang/String;->concat(Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v3
+
+    invoke-virtual {v3, v2}, Ljava/lang/String;->concat(Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v3
+
+    invoke-virtual {v3, v1}, Ljava/lang/String;->concat(Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v3
+
+    const-string v4, "\nFormato en uso: "
+
+    const-string v5, "\nFormat in use: "
+
+    invoke-static/range {v5 .. v5}, Lcom/dsemu/drastic/Lang;->t(Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v5
+
+    invoke-static {v4, v5}, Lcom/dsemu/drastic/SaveIo;->tr(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v4
+
+    invoke-virtual {v3, v4}, Ljava/lang/String;->concat(Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v3
+
+    invoke-virtual {v3, v1}, Ljava/lang/String;->concat(Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v3
+
+    const-string v4, "\n\nSolo se borrar\u00e1 este archivo. Esta acci\u00f3n no se puede deshacer desde aqu\u00ed."
+
+    const-string v5, "\n\nOnly this file will be deleted. This cannot be undone here."
+
+    invoke-static/range {v5 .. v5}, Lcom/dsemu/drastic/Lang;->t(Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v5
+
+    invoke-static {v4, v5}, Lcom/dsemu/drastic/SaveIo;->tr(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v4
+
+    invoke-virtual {v3, v4}, Ljava/lang/String;->concat(Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v3
+
+    new-instance v4, Landroid/app/AlertDialog$Builder;
+
+    invoke-direct {v4, p0}, Landroid/app/AlertDialog$Builder;-><init>(Landroid/content/Context;)V
+
+    const-string v5, "Borrar partida guardada seleccionada"
+
+    const-string v6, "Delete selected save data"
+
+    invoke-static/range {v6 .. v6}, Lcom/dsemu/drastic/Lang;->t(Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v6
+
+    invoke-static {v5, v6}, Lcom/dsemu/drastic/SaveIo;->tr(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v5
+
+    invoke-virtual {v4, v5}, Landroid/app/AlertDialog$Builder;->setTitle(Ljava/lang/CharSequence;)Landroid/app/AlertDialog$Builder;
+
+    invoke-virtual {v4, v3}, Landroid/app/AlertDialog$Builder;->setMessage(Ljava/lang/CharSequence;)Landroid/app/AlertDialog$Builder;
+
+    const-string v5, "Borrar"
+
+    const-string v6, "Delete"
+
+    invoke-static/range {v6 .. v6}, Lcom/dsemu/drastic/Lang;->t(Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v6
+
+    invoke-static {v5, v6}, Lcom/dsemu/drastic/SaveIo;->tr(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v5
+
+    new-instance v6, Lcom/dsemu/drastic/SaveIo$D;
+
+    invoke-direct {v6, p0, p1}, Lcom/dsemu/drastic/SaveIo$D;-><init>(Landroid/app/Activity;Lcom/dsemu/drastic/filesystem/b;)V
+
+    invoke-virtual {v4, v5, v6}, Landroid/app/AlertDialog$Builder;->setPositiveButton(Ljava/lang/CharSequence;Landroid/content/DialogInterface$OnClickListener;)Landroid/app/AlertDialog$Builder;
+
+    const-string v5, "Cancelar"
+
+    const-string v6, "Cancel"
+
+    invoke-static/range {v6 .. v6}, Lcom/dsemu/drastic/Lang;->t(Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v6
+
+    invoke-static {v5, v6}, Lcom/dsemu/drastic/SaveIo;->tr(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v5
+
+    const/4 v6, 0x0
+
+    invoke-virtual {v4, v5, v6}, Landroid/app/AlertDialog$Builder;->setNegativeButton(Ljava/lang/CharSequence;Landroid/content/DialogInterface$OnClickListener;)Landroid/app/AlertDialog$Builder;
+
+    invoke-virtual {v4}, Landroid/app/AlertDialog$Builder;->show()Landroid/app/AlertDialog;
+
+    :cond_2
+    return-void
+.end method
+
+.method public static confirmDeleteBackup(Landroid/app/Activity;I)V
+    .locals 5
+
+    new-instance v0, Landroid/app/AlertDialog$Builder;
+
+    invoke-direct {v0, p0}, Landroid/app/AlertDialog$Builder;-><init>(Landroid/content/Context;)V
+
+    const-string v1, "Borrar respaldo"
+
+    const-string v2, "Delete backup"
+
+    invoke-static/range {v2 .. v2}, Lcom/dsemu/drastic/Lang;->t(Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v2
+
+    invoke-static {v1, v2}, Lcom/dsemu/drastic/SaveIo;->tr(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v1
+
+    invoke-virtual {v0, v1}, Landroid/app/AlertDialog$Builder;->setTitle(Ljava/lang/CharSequence;)Landroid/app/AlertDialog$Builder;
+
+    const-string v1, "\u00bfBorrar este respaldo? Esta acci\u00f3n no se puede deshacer."
+
+    const-string v2, "Delete this backup? This cannot be undone."
+
+    invoke-static/range {v2 .. v2}, Lcom/dsemu/drastic/Lang;->t(Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v2
+
+    invoke-static {v1, v2}, Lcom/dsemu/drastic/SaveIo;->tr(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v1
+
+    invoke-virtual {v0, v1}, Landroid/app/AlertDialog$Builder;->setMessage(Ljava/lang/CharSequence;)Landroid/app/AlertDialog$Builder;
+
+    const-string v1, "Borrar"
+
+    const-string v2, "Delete"
+
+    invoke-static/range {v2 .. v2}, Lcom/dsemu/drastic/Lang;->t(Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v2
+
+    invoke-static {v1, v2}, Lcom/dsemu/drastic/SaveIo;->tr(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v1
+
+    new-instance v2, Lcom/dsemu/drastic/SaveIo$Y;
+
+    const/4 v3, 0x2
+
+    invoke-direct {v2, p0, p1, v3}, Lcom/dsemu/drastic/SaveIo$Y;-><init>(Landroid/app/Activity;II)V
+
+    invoke-virtual {v0, v1, v2}, Landroid/app/AlertDialog$Builder;->setPositiveButton(Ljava/lang/CharSequence;Landroid/content/DialogInterface$OnClickListener;)Landroid/app/AlertDialog$Builder;
+
+    const-string v1, "Cancelar"
+
+    const-string v2, "Cancel"
+
+    invoke-static/range {v2 .. v2}, Lcom/dsemu/drastic/Lang;->t(Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v2
+
+    invoke-static {v1, v2}, Lcom/dsemu/drastic/SaveIo;->tr(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v1
+
+    const/4 v2, 0x0
+
+    invoke-virtual {v0, v1, v2}, Landroid/app/AlertDialog$Builder;->setNegativeButton(Ljava/lang/CharSequence;Landroid/content/DialogInterface$OnClickListener;)Landroid/app/AlertDialog$Builder;
+
+    invoke-virtual {v0}, Landroid/app/AlertDialog$Builder;->show()Landroid/app/AlertDialog;
+
+    return-void
+.end method
+
+.method public static confirmRestore(Landroid/app/Activity;I)V
+    .locals 5
+
+    new-instance v0, Landroid/app/AlertDialog$Builder;
+
+    invoke-direct {v0, p0}, Landroid/app/AlertDialog$Builder;-><init>(Landroid/content/Context;)V
+
+    const-string v1, "Restaurar guardado"
+
+    const-string v2, "Restore save"
+
+    invoke-static/range {v2 .. v2}, Lcom/dsemu/drastic/Lang;->t(Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v2
+
+    invoke-static {v1, v2}, Lcom/dsemu/drastic/SaveIo;->tr(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v1
+
+    invoke-virtual {v0, v1}, Landroid/app/AlertDialog$Builder;->setTitle(Ljava/lang/CharSequence;)Landroid/app/AlertDialog$Builder;
+
+    const-string v1, "\u00bfRestaurar este respaldo como guardado actual? Tu guardado actual no se perder\u00e1: quedar\u00e1 en la lista."
+
+    const-string v2, "Restore this backup as the current save? Your current save will not be lost: it will stay in the list."
+
+    invoke-static/range {v2 .. v2}, Lcom/dsemu/drastic/Lang;->t(Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v2
+
+    invoke-static {v1, v2}, Lcom/dsemu/drastic/SaveIo;->tr(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v1
+
+    invoke-virtual {v0, v1}, Landroid/app/AlertDialog$Builder;->setMessage(Ljava/lang/CharSequence;)Landroid/app/AlertDialog$Builder;
+
+    const-string v1, "Restaurar"
+
+    const-string v2, "Restore"
+
+    invoke-static/range {v2 .. v2}, Lcom/dsemu/drastic/Lang;->t(Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v2
+
+    invoke-static {v1, v2}, Lcom/dsemu/drastic/SaveIo;->tr(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v1
+
+    new-instance v2, Lcom/dsemu/drastic/SaveIo$X;
+
+    invoke-direct {v2, p0, p1}, Lcom/dsemu/drastic/SaveIo$X;-><init>(Landroid/app/Activity;I)V
+
+    invoke-virtual {v0, v1, v2}, Landroid/app/AlertDialog$Builder;->setPositiveButton(Ljava/lang/CharSequence;Landroid/content/DialogInterface$OnClickListener;)Landroid/app/AlertDialog$Builder;
+
+    const-string v1, "Cancelar"
+
+    const-string v2, "Cancel"
+
+    invoke-static/range {v2 .. v2}, Lcom/dsemu/drastic/Lang;->t(Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v2
+
+    invoke-static {v1, v2}, Lcom/dsemu/drastic/SaveIo;->tr(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v1
+
+    const/4 v2, 0x0
+
+    invoke-virtual {v0, v1, v2}, Landroid/app/AlertDialog$Builder;->setNegativeButton(Ljava/lang/CharSequence;Landroid/content/DialogInterface$OnClickListener;)Landroid/app/AlertDialog$Builder;
+
+    invoke-virtual {v0}, Landroid/app/AlertDialog$Builder;->show()Landroid/app/AlertDialog;
+
+    return-void
+.end method
+
+.method public static convertFmt(Landroid/content/Context;Lcom/dsemu/drastic/filesystem/b;Z)I
+    .locals 10
+
+    const-string v0, ".dsv"
+
+    invoke-static {p0, p1, v0}, Lcom/dsemu/drastic/SaveIo;->file(Landroid/content/Context;Lcom/dsemu/drastic/filesystem/b;Ljava/lang/String;)Lcom/dsemu/drastic/filesystem/b;
+
+    move-result-object v0
+
+    const-string v1, ".sav"
+
+    invoke-static {p0, p1, v1}, Lcom/dsemu/drastic/SaveIo;->file(Landroid/content/Context;Lcom/dsemu/drastic/filesystem/b;Ljava/lang/String;)Lcom/dsemu/drastic/filesystem/b;
+
+    move-result-object v1
+
+    :try_start_0
+    if-eqz p2, :cond_2
+
+    invoke-interface {v0, p0}, Lcom/dsemu/drastic/filesystem/b;->c(Landroid/content/Context;)Z
+
+    move-result v2
+
+    if-eqz v2, :cond_5
+
+    invoke-interface {v1, p0}, Lcom/dsemu/drastic/filesystem/b;->c(Landroid/content/Context;)Z
+
+    move-result v2
+
+    if-eqz v2, :cond_0
+
+    invoke-interface {v0, p0}, Lcom/dsemu/drastic/filesystem/b;->o(Landroid/content/Context;)J
+
+    move-result-wide v3
+
+    invoke-interface {v1, p0}, Lcom/dsemu/drastic/filesystem/b;->o(Landroid/content/Context;)J
+
+    move-result-wide v5
+
+    cmp-long v2, v3, v5
+
+    if-gtz v2, :cond_0
+
+    const/4 v0, 0x3
+
+    return v0
+
+    :cond_0
+    invoke-static {p0, v0}, Lcom/dsemu/drastic/SaveIo;->readFile(Landroid/content/Context;Lcom/dsemu/drastic/filesystem/b;)[B
+
+    move-result-object v2
+
+    invoke-static {v2}, Lcom/dsemu/drastic/SaveIo;->strip([B)[B
+
+    move-result-object v2
+
+    array-length v3, v2
+
+    if-eqz v3, :cond_5
+
+    invoke-static {p0, p1}, Lcom/dsemu/drastic/SaveIo;->keepOld(Landroid/content/Context;Lcom/dsemu/drastic/filesystem/b;)V
+
+    invoke-interface {v1, p0}, Lcom/dsemu/drastic/filesystem/b;->c(Landroid/content/Context;)Z
+
+    move-result v3
+
+    if-eqz v3, :cond_1
+
+    invoke-static {p0, v1}, Lcom/dsemu/drastic/SaveIo;->readFile(Landroid/content/Context;Lcom/dsemu/drastic/filesystem/b;)[B
+
+    move-result-object v3
+
+    invoke-static {v3, v2}, Ljava/util/Arrays;->equals([B[B)Z
+
+    move-result v4
+
+    if-nez v4, :cond_1
+
+    array-length v4, v3
+
+    if-eqz v4, :cond_1
+
+    const-string v4, ".sav.old"
+
+    invoke-static {p0, p1, v4}, Lcom/dsemu/drastic/SaveIo;->file(Landroid/content/Context;Lcom/dsemu/drastic/filesystem/b;Ljava/lang/String;)Lcom/dsemu/drastic/filesystem/b;
+
+    move-result-object v4
+
+    invoke-static {p0, v4, v3}, Lcom/dsemu/drastic/SaveIo;->writeFile(Landroid/content/Context;Lcom/dsemu/drastic/filesystem/b;[B)V
+
+    :cond_1
+    invoke-static {p0, v1, v2}, Lcom/dsemu/drastic/SaveIo;->writeFile(Landroid/content/Context;Lcom/dsemu/drastic/filesystem/b;[B)V
+
+    const/4 v0, 0x1
+
+    return v0
+
+    :cond_2
+    invoke-interface {v1, p0}, Lcom/dsemu/drastic/filesystem/b;->c(Landroid/content/Context;)Z
+
+    move-result v2
+
+    if-eqz v2, :cond_5
+
+    invoke-interface {v0, p0}, Lcom/dsemu/drastic/filesystem/b;->c(Landroid/content/Context;)Z
+
+    move-result v2
+
+    if-eqz v2, :cond_3
+
+    invoke-interface {v1, p0}, Lcom/dsemu/drastic/filesystem/b;->o(Landroid/content/Context;)J
+
+    move-result-wide v3
+
+    invoke-interface {v0, p0}, Lcom/dsemu/drastic/filesystem/b;->o(Landroid/content/Context;)J
+
+    move-result-wide v5
+
+    cmp-long v2, v3, v5
+
+    if-gtz v2, :cond_3
+
+    const/4 v0, 0x3
+
+    return v0
+
+    :cond_3
+    invoke-static {p0, v1}, Lcom/dsemu/drastic/SaveIo;->readFile(Landroid/content/Context;Lcom/dsemu/drastic/filesystem/b;)[B
+
+    move-result-object v2
+
+    array-length v3, v2
+
+    if-eqz v3, :cond_5
+
+    const/4 v3, 0x0
+
+    invoke-interface {v0, p0}, Lcom/dsemu/drastic/filesystem/b;->c(Landroid/content/Context;)Z
+
+    move-result v4
+
+    if-eqz v4, :cond_4
+
+    invoke-static {p0, v0}, Lcom/dsemu/drastic/SaveIo;->readFile(Landroid/content/Context;Lcom/dsemu/drastic/filesystem/b;)[B
+
+    move-result-object v3
+
+    :cond_4
+    invoke-static {p0, p1}, Lcom/dsemu/drastic/SaveIo;->keepOld(Landroid/content/Context;Lcom/dsemu/drastic/filesystem/b;)V
+
+    invoke-static {v2, v3}, Lcom/dsemu/drastic/SaveIo;->wrap([B[B)[B
+
+    move-result-object v2
+
+    invoke-static {p0, v0, v2}, Lcom/dsemu/drastic/SaveIo;->writeFile(Landroid/content/Context;Lcom/dsemu/drastic/filesystem/b;[B)V
+
+    const/4 v0, 0x2
+
+    return v0
+    :try_end_0
+    .catch Ljava/lang/Throwable; {:try_start_0 .. :try_end_0} :catch_0
+
+    :catch_0
+    :cond_5
+    const/4 v0, 0x0
+
+    return v0
+.end method
+
+.method public static currentMeta(Landroid/content/Context;Lcom/dsemu/drastic/filesystem/b;)Ljava/lang/String;
+    .locals 6
+
+    const/4 v0, 0x0
+
+    invoke-static {p0, p1, v0}, Lcom/dsemu/drastic/SaveIo;->readMeta(Landroid/content/Context;Lcom/dsemu/drastic/filesystem/b;I)Ljava/lang/String;
+
+    move-result-object v1
+
+    const/4 v0, 0x0
+
+    invoke-static {p0, p1, v0}, Lcom/dsemu/drastic/SaveIo;->slot(Landroid/content/Context;Lcom/dsemu/drastic/filesystem/b;I)Lcom/dsemu/drastic/filesystem/b;
+
+    move-result-object v2
+
+    invoke-interface {v2, p0}, Lcom/dsemu/drastic/filesystem/b;->o(Landroid/content/Context;)J
+
+    move-result-wide v2
+
+    invoke-static {v1}, Lcom/dsemu/drastic/SaveIo;->parseTime(Ljava/lang/String;)J
+
+    move-result-wide v4
+
+    cmp-long v0, v4, v2
+
+    if-nez v0, :cond_0
+
+    if-eqz v1, :cond_0
+
+    return-object v1
+
+    :cond_0
+    new-instance v0, Ljava/lang/StringBuilder;
+
+    invoke-direct {v0}, Ljava/lang/StringBuilder;-><init>()V
+
+    const-string v1, "N|"
+
+    invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    invoke-virtual {v0, v2, v3}, Ljava/lang/StringBuilder;->append(J)Ljava/lang/StringBuilder;
+
+    invoke-virtual {v0}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+
+    move-result-object v0
+
+    return-object v0
+.end method
+
+.method public static deleteBackup(Landroid/content/Context;Lcom/dsemu/drastic/filesystem/b;I)Z
+    .locals 4
+
+    :try_start_0
+    move v0, p2
+
+    :goto_0
+    const/4 v1, 0x6
+
+    if-ge v0, v1, :cond_1
+
+    add-int/lit8 v1, v0, 0x1
+
+    invoke-static {p0, p1, v1}, Lcom/dsemu/drastic/SaveIo;->slot(Landroid/content/Context;Lcom/dsemu/drastic/filesystem/b;I)Lcom/dsemu/drastic/filesystem/b;
+
+    move-result-object v2
+
+    invoke-interface {v2, p0}, Lcom/dsemu/drastic/filesystem/b;->c(Landroid/content/Context;)Z
+
+    move-result v3
+
+    if-eqz v3, :cond_0
+
+    invoke-static {p0, v2}, Lcom/dsemu/drastic/SaveIo;->readFile(Landroid/content/Context;Lcom/dsemu/drastic/filesystem/b;)[B
+
+    move-result-object v2
+
+    invoke-static {p0, p1, v0}, Lcom/dsemu/drastic/SaveIo;->slot(Landroid/content/Context;Lcom/dsemu/drastic/filesystem/b;I)Lcom/dsemu/drastic/filesystem/b;
+
+    move-result-object v3
+
+    invoke-static {p0, v3, v2}, Lcom/dsemu/drastic/SaveIo;->writeFile(Landroid/content/Context;Lcom/dsemu/drastic/filesystem/b;[B)V
+
+    invoke-static {p0, p1, v1}, Lcom/dsemu/drastic/SaveIo;->readMeta(Landroid/content/Context;Lcom/dsemu/drastic/filesystem/b;I)Ljava/lang/String;
+
+    move-result-object v2
+
+    invoke-static {p0, p1, v0, v2}, Lcom/dsemu/drastic/SaveIo;->writeMeta(Landroid/content/Context;Lcom/dsemu/drastic/filesystem/b;ILjava/lang/String;)V
+
+    goto :goto_1
+
+    :cond_0
+    invoke-static {p0, p1, v0}, Lcom/dsemu/drastic/SaveIo;->deleteSlot(Landroid/content/Context;Lcom/dsemu/drastic/filesystem/b;I)V
+
+    :goto_1
+    add-int/lit8 v0, v0, 0x1
+
+    goto :goto_0
+
+    :cond_1
+    const/4 v0, 0x6
+
+    invoke-static {p0, p1, v0}, Lcom/dsemu/drastic/SaveIo;->deleteSlot(Landroid/content/Context;Lcom/dsemu/drastic/filesystem/b;I)V
+    :try_end_0
+    .catch Ljava/lang/Exception; {:try_start_0 .. :try_end_0} :catch_0
+
+    const/4 v0, 0x1
+
+    return v0
+
+    :catch_0
+    move-exception v0
+
+    const/4 v0, 0x0
+
+    return v0
+.end method
+
+.method public static deleteSave(Landroid/content/Context;Lcom/dsemu/drastic/filesystem/b;)Z
+    .locals 3
+
+    :try_start_0
+    invoke-static {p0, p1}, Lcom/dsemu/drastic/SaveIo;->detect(Landroid/content/Context;Lcom/dsemu/drastic/filesystem/b;)I
+
+    move-result v0
+
+    if-ltz v0, :cond_1
+
+    const-string v1, ".dsv"
+
+    if-eqz v0, :cond_0
+
+    const-string v1, ".sav"
+
+    :cond_0
+    invoke-static {p0, p1}, Lcom/dsemu/drastic/SaveIo;->keepOld(Landroid/content/Context;Lcom/dsemu/drastic/filesystem/b;)V
+
+    invoke-static {p0, p1, v1}, Lcom/dsemu/drastic/SaveIo;->file(Landroid/content/Context;Lcom/dsemu/drastic/filesystem/b;Ljava/lang/String;)Lcom/dsemu/drastic/filesystem/b;
+
+    move-result-object v2
+
+    invoke-interface {v2, p0}, Lcom/dsemu/drastic/filesystem/b;->n(Landroid/content/Context;)Z
+
+    move-result v0
+    :try_end_0
+    .catch Ljava/lang/Exception; {:try_start_0 .. :try_end_0} :catch_0
+
+    return v0
+
+    :cond_1
+    const/4 v0, 0x0
+
+    return v0
+
+    :catch_0
+    const/4 v0, 0x0
+
+    return v0
+.end method
+
+.method public static deleteSlot(Landroid/content/Context;Lcom/dsemu/drastic/filesystem/b;I)V
+    .locals 3
+
+    :try_start_0
+    invoke-static {p0, p1, p2}, Lcom/dsemu/drastic/SaveIo;->slot(Landroid/content/Context;Lcom/dsemu/drastic/filesystem/b;I)Lcom/dsemu/drastic/filesystem/b;
+
+    move-result-object v0
+
+    invoke-interface {v0, p0}, Lcom/dsemu/drastic/filesystem/b;->c(Landroid/content/Context;)Z
+
+    move-result v1
+
+    if-eqz v1, :cond_0
+
+    invoke-interface {v0, p0}, Lcom/dsemu/drastic/filesystem/b;->n(Landroid/content/Context;)Z
+
+    :cond_0
+    const/4 v0, 0x0
+
+    invoke-static {p0, p1, p2, v0}, Lcom/dsemu/drastic/SaveIo;->writeMeta(Landroid/content/Context;Lcom/dsemu/drastic/filesystem/b;ILjava/lang/String;)V
+    :try_end_0
+    .catch Ljava/lang/Exception; {:try_start_0 .. :try_end_0} :catch_0
+
+    return-void
+
+    :catch_0
+    move-exception v0
+
+    return-void
+.end method
+
+.method public static detect(Landroid/content/Context;Lcom/dsemu/drastic/filesystem/b;)I
+    .locals 7
+
+    const/4 v0, -0x1
+
+    if-eqz p1, :cond_3
+
+    :try_start_0
+    const-string v1, ".sav"
+
+    invoke-static {p0, p1, v1}, Lcom/dsemu/drastic/SaveIo;->file(Landroid/content/Context;Lcom/dsemu/drastic/filesystem/b;Ljava/lang/String;)Lcom/dsemu/drastic/filesystem/b;
+
+    move-result-object v1
+
+    const-string v2, ".dsv"
+
+    invoke-static {p0, p1, v2}, Lcom/dsemu/drastic/SaveIo;->file(Landroid/content/Context;Lcom/dsemu/drastic/filesystem/b;Ljava/lang/String;)Lcom/dsemu/drastic/filesystem/b;
+
+    move-result-object v2
+
+    invoke-interface {v1, p0}, Lcom/dsemu/drastic/filesystem/b;->c(Landroid/content/Context;)Z
+
+    move-result v3
+
+    invoke-interface {v2, p0}, Lcom/dsemu/drastic/filesystem/b;->c(Landroid/content/Context;)Z
+
+    move-result v4
+
+    if-eqz v3, :cond_1
+
+    if-eqz v4, :cond_0
+
+    invoke-interface {v1, p0}, Lcom/dsemu/drastic/filesystem/b;->o(Landroid/content/Context;)J
+
+    move-result-wide v3
+
+    invoke-interface {v2, p0}, Lcom/dsemu/drastic/filesystem/b;->o(Landroid/content/Context;)J
+
+    move-result-wide v5
+
+    cmp-long v3, v3, v5
+
+    if-lez v3, :cond_2
+
+    :cond_0
+    const/4 v0, 0x1
+
+    goto :goto_0
+
+    :cond_1
+    if-eqz v4, :cond_3
+
+    :cond_2
+    const/4 v0, 0x0
+
+    :goto_0
+    sput-boolean v0, Lf0/h;->m0:Z
+    :try_end_0
+    .catch Ljava/lang/Exception; {:try_start_0 .. :try_end_0} :catch_0
+
+    :cond_3
+    return v0
+
+    :catch_0
+    return v0
+.end method
+
+.method public static exportFile(Landroid/content/Context;Landroid/net/Uri;Lcom/dsemu/drastic/filesystem/b;)Z
+    .locals 4
+
+    :try_start_0
+    const-string v0, ".dsv"
+
+    invoke-static {p0, p2, v0}, Lcom/dsemu/drastic/SaveIo;->file(Landroid/content/Context;Lcom/dsemu/drastic/filesystem/b;Ljava/lang/String;)Lcom/dsemu/drastic/filesystem/b;
+
+    move-result-object v0
+
+    invoke-interface {v0, p0}, Lcom/dsemu/drastic/filesystem/b;->c(Landroid/content/Context;)Z
+
+    move-result v1
+
+    if-nez v1, :cond_0
+
+    const-string v0, ".sav"
+
+    invoke-static {p0, p2, v0}, Lcom/dsemu/drastic/SaveIo;->file(Landroid/content/Context;Lcom/dsemu/drastic/filesystem/b;Ljava/lang/String;)Lcom/dsemu/drastic/filesystem/b;
+
+    move-result-object v0
+
+    invoke-interface {v0, p0}, Lcom/dsemu/drastic/filesystem/b;->c(Landroid/content/Context;)Z
+
+    move-result v1
+
+    if-eqz v1, :cond_2
+
+    :cond_0
+    invoke-static {p0, v0}, Lcom/dsemu/drastic/SaveIo;->readFile(Landroid/content/Context;Lcom/dsemu/drastic/filesystem/b;)[B
+
+    move-result-object v0
+
+    sget-boolean v1, Lcom/dsemu/drastic/SaveIo;->raw:Z
+
+    if-eqz v1, :cond_1
+
+    invoke-static {v0}, Lcom/dsemu/drastic/SaveIo;->strip([B)[B
+
+    move-result-object v0
+
+    :cond_1
+    array-length v1, v0
+
+    if-eqz v1, :cond_2
+
+    invoke-virtual {p0}, Landroid/content/Context;->getContentResolver()Landroid/content/ContentResolver;
+
+    move-result-object v1
+
+    const-string v2, "wt"
+
+    invoke-virtual {v1, p1, v2}, Landroid/content/ContentResolver;->openOutputStream(Landroid/net/Uri;Ljava/lang/String;)Ljava/io/OutputStream;
+
+    move-result-object v1
+
+    invoke-virtual {v1, v0}, Ljava/io/OutputStream;->write([B)V
+
+    invoke-virtual {v1}, Ljava/io/OutputStream;->close()V
+    :try_end_0
+    .catch Ljava/lang/Exception; {:try_start_0 .. :try_end_0} :catch_0
+
+    const/4 v0, 0x1
+
+    return v0
+
+    :cond_2
+    const/4 v0, 0x0
+
+    return v0
+
+    :catch_0
+    move-exception v0
+
+    const/4 v0, 0x0
+
+    return v0
+.end method
+
+.method public static file(Landroid/content/Context;Lcom/dsemu/drastic/filesystem/b;Ljava/lang/String;)Lcom/dsemu/drastic/filesystem/b;
+    .locals 4
+
+    invoke-static {}, Lcom/dsemu/drastic/filesystem/d;->i()Lcom/dsemu/drastic/filesystem/b;
+
+    move-result-object v0
+
+    sget-object v1, Lf0/h;->h:Ljava/lang/String;
+
+    if-eqz v1, :cond_0
+
+    new-instance v2, Ljava/lang/StringBuilder;
+
+    invoke-direct {v2}, Ljava/lang/StringBuilder;-><init>()V
+
+    const-string v3, "users/"
+
+    invoke-virtual {v2, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    invoke-virtual {v2, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    invoke-virtual {v2}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+
+    move-result-object v1
+
+    invoke-interface {v0, v1}, Lcom/dsemu/drastic/filesystem/b;->u(Ljava/lang/String;)Lcom/dsemu/drastic/filesystem/b;
+
+    move-result-object v0
+
+    :cond_0
+    const-string v1, "backup"
+
+    invoke-interface {v0, v1}, Lcom/dsemu/drastic/filesystem/b;->u(Ljava/lang/String;)Lcom/dsemu/drastic/filesystem/b;
+
+    move-result-object v0
+
+    invoke-interface {p1, p0}, Lcom/dsemu/drastic/filesystem/b;->g(Landroid/content/Context;)Ljava/lang/String;
+
+    move-result-object v1
+
+    invoke-static {v1}, Lcom/dsemu/drastic/SaveIo;->base(Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v1
+
+    new-instance v2, Ljava/lang/StringBuilder;
+
+    invoke-direct {v2}, Ljava/lang/StringBuilder;-><init>()V
+
+    invoke-virtual {v2, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    invoke-virtual {v2, p2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    invoke-virtual {v2}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+
+    move-result-object v1
+
+    invoke-interface {v0, v1}, Lcom/dsemu/drastic/filesystem/b;->u(Ljava/lang/String;)Lcom/dsemu/drastic/filesystem/b;
+
+    move-result-object v0
+
+    return-object v0
+.end method
+
+.method public static fileDir(Landroid/content/Context;Lcom/dsemu/drastic/filesystem/b;Ljava/lang/String;Ljava/lang/String;)Lcom/dsemu/drastic/filesystem/b;
+    .locals 4
+
+    invoke-static {}, Lcom/dsemu/drastic/filesystem/d;->i()Lcom/dsemu/drastic/filesystem/b;
+
+    move-result-object v0
+
+    sget-object v1, Lf0/h;->h:Ljava/lang/String;
+
+    if-eqz v1, :cond_0
+
+    new-instance v2, Ljava/lang/StringBuilder;
+
+    invoke-direct {v2}, Ljava/lang/StringBuilder;-><init>()V
+
+    const-string v3, "users/"
+
+    invoke-virtual {v2, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    invoke-virtual {v2, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    invoke-virtual {v2}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+
+    move-result-object v1
+
+    invoke-interface {v0, v1}, Lcom/dsemu/drastic/filesystem/b;->u(Ljava/lang/String;)Lcom/dsemu/drastic/filesystem/b;
+
+    move-result-object v0
+
+    :cond_0
+    invoke-interface {v0, p2}, Lcom/dsemu/drastic/filesystem/b;->u(Ljava/lang/String;)Lcom/dsemu/drastic/filesystem/b;
+
+    move-result-object v0
+
+    invoke-interface {p1, p0}, Lcom/dsemu/drastic/filesystem/b;->g(Landroid/content/Context;)Ljava/lang/String;
+
+    move-result-object v1
+
+    invoke-static {v1}, Lcom/dsemu/drastic/SaveIo;->base(Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v1
+
+    new-instance v2, Ljava/lang/StringBuilder;
+
+    invoke-direct {v2}, Ljava/lang/StringBuilder;-><init>()V
+
+    invoke-virtual {v2, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    invoke-virtual {v2, p3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    invoke-virtual {v2}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+
+    move-result-object v1
+
+    invoke-interface {v0, v1}, Lcom/dsemu/drastic/filesystem/b;->u(Ljava/lang/String;)Lcom/dsemu/drastic/filesystem/b;
+
+    move-result-object v0
+
+    return-object v0
+.end method
+
+.method public static handleResult(Landroid/app/Activity;IILandroid/content/Intent;)Z
+    .locals 4
+
+    const/16 v0, 0x5301
+
+    if-eq p1, v0, :cond_0
+
+    const/16 v0, 0x5302
+
+    if-eq p1, v0, :cond_0
+
+    const/4 v0, 0x0
+
+    return v0
+
+    :cond_0
+    const/4 v0, -0x1
+
+    if-ne p2, v0, :cond_5
+
+    if-eqz p3, :cond_5
+
+    invoke-virtual {p3}, Landroid/content/Intent;->getData()Landroid/net/Uri;
+
+    move-result-object v0
+
+    if-eqz v0, :cond_5
+
+    sget-object v1, Lcom/dsemu/drastic/SaveIo;->game:Lcom/dsemu/drastic/filesystem/b;
+
+    if-eqz v1, :cond_5
+
+    const/16 v2, 0x5301
+
+    if-ne p1, v2, :cond_2
+
+    invoke-static {p0, v0, v1}, Lcom/dsemu/drastic/SaveIo;->exportFile(Landroid/content/Context;Landroid/net/Uri;Lcom/dsemu/drastic/filesystem/b;)Z
+
+    move-result v0
+
+    if-eqz v0, :cond_1
+
+    const-string v1, "Guardado exportado correctamente"
+
+    const-string v2, "Save exported successfully"
+
+    invoke-static/range {v2 .. v2}, Lcom/dsemu/drastic/Lang;->t(Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v2
+
+    invoke-static {p0, v1, v2}, Lcom/dsemu/drastic/SaveIo;->toast(Landroid/content/Context;Ljava/lang/String;Ljava/lang/String;)V
+
+    goto :goto_1
+
+    :cond_1
+    const-string v1, "Este juego aun no tiene guardado, o fallo la exportacion"
+
+    const-string v2, "This game has no save yet, or export failed"
+
+    invoke-static/range {v2 .. v2}, Lcom/dsemu/drastic/Lang;->t(Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v2
+
+    invoke-static {p0, v1, v2}, Lcom/dsemu/drastic/SaveIo;->toast(Landroid/content/Context;Ljava/lang/String;Ljava/lang/String;)V
+
+    goto :goto_1
+
+    :cond_2
+    invoke-static {p0, v0, v1}, Lcom/dsemu/drastic/SaveIo;->importFile(Landroid/content/Context;Landroid/net/Uri;Lcom/dsemu/drastic/filesystem/b;)Z
+
+    move-result v0
+
+    if-eqz v0, :cond_4
+
+    sget-object v1, Lcom/dsemu/drastic/SaveIo;->game:Lcom/dsemu/drastic/filesystem/b;
+
+    invoke-static {p0, v1}, Lcom/dsemu/drastic/SaveIo;->detect(Landroid/content/Context;Lcom/dsemu/drastic/filesystem/b;)I
+
+    move-result v1
+
+    if-lez v1, :cond_3
+
+    const-string v1, "Guardado importado como .sav. Este juego usar\u00e1 formato SAV"
+
+    const-string v2, "Save imported as .sav. This game will use SAV format"
+
+    invoke-static/range {v2 .. v2}, Lcom/dsemu/drastic/Lang;->t(Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v2
+
+    goto :goto_0
+
+    :cond_3
+    const-string v1, "Guardado importado como .dsv. Este juego usar\u00e1 formato DSV"
+
+    const-string v2, "Save imported as .dsv. This game will use DSV format"
+
+    invoke-static/range {v2 .. v2}, Lcom/dsemu/drastic/Lang;->t(Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v2
+
+    :goto_0
+    invoke-static {p0, v1, v2}, Lcom/dsemu/drastic/SaveIo;->toast(Landroid/content/Context;Ljava/lang/String;Ljava/lang/String;)V
+
+    goto :goto_1
+
+    :cond_4
+    const-string v1, "No se pudo importar el guardado"
+
+    const-string v2, "Could not import the save"
+
+    invoke-static/range {v2 .. v2}, Lcom/dsemu/drastic/Lang;->t(Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v2
+
+    invoke-static {p0, v1, v2}, Lcom/dsemu/drastic/SaveIo;->toast(Landroid/content/Context;Ljava/lang/String;Ljava/lang/String;)V
+
+    :cond_5
+    :goto_1
+    const/4 v0, 0x1
+
+    return v0
+.end method
+
+.method public static importFile(Landroid/content/Context;Landroid/net/Uri;Lcom/dsemu/drastic/filesystem/b;)Z
+    .locals 7
+
+    :try_start_0
+    invoke-virtual {p0}, Landroid/content/Context;->getContentResolver()Landroid/content/ContentResolver;
+
+    move-result-object v0
+
+    invoke-virtual {v0, p1}, Landroid/content/ContentResolver;->openInputStream(Landroid/net/Uri;)Ljava/io/InputStream;
+
+    move-result-object v0
+
+    invoke-static {v0}, Lcom/dsemu/drastic/SaveIo;->readAll(Ljava/io/InputStream;)[B
+
+    move-result-object v0
+
+    array-length v1, v0
+
+    if-eqz v1, :cond_3
+
+    invoke-static {p0, p2}, Lcom/dsemu/drastic/SaveIo;->keepOld(Landroid/content/Context;Lcom/dsemu/drastic/filesystem/b;)V
+
+    const-string v3, ".sav"
+
+    const-string v4, ".dsv"
+
+    const/16 v2, 0x7a
+
+    if-le v1, v2, :cond_0
+
+    const/16 v2, 0x10
+
+    sub-int v5, v1, v2
+
+    new-instance v6, Ljava/lang/String;
+
+    invoke-direct {v6, v0, v5, v2}, Ljava/lang/String;-><init>([BII)V
+
+    const-string v5, "|-DESMUME SAVE-|"
+
+    invoke-virtual {v6, v5}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+
+    move-result v5
+
+    if-eqz v5, :cond_0
+
+    move-object v5, v3
+
+    move-object v3, v4
+
+    move-object v4, v5
+
+    :cond_0
+    invoke-static {p0, p2, v3}, Lcom/dsemu/drastic/SaveIo;->file(Landroid/content/Context;Lcom/dsemu/drastic/filesystem/b;Ljava/lang/String;)Lcom/dsemu/drastic/filesystem/b;
+
+    move-result-object v5
+
+    invoke-static {p0, v5, v0}, Lcom/dsemu/drastic/SaveIo;->writeFile(Landroid/content/Context;Lcom/dsemu/drastic/filesystem/b;[B)V
+
+    invoke-static {p0, p2, v4}, Lcom/dsemu/drastic/SaveIo;->file(Landroid/content/Context;Lcom/dsemu/drastic/filesystem/b;Ljava/lang/String;)Lcom/dsemu/drastic/filesystem/b;
+
+    move-result-object v5
+
+    invoke-interface {v5, p0}, Lcom/dsemu/drastic/filesystem/b;->c(Landroid/content/Context;)Z
+
+    move-result v6
+
+    if-eqz v6, :cond_1
+
+    invoke-interface {v5, p0}, Lcom/dsemu/drastic/filesystem/b;->n(Landroid/content/Context;)Z
+
+    :cond_1
+    const-string v5, "I"
+
+    invoke-static {p0, p2, v5}, Lcom/dsemu/drastic/SaveIo;->mark(Landroid/content/Context;Lcom/dsemu/drastic/filesystem/b;Ljava/lang/String;)V
+
+    invoke-static {p0, p2}, Lcom/dsemu/drastic/SaveIo;->detect(Landroid/content/Context;Lcom/dsemu/drastic/filesystem/b;)I
+
+    const-string v5, ".sav"
+
+    invoke-virtual {v3, v5}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+
+    move-result v5
+
+    if-eqz v5, :cond_2
+
+    sget-boolean v5, Lf0/h;->m0:Z
+
+    if-nez v5, :cond_2
+
+    const-string v5, "Importado como .sav. Para que DraStic lo detecte, usa \"Formato de guardado\" y elige SAV."
+
+    const-string v6, "Imported as .sav. For DraStic to detect it, use \"Save format\" and choose SAV."
+
+    invoke-static/range {v6 .. v6}, Lcom/dsemu/drastic/Lang;->t(Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v6
+
+    invoke-static {p0, v5, v6}, Lcom/dsemu/drastic/SaveIo;->toast(Landroid/content/Context;Ljava/lang/String;Ljava/lang/String;)V
+    :try_end_0
+    .catch Ljava/lang/Exception; {:try_start_0 .. :try_end_0} :catch_0
+
+    :cond_2
+    const/4 v0, 0x1
+
+    return v0
+
+    :cond_3
+    const/4 v0, 0x0
+
+    return v0
+
+    :catch_0
+    move-exception v0
+
+    const/4 v0, 0x0
+
+    return v0
+.end method
+
+.method public static isStd(I)Z
+    .locals 3
+
+    const/16 v0, 0x200
+
+    if-lt p0, v0, :cond_0
+
+    const/high16 v0, 0x2000000
+
+    if-gt p0, v0, :cond_0
+
+    add-int/lit8 v0, p0, -0x1
+
+    and-int/2addr v0, p0
+
+    if-nez v0, :cond_0
+
+    const/16 v0, 0x400
+
+    if-eq p0, v0, :cond_0
+
+    const/16 v0, 0x800
+
+    if-eq p0, v0, :cond_0
+
+    const/16 v0, 0x1000
+
+    if-eq p0, v0, :cond_0
+
+    const/4 v0, 0x1
+
+    return v0
+
+    :cond_0
+    const/4 v0, 0x0
+
+    return v0
+.end method
+
+.method public static keepOld(Landroid/content/Context;Lcom/dsemu/drastic/filesystem/b;)V
+    .locals 8
+
+    :try_start_0
+    const/4 v0, 0x0
+
+    invoke-static {p0, p1, v0}, Lcom/dsemu/drastic/SaveIo;->slot(Landroid/content/Context;Lcom/dsemu/drastic/filesystem/b;I)Lcom/dsemu/drastic/filesystem/b;
+
+    move-result-object v1
+
+    invoke-interface {v1, p0}, Lcom/dsemu/drastic/filesystem/b;->c(Landroid/content/Context;)Z
+
+    move-result v2
+
+    if-eqz v2, :cond_2
+
+    invoke-static {p0, v1}, Lcom/dsemu/drastic/SaveIo;->readFile(Landroid/content/Context;Lcom/dsemu/drastic/filesystem/b;)[B
+
+    move-result-object v1
+
+    array-length v2, v1
+
+    if-eqz v2, :cond_2
+
+    invoke-static {p0, p1, v1}, Lcom/dsemu/drastic/SaveIo;->sameAsAny(Landroid/content/Context;Lcom/dsemu/drastic/filesystem/b;[B)Z
+
+    move-result v2
+
+    if-nez v2, :cond_2
+
+    invoke-static {p0, p1}, Lcom/dsemu/drastic/SaveIo;->currentMeta(Landroid/content/Context;Lcom/dsemu/drastic/filesystem/b;)Ljava/lang/String;
+
+    move-result-object v3
+
+    const/4 v2, 0x6
+
+    :goto_0
+    const/4 v4, 0x2
+
+    if-lt v2, v4, :cond_1
+
+    add-int/lit8 v4, v2, -0x1
+
+    invoke-static {p0, p1, v4}, Lcom/dsemu/drastic/SaveIo;->slot(Landroid/content/Context;Lcom/dsemu/drastic/filesystem/b;I)Lcom/dsemu/drastic/filesystem/b;
+
+    move-result-object v5
+
+    invoke-interface {v5, p0}, Lcom/dsemu/drastic/filesystem/b;->c(Landroid/content/Context;)Z
+
+    move-result v6
+
+    if-eqz v6, :cond_0
+
+    invoke-static {p0, v5}, Lcom/dsemu/drastic/SaveIo;->readFile(Landroid/content/Context;Lcom/dsemu/drastic/filesystem/b;)[B
+
+    move-result-object v5
+
+    invoke-static {p0, p1, v2}, Lcom/dsemu/drastic/SaveIo;->slot(Landroid/content/Context;Lcom/dsemu/drastic/filesystem/b;I)Lcom/dsemu/drastic/filesystem/b;
+
+    move-result-object v6
+
+    invoke-static {p0, v6, v5}, Lcom/dsemu/drastic/SaveIo;->writeFile(Landroid/content/Context;Lcom/dsemu/drastic/filesystem/b;[B)V
+
+    invoke-static {p0, p1, v4}, Lcom/dsemu/drastic/SaveIo;->readMeta(Landroid/content/Context;Lcom/dsemu/drastic/filesystem/b;I)Ljava/lang/String;
+
+    move-result-object v5
+
+    invoke-static {p0, p1, v2, v5}, Lcom/dsemu/drastic/SaveIo;->writeMeta(Landroid/content/Context;Lcom/dsemu/drastic/filesystem/b;ILjava/lang/String;)V
+
+    :cond_0
+    add-int/lit8 v2, v2, -0x1
+
+    goto :goto_0
+
+    :cond_1
+    const/4 v2, 0x1
+
+    invoke-static {p0, p1, v2}, Lcom/dsemu/drastic/SaveIo;->slot(Landroid/content/Context;Lcom/dsemu/drastic/filesystem/b;I)Lcom/dsemu/drastic/filesystem/b;
+
+    move-result-object v4
+
+    invoke-static {p0, v4, v1}, Lcom/dsemu/drastic/SaveIo;->writeFile(Landroid/content/Context;Lcom/dsemu/drastic/filesystem/b;[B)V
+
+    invoke-static {p0, p1, v2, v3}, Lcom/dsemu/drastic/SaveIo;->writeMeta(Landroid/content/Context;Lcom/dsemu/drastic/filesystem/b;ILjava/lang/String;)V
+    :try_end_0
+    .catch Ljava/lang/Exception; {:try_start_0 .. :try_end_0} :catch_0
+
+    :cond_2
+    return-void
+
+    :catch_0
+    move-exception v0
+
+    return-void
+.end method
+
+.method public static le32([BI)I
+    .locals 4
+
+    aget-byte v0, p0, p1
+
+    and-int/lit16 v0, v0, 0xff
+
+    add-int/lit8 v1, p1, 0x1
+
+    aget-byte v1, p0, v1
+
+    and-int/lit16 v1, v1, 0xff
+
+    shl-int/lit8 v1, v1, 0x8
+
+    or-int/2addr v0, v1
+
+    add-int/lit8 v1, p1, 0x2
+
+    aget-byte v1, p0, v1
+
+    and-int/lit16 v1, v1, 0xff
+
+    shl-int/lit8 v1, v1, 0x10
+
+    or-int/2addr v0, v1
+
+    add-int/lit8 v1, p1, 0x3
+
+    aget-byte v1, p0, v1
+
+    and-int/lit16 v1, v1, 0xff
+
+    shl-int/lit8 v1, v1, 0x18
+
+    or-int/2addr v0, v1
+
+    return v0
+.end method
+
+.method public static mark(Landroid/content/Context;Lcom/dsemu/drastic/filesystem/b;Ljava/lang/String;)V
+    .locals 4
+
+    const/4 v0, 0x0
+
+    invoke-static {p0, p1, v0}, Lcom/dsemu/drastic/SaveIo;->slot(Landroid/content/Context;Lcom/dsemu/drastic/filesystem/b;I)Lcom/dsemu/drastic/filesystem/b;
+
+    move-result-object v1
+
+    invoke-interface {v1, p0}, Lcom/dsemu/drastic/filesystem/b;->o(Landroid/content/Context;)J
+
+    move-result-wide v1
+
+    new-instance v0, Ljava/lang/StringBuilder;
+
+    invoke-direct {v0}, Ljava/lang/StringBuilder;-><init>()V
+
+    invoke-virtual {v0, p2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    const-string v3, "|"
+
+    invoke-virtual {v0, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    invoke-virtual {v0, v1, v2}, Ljava/lang/StringBuilder;->append(J)Ljava/lang/StringBuilder;
+
+    invoke-virtual {v0}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+
+    move-result-object v0
+
+    const/4 v1, 0x0
+
+    invoke-static {p0, p1, v1, v0}, Lcom/dsemu/drastic/SaveIo;->writeMeta(Landroid/content/Context;Lcom/dsemu/drastic/filesystem/b;ILjava/lang/String;)V
+
+    return-void
+.end method
+
+.method public static meta(Landroid/content/Context;Lcom/dsemu/drastic/filesystem/b;I)Lcom/dsemu/drastic/filesystem/b;
+    .locals 2
+
+    invoke-static {p2}, Lcom/dsemu/drastic/SaveIo;->slotName(I)Ljava/lang/String;
+
+    move-result-object v0
+
+    new-instance v1, Ljava/lang/StringBuilder;
+
+    invoke-direct {v1}, Ljava/lang/StringBuilder;-><init>()V
+
+    invoke-virtual {v1, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    const-string v0, ".src"
+
+    invoke-virtual {v1, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    invoke-virtual {v1}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+
+    move-result-object v0
+
+    invoke-static {p0, p1, v0}, Lcom/dsemu/drastic/SaveIo;->file(Landroid/content/Context;Lcom/dsemu/drastic/filesystem/b;Ljava/lang/String;)Lcom/dsemu/drastic/filesystem/b;
+
+    move-result-object v0
+
+    return-object v0
+.end method
+
+.method public static order(Lcom/dsemu/drastic/filesystem/b;Landroid/content/Context;)V
+    .locals 0
+
+    invoke-static {p1, p0}, Lcom/dsemu/drastic/SaveIo;->detect(Landroid/content/Context;Lcom/dsemu/drastic/filesystem/b;)I
+
+    return-void
+.end method
+
+.method public static originLabel(Ljava/lang/String;)Ljava/lang/String;
+    .locals 3
+
+    const-string v0, "I"
+
+    invoke-virtual {v0, p0}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+
+    move-result v0
+
+    if-eqz v0, :cond_0
+
+    const-string v0, "importado"
+
+    const-string v1, "imported"
+
+    invoke-static/range {v1 .. v1}, Lcom/dsemu/drastic/Lang;->t(Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v1
+
+    invoke-static {v0, v1}, Lcom/dsemu/drastic/SaveIo;->tr(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v0
+
+    return-object v0
+
+    :cond_0
+    const-string v0, "R"
+
+    invoke-virtual {v0, p0}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+
+    move-result v0
+
+    if-eqz v0, :cond_1
+
+    const-string v0, "restaurado"
+
+    const-string v1, "restored"
+
+    invoke-static/range {v1 .. v1}, Lcom/dsemu/drastic/Lang;->t(Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v1
+
+    invoke-static {v0, v1}, Lcom/dsemu/drastic/SaveIo;->tr(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v0
+
+    return-object v0
+
+    :cond_1
+    const-string v0, "nativo del juego"
+
+    const-string v1, "game native"
+
+    invoke-static/range {v1 .. v1}, Lcom/dsemu/drastic/Lang;->t(Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v1
+
+    invoke-static {v0, v1}, Lcom/dsemu/drastic/SaveIo;->tr(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v0
+
+    return-object v0
+.end method
+
+.method public static pad([B)[B
+    .locals 5
+
+    array-length v0, p0
+
+    if-eqz v0, :cond_1
+
+    invoke-static {v0}, Lcom/dsemu/drastic/SaveIo;->isStd(I)Z
+
+    move-result v1
+
+    if-nez v1, :cond_1
+
+    const/high16 v1, 0x2000000
+
+    if-gt v0, v1, :cond_1
+
+    const/16 v1, 0x200
+
+    if-le v0, v1, :cond_0
+
+    const/16 v1, 0x2000
+
+    :goto_0
+    if-ge v1, v0, :cond_0
+
+    shl-int/lit8 v1, v1, 0x1
+
+    goto :goto_0
+
+    :cond_0
+    invoke-static {p0, v1}, Ljava/util/Arrays;->copyOf([BI)[B
+
+    move-result-object v2
+
+    const/4 v3, -0x1
+
+    invoke-static {v2, v0, v1, v3}, Ljava/util/Arrays;->fill([BIIB)V
+
+    return-object v2
+
+    :cond_1
+    return-object p0
+.end method
+
+.method public static parseTag(Ljava/lang/String;)Ljava/lang/String;
+    .locals 3
+
+    if-eqz p0, :cond_0
+
+    invoke-virtual {p0}, Ljava/lang/String;->length()I
+
+    move-result v0
+
+    if-lez v0, :cond_0
+
+    const/4 v0, 0x0
+
+    const/4 v1, 0x1
+
+    invoke-virtual {p0, v0, v1}, Ljava/lang/String;->substring(II)Ljava/lang/String;
+
+    move-result-object v0
+
+    return-object v0
+
+    :cond_0
+    const-string v0, "N"
+
+    return-object v0
+.end method
+
+.method public static parseTime(Ljava/lang/String;)J
+    .locals 4
+
+    const-wide/16 v0, 0x0
+
+    if-eqz p0, :cond_0
+
+    const/16 v2, 0x7c
+
+    invoke-virtual {p0, v2}, Ljava/lang/String;->indexOf(I)I
+
+    move-result v2
+
+    if-ltz v2, :cond_0
+
+    :try_start_0
+    add-int/lit8 v2, v2, 0x1
+
+    invoke-virtual {p0, v2}, Ljava/lang/String;->substring(I)Ljava/lang/String;
+
+    move-result-object v2
+
+    invoke-static {v2}, Ljava/lang/Long;->parseLong(Ljava/lang/String;)J
+
+    move-result-wide v0
+    :try_end_0
+    .catch Ljava/lang/Exception; {:try_start_0 .. :try_end_0} :catch_0
+
+    :cond_0
+    :goto_0
+    return-wide v0
+
+    :catch_0
+    move-exception v2
+
+    const-wide/16 v0, 0x0
+
+    goto :goto_0
+.end method
+
+.method public static readAll(Ljava/io/InputStream;)[B
+    .locals 4
+
+    new-instance v0, Ljava/io/ByteArrayOutputStream;
+
+    invoke-direct {v0}, Ljava/io/ByteArrayOutputStream;-><init>()V
+
+    const/16 v1, 0x2000
+
+    new-array v1, v1, [B
+
+    :goto_0
+    invoke-virtual {p0, v1}, Ljava/io/InputStream;->read([B)I
+
+    move-result v2
+
+    if-ltz v2, :cond_0
+
+    const/4 v3, 0x0
+
+    invoke-virtual {v0, v1, v3, v2}, Ljava/io/ByteArrayOutputStream;->write([BII)V
+
+    goto :goto_0
+
+    :cond_0
+    invoke-virtual {p0}, Ljava/io/InputStream;->close()V
+
+    invoke-virtual {v0}, Ljava/io/ByteArrayOutputStream;->toByteArray()[B
+
+    move-result-object v0
+
+    return-object v0
+.end method
+
+.method public static readFile(Landroid/content/Context;Lcom/dsemu/drastic/filesystem/b;)[B
+    .locals 1
+
+    invoke-interface {p1, p0}, Lcom/dsemu/drastic/filesystem/b;->h(Landroid/content/Context;)Ljava/io/InputStream;
+
+    move-result-object v0
+
+    invoke-static {v0}, Lcom/dsemu/drastic/SaveIo;->readAll(Ljava/io/InputStream;)[B
+
+    move-result-object v0
+
+    return-object v0
+.end method
+
+.method public static readMeta(Landroid/content/Context;Lcom/dsemu/drastic/filesystem/b;I)Ljava/lang/String;
+    .locals 3
+
+    :try_start_0
+    invoke-static {p0, p1, p2}, Lcom/dsemu/drastic/SaveIo;->meta(Landroid/content/Context;Lcom/dsemu/drastic/filesystem/b;I)Lcom/dsemu/drastic/filesystem/b;
+
+    move-result-object v0
+
+    invoke-interface {v0, p0}, Lcom/dsemu/drastic/filesystem/b;->c(Landroid/content/Context;)Z
+
+    move-result v1
+
+    if-eqz v1, :cond_0
+
+    invoke-static {p0, v0}, Lcom/dsemu/drastic/SaveIo;->readFile(Landroid/content/Context;Lcom/dsemu/drastic/filesystem/b;)[B
+
+    move-result-object v0
+
+    new-instance v1, Ljava/lang/String;
+
+    invoke-direct {v1, v0}, Ljava/lang/String;-><init>([B)V
+    :try_end_0
+    .catch Ljava/lang/Exception; {:try_start_0 .. :try_end_0} :catch_0
+
+    return-object v1
+
+    :cond_0
+    const/4 v0, 0x0
+
+    return-object v0
+
+    :catch_0
+    move-exception v0
+
+    const/4 v0, 0x0
+
+    return-object v0
+.end method
+
+.method public static restore(Landroid/content/Context;Lcom/dsemu/drastic/filesystem/b;I)Z
+    .locals 6
+
+    const/4 v0, 0x0
+
+    :try_start_0
+    invoke-static {p0, p1, p2}, Lcom/dsemu/drastic/SaveIo;->slot(Landroid/content/Context;Lcom/dsemu/drastic/filesystem/b;I)Lcom/dsemu/drastic/filesystem/b;
+
+    move-result-object v1
+
+    invoke-interface {v1, p0}, Lcom/dsemu/drastic/filesystem/b;->c(Landroid/content/Context;)Z
+
+    move-result v2
+
+    if-eqz v2, :cond_1
+
+    invoke-static {p0, v1}, Lcom/dsemu/drastic/SaveIo;->readFile(Landroid/content/Context;Lcom/dsemu/drastic/filesystem/b;)[B
+
+    move-result-object v1
+
+    array-length v2, v1
+
+    if-eqz v2, :cond_1
+
+    const/4 v2, 0x0
+
+    invoke-static {p0, p1, v2}, Lcom/dsemu/drastic/SaveIo;->slot(Landroid/content/Context;Lcom/dsemu/drastic/filesystem/b;I)Lcom/dsemu/drastic/filesystem/b;
+
+    move-result-object v3
+
+    invoke-interface {v3, p0}, Lcom/dsemu/drastic/filesystem/b;->c(Landroid/content/Context;)Z
+
+    move-result v4
+
+    if-eqz v4, :cond_0
+
+    invoke-static {p0, v3}, Lcom/dsemu/drastic/SaveIo;->readFile(Landroid/content/Context;Lcom/dsemu/drastic/filesystem/b;)[B
+
+    move-result-object v4
+
+    array-length v5, v4
+
+    if-eqz v5, :cond_0
+
+    invoke-static {p0, p1, v4}, Lcom/dsemu/drastic/SaveIo;->sameAsAny(Landroid/content/Context;Lcom/dsemu/drastic/filesystem/b;[B)Z
+
+    move-result v5
+
+    if-nez v5, :cond_0
+
+    invoke-static {p0, p1}, Lcom/dsemu/drastic/SaveIo;->currentMeta(Landroid/content/Context;Lcom/dsemu/drastic/filesystem/b;)Ljava/lang/String;
+
+    move-result-object v5
+
+    invoke-static {p0, p1, p2}, Lcom/dsemu/drastic/SaveIo;->slot(Landroid/content/Context;Lcom/dsemu/drastic/filesystem/b;I)Lcom/dsemu/drastic/filesystem/b;
+
+    move-result-object v2
+
+    invoke-static {p0, v2, v4}, Lcom/dsemu/drastic/SaveIo;->writeFile(Landroid/content/Context;Lcom/dsemu/drastic/filesystem/b;[B)V
+
+    invoke-static {p0, p1, p2, v5}, Lcom/dsemu/drastic/SaveIo;->writeMeta(Landroid/content/Context;Lcom/dsemu/drastic/filesystem/b;ILjava/lang/String;)V
+
+    :cond_0
+    const-string v2, ".dsv"
+
+    invoke-static {p0, p1, v2}, Lcom/dsemu/drastic/SaveIo;->file(Landroid/content/Context;Lcom/dsemu/drastic/filesystem/b;Ljava/lang/String;)Lcom/dsemu/drastic/filesystem/b;
+
+    move-result-object v2
+
+    invoke-static {p0, v2, v1}, Lcom/dsemu/drastic/SaveIo;->writeFile(Landroid/content/Context;Lcom/dsemu/drastic/filesystem/b;[B)V
+
+    const-string v2, "R"
+
+    invoke-static {p0, p1, v2}, Lcom/dsemu/drastic/SaveIo;->mark(Landroid/content/Context;Lcom/dsemu/drastic/filesystem/b;Ljava/lang/String;)V
+    :try_end_0
+    .catch Ljava/lang/Exception; {:try_start_0 .. :try_end_0} :catch_0
+
+    const/4 v0, 0x1
+
+    :cond_1
+    :goto_0
+    return v0
+
+    :catch_0
+    move-exception v1
+
+    goto :goto_0
+.end method
+
+.method public static sameAsAny(Landroid/content/Context;Lcom/dsemu/drastic/filesystem/b;[B)Z
+    .locals 4
+
+    const/4 v0, 0x1
+
+    :goto_0
+    const/4 v1, 0x6
+
+    if-gt v0, v1, :cond_2
+
+    :try_start_0
+    invoke-static {p0, p1, v0}, Lcom/dsemu/drastic/SaveIo;->slot(Landroid/content/Context;Lcom/dsemu/drastic/filesystem/b;I)Lcom/dsemu/drastic/filesystem/b;
+
+    move-result-object v1
+
+    invoke-interface {v1, p0}, Lcom/dsemu/drastic/filesystem/b;->c(Landroid/content/Context;)Z
+
+    move-result v2
+
+    if-eqz v2, :cond_0
+
+    invoke-static {p0, v1}, Lcom/dsemu/drastic/SaveIo;->readFile(Landroid/content/Context;Lcom/dsemu/drastic/filesystem/b;)[B
+
+    move-result-object v1
+
+    invoke-static {p2, v1}, Ljava/util/Arrays;->equals([B[B)Z
+
+    move-result v2
+
+    if-nez v2, :cond_1
+    :try_end_0
+    .catch Ljava/lang/Exception; {:try_start_0 .. :try_end_0} :catch_0
+
+    :catch_0
+    :cond_0
+    add-int/lit8 v0, v0, 0x1
+
+    goto :goto_0
+
+    :cond_1
+    const/4 v0, 0x1
+
+    return v0
+
+    :cond_2
+    const/4 v0, 0x0
+
+    return v0
+.end method
+
+.method public static savLine(Landroid/content/Context;Lcom/dsemu/drastic/filesystem/b;)Ljava/lang/String;
+    .locals 8
+
+    const-string v0, ".sav"
+
+    invoke-static {p0, p1, v0}, Lcom/dsemu/drastic/SaveIo;->file(Landroid/content/Context;Lcom/dsemu/drastic/filesystem/b;Ljava/lang/String;)Lcom/dsemu/drastic/filesystem/b;
+
+    move-result-object v0
+
+    invoke-interface {v0, p0}, Lcom/dsemu/drastic/filesystem/b;->c(Landroid/content/Context;)Z
+
+    move-result v1
+
+    if-nez v1, :cond_0
+
+    const/4 v0, 0x0
+
+    return-object v0
+
+    :cond_0
+    new-instance v1, Ljava/lang/StringBuilder;
+
+    invoke-direct {v1}, Ljava/lang/StringBuilder;-><init>()V
+
+    const-string v2, "Guardado actual (.sav raw)"
+
+    const-string v3, "Current save (.sav raw)"
+
+    invoke-static/range {v3 .. v3}, Lcom/dsemu/drastic/Lang;->t(Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v3
+
+    invoke-static {v2, v3}, Lcom/dsemu/drastic/SaveIo;->tr(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v2
+
+    invoke-virtual {v1, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    sget-boolean v2, Lf0/h;->m0:Z
+
+    if-eqz v2, :cond_1
+
+    const-string v2, " - en uso"
+
+    const-string v3, " - in use"
+
+    invoke-static/range {v3 .. v3}, Lcom/dsemu/drastic/Lang;->t(Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v3
+
+    invoke-static {v2, v3}, Lcom/dsemu/drastic/SaveIo;->tr(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v2
+
+    invoke-virtual {v1, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    :cond_1
+    const-string v2, "\n"
+
+    invoke-virtual {v1, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    new-instance v2, Ljava/util/Date;
+
+    invoke-interface {v0, p0}, Lcom/dsemu/drastic/filesystem/b;->o(Landroid/content/Context;)J
+
+    move-result-wide v3
+
+    invoke-direct {v2, v3, v4}, Ljava/util/Date;-><init>(J)V
+
+    const/4 v3, 0x3
+
+    const/4 v4, 0x2
+
+    invoke-static {v3, v4}, Ljava/text/DateFormat;->getDateTimeInstance(II)Ljava/text/DateFormat;
+
+    move-result-object v3
+
+    invoke-virtual {v3, v2}, Ljava/text/DateFormat;->format(Ljava/util/Date;)Ljava/lang/String;
+
+    move-result-object v2
+
+    invoke-virtual {v1, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    const-string v2, " - "
+
+    invoke-virtual {v1, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    invoke-interface {v0, p0}, Lcom/dsemu/drastic/filesystem/b;->k(Landroid/content/Context;)J
+
+    move-result-wide v2
+
+    const/16 v4, 0xa
+
+    shr-long/2addr v2, v4
+
+    invoke-virtual {v1, v2, v3}, Ljava/lang/StringBuilder;->append(J)Ljava/lang/StringBuilder;
+
+    const-string v2, " KB"
+
+    invoke-virtual {v1, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    invoke-virtual {v1}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+
+    move-result-object v0
+
+    return-object v0
+.end method
+
+.method public static setup(Landroid/view/View;Landroid/view/View$OnClickListener;)V
+    .locals 3
+
+    const v0, 0x7f0902d0
+
+    invoke-virtual {p0, v0}, Landroid/view/View;->findViewById(I)Landroid/view/View;
+
+    move-result-object v0
+
+    if-eqz v0, :cond_0
+
+    check-cast v0, Landroid/widget/TextView;
+
+    const-string v1, "Exportar guardado (.sav / .dsv)"
+
+    const-string v2, "Export save (.sav / .dsv)"
+
+    invoke-static/range {v2 .. v2}, Lcom/dsemu/drastic/Lang;->t(Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v2
+
+    invoke-static {v1, v2}, Lcom/dsemu/drastic/SaveIo;->tr(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v1
+
+    invoke-virtual {v0, v1}, Landroid/widget/TextView;->setText(Ljava/lang/CharSequence;)V
+
+    invoke-virtual {v0, p1}, Landroid/view/View;->setOnClickListener(Landroid/view/View$OnClickListener;)V
+
+    :cond_0
+    const v0, 0x7f0902d1
+
+    invoke-virtual {p0, v0}, Landroid/view/View;->findViewById(I)Landroid/view/View;
+
+    move-result-object v0
+
+    if-eqz v0, :cond_1
+
+    check-cast v0, Landroid/widget/TextView;
+
+    const-string v1, "Importar guardado (.sav / .dsv)"
+
+    const-string v2, "Import save (.sav / .dsv)"
+
+    invoke-static/range {v2 .. v2}, Lcom/dsemu/drastic/Lang;->t(Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v2
+
+    invoke-static {v1, v2}, Lcom/dsemu/drastic/SaveIo;->tr(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v1
+
+    invoke-virtual {v0, v1}, Landroid/widget/TextView;->setText(Ljava/lang/CharSequence;)V
+
+    invoke-virtual {v0, p1}, Landroid/view/View;->setOnClickListener(Landroid/view/View$OnClickListener;)V
+
+    :cond_1
+    const v0, 0x7f0902d6
+
+    invoke-virtual {p0, v0}, Landroid/view/View;->findViewById(I)Landroid/view/View;
+
+    move-result-object v0
+
+    if-eqz v0, :cond_2
+
+    check-cast v0, Landroid/widget/TextView;
+
+    const-string v1, "Borrar partida guardada seleccionada"
+
+    const-string v2, "Delete selected save data"
+
+    invoke-static/range {v2 .. v2}, Lcom/dsemu/drastic/Lang;->t(Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v2
+
+    invoke-static {v1, v2}, Lcom/dsemu/drastic/SaveIo;->tr(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v1
+
+    invoke-virtual {v0, v1}, Landroid/widget/TextView;->setText(Ljava/lang/CharSequence;)V
+
+    invoke-virtual {v0, p1}, Landroid/view/View;->setOnClickListener(Landroid/view/View$OnClickListener;)V
+
+    :cond_2
+    const v0, 0x7f0902d7
+
+    invoke-virtual {p0, v0}, Landroid/view/View;->findViewById(I)Landroid/view/View;
+
+    move-result-object v0
+
+    if-eqz v0, :cond_3
+
+    check-cast v0, Landroid/widget/TextView;
+
+    const-string v1, "Administrar lista de partidas guardadas del juego (.dsv / .sav)"
+
+    const-string v2, "Manage game saves list (.dsv / .sav)"
+
+    invoke-static/range {v2 .. v2}, Lcom/dsemu/drastic/Lang;->t(Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v2
+
+    invoke-static {v1, v2}, Lcom/dsemu/drastic/SaveIo;->tr(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v1
+
+    invoke-virtual {v0, v1}, Landroid/widget/TextView;->setText(Ljava/lang/CharSequence;)V
+
+    invoke-virtual {v0, p1}, Landroid/view/View;->setOnClickListener(Landroid/view/View$OnClickListener;)V
+
+    :cond_3
+    const v0, 0x7f0902d8
+
+    invoke-virtual {p0, v0}, Landroid/view/View;->findViewById(I)Landroid/view/View;
+
+    move-result-object v0
+
+    if-eqz v0, :cond_4
+
+    check-cast v0, Landroid/widget/TextView;
+
+    const-string v1, "Exportar save state (.dss)"
+
+    const-string v2, "Export save state (.dss)"
+
+    invoke-static/range {v2 .. v2}, Lcom/dsemu/drastic/Lang;->t(Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v2
+
+    invoke-static {v1, v2}, Lcom/dsemu/drastic/SaveIo;->tr(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v1
+
+    invoke-virtual {v0, v1}, Landroid/widget/TextView;->setText(Ljava/lang/CharSequence;)V
+
+    invoke-virtual {v0, p1}, Landroid/view/View;->setOnClickListener(Landroid/view/View$OnClickListener;)V
+
+    :cond_4
+    const v0, 0x7f0902d9
+
+    invoke-virtual {p0, v0}, Landroid/view/View;->findViewById(I)Landroid/view/View;
+
+    move-result-object v0
+
+    if-eqz v0, :cond_5
+
+    check-cast v0, Landroid/widget/TextView;
+
+    const-string v1, "Importar save state (.dss)"
+
+    const-string v2, "Import save state (.dss)"
+
+    invoke-static/range {v2 .. v2}, Lcom/dsemu/drastic/Lang;->t(Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v2
+
+    invoke-static {v1, v2}, Lcom/dsemu/drastic/SaveIo;->tr(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v1
+
+    invoke-virtual {v0, v1}, Landroid/widget/TextView;->setText(Ljava/lang/CharSequence;)V
+
+    invoke-virtual {v0, p1}, Landroid/view/View;->setOnClickListener(Landroid/view/View$OnClickListener;)V
+
+    :cond_5
+    const v0, 0x7f0902da
+
+    invoke-virtual {p0, v0}, Landroid/view/View;->findViewById(I)Landroid/view/View;
+
+    move-result-object v0
+
+    if-eqz v0, :cond_6
+
+    check-cast v0, Landroid/widget/TextView;
+
+    const-string v1, "Administrar lista de save states (.dss)"
+
+    const-string v2, "Manage save states list (.dss)"
+
+    invoke-static/range {v2 .. v2}, Lcom/dsemu/drastic/Lang;->t(Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v2
+
+    invoke-static {v1, v2}, Lcom/dsemu/drastic/SaveIo;->tr(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v1
+
+    invoke-virtual {v0, v1}, Landroid/widget/TextView;->setText(Ljava/lang/CharSequence;)V
+
+    invoke-virtual {v0, p1}, Landroid/view/View;->setOnClickListener(Landroid/view/View$OnClickListener;)V
+
+    :cond_6
+    const v0, 0x7f0902dd
+
+    invoke-virtual {p0, v0}, Landroid/view/View;->findViewById(I)Landroid/view/View;
+
+    move-result-object v0
+
+    if-eqz v0, :cond_7
+
+    check-cast v0, Landroid/widget/TextView;
+
+    const-string v1, "Formato de guardado del juego (.sav / .dsv)"
+
+    const-string v2, "Game save format (.sav / .dsv)"
+
+    invoke-static/range {v2 .. v2}, Lcom/dsemu/drastic/Lang;->t(Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v2
+
+    invoke-static {v1, v2}, Lcom/dsemu/drastic/SaveIo;->tr(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v1
+
+    invoke-virtual {v0, v1}, Landroid/widget/TextView;->setText(Ljava/lang/CharSequence;)V
+
+    invoke-virtual {v0, p1}, Landroid/view/View;->setOnClickListener(Landroid/view/View$OnClickListener;)V
+
+    :cond_7
+    return-void
+.end method
+
+.method public static slot(Landroid/content/Context;Lcom/dsemu/drastic/filesystem/b;I)Lcom/dsemu/drastic/filesystem/b;
+    .locals 1
+
+    invoke-static {p2}, Lcom/dsemu/drastic/SaveIo;->slotName(I)Ljava/lang/String;
+
+    move-result-object v0
+
+    invoke-static {p0, p1, v0}, Lcom/dsemu/drastic/SaveIo;->file(Landroid/content/Context;Lcom/dsemu/drastic/filesystem/b;Ljava/lang/String;)Lcom/dsemu/drastic/filesystem/b;
+
+    move-result-object v0
+
+    return-object v0
+.end method
+
+.method public static slotName(I)Ljava/lang/String;
+    .locals 2
+
+    const-string v0, ".dsv"
+
+    if-lez p0, :cond_0
+
+    const-string v0, ".dsv.bak"
+
+    const/4 v1, 0x1
+
+    if-le p0, v1, :cond_0
+
+    new-instance v0, Ljava/lang/StringBuilder;
+
+    invoke-direct {v0}, Ljava/lang/StringBuilder;-><init>()V
+
+    const-string v1, ".dsv.bak"
+
+    invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    invoke-virtual {v0, p0}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
+
+    invoke-virtual {v0}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+
+    move-result-object v0
+
+    :cond_0
+    return-object v0
+.end method
+
+.method public static startBackups(Landroid/app/Activity;Lcom/dsemu/drastic/filesystem/b;)V
+    .locals 14
+
+    invoke-static {p0, p1}, Lcom/dsemu/drastic/SaveIo;->detect(Landroid/content/Context;Lcom/dsemu/drastic/filesystem/b;)I
+
+    if-nez p1, :cond_0
+
+    return-void
+
+    :cond_0
+    sput-object p1, Lcom/dsemu/drastic/SaveIo;->game:Lcom/dsemu/drastic/filesystem/b;
+
+    const/16 v12, 0x8
+
+    new-array v0, v12, [Ljava/lang/CharSequence;
+
+    new-array v1, v12, [I
+
+    const/4 v2, 0x0
+
+    const/4 v3, 0x0
+
+    invoke-static {p0, p1}, Lcom/dsemu/drastic/SaveIo;->savLine(Landroid/content/Context;Lcom/dsemu/drastic/filesystem/b;)Ljava/lang/String;
+
+    move-result-object v4
+
+    if-eqz v4, :cond_1
+
+    aput-object v4, v0, v2
+
+    const/16 v5, 0x64
+
+    aput v5, v1, v2
+
+    add-int/lit8 v2, v2, 0x1
+
+    :cond_1
+    :goto_0
+    const/4 v12, 0x6
+
+    if-gt v3, v12, :cond_6
+
+    invoke-static {p0, p1, v3}, Lcom/dsemu/drastic/SaveIo;->slot(Landroid/content/Context;Lcom/dsemu/drastic/filesystem/b;I)Lcom/dsemu/drastic/filesystem/b;
+
+    move-result-object v4
+
+    invoke-interface {v4, p0}, Lcom/dsemu/drastic/filesystem/b;->c(Landroid/content/Context;)Z
+
+    move-result v5
+
+    if-eqz v5, :cond_5
+
+    if-nez v3, :cond_2
+
+    invoke-static {p0, p1}, Lcom/dsemu/drastic/SaveIo;->currentMeta(Landroid/content/Context;Lcom/dsemu/drastic/filesystem/b;)Ljava/lang/String;
+
+    move-result-object v13
+
+    goto :goto_1
+
+    :cond_2
+    invoke-static {p0, p1, v3}, Lcom/dsemu/drastic/SaveIo;->readMeta(Landroid/content/Context;Lcom/dsemu/drastic/filesystem/b;I)Ljava/lang/String;
+
+    move-result-object v13
+
+    :goto_1
+    new-instance v6, Ljava/lang/StringBuilder;
+
+    invoke-direct {v6}, Ljava/lang/StringBuilder;-><init>()V
+
+    if-nez v3, :cond_3
+
+    const-string v7, "Guardado actual"
+
+    const-string v8, "Current save"
+
+    invoke-static/range {v8 .. v8}, Lcom/dsemu/drastic/Lang;->t(Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v8
+
+    invoke-static {v7, v8}, Lcom/dsemu/drastic/SaveIo;->tr(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v7
+
+    invoke-virtual {v6, v7}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    goto :goto_2
+
+    :cond_3
+    const-string v7, "Respaldo "
+
+    const-string v8, "Backup "
+
+    invoke-static/range {v8 .. v8}, Lcom/dsemu/drastic/Lang;->t(Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v8
+
+    invoke-static {v7, v8}, Lcom/dsemu/drastic/SaveIo;->tr(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v7
+
+    invoke-virtual {v6, v7}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    invoke-virtual {v6, v3}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
+
+    :goto_2
+    const-string v7, " (.dsv)"
+
+    invoke-virtual {v6, v7}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    const-string v7, " - "
+
+    invoke-virtual {v6, v7}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    invoke-static {v13}, Lcom/dsemu/drastic/SaveIo;->parseTag(Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v7
+
+    invoke-static {v7}, Lcom/dsemu/drastic/SaveIo;->originLabel(Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v7
+
+    invoke-virtual {v6, v7}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    const-string v7, "\n"
+
+    invoke-virtual {v6, v7}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    invoke-static {v13}, Lcom/dsemu/drastic/SaveIo;->parseTime(Ljava/lang/String;)J
+
+    move-result-wide v8
+
+    const-wide/16 v10, 0x0
+
+    cmp-long v12, v8, v10
+
+    if-gtz v12, :cond_4
+
+    invoke-interface {v4, p0}, Lcom/dsemu/drastic/filesystem/b;->o(Landroid/content/Context;)J
+
+    move-result-wide v8
+
+    :cond_4
+    new-instance v7, Ljava/util/Date;
+
+    invoke-direct {v7, v8, v9}, Ljava/util/Date;-><init>(J)V
+
+    const/4 v5, 0x3
+
+    const/4 v12, 0x2
+
+    invoke-static {v5, v12}, Ljava/text/DateFormat;->getDateTimeInstance(II)Ljava/text/DateFormat;
+
+    move-result-object v5
+
+    invoke-virtual {v5, v7}, Ljava/text/DateFormat;->format(Ljava/util/Date;)Ljava/lang/String;
+
+    move-result-object v7
+
+    invoke-virtual {v6, v7}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    const-string v7, " - "
+
+    invoke-virtual {v6, v7}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    invoke-interface {v4, p0}, Lcom/dsemu/drastic/filesystem/b;->k(Landroid/content/Context;)J
+
+    move-result-wide v8
+
+    const/16 v12, 0xa
+
+    shr-long/2addr v8, v12
+
+    invoke-virtual {v6, v8, v9}, Ljava/lang/StringBuilder;->append(J)Ljava/lang/StringBuilder;
+
+    const-string v7, " KB"
+
+    invoke-virtual {v6, v7}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    invoke-virtual {v6}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+
+    move-result-object v7
+
+    aput-object v7, v0, v2
+
+    aput v3, v1, v2
+
+    add-int/lit8 v2, v2, 0x1
+
+    :cond_5
+    add-int/lit8 v3, v3, 0x1
+
+    goto/16 :goto_0
+
+    :cond_6
+    if-nez v2, :cond_7
+
+    const-string v0, "Este juego todavia no tiene ningun guardado (.dsv / .sav)."
+
+    const-string v1, "This game has no saves (.dsv / .sav) yet."
+
+    invoke-static/range {v1 .. v1}, Lcom/dsemu/drastic/Lang;->t(Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v1
+
+    invoke-static {p0, v0, v1}, Lcom/dsemu/drastic/SaveIo;->toast(Landroid/content/Context;Ljava/lang/String;Ljava/lang/String;)V
+
+    return-void
+
+    :cond_7
+    invoke-static {v0, v2}, Ljava/util/Arrays;->copyOf([Ljava/lang/Object;I)[Ljava/lang/Object;
+
+    move-result-object v0
+
+    check-cast v0, [Ljava/lang/CharSequence;
+
+    invoke-static {v1, v2}, Ljava/util/Arrays;->copyOf([II)[I
+
+    move-result-object v1
+
+    new-instance v2, Landroid/app/AlertDialog$Builder;
+
+    invoke-direct {v2, p0}, Landroid/app/AlertDialog$Builder;-><init>(Landroid/content/Context;)V
+
+    const-string v3, "Administrar partidas guardadas (.dsv / .sav)"
+
+    const-string v4, "Manage saved games (.dsv / .sav)"
+
+    invoke-static/range {v4 .. v4}, Lcom/dsemu/drastic/Lang;->t(Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v4
+
+    invoke-static {v3, v4}, Lcom/dsemu/drastic/SaveIo;->tr(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v3
+
+    invoke-virtual {v2, v3}, Landroid/app/AlertDialog$Builder;->setTitle(Ljava/lang/CharSequence;)Landroid/app/AlertDialog$Builder;
+
+    new-instance v3, Lcom/dsemu/drastic/SaveIo$R;
+
+    invoke-direct {v3, p0, v1}, Lcom/dsemu/drastic/SaveIo$R;-><init>(Landroid/app/Activity;[I)V
+
+    invoke-virtual {v2, v0, v3}, Landroid/app/AlertDialog$Builder;->setItems([Ljava/lang/CharSequence;Landroid/content/DialogInterface$OnClickListener;)Landroid/app/AlertDialog$Builder;
+
+    const-string v3, "Cerrar"
+
+    const-string v4, "Close"
+
+    invoke-static/range {v4 .. v4}, Lcom/dsemu/drastic/Lang;->t(Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v4
+
+    invoke-static {v3, v4}, Lcom/dsemu/drastic/SaveIo;->tr(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v3
+
+    const/4 v4, 0x0
+
+    invoke-virtual {v2, v3, v4}, Landroid/app/AlertDialog$Builder;->setNegativeButton(Ljava/lang/CharSequence;Landroid/content/DialogInterface$OnClickListener;)Landroid/app/AlertDialog$Builder;
+
+    invoke-virtual {v2}, Landroid/app/AlertDialog$Builder;->show()Landroid/app/AlertDialog;
+
+    return-void
+.end method
+
+.method public static startExport(Landroid/app/Activity;Lcom/dsemu/drastic/filesystem/b;)V
+    .locals 5
+
+    if-nez p1, :cond_0
+
+    return-void
+
+    :cond_0
+    sput-object p1, Lcom/dsemu/drastic/SaveIo;->game:Lcom/dsemu/drastic/filesystem/b;
+
+    new-instance v0, Landroid/app/AlertDialog$Builder;
+
+    invoke-direct {v0, p0}, Landroid/app/AlertDialog$Builder;-><init>(Landroid/content/Context;)V
+
+    const-string v1, "Exportar guardado - elige el formato"
+
+    const-string v2, "Export save - choose format"
+
+    invoke-static/range {v2 .. v2}, Lcom/dsemu/drastic/Lang;->t(Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v2
+
+    invoke-static {v1, v2}, Lcom/dsemu/drastic/SaveIo;->tr(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v1
+
+    invoke-virtual {v0}, Landroid/app/AlertDialog$Builder;->getContext()Landroid/content/Context;
+
+    move-result-object v2
+
+    invoke-static {v2, v1, p1}, Lcom/dsemu/drastic/GbaPath;->title(Landroid/content/Context;Ljava/lang/CharSequence;Lcom/dsemu/drastic/filesystem/b;)Landroid/view/View;
+
+    move-result-object v1
+
+    invoke-virtual {v0, v1}, Landroid/app/AlertDialog$Builder;->setCustomTitle(Landroid/view/View;)Landroid/app/AlertDialog$Builder;
+
+    const/4 v1, 0x2
+
+    new-array v1, v1, [Ljava/lang/CharSequence;
+
+    const/4 v2, 0x0
+
+    const-string v3, "SAV (.sav)"
+
+    aput-object v3, v1, v2
+
+    const/4 v2, 0x1
+
+    const-string v3, "DSV (.dsv)"
+
+    aput-object v3, v1, v2
+
+    new-instance v2, Lcom/dsemu/drastic/SaveIo$L;
+
+    invoke-direct {v2, p0}, Lcom/dsemu/drastic/SaveIo$L;-><init>(Landroid/app/Activity;)V
+
+    invoke-virtual {v0, v1, v2}, Landroid/app/AlertDialog$Builder;->setItems([Ljava/lang/CharSequence;Landroid/content/DialogInterface$OnClickListener;)Landroid/app/AlertDialog$Builder;
+
+    invoke-virtual {v0}, Landroid/app/AlertDialog$Builder;->show()Landroid/app/AlertDialog;
+
+    return-void
+.end method
+
+.method public static startImport(Landroid/app/Activity;Lcom/dsemu/drastic/filesystem/b;)V
+    .locals 3
+
+    if-nez p1, :cond_0
+
+    return-void
+
+    :cond_0
+    sput-object p1, Lcom/dsemu/drastic/SaveIo;->game:Lcom/dsemu/drastic/filesystem/b;
+
+    new-instance v0, Landroid/content/Intent;
+
+    const-string v1, "android.intent.action.OPEN_DOCUMENT"
+
+    invoke-direct {v0, v1}, Landroid/content/Intent;-><init>(Ljava/lang/String;)V
+
+    const-string v1, "android.intent.category.OPENABLE"
+
+    invoke-virtual {v0, v1}, Landroid/content/Intent;->addCategory(Ljava/lang/String;)Landroid/content/Intent;
+
+    const-string v1, "*/*"
+
+    invoke-virtual {v0, v1}, Landroid/content/Intent;->setType(Ljava/lang/String;)Landroid/content/Intent;
+
+    const/16 v1, 0x5302
+
+    invoke-virtual {p0, v0, v1}, Landroid/app/Activity;->startActivityForResult(Landroid/content/Intent;I)V
+
+    return-void
+.end method
+
+.method public static strip([B)[B
+    .locals 9
+
+    array-length v0, p0
+
+    const/16 v1, 0x7a
+
+    if-le v0, v1, :cond_1
+
+    const/16 v2, 0x10
+
+    sub-int v3, v0, v2
+
+    new-instance v4, Ljava/lang/String;
+
+    invoke-direct {v4, p0, v3, v2}, Ljava/lang/String;-><init>([BII)V
+
+    const-string v5, "|-DESMUME SAVE-|"
+
+    invoke-virtual {v4, v5}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+
+    move-result v4
+
+    if-eqz v4, :cond_1
+
+    sub-int v6, v0, v1
+
+    const/16 v7, 0x28
+
+    sub-int v7, v0, v7
+
+    invoke-static {p0, v7}, Lcom/dsemu/drastic/SaveIo;->le32([BI)I
+
+    move-result v8
+
+    if-lez v8, :cond_0
+
+    if-gt v8, v6, :cond_0
+
+    invoke-static {v8}, Lcom/dsemu/drastic/SaveIo;->isStd(I)Z
+
+    move-result v3
+
+    if-eqz v3, :cond_0
+
+    move v6, v8
+
+    :cond_0
+    invoke-static {p0, v6}, Ljava/util/Arrays;->copyOf([BI)[B
+
+    move-result-object p0
+
+    :cond_1
+    invoke-static {p0}, Lcom/dsemu/drastic/SaveIo;->pad([B)[B
+
+    move-result-object p0
+
+    return-object p0
+.end method
+
+.method public static toast(Landroid/content/Context;Ljava/lang/String;Ljava/lang/String;)V
+    .locals 2
+
+    invoke-static {p1, p2}, Lcom/dsemu/drastic/SaveIo;->tr(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v0
+
+    const/4 v1, 0x1
+
+    invoke-static {p0, v0, v1}, Landroid/widget/Toast;->makeText(Landroid/content/Context;Ljava/lang/CharSequence;I)Landroid/widget/Toast;
+
+    move-result-object v0
+
+    invoke-virtual {v0}, Landroid/widget/Toast;->show()V
+
+    return-void
+.end method
+
+.method public static tr(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+    .locals 2
+
+    invoke-static {}, Lcom/dsemu/drastic/Lang;->locale()Ljava/util/Locale;
+
+    move-result-object v0
+
+    invoke-virtual {v0}, Ljava/util/Locale;->getLanguage()Ljava/lang/String;
+
+    move-result-object v0
+
+    const-string v1, "es"
+
+    invoke-virtual {v1, v0}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+
+    move-result v0
+
+    if-eqz v0, :cond_0
+
+    return-object p0
+
+    :cond_0
+    invoke-static {p1}, Lcom/dsemu/drastic/Lang;->t(Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v0
+
+    return-object v0
+.end method
+
+.method public static wrap([B[B)[B
+    .locals 11
+
+    array-length v0, p0
+
+    const/16 v1, 0x7a
+
+    if-eqz p1, :cond_0
+
+    array-length v2, p1
+
+    if-le v2, v1, :cond_0
+
+    const/16 v3, 0x10
+
+    sub-int v3, v2, v3
+
+    new-instance v4, Ljava/lang/String;
+
+    const/16 v5, 0x10
+
+    invoke-direct {v4, p1, v3, v5}, Ljava/lang/String;-><init>([BII)V
+
+    const-string v5, "|-DESMUME SAVE-|"
+
+    invoke-virtual {v4, v5}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+
+    move-result v4
+
+    if-eqz v4, :cond_0
+
+    sub-int v3, v2, v1
+
+    invoke-static {p1, v3, v2}, Ljava/util/Arrays;->copyOfRange([BII)[B
+
+    move-result-object v4
+
+    goto :goto_0
+
+    :cond_0
+    const/4 v6, 0x1
+
+    const/4 v7, 0x1
+
+    const/16 v8, 0x200
+
+    if-le v0, v8, :cond_1
+
+    const/4 v6, 0x2
+
+    const/4 v7, 0x2
+
+    const/high16 v8, 0x10000
+
+    if-le v0, v8, :cond_1
+
+    const/4 v6, 0x3
+
+    const/4 v7, 0x3
+
+    :cond_1
+    invoke-static {v1}, Ljava/nio/ByteBuffer;->allocate(I)Ljava/nio/ByteBuffer;
+
+    move-result-object v9
+
+    sget-object v8, Ljava/nio/ByteOrder;->LITTLE_ENDIAN:Ljava/nio/ByteOrder;
+
+    invoke-virtual {v9, v8}, Ljava/nio/ByteBuffer;->order(Ljava/nio/ByteOrder;)Ljava/nio/ByteBuffer;
+
+    const-string v8, "|<--Snip above here to create a raw sav by excluding this DeSmuME savedata footer:"
+
+    const-string v10, "ISO-8859-1"
+
+    invoke-virtual {v8, v10}, Ljava/lang/String;->getBytes(Ljava/lang/String;)[B
+
+    move-result-object v8
+
+    invoke-virtual {v9, v8}, Ljava/nio/ByteBuffer;->put([B)Ljava/nio/ByteBuffer;
+
+    invoke-virtual {v9, v0}, Ljava/nio/ByteBuffer;->putInt(I)Ljava/nio/ByteBuffer;
+
+    invoke-virtual {v9, v0}, Ljava/nio/ByteBuffer;->putInt(I)Ljava/nio/ByteBuffer;
+
+    invoke-virtual {v9, v6}, Ljava/nio/ByteBuffer;->putInt(I)Ljava/nio/ByteBuffer;
+
+    invoke-virtual {v9, v7}, Ljava/nio/ByteBuffer;->putInt(I)Ljava/nio/ByteBuffer;
+
+    invoke-virtual {v9, v0}, Ljava/nio/ByteBuffer;->putInt(I)Ljava/nio/ByteBuffer;
+
+    const/4 v8, 0x0
+
+    invoke-virtual {v9, v8}, Ljava/nio/ByteBuffer;->putInt(I)Ljava/nio/ByteBuffer;
+
+    const-string v8, "|-DESMUME SAVE-|"
+
+    invoke-virtual {v8, v10}, Ljava/lang/String;->getBytes(Ljava/lang/String;)[B
+
+    move-result-object v8
+
+    invoke-virtual {v9, v8}, Ljava/nio/ByteBuffer;->put([B)Ljava/nio/ByteBuffer;
+
+    invoke-virtual {v9}, Ljava/nio/ByteBuffer;->array()[B
+
+    move-result-object v4
+
+    :goto_0
+    invoke-static {v4}, Ljava/nio/ByteBuffer;->wrap([B)Ljava/nio/ByteBuffer;
+
+    move-result-object v9
+
+    sget-object v8, Ljava/nio/ByteOrder;->LITTLE_ENDIAN:Ljava/nio/ByteOrder;
+
+    invoke-virtual {v9, v8}, Ljava/nio/ByteBuffer;->order(Ljava/nio/ByteOrder;)Ljava/nio/ByteBuffer;
+
+    const/16 v8, 0x52
+
+    invoke-virtual {v9, v8, v0}, Ljava/nio/ByteBuffer;->putInt(II)Ljava/nio/ByteBuffer;
+
+    const/16 v8, 0x56
+
+    invoke-virtual {v9, v8, v0}, Ljava/nio/ByteBuffer;->putInt(II)Ljava/nio/ByteBuffer;
+
+    const/16 v8, 0x62
+
+    invoke-virtual {v9, v8, v0}, Ljava/nio/ByteBuffer;->putInt(II)Ljava/nio/ByteBuffer;
+
+    add-int v8, v0, v1
+
+    invoke-static {p0, v8}, Ljava/util/Arrays;->copyOf([BI)[B
+
+    move-result-object v8
+
+    const/4 v10, 0x0
+
+    invoke-static {v4, v10, v8, v0, v1}, Ljava/lang/System;->arraycopy(Ljava/lang/Object;ILjava/lang/Object;II)V
+
+    return-object v8
+.end method
+
+.method public static writeFile(Landroid/content/Context;Lcom/dsemu/drastic/filesystem/b;[B)V
+    .locals 2
+
+    invoke-interface {p1}, Lcom/dsemu/drastic/filesystem/b;->getParent()Lcom/dsemu/drastic/filesystem/b;
+
+    move-result-object v0
+
+    if-eqz v0, :cond_0
+
+    invoke-interface {v0, p0}, Lcom/dsemu/drastic/filesystem/b;->c(Landroid/content/Context;)Z
+
+    move-result v1
+
+    if-nez v1, :cond_0
+
+    invoke-interface {v0, p0}, Lcom/dsemu/drastic/filesystem/b;->d(Landroid/content/Context;)Z
+
+    :cond_0
+    invoke-interface {p1, p0}, Lcom/dsemu/drastic/filesystem/b;->c(Landroid/content/Context;)Z
+
+    move-result v1
+
+    if-eqz v1, :cond_1
+
+    invoke-interface {p1, p0}, Lcom/dsemu/drastic/filesystem/b;->i(Landroid/content/Context;)Z
+
+    move-result v1
+
+    if-eqz v1, :cond_2
+
+    invoke-interface {p1, p0}, Lcom/dsemu/drastic/filesystem/b;->n(Landroid/content/Context;)Z
+
+    :cond_1
+    invoke-interface {p1, p0}, Lcom/dsemu/drastic/filesystem/b;->r(Landroid/content/Context;)Z
+
+    :cond_2
+    invoke-interface {p1, p0}, Lcom/dsemu/drastic/filesystem/b;->f(Landroid/content/Context;)Ljava/io/OutputStream;
+
+    move-result-object v0
+
+    invoke-virtual {v0, p2}, Ljava/io/OutputStream;->write([B)V
+
+    invoke-virtual {v0}, Ljava/io/OutputStream;->close()V
+
+    return-void
+.end method
+
+.method public static writeMeta(Landroid/content/Context;Lcom/dsemu/drastic/filesystem/b;ILjava/lang/String;)V
+    .locals 3
+
+    :try_start_0
+    invoke-static {p0, p1, p2}, Lcom/dsemu/drastic/SaveIo;->meta(Landroid/content/Context;Lcom/dsemu/drastic/filesystem/b;I)Lcom/dsemu/drastic/filesystem/b;
+
+    move-result-object v0
+
+    if-nez p3, :cond_0
+
+    invoke-interface {v0, p0}, Lcom/dsemu/drastic/filesystem/b;->c(Landroid/content/Context;)Z
+
+    move-result v1
+
+    if-eqz v1, :cond_1
+
+    invoke-interface {v0, p0}, Lcom/dsemu/drastic/filesystem/b;->n(Landroid/content/Context;)Z
+
+    goto :goto_0
+
+    :cond_0
+    invoke-virtual {p3}, Ljava/lang/String;->getBytes()[B
+
+    move-result-object v1
+
+    invoke-static {p0, v0, v1}, Lcom/dsemu/drastic/SaveIo;->writeFile(Landroid/content/Context;Lcom/dsemu/drastic/filesystem/b;[B)V
+    :try_end_0
+    .catch Ljava/lang/Exception; {:try_start_0 .. :try_end_0} :catch_0
+
+    :cond_1
+    :goto_0
+    return-void
+
+    :catch_0
+    move-exception v0
+
+    return-void
+.end method

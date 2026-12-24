@@ -1,0 +1,111 @@
+.class public Lcom/dsemu/drastic/ui/SkinStick;
+.super Ljava/lang/Object;
+
+
+# direct methods
+.method static apply(Landroid/content/Context;Ljava/lang/String;)V
+    .locals 7
+
+    :try_start_0
+    invoke-static {p0, p1}, Lcom/dsemu/drastic/ui/Elem;->extras(Landroid/content/Context;Ljava/lang/String;)Ljava/util/Map;
+
+    move-result-object v0
+
+    if-eqz v0, :cond_2
+
+    const/4 v1, 0x2
+
+    const/4 v2, 0x0
+
+    :goto_0
+    const/4 v3, 0x4
+
+    if-ge v1, v3, :cond_1
+
+    invoke-static {p0, v1}, Lcom/dsemu/drastic/ui/Elem;->stickFile(Landroid/content/Context;I)Ljava/io/File;
+
+    move-result-object v3
+
+    invoke-virtual {v3}, Ljava/io/File;->getName()Ljava/lang/String;
+
+    move-result-object v4
+
+    invoke-interface {v0, v4}, Ljava/util/Map;->get(Ljava/lang/Object;)Ljava/lang/Object;
+
+    move-result-object v4
+
+    check-cast v4, [B
+
+    if-eqz v4, :cond_0
+
+    invoke-virtual {v3}, Ljava/io/File;->getParentFile()Ljava/io/File;
+
+    move-result-object v5
+
+    invoke-virtual {v5}, Ljava/io/File;->mkdirs()Z
+
+    invoke-static {v3, v4}, Lcom/dsemu/drastic/ui/Elem;->write(Ljava/io/File;[B)V
+
+    new-instance v5, Ljava/lang/StringBuilder;
+
+    invoke-direct {v5}, Ljava/lang/StringBuilder;-><init>()V
+
+    const-string v6, "skin:"
+
+    invoke-virtual {v5, v6}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    invoke-virtual {v5, p1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    invoke-virtual {v5}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+
+    move-result-object v5
+
+    invoke-static {p0, v1, v5}, Lcom/dsemu/drastic/ui/Elem;->setSel(Landroid/content/Context;ILjava/lang/String;)V
+
+    const/4 v2, 0x1
+
+    :cond_0
+    add-int/lit8 v1, v1, 0x1
+
+    goto :goto_0
+
+    :cond_1
+    if-eqz v2, :cond_2
+
+    invoke-static {}, Lcom/dsemu/drastic/Stick;->reload()V
+
+    invoke-static {}, Lcom/dsemu/drastic/Stick;->redraw()V
+    :try_end_0
+    .catch Ljava/lang/Throwable; {:try_start_0 .. :try_end_0} :catch_0
+
+    :catch_0
+    :cond_2
+    return-void
+.end method
+
+.method public static extra(Landroid/content/Context;Ljava/lang/String;Ljava/lang/String;)[B
+    .locals 2
+
+    :try_start_0
+    invoke-static {p0, p1}, Lcom/dsemu/drastic/ui/Elem;->extras(Landroid/content/Context;Ljava/lang/String;)Ljava/util/Map;
+
+    move-result-object v0
+
+    if-eqz v0, :cond_0
+
+    invoke-interface {v0, p2}, Ljava/util/Map;->get(Ljava/lang/Object;)Ljava/lang/Object;
+
+    move-result-object v0
+
+    check-cast v0, [B
+
+    return-object v0
+    :try_end_0
+    .catch Ljava/lang/Throwable; {:try_start_0 .. :try_end_0} :catch_0
+
+    :catch_0
+    :cond_0
+    const/4 v0, 0x0
+
+    return-object v0
+.end method

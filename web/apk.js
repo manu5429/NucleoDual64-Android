@@ -1,0 +1,129 @@
+const te=new TextEncoder();
+const cat=(...a)=>{const o=new Uint8Array(a.reduce((n,x)=>n+x.length,0));let p=0;for(const x of a){o.set(x,p);p+=x.length}return o};
+const unir=a=>{const o=new Uint8Array(a.reduce((n,x)=>n+x.length,0));let p=0;for(const x of a){o.set(x,p);p+=x.length}return o};
+const u16=n=>new Uint8Array([n,n>>8]), u32=n=>new Uint8Array([n,n>>8,n>>16,n>>24]), u64=n=>cat(u32(n),u32(0));
+const lp=(...a)=>{const b=cat(...a);return cat(u32(b.length),b)};
+const sha=async b=>new Uint8Array(await crypto.subtle.digest('SHA-256',b));
+const hex=b=>[...b].map(x=>x.toString(16).padStart(2,'0')).join('');
+const pipe=async(b,s)=>new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(s)).arrayBuffer());
+const T=(()=>{const t=new Uint32Array(256);for(let i=0;i<256;i++){let c=i;for(let k=0;k<8;k++)c=c&1?0xedb88320^(c>>>1):c>>>1;t[i]=c}return t})();
+const crc=b=>{let c=-1;for(let i=0;i<b.length;i++)c=T[(c^b[i])&255]^(c>>>8);return(c^-1)>>>0};
+
+async function leerZip(z){
+  const v=new DataView(z.buffer,z.byteOffset,z.length);let e=z.length-22;
+  while(v.getUint32(e,true)!==0x06054b50)e--;
+  let p=v.getUint32(e+16,true);const out=[];
+  for(let i=v.getUint16(e+10,true);i>0;i--){
+    const m=v.getUint16(p+10,true),cs=v.getUint32(p+20,true),nl=v.getUint16(p+28,true),lo=v.getUint32(p+42,true);
+    const n=new TextDecoder().decode(z.subarray(p+46,p+46+nl));
+    const s=lo+30+v.getUint16(lo+26,true)+v.getUint16(lo+28,true),raw=z.subarray(s,s+cs);
+    out.push({n,d:m?await pipe(raw,new DecompressionStream('deflate-raw')):raw});
+    p+=46+nl+v.getUint16(p+30,true)+v.getUint16(p+32,true);
+  }
+  return out;
+}
+const der=(tag,...a)=>{const b=cat(...a),n=b.length;const l=n<128?[n]:n<256?[0x81,n]:[0x82,n>>8,n&255];return cat(new Uint8Array([tag,...l]),b)};
+const un=h=>new Uint8Array(h.match(/../g).map(x=>parseInt(x,16)));
+const RSA={name:'RSASSA-PKCS1-v1_5',hash:'SHA-256',modulusLength:2048,publicExponent:new Uint8Array([1,0,1])};
+async function crearClave(){
+  const k=await crypto.subtle.generateKey(RSA,true,['sign','verify']);
+  const spki=new Uint8Array(await crypto.subtle.exportKey('spki',k.publicKey));
+  const alg=un('300d06092a864886f70d01010b0500');
+  const name=der(0x30,der(0x31,der(0x30,un('0603550403'),der(0x0c,te.encode('Mi copia')))));
+  const tbs=der(0x30,un('020101'),alg,name,der(0x30,der(0x17,te.encode('200101000000Z')),der(0x17,te.encode('491231235959Z'))),name,spki);
+  const s=new Uint8Array(await crypto.subtle.sign(RSA.name,k.privateKey,tbs));
+  const cert=der(0x30,tbs,alg,der(0x03,new Uint8Array([0]),s));
+  return{jwk:await crypto.subtle.exportKey('jwk',k.privateKey),spki:hex(spki),cert:hex(cert)};
+}
+async function firmar(body,cd,n,clave){
+  const eocd=cat(u32(0x06054b50),u32(0),u16(n),u16(n),u32(cd.length),u32(body.length),u16(0));
+  const ds=[];
+  for(const s of[body,cd,eocd])for(let p=0;p<s.length;p+=1048576){const c=s.subarray(p,p+1048576);ds.push(await sha(cat(new Uint8Array([0xa5]),u32(c.length),c)))}
+  const top=await sha(cat(new Uint8Array([0x5a]),u32(ds.length),...ds));
+  const signed=cat(lp(lp(u32(0x103),lp(top))),lp(lp(un(clave.cert))),lp());
+  const key=await crypto.subtle.importKey('jwk',clave.jwk,RSA,false,['sign']);
+  const sg=new Uint8Array(await crypto.subtle.sign(RSA.name,key,signed));
+  const val=lp(lp(lp(signed),lp(lp(u32(0x103),lp(sg))),lp(un(clave.spki))));
+  const pair=cat(u64(val.length+4),u32(0x7109871a),val);
+  const block=cat(u64(pair.length+24),pair,u64(pair.length+24),te.encode('APK Sig Block 42'));
+  new DataView(eocd.buffer).setUint32(16,body.length+block.length,true);
+  return cat(body,block,cd,eocd);
+}
+// Graficos del menu: se calculan desde tu APK; el parche solo trae los pixeles que cambian.
+const be=n=>new Uint8Array([n>>>24,n>>>16,n>>>8,n]);
+async function pngConCambios(png,cambios){
+  const v=new DataView(png.buffer,png.byteOffset,png.length),idat=[];
+  let p=8,w,h,color,pal,trns=new Uint8Array(0);
+  while(p<png.length){
+    const n=v.getUint32(p),t=String.fromCharCode(...png.subarray(p+4,p+8)),c=png.subarray(p+8,p+8+n);
+    if(t==='IHDR'){w=v.getUint32(p+8);h=v.getUint32(p+12);color=c[9];if(c[8]!==8||c[12])throw new Error('PNG no soportado.')}
+    else if(t==='IDAT')idat.push(c);else if(t==='PLTE')pal=c;else if(t==='tRNS')trns=c;
+    p+=12+n;
+  }
+  const k={0:1,2:3,3:1,4:2,6:4}[color],paso=w*k;
+  const crudo=await pipe(cat(...idat),new DecompressionStream('deflate'));
+  const s=new Uint8Array(h*paso);
+  for(let y=0;y<h;y++){
+    const f=crudo[y*(paso+1)];
+    for(let i=0;i<paso;i++){
+      const o=y*paso+i,a=i>=k?s[o-k]:0,b=y?s[o-paso]:0,c=y&&i>=k?s[o-paso-k]:0;
+      let q=0;
+      if(f===1)q=a;else if(f===2)q=b;else if(f===3)q=(a+b)>>1;
+      else if(f===4){const m=a+b-c,pa=Math.abs(m-a),pb=Math.abs(m-b),pc=Math.abs(m-c);q=pa<=pb&&pa<=pc?a:pb<=pc?b:c}
+      s[o]=crudo[y*(paso+1)+1+i]+q;
+    }
+  }
+  const x=await pipe(cambios,new DecompressionStream('deflate'));
+  const filas=new Uint8Array(h*(w*4+1));
+  for(let j=0;j<w*h;j++){
+    const i=j*k,g=s[i];
+    const px=color===6?s.subarray(i,i+4):color===2?[g,s[i+1],s[i+2],255]:color===0?[g,g,g,255]:color===4?[g,g,g,s[i+1]]:[pal[3*g],pal[3*g+1],pal[3*g+2],g<trns.length?trns[g]:255];
+    const o=j*4+Math.floor(j/w)+1;
+    for(let c=0;c<4;c++)filas[o+c]=px[c]^x[j*4+c];
+  }
+  // PNG sin comprimir: da los mismos bytes en cualquier navegador; el APK lo comprime despues.
+  const z=[new Uint8Array([0x78,1])];
+  for(let i=0;i<filas.length;i+=65535){
+    const c=filas.subarray(i,i+65535);
+    z.push(new Uint8Array([i+65535>=filas.length?1:0]),u16(c.length),u16(~c.length),c);
+  }
+  let a=1,b=0;for(const y of filas){a=(a+y)%65521;b=(b+a)%65521}
+  z.push(be(((b<<16)|a)>>>0));
+  const trozo=(t,c)=>{const d=cat(te.encode(t),c);return cat(be(c.length),d,be(crc(d)))};
+  return cat(new Uint8Array([137,80,78,71,13,10,26,10]),trozo('IHDR',cat(be(w),be(h),new Uint8Array([8,6,0,0,0]))),trozo('IDAT',cat(...z)),trozo('IEND',new Uint8Array(0)));
+}
+async function aplicar(original,parche,clave,avance=()=>{}){
+  const blob=await pipe(parche,new DecompressionStream('deflate'));
+  const hl=new DataView(blob.buffer).getUint32(0,true);
+  const h=JSON.parse(new TextDecoder().decode(blob.subarray(4,4+hl)));
+  if(hex(await sha(original))!==h.origen)throw new Error('Este no es el APK compatible. Elige DraStic r2.6.0.4a (109) sin modificaciones.');
+  const sig=/^META-INF\/(MANIFEST\.MF|.*\.(SF|RSA|DSA|EC))$/;
+  const src=cat(...(await leerZip(original)).filter(f=>!sig.test(f.n)).map(f=>f.d));
+  let dp=4+hl,off=0,i=0;const body=[],cd=[];
+  for(const f of h.files){
+    const partes=[];
+    for(const[s,l,bo,bl]of f.o){
+      if(s===-3){
+        // Parche por diferencias: [-3, inicio, largo, pasos]
+        const viejo=src.subarray(l,l+bo);let q=0;
+        for(const[x,y,z]of bl){
+          const t=blob.slice(dp,dp+=x);
+          for(let i=0;i<x;i++)t[i]+=viejo[q+i]||0;
+          partes.push(t,blob.subarray(dp,dp+=y));q+=x+z;
+        }
+      }
+      else if(s===-2)partes.push(await pngConCambios(src.subarray(bo,bo+bl),blob.subarray(dp,dp+=l)));
+      else partes.push(s<0?blob.subarray(dp,dp+=l):src.subarray(s,s+l));
+    }
+    const d=unir(partes);
+    if(hex(await sha(d))!==f.h)throw new Error('El parche está dañado: '+f.n);
+    const c=f.s?d:await pipe(d,new CompressionStream('deflate-raw'));
+    const name=te.encode(f.n),al=f.s?(f.n.endsWith('.so')?16384:4):1;
+    const pad=(al-(off+30+name.length)%al)%al;
+    const meta=cat(u16(20),u16(0x800),u16(f.s?0:8),u32(0x00210000),u32(crc(d)),u32(c.length),u32(d.length),u16(name.length));
+    const loc=cat(u32(0x04034b50),meta,u16(pad),name,new Uint8Array(pad),c);
+    cd.push(cat(u32(0x02014b50),u16(20),meta,u16(0),u16(0),u16(0),u16(0),u32(0),u32(off),name));
+    body.push(loc);off+=loc.length;avance(++i,h.files.length);
+  }
+  return firmar(cat(...body),cat(...cd),h.files.length,clave);
+}

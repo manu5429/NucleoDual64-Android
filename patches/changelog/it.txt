@@ -1,0 +1,56 @@
+<b>Version 2.7 (64 Bits) (unofficial):
+
+- IMPORTANTE: questa NON è una versione ufficiale di DraStic. È una versione non ufficiale e modificata, senza alcun legame né supporto da parte degli sviluppatori originali.
+- Aggiunta la selezione della lingua tra 6: spagnolo, inglese, giapponese, tedesco, francese e portoghese (Brasile).
+- Aggiunta la modalità scura e chiara.
+- Aggiunta un'opzione per importare direttamente le skin (sfondi e controlli).
+- Aggiunta la possibilità di importare ed esportare i salvataggi nei formati (.sav / .dsv).
+- Aggiunta la possibilità di importare ed esportare i Save State.
+- Aggiunto un gestore per i Save State e i salvataggi.
+- Aggiunta la possibilità di scaricare le copertine dei giochi, usare icone personalizzate e ripristinare le icone originali.
+- Aggiunta l'opzione di abbinare a un gioco una cartuccia GBA e un file di salvataggio in formato (.sav). Questa funzione è compatibile con titoli come Pokémon Platino, Diamante e Perla.
+- Aggiunta la possibilità di usare impostazioni individuali per ogni gioco o mantenere quelle generali dell'emulatore.
+- Migliorata la personalizzazione dei joystick: dimensione, posizione sullo schermo e visibilità.
+- Aggiunti i pulsanti Auto-Run, che simulano la pressione continua di un pulsante touch sullo schermo. Utile in giochi come New Super Mario Bros. DS e Super Mario 64 DS.
+- Risolto il problema di salvataggio in Pokémon Nero/Bianco 1 e 2.
+- Aggiunta la scelta del formato di salvataggio (.sav / .dsv) al momento di salvare.
+- Aggiunta in Opzioni > Audio un'opzione per silenziare la musica del gioco durante l'avanzamento rapido.
+- L'interfaccia generale dell'emulatore è stata ridisegnata.
+- La barra di stato del sistema ora resta visibile.
+- Ora puoi giocare con i tuoi amici sulla stessa rete Wi-Fi (Impostazioni > Multijugador/wifi): crea una stanza, cerca stanze o entra con l'IP dell'host. Funziona anche con ZeroTier.
+- Puoi anche giocare online con Nintendo WFC. Scegli un DNS per ogni slot, lo provi e lo controlli o lo elimini quando vuoi.
+- L'app trova da sola le stanze sulla tua rete (ci mette circa 12 secondi) e ti avvisa quando qualcuno ne crea una vicina. In Stato vedi chi è connesso, il tuo IP e qualche dato utile per risolvere i problemi. Per questo chiede i permessi Wi-Fi che le servono.
+- Dentro una stanza c'è un'icona della chat per parlare con gli altri mentre giocate.
+- L'host decide se nella stanza si possono usare i trucchi. Con il WFC attivo, trucchi e avanzamento rapido sono spenti.
+- Finché sei in una stanza o usi il WFC non puoi usare i Save State (nemmeno dalla ruota dei pulsanti), e l'app ti spiega il perché.
+- «Stanza attiva» ora compare in una scheda blu in alto nella finestra Locale, proprio sopra «Crea stanza», così si vede bene.
+- Nuovo «Altre opzioni» nell'elenco dei giochi (i 3 puntini): giochi con impostazioni proprie, scarica tutte le copertine, ripristina le icone originali e Usa Firmware e BIOS: SÌ / NO.
+- Nuove opzioni MAC: quella generata, generarne una nuova o quella del firmware.
+- Ora puoi aprire una 2ª istanza e avere due giochi insieme a schermo diviso. Ha impostazioni, salvataggi, utente («istanza2») e MAC propri, e se chiudi un gioco lì, l'istanza 1 resta aperta.
+- Nell'elenco utenti, tocca «istanza2» per configurarla o eliminarla e tieni premuto un altro utente per eliminarlo.
+- Prima non era possibile caricare il firmware del DS. Ora sì: in Impostazioni > Firmware e BIOS scegli la cartella con i tuoi file e l'app li copia da sola, senza toccare gli originali.
+- I giochi ora possono partire dal firmware e dal BIOS del DS, che servono per il Download DS. Nome, compleanno, lingua e colore preferito di DraStic passano al firmware, e ciò che cambi nel menu del DS viene salvato a parte. Servono 3 file della tua console: nds_bios_arm7.bin, nds_bios_arm9.bin e nds_firmware.bin (accetta anche bios7.bin, bios9.bin e firmware.bin).
+- Ora si possono passare i Pokémon tra le generazioni: da GBA alla 4ª gen. con il Pal Park, e dalla 4ª alla 5ª gen. con Poké Transfer (sperimentale).
+- Prima di passare i Pokémon, fai una copia dei tuoi salvataggi («Esporta salvataggio» nella schermata del gioco): i Pokémon passati escono dal gioco di origine e non si possono riportare indietro.
+- L'app ora funziona con un motore a 64 bit che si sceglie da solo, ed è per questo che si chiama DraStic (64Bits).
+- Questa versione funziona solo sui telefoni con processore a 64 bit (arm64). Se il tuo telefono è a 32 bit, non si aprirà.
+- Ancora in fase di prova: l'avvio dal firmware, il Pal Park, Poké Transfer e il gioco tramite WFC (che dipende da server della comunità, a volte fuori uso). A seconda del gioco possono non funzionare.
+- Crediti: il core del motore a 64 bit è SeedlessDS-Core (GPL-3.0 o successiva). Il Wi-Fi locale e il WFC usano codice di melonDS ed ENet. I dettagli sono in Aiuto > Licenze e crediti e in Informazioni.
+- L'Aiuto ha un'icona su ogni riga, una nuova riga «Licenze e crediti» e tre nuove sezioni in Istruzioni (la 9, la 10 e la 11).
+- Il registro delle modifiche ora compare nella tua lingua.
+- «Stanza attiva» ora compare anche in blu nella scheda «Locale» del menu Multigiocatore, così si vede subito che c'è una stanza aperta. Il pulsante mobile 1/2 si riposiziona da solo quando cambia la dimensione della finestra (schermo diviso o rotazione del telefono).
+- Se tocchi «2ª istanza» senza essere in schermo diviso, ora compare un avviso che spiega come attivarlo; puoi annullare o aprire comunque.
+- Con entrambe le istanze attive, «Interrompi il multigiocatore» è disattivato per non interrompere la connessione tra loro.
+- Con entrambe le istanze attive, anche «Chiudi stanza» ed «Esci dalla stanza» (finestra della stanza e pannello chat) sono disattivati per non interrompere la connessione tra loro.
+- Il DNS scelto in «Server DNS» ora si applica non appena salvi e riavvii il gioco (prima solo dopo aver chiuso e riaperto il gioco).
+- In «Server DNS», «Slot 1/2/3» ora si chiama «Connessione 1/2/3» e l'avviso dice «Chiudi completamente l'emulatore o riavvia il gioco perché abbia effetto».
+- DNS personalizzato: ora puoi dare un nome a ogni connessione (facoltativo); i messaggi di errore indicano se il problema è il DNS 1 o il DNS 2 e ricordano che ogni numero va da 0 a 255. I campi accettano solo cifre e punti e «Connessione» non va più a capo.
+- DNS: nuova opzione «Vuota» (sopra «Nessuno») che lascia la connessione solo con il nome Drastic e tutto il resto in bianco, e una X accanto a ogni connessione per impostarla su Vuota.
+- DNS: quando passi una connessione da un DNS scelto a «Nessuno», il DNS che l'app aveva messo nel gioco viene cancellato al riavvio del gioco. «Vuota» e «Nessuno» si applicano dopo il salvataggio e il riavvio del gioco o dell'emulatore.
+- DNS: i server dell'elenco già scelti in una connessione vengono disattivati nelle altre. «Vuota» ora è «Vuota (senza dati)» e «Nessuno» è «Nessuno (usa la connessione nel gioco)»: devi impostare il DNS nel gioco.
+- Wi-Fi locale e ZeroTier: ora entrambi i giocatori devono avere la stessa versione dell'app (visibile in Locale e Stato). Le stanze di un'altra versione non compaiono nella ricerca e, se entri tramite IP, l'avviso «Versione diversa» ti dice di usare la stessa versione o di aggiornare l'app insieme all'altra persona.
+- Guida: il passo 3 di WFC ora spiega Vuota, Nessuno, la X e i server disattivati, con nuovi punti su «Cancella DNS all'interno del gioco», su quando viene applicata Vuota e su cosa fare se il gioco non ha nessuna connessione configurata.
+- Versione diversa: l'avviso mostra ora anche la versione dell'host, e l'host riceve un breve avviso quando qualcuno con un'altra versione prova a entrare nella sua stanza.
+
+di: ぐ manuel ゞ
+Ultima modifica: 20/12/2026

@@ -1,0 +1,108 @@
+.class Lcom/dsemu/drastic/Multiplayer$72;
+.super Ljava/lang/Object;
+
+# interfaces
+.implements Ljava/lang/Runnable;
+
+
+# annotations
+.annotation system Ldalvik/annotation/EnclosingMethod;
+    value = Lcom/dsemu/drastic/Multiplayer;->init(Landroid/app/Application;)V
+.end annotation
+
+.annotation system Ldalvik/annotation/InnerClass;
+    accessFlags = 0x0
+    name = null
+.end annotation
+
+
+# direct methods
+.method constructor <init>()V
+    .locals 0
+
+    invoke-direct {p0}, Ljava/lang/Object;-><init>()V
+
+    return-void
+.end method
+
+
+# virtual methods
+.method public run()V
+    .locals 3
+
+    invoke-static {}, Lcom/dsemu/drastic/Multiplayer;->access$2400()Landroid/app/Activity;
+
+    move-result-object v0
+
+    const-wide/16 v1, 0x3e8
+
+    if-eqz v0, :cond_1
+
+    invoke-static {}, Lcom/dsemu/drastic/Multiplayer;->isSecond()Z
+
+    move-result v0
+
+    if-eqz v0, :cond_0
+
+    invoke-static {}, Lcom/dsemu/drastic/Multiplayer;->access$2400()Landroid/app/Activity;
+
+    move-result-object v0
+
+    invoke-static {v0}, Lcom/dsemu/drastic/Multiplayer;->access$9700(Landroid/app/Activity;)Z
+
+    move-result v0
+
+    if-nez v0, :cond_0
+
+    invoke-static {}, Lcom/dsemu/drastic/Multiplayer;->access$2100()Landroid/os/Handler;
+
+    move-result-object v0
+
+    invoke-virtual {v0, p0, v1, v2}, Landroid/os/Handler;->postDelayed(Ljava/lang/Runnable;J)Z
+
+    return-void
+
+    :cond_0
+    invoke-static {}, Lcom/dsemu/drastic/Multiplayer;->access$2400()Landroid/app/Activity;
+
+    move-result-object v0
+
+    invoke-static {v0}, Lcom/dsemu/drastic/Multiplayer;->access$9800(Landroid/app/Activity;)V
+
+    invoke-static {}, Lcom/dsemu/drastic/Multiplayer;->access$2400()Landroid/app/Activity;
+
+    move-result-object v0
+
+    invoke-static {v0}, Lcom/dsemu/drastic/Multiplayer;->chat(Landroid/app/Activity;)V
+
+    invoke-static {}, Lcom/dsemu/drastic/Multiplayer;->access$2400()Landroid/app/Activity;
+
+    move-result-object v0
+
+    invoke-static {v0}, Lcom/dsemu/drastic/Multiplayer;->access$9900(Landroid/app/Activity;)V
+
+    invoke-static {}, Lcom/dsemu/drastic/Multiplayer;->access$2400()Landroid/app/Activity;
+
+    move-result-object v0
+
+    invoke-static {v0}, Lcom/dsemu/drastic/Multiplayer;->access$10000(Landroid/app/Activity;)V
+
+    invoke-static {}, Lcom/dsemu/drastic/Multiplayer;->access$2400()Landroid/app/Activity;
+
+    move-result-object v0
+
+    invoke-static {v0}, Lcom/dsemu/drastic/Multiplayer;->access$10100(Landroid/app/Activity;)V
+
+    :cond_1
+    invoke-static {}, Lcom/dsemu/drastic/Multiplayer;->access$10200()V
+
+    invoke-static {}, Lcom/dsemu/drastic/Multiplayer;->access$10300()V
+
+    invoke-static {}, Lcom/dsemu/drastic/Multiplayer;->access$2100()Landroid/os/Handler;
+
+    move-result-object v0
+
+    invoke-virtual {v0, p0, v1, v2}, Landroid/os/Handler;->postDelayed(Ljava/lang/Runnable;J)Z
+
+    return-void
+.end method

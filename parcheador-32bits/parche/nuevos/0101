@@ -1,0 +1,33 @@
+.class Lcom/dsemu/drastic/GameCfg$r;
+.super Ljava/lang/Object;
+
+# interfaces
+.implements Landroid/content/DialogInterface$OnClickListener;
+
+
+# instance fields
+.field final a:Landroid/app/Activity;
+
+
+# direct methods
+.method constructor <init>(Landroid/app/Activity;)V
+    .locals 0
+
+    iput-object p1, p0, Lcom/dsemu/drastic/GameCfg$r;->a:Landroid/app/Activity;
+
+    invoke-direct {p0}, Ljava/lang/Object;-><init>()V
+
+    return-void
+.end method
+
+
+# virtual methods
+.method public onClick(Landroid/content/DialogInterface;I)V
+    .locals 1
+
+    iget-object v0, p0, Lcom/dsemu/drastic/GameCfg$r;->a:Landroid/app/Activity;
+
+    invoke-static {v0}, Lcom/dsemu/drastic/ThemedActivity;->restartApp(Landroid/app/Activity;)V
+
+    return-void
+.end method

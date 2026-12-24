@@ -1,0 +1,14 @@
+NúcleoDual64 - parcheador de 32 bits (no oficial)
+
+Sin relación con Exophase ni con los autores de DraStic. No incluye el APK.
+No incluye el motor de 64 bits.
+
+Necesitas una computadora con Java y Python 3, y tu APK DraStic r2.6.0.4a original.
+1. Descarga apktool 2.9.3 y guárdalo aquí como apktool.jar
+   https://github.com/iBotPeaches/Apktool/releases/tag/v2.9.3
+2. Descarga uber-apk-signer 1.3.0 y guárdalo aquí como uber-apk-signer.jar
+   https://github.com/patrickfav/uber-apk-signer/releases/tag/v1.3.0
+3. Ejecuta: python parchear.py TuDrastic.apk
+
+Se firma con la clave de depuración pública del firmador: cualquiera puede firmar con ella.
+Respalda tus partidas antes de instalar; hay que desinstalar el DraStic original.

@@ -1,0 +1,194 @@
+.class public Lcom/dsemu/drastic/Cont;
+.super Ljava/lang/Object;
+
+# interfaces
+.implements Landroid/content/DialogInterface$OnClickListener;
+
+
+# instance fields
+.field private final a:Lcom/dsemu/drastic/DraSticActivity;
+
+
+# direct methods
+.method private constructor <init>(Lcom/dsemu/drastic/DraSticActivity;)V
+    .locals 0
+
+    invoke-direct {p0}, Ljava/lang/Object;-><init>()V
+
+    iput-object p1, p0, Lcom/dsemu/drastic/Cont;->a:Lcom/dsemu/drastic/DraSticActivity;
+
+    return-void
+.end method
+
+.method public static ask(Lcom/dsemu/drastic/DraSticActivity;)V
+    .locals 4
+
+    invoke-static {}, Lcom/dsemu/drastic/Lang;->locale()Ljava/util/Locale;
+
+    move-result-object v0
+
+    invoke-virtual {v0}, Ljava/util/Locale;->getLanguage()Ljava/lang/String;
+
+    move-result-object v0
+
+    const-string v1, "es"
+
+    invoke-virtual {v1, v0}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+
+    move-result v0
+
+    new-instance v1, Landroid/app/AlertDialog$Builder;
+
+    invoke-static {p0}, Lcom/dsemu/drastic/DlgSkin;->theme(Landroid/content/Context;)I
+
+    move-result v2
+
+    invoke-direct {v1, p0, v2}, Landroid/app/AlertDialog$Builder;-><init>(Landroid/content/Context;I)V
+
+    if-eqz v0, :cond_0
+
+    const-string v2, "Se Reanudar\u00e1 el \u00daltimo Juego \u00bfContinuar?"
+
+    goto :goto_0
+
+    :cond_0
+    const-string v2, "The last game will be resumed. Continue?"
+
+    invoke-static/range {v2 .. v2}, Lcom/dsemu/drastic/Lang;->t(Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v2
+
+    :goto_0
+    invoke-virtual {v1, v2}, Landroid/app/AlertDialog$Builder;->setMessage(Ljava/lang/CharSequence;)Landroid/app/AlertDialog$Builder;
+
+    if-eqz v0, :cond_1
+
+    const-string v2, "Continuar"
+
+    const-string v3, "Cancelar"
+
+    goto :goto_1
+
+    :cond_1
+    const-string v2, "Continue"
+
+    invoke-static/range {v2 .. v2}, Lcom/dsemu/drastic/Lang;->t(Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v2
+
+    const-string v3, "Cancel"
+
+    invoke-static/range {v3 .. v3}, Lcom/dsemu/drastic/Lang;->t(Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v3
+
+    :goto_1
+    new-instance v0, Lcom/dsemu/drastic/Cont;
+
+    invoke-direct {v0, p0}, Lcom/dsemu/drastic/Cont;-><init>(Lcom/dsemu/drastic/DraSticActivity;)V
+
+    invoke-virtual {v1, v2, v0}, Landroid/app/AlertDialog$Builder;->setPositiveButton(Ljava/lang/CharSequence;Landroid/content/DialogInterface$OnClickListener;)Landroid/app/AlertDialog$Builder;
+
+    const/4 v0, 0x0
+
+    invoke-virtual {v1, v3, v0}, Landroid/app/AlertDialog$Builder;->setNeutralButton(Ljava/lang/CharSequence;Landroid/content/DialogInterface$OnClickListener;)Landroid/app/AlertDialog$Builder;
+
+    const-string v0, "Desde el inicio"
+
+    const-string v2, "From the start"
+
+    invoke-static/range {v2 .. v2}, Lcom/dsemu/drastic/Lang;->t(Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v2
+
+    invoke-static {v0, v2}, Lcom/dsemu/drastic/SaveIo;->tr(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v0
+
+    new-instance v2, Lcom/dsemu/drastic/Cont;
+
+    invoke-direct {v2, p0}, Lcom/dsemu/drastic/Cont;-><init>(Lcom/dsemu/drastic/DraSticActivity;)V
+
+    invoke-virtual {v1, v0, v2}, Landroid/app/AlertDialog$Builder;->setNegativeButton(Ljava/lang/CharSequence;Landroid/content/DialogInterface$OnClickListener;)Landroid/app/AlertDialog$Builder;
+
+    invoke-static {v1, p0}, Lcom/dsemu/drastic/ui/LastInfo;->decorate(Landroid/app/AlertDialog$Builder;Landroid/content/Context;)V
+
+    invoke-virtual {v1}, Landroid/app/AlertDialog$Builder;->show()Landroid/app/AlertDialog;
+
+    move-result-object v0
+
+    invoke-static {v0}, Lcom/dsemu/drastic/DlgSkin;->paint(Landroid/app/AlertDialog;)V
+
+    return-void
+.end method
+
+.method public static fix(Landroid/widget/Button;)V
+    .locals 3
+
+    :try_start_0
+    const/4 v0, 0x0
+
+    sget-object v1, Lf0/h;->e:Lcom/dsemu/drastic/filesystem/b;
+
+    if-eqz v1, :cond_0
+
+    invoke-virtual {p0}, Landroid/view/View;->getContext()Landroid/content/Context;
+
+    move-result-object v2
+
+    invoke-virtual {v2}, Landroid/content/Context;->getApplicationContext()Landroid/content/Context;
+
+    move-result-object v2
+
+    invoke-interface {v1, v2}, Lcom/dsemu/drastic/filesystem/b;->c(Landroid/content/Context;)Z
+
+    move-result v0
+
+    :cond_0
+    invoke-virtual {p0, v0}, Landroid/view/View;->setEnabled(Z)V
+    :try_end_0
+    .catch Ljava/lang/Exception; {:try_start_0 .. :try_end_0} :catch_0
+
+    :catch_0
+    return-void
+.end method
+
+
+# virtual methods
+.method public onClick(Landroid/content/DialogInterface;I)V
+    .locals 4
+
+    const/4 v0, -0x2
+
+    if-ne p2, v0, :cond_0
+
+    iget-object v0, p0, Lcom/dsemu/drastic/Cont;->a:Lcom/dsemu/drastic/DraSticActivity;
+
+    sget-object v1, Lf0/h;->e:Lcom/dsemu/drastic/filesystem/b;
+
+    const/4 v2, -0x1
+
+    invoke-static {v0, v1, v2}, Lcom/dsemu/drastic/DraSticActivity;->I(Lcom/dsemu/drastic/DraSticActivity;Lcom/dsemu/drastic/filesystem/b;I)V
+
+    return-void
+
+    :cond_0
+    iget-object v0, p0, Lcom/dsemu/drastic/Cont;->a:Lcom/dsemu/drastic/DraSticActivity;
+
+    sget-object v1, Lf0/h;->e:Lcom/dsemu/drastic/filesystem/b;
+
+    if-eqz v1, :cond_1
+
+    invoke-virtual {v0}, Landroid/content/Context;->getApplicationContext()Landroid/content/Context;
+
+    move-result-object v2
+
+    invoke-static {v2, v1}, Lcom/dsemu/drastic/DraSticActivity;->Y(Landroid/content/Context;Lcom/dsemu/drastic/filesystem/b;)I
+
+    move-result v2
+
+    invoke-static {v0, v1, v2}, Lcom/dsemu/drastic/DraSticActivity;->I(Lcom/dsemu/drastic/DraSticActivity;Lcom/dsemu/drastic/filesystem/b;I)V
+
+    :cond_1
+    return-void
+.end method

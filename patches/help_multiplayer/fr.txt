@@ -1,0 +1,98 @@
+<t1>9. Multijoueur local et WFC
+
+Le multijoueur te permet de jouer avec d'autres personnes. Il y a deux façons :
+- Local : tout le monde est sur le même réseau Wi-Fi (ou une personne partage sa connexion avec le partage de connexion / point d'accès).
+- Par Internet (WFC) : tu joues en ligne grâce aux serveurs de la communauté (Wiimmfi, AltWFC, Kaeru...).
+
+Remarque : le multijoueur ne fonctionne qu'avec le moteur 64 bits.
+
+<t2>9.1 Comment l'ouvrir
+
+Va dans Paramètres et touche « Multijugador/wifi ». Deux options apparaissent :
+- Local
+- Multijoueur en ligne
+
+Chaque fenêtre a un bouton Retour. Le bouton Retour de ton téléphone revient aussi à la fenêtre précédente.
+
+<t2>9.2 Avant de commencer
+
+- Tout le monde doit avoir la même ROM : le même jeu, la même région et la même version. Sinon la connexion ne marchera pas bien.
+- Pour jouer en local ou via ZeroTier, les deux joueurs doivent avoir la même version de l'application (visible dans Local et État). Sinon, ils ne peuvent pas se connecter.
+- Tant que tu es dans une salle, ou que le WFC est activé, les sauvegardes instantanées (états) ne fonctionnent pas.
+- Avec le WFC activé, les triches et l'avance rapide sont aussi désactivées.
+- Dans une salle locale, les triches sont bloquées. Seul l'hôte peut les autoriser (voir 9.3).
+
+<t2>9.3 Jouer en local (même réseau)
+
+<b>Astuce pour avoir moins de latence
+Utilise le partage de connexion (point d'accès) : un téléphone partage son Wi-Fi et l'autre s'y connecte. Il n'y a ainsi aucun routeur entre les deux.
+
+<b>Si tu es l'hôte (celui qui crée la salle)
+1. Touche Multijoueur > Local > Créer une salle.
+2. Tu verras ton nom et ton IP. Si quelqu'un en a besoin, donne-la-lui.
+3. Attends. La liste des joueurs se met à jour toute seule.
+4. Quand il y a au moins 2 joueurs, « Choisir un jeu » s'active (en haut à droite). Touche-le et ouvre le jeu.
+5. Dans le jeu, entre dans son mode sans fil ou multijoueur local.
+
+<b>Si tu rejoins une salle
+1. Demande à l'hôte de créer la salle d'abord.
+2. Touche Multijoueur > Local > Chercher des salles. La recherche dure environ 12 secondes. S'il n'y a qu'une salle, tu y entres directement. S'il y en a plusieurs, choisis-en une.
+3. Si elle n'est pas trouvée, touche « Rejoindre avec l'IP » et écris l'IP que voit l'hôte.
+4. Une fois dans la salle, touche « Choisir un jeu », ouvre le jeu et entre dans son mode sans fil.
+
+Important : crée la salle ou rejoins-la AVANT d'ouvrir le jeu. Si un jeu est déjà ouvert, l'application te prévient. Ferme-le et réessaie.
+
+<b>Comment quitter
+Touche « Fermer la salle » (hôte) ou « Quitter la salle » (invité). Tu peux aussi toucher Local > Arrêter le multijoueur. Si un jeu est ouvert, ferme-le d'abord.
+
+<b>Autres options de Local
+- Alertes de salles proches (OUI / NON) : te prévient quand quelqu'un crée une salle sur ton réseau.
+- État : affiche les joueurs, ton IP et des données de diagnostic.
+- Triches dans la salle (hôte seulement) : autorise ou bloque les triches pour tous. Mettez-vous d'accord avant : dans des jeux comme Mario Kart DS, les triches peuvent désynchroniser ou fermer la partie.
+- Version de l'application : Local et État affichent le numéro de version. Si ta version et celle de l'hôte sont différentes, l'application affiche « Version différente » : utilise la même version ou mets l'application à jour vers la même version que l'autre personne. Les salles d'une autre version n'apparaissent pas dans « Chercher des salles ».
+- Avis de version : si quelqu'un avec une autre version essaie de rejoindre, il voit sa version et celle de l'hôte dans « Version différente », et l'hôte reçoit un court avis avec la version de cette personne.
+
+<b>Jouer via ZeroTier (amis sur un autre réseau)
+ZeroTier est un VPN qui réunit plusieurs personnes dans un réseau virtuel, même si elles sont loin.
+1. Tout le monde installe l'application ZeroTier One, rejoint le même réseau (il doit être autorisé) et l'active.
+2. Touche Multijoueur > Local > Jouer via ZeroTier. Tu verras ton IP ZeroTier.
+3. L'hôte touche « Créer une salle ». Les autres touchent « Rejoindre avec l'IP ZeroTier de l'hôte » et l'écrivent.
+4. Ensuite on joue comme en local.
+
+<b>Si la connexion ne marche pas
+- Vérifie que la salle est toujours ouverte sur le téléphone de l'hôte.
+- Utilise l'IP de l'hôte, pas la tienne.
+- Les deux doivent être sur le même Wi-Fi, sans VPN et sans données mobiles (sauf avec ZeroTier).
+- Si ton routeur a l'« isolation des clients », désactive-la.
+- Si « Version différente » s'affiche, les deux joueurs doivent avoir la même version de l'application. Regarde le numéro dans Local > État et mets à jour celle qui est différente.
+
+<t2>9.4 Jouer par Internet (WFC)
+
+Le WFC est la « Nintendo Wi-Fi Connection », le mode en ligne des jeux DS. Les serveurs d'origine ne fonctionnent plus, mais la communauté en a créé de nouveaux (Wiimmfi, AltWFC, Kaeru...). Pour les utiliser, le jeu doit trouver le bon serveur. C'est le rôle du « DNS ».
+
+<b>Pas à pas
+1. Touche Multijoueur > Multijoueur en ligne > Connexion WFC et choisis « Activé ».
+2. Touche « Personnaliser le DNS ».
+3. Dans Connexion 1, choisis un DNS. Les connexions 2 et 3 sont facultatives et servent de secours (ce sont les 3 connexions Wi-Fi du jeu). Options, de haut en bas : Vide (sans données), Aucun (utilise la connexion du jeu), StarMe DNS, Kaeru WFC, Wiimmfi (WiiLink), WiiLink WFC, AltWFC et Personnalisé... (tu écris toi-même DNS 1 et DNS 2). Vide laisse cette connexion avec seulement le nom Drastic et tout le reste vierge ; le X à côté de chaque connexion la met sur Vide. Aucun ne touche pas à cette connexion : tu mets le DNS dans le jeu (si tu avais choisi un DNS ici avant, il est effacé au redémarrage). Un serveur de la liste déjà choisi dans une connexion apparaît désactivé dans les autres, pour ne pas le répéter. Avec Personnalisé, tu peux aussi lui donner un nom (facultatif) pour le reconnaître plus tard, et chaque nombre du DNS va de 0 à 255. Pour modifier de nouveau dans le jeu une connexion Vide, mets-la sur Aucun. 
+4. Ferme complètement l'émulateur ou redémarre le jeu. Les changements s'appliquent au redémarrage du jeu.
+5. Ouvre le jeu SANS créer de salle locale et entre dans son mode en ligne (« Nintendo Wi-Fi Connection »).
+6. Si tu veux, touche « Tester le DNS WFC » pour voir si chaque DNS répond et si le jeu s'est déjà connecté.
+
+<b>Autres options DNS
+- Voir les DNS choisis et ceux du jeu : affiche les DNS que tu as choisis et ceux enregistrés dans le jeu.
+- Effacer le DNS dans le jeu : efface les DNS enregistrés dans le jeu.
+- Vide (sans données) : laisse cette connexion avec seulement le nom Drastic et tout le reste vierge. Le X à côté de chaque connexion la met sur Vide. S'applique après l'enregistrement et le redémarrage du jeu ou de l'émulateur.
+- Aucun (utilise la connexion du jeu) : l'application ne touche pas cette connexion et tu saisis le DNS dans le jeu. Si tu avais choisi ici un DNS pour cette connexion, il est effacé du jeu au redémarrage.
+- Un serveur de la liste déjà choisi dans une connexion apparaît désactivé dans les deux autres, pour ne pas le répéter.
+- « Effacer le DNS dans le jeu » retire aussi « Vide » des connexions que tu effaces. « Tester le DNS WFC » n'interroge pas une connexion Vide.
+- « Vide » est réappliqué à chaque ouverture ou redémarrage du jeu. Passer de Vide à Aucun ne rend pas ce que la connexion avait : elle reste avec seulement « Drastic » jusqu'à ce que tu la configures dans le jeu.
+- Si aucune connexion n'est configurée dans le jeu, l'app ne peut pas en créer une de zéro et n'applique rien. Configure-en d'abord une dans le jeu (par exemple, ouvre une fois son mode en ligne).
+- Avec Personnalisé, tu peux répéter un DNS, mais l'app te prévient.
+
+<b>Pour désactiver le WFC
+Touche Connexion WFC > Désactivé et redémarre le jeu ou l'émulateur.
+
+<b>Conseils
+- En cas de problème de connexion, utilise un VPN.
+- Si le jeu a des triches activées, il reste hors ligne. Désactive les triches.
+- Avec le WFC activé, n'utilise pas « Créer une salle » : ce sont deux modes différents.

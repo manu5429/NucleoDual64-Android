@@ -1,0 +1,51 @@
+<t1>11. Transférer des Pokémon entre générations (Parc Ami et Poké Transfert)
+
+Tu peux déplacer tes Pokémon d'un ancien jeu vers un plus récent, comme sur de vraies consoles :
+- De la 3e génération (GBA : Rubis, Saphir, Émeraude, Rouge Feu, Vert Feuille) à la 4e génération (Diamant, Perle, Platine, HeartGold, SoulSilver), avec le Parc Ami (Pal Park).
+- De la 4e à la 5e génération (Noire, Blanche, Noire 2, Blanche 2), avec Poké Transfert (Poké Transfer).
+
+Attention : lors du transfert, les Pokémon QUITTENT l'ancien jeu et ne peuvent pas revenir. Fais d'abord une copie de tes sauvegardes : sur l'écran du jeu (là où il y a « Démarrer le jeu »), utilise « Exporter la sauvegarde (.sav / .dsv) ». Ces fonctions sont expérimentales et peuvent échouer selon le jeu.
+
+<t2>11.1 De la 3e génération (GBA) à la 4e : Parc Ami
+
+Le jeu de 4e génération lit le jeu GBA comme s'il était dans le slot 2 de la DS. Pour cela, il faut mettre la ROM GBA et sa sauvegarde dans un dossier spécial.
+
+<b>Pas à pas
+1. Ouvre le dossier DraStic de ton téléphone et entre dans le dossier « slot2 ». S'il n'existe pas, crée-le.
+2. Copie-y la ROM GBA (.gba) et sa sauvegarde (.sav).
+3. Donne-leur le MÊME nom que la ROM du jeu de 4e génération. Exemple : si ton jeu est « Pokemon Platine.nds », les fichiers seront « Pokemon Platine.gba » et « Pokemon Platine.sav ».
+4. Ouvre le jeu de 4e génération. Le jeu GBA se charge tout seul.
+5. Dans le jeu, va au Parc Ami (il s'ouvre quand tu as assez avancé dans l'histoire) et choisis de transférer des Pokémon depuis le jeu GBA. Tu peux en passer jusqu'à 6 à la fois.
+6. Sauvegarde la partie dans le jeu de 4e génération.
+
+<b>Remarques
+- La sauvegarde GBA doit être un .sav GBA normal (comme ceux de VBA ou gpSP). Un .dsv ne marche pas.
+- Si tu utilises toujours le même jeu GBA, tu peux les nommer slot2_gamepak.gba et slot2_gamepak.sav. Ils servent pour les jeux qui n'ont pas de fichier à leur nom.
+- Ne les confonds pas : la sauvegarde du jeu de 4e génération est un autre fichier et ne va pas dans slot2.
+- Le Parc Ami modifie la sauvegarde GBA. Fais une copie avant.
+
+<t2>11.2 De la 4e à la 5e génération : Poké Transfert
+
+Il faut ici 2 jeux ouverts en même temps, comme 2 consoles : un de 4e génération et un de 5e génération. Le jeu de 5e génération envoie un programme (le Poké Transporter) au jeu de 4e génération via le Mode Téléchargement DS, et c'est de là que tu transfères les Pokémon. C'est pourquoi on utilise la 2e instance, le Firmware et BIOS et la sauvegarde du jeu de 4e génération.
+
+<b>Ce qu'il te faut
+- Un jeu de 4e génération (Diamant, Perle, Platine, HeartGold ou SoulSilver) avec sa sauvegarde (.sav). Platine convient.
+- Un jeu de 5e génération (Noire, Blanche, Noire 2 ou Blanche 2) avec sa sauvegarde, assez avancé pour que Poké Transfert soit disponible.
+- Le Firmware et BIOS déjà configurés (voir 10.4). Ce sont 3 fichiers de ta propre console : nds_bios_arm7.bin, nds_bios_arm9.bin et nds_firmware.bin.
+- Un jeu dans chaque instance (voir 10.3).
+
+<b>Pas à pas
+1. Prépare la sauvegarde du jeu de 4e génération. Si elle vient d'ailleurs, sur l'écran du jeu utilise « Importer la sauvegarde (.sav / .dsv) ». Fais d'abord une copie avec « Exporter la sauvegarde ». Laisse dans les boîtes les Pokémon à transférer et sauvegarde la partie.
+2. Configure le Firmware et BIOS avec les 3 fichiers (voir 10.4).
+3. Va dans Paramètres > 2e instance et touche « Ouvrir la 2e instance ». Fais-le avant d'ouvrir un jeu. Mets les deux en écran partagé.
+4. Dans l'instance 1, dans la liste des jeux, touche les 3 points > « Utiliser le firmware et le BIOS » et choisis OUI. Ce réglage ne concerne que cette instance. Dans l'instance 2, laisse sur NON.
+5. Dans l'instance 2, ouvre le jeu de 5e génération. Chaque instance a son propre dossier de sauvegardes : si la sauvegarde de ce jeu est ailleurs, importe-la dans cette instance. Va dans Poké Transfert et lance le transfert jusqu'à ce qu'il indique qu'il attend l'autre console.
+6. Dans l'instance 1, ouvre le jeu de 4e génération. Comme il utilise le firmware, le menu de la DS s'ouvre. Touche « Mode Téléchargement DS » (DS Download Play) et cherche le programme envoyé par le jeu de 5e génération. Accepte et télécharge-le.
+7. Suis les instructions des deux écrans : choisis jusqu'à 6 Pokémon dans les boîtes et transfère-les.
+8. Une fois fini, sauvegarde dans le jeu de 5e génération. Les Pokémon y sont maintenant.
+
+<b>Conseils
+- En cas d'échec, ferme les deux jeux et recommence. Ouvre d'abord celui de 5e génération et attends ; ouvre ensuite celui de 4e génération.
+- Garde les deux instances visibles (écran partagé) pour qu'aucune ne se mette en pause.
+- Si le menu de la DS n'apparaît pas, vérifie que « Utiliser le firmware et le BIOS » est sur OUI dans cette instance et que les 3 fichiers sont corrects.
+- À chaque transfert, les Pokémon quittent le jeu de 4e génération. On ne peut pas les y remettre.

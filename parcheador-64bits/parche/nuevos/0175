@@ -1,0 +1,214 @@
+.class public Lcom/dsemu/drastic/ui/SeedSkin;
+.super Ljava/lang/Object;
+
+
+# direct methods
+.method static done(Landroid/content/Context;Ljava/lang/String;)Z
+    .locals 3
+
+    const-string v0, "drastic_ui"
+
+    const/4 v1, 0x0
+
+    invoke-static {p0, v0, v1}, Lcom/dsemu/drastic/Multiplayer;->prefs(Landroid/content/Context;Ljava/lang/String;I)Landroid/content/SharedPreferences;
+
+    move-result-object v0
+
+    invoke-interface {v0, p1, v1}, Landroid/content/SharedPreferences;->getBoolean(Ljava/lang/String;Z)Z
+
+    move-result v0
+
+    return v0
+.end method
+
+.method static flag(Landroid/content/Context;Ljava/lang/String;)V
+    .locals 3
+
+    const-string v0, "drastic_ui"
+
+    const/4 v1, 0x0
+
+    invoke-static {p0, v0, v1}, Lcom/dsemu/drastic/Multiplayer;->prefs(Landroid/content/Context;Ljava/lang/String;I)Landroid/content/SharedPreferences;
+
+    move-result-object v0
+
+    invoke-interface {v0}, Landroid/content/SharedPreferences;->edit()Landroid/content/SharedPreferences$Editor;
+
+    move-result-object v0
+
+    const/4 v2, 0x1
+
+    invoke-interface {v0, p1, v2}, Landroid/content/SharedPreferences$Editor;->putBoolean(Ljava/lang/String;Z)Landroid/content/SharedPreferences$Editor;
+
+    move-result-object v0
+
+    invoke-interface {v0}, Landroid/content/SharedPreferences$Editor;->commit()Z
+
+    return-void
+.end method
+
+.method public static run(Landroid/content/Context;)V
+    .locals 0
+
+    invoke-static {p0}, Lcom/dsemu/drastic/ui/SeedSkin;->seedPad(Landroid/content/Context;)V
+
+    invoke-static {p0}, Lcom/dsemu/drastic/ui/SeedSkin;->seedStick(Landroid/content/Context;)V
+
+    invoke-static {p0}, Lcom/dsemu/drastic/ui/SeedSkin;->seedBg(Landroid/content/Context;)V
+
+    return-void
+.end method
+
+.method static seedBg(Landroid/content/Context;)V
+    .locals 0
+
+    invoke-static {p0}, Lcom/dsemu/drastic/ui/SeedBg;->run(Landroid/content/Context;)V
+
+    return-void
+.end method
+
+.method static seedPad(Landroid/content/Context;)V
+    .locals 8
+
+    const-string v0, "seed5_dslayout_wb"
+
+    invoke-static {p0, v0}, Lcom/dsemu/drastic/ui/SeedSkin;->done(Landroid/content/Context;Ljava/lang/String;)Z
+
+    move-result v1
+
+    if-nez v1, :cond_3
+
+    :try_start_0
+    const-string v1, "virtual_controller"
+
+    invoke-static {}, Lcom/dsemu/drastic/filesystem/d;->i()Lcom/dsemu/drastic/filesystem/b;
+
+    move-result-object v2
+
+    invoke-interface {v2, v1}, Lcom/dsemu/drastic/filesystem/b;->u(Ljava/lang/String;)Lcom/dsemu/drastic/filesystem/b;
+
+    move-result-object v2
+
+    invoke-interface {v2, p0}, Lcom/dsemu/drastic/filesystem/b;->s(Landroid/content/Context;)Z
+
+    const-string v1, "DS_layout_white_black.zip"
+
+    invoke-interface {v2, v1}, Lcom/dsemu/drastic/filesystem/b;->u(Ljava/lang/String;)Lcom/dsemu/drastic/filesystem/b;
+
+    move-result-object v2
+
+    invoke-interface {v2, p0}, Lcom/dsemu/drastic/filesystem/b;->c(Landroid/content/Context;)Z
+
+    move-result v3
+
+    if-nez v3, :cond_0
+
+    invoke-interface {v2, p0}, Lcom/dsemu/drastic/filesystem/b;->r(Landroid/content/Context;)Z
+
+    :cond_0
+    invoke-interface {v2, p0}, Lcom/dsemu/drastic/filesystem/b;->f(Landroid/content/Context;)Ljava/io/OutputStream;
+
+    move-result-object v2
+
+    invoke-virtual {p0}, Landroid/content/Context;->getAssets()Landroid/content/res/AssetManager;
+
+    move-result-object v3
+
+    const-string v4, "skin_seed/DS_layout_white_black.zip"
+
+    invoke-virtual {v3, v4}, Landroid/content/res/AssetManager;->open(Ljava/lang/String;)Ljava/io/InputStream;
+
+    move-result-object v3
+
+    invoke-static {v3}, Lcom/dsemu/drastic/ui/SkinZip;->readAll(Ljava/io/InputStream;)[B
+
+    move-result-object v3
+
+    invoke-virtual {v2, v3}, Ljava/io/OutputStream;->write([B)V
+
+    invoke-virtual {v2}, Ljava/io/OutputStream;->close()V
+
+    invoke-static {p0, v1}, Lcom/dsemu/drastic/ui/SkinZip;->record(Landroid/content/Context;Ljava/lang/String;)V
+
+    invoke-static {}, Lf0/h;->l()Lcom/dsemu/drastic/filesystem/b;
+
+    move-result-object v2
+
+    invoke-interface {v2, p0}, Lcom/dsemu/drastic/filesystem/b;->s(Landroid/content/Context;)Z
+
+    new-instance v2, Ljava/util/zip/ZipInputStream;
+
+    new-instance v4, Ljava/io/ByteArrayInputStream;
+
+    invoke-direct {v4, v3}, Ljava/io/ByteArrayInputStream;-><init>([B)V
+
+    invoke-direct {v2, v4}, Ljava/util/zip/ZipInputStream;-><init>(Ljava/io/InputStream;)V
+
+    const/4 v5, 0x0
+
+    :cond_1
+    :goto_0
+    invoke-virtual {v2}, Ljava/util/zip/ZipInputStream;->getNextEntry()Ljava/util/zip/ZipEntry;
+
+    move-result-object v3
+
+    if-eqz v3, :cond_2
+
+    invoke-virtual {v3}, Ljava/util/zip/ZipEntry;->getName()Ljava/lang/String;
+
+    move-result-object v3
+
+    const-string v4, "fondo/"
+
+    invoke-virtual {v3, v4}, Ljava/lang/String;->startsWith(Ljava/lang/String;)Z
+
+    move-result v4
+
+    if-eqz v4, :cond_1
+
+    const/4 v4, 0x6
+
+    invoke-virtual {v3, v4}, Ljava/lang/String;->substring(I)Ljava/lang/String;
+
+    move-result-object v3
+
+    invoke-static {p0, v3, v2}, Lcom/dsemu/drastic/ui/Customize;->copyOne(Landroid/content/Context;Ljava/lang/String;Ljava/io/InputStream;)Z
+
+    move-result v3
+
+    if-eqz v3, :cond_1
+
+    add-int/lit8 v5, v5, 0x1
+
+    goto :goto_0
+
+    :cond_2
+    const/4 v3, 0x2
+
+    if-lt v5, v3, :cond_3
+
+    invoke-static {p0, v0}, Lcom/dsemu/drastic/ui/SeedSkin;->flag(Landroid/content/Context;Ljava/lang/String;)V
+    :try_end_0
+    .catch Ljava/lang/Throwable; {:try_start_0 .. :try_end_0} :catch_0
+
+    goto :goto_1
+
+    :catch_0
+    move-exception v1
+
+    const-string v2, "SeedSkin"
+
+    invoke-static {v2, v1}, Landroid/util/Log;->w(Ljava/lang/String;Ljava/lang/Throwable;)I
+
+    :cond_3
+    :goto_1
+    return-void
+.end method
+
+.method static seedStick(Landroid/content/Context;)V
+    .locals 0
+
+    invoke-static {p0}, Lcom/dsemu/drastic/Fix;->defaultStick(Landroid/content/Context;)V
+
+    return-void
+.end method

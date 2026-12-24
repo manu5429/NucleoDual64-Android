@@ -1,0 +1,250 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string-array name="set_analogstick_items">
+        <item>Désactivé</item>
+        <item>Mode FPS</item>
+        <item>Mode stick</item>
+        <item>Mode pointeur</item>
+    </string-array>
+    <string-array name="set_audio_latency_items">
+        <item>Faible</item>
+        <item>Moyenne</item>
+        <item>Élevée</item>
+        <item>Très élevée</item>
+    </string-array>
+    <string-array name="set_autofire_frequency">
+        <item>Vitesse 1 (la plus rapide)</item>
+        <item>Vitesse 2</item>
+        <item>Vitesse 3</item>
+        <item>Vitesse 4</item>
+        <item>Vitesse 5 (la plus lente)</item>
+    </string-array>
+    <string-array name="set_autosave_type">
+        <item>Désactivée</item>
+        <item>À la pause/mise en veille</item>
+        <item>Toutes les 5 minutes</item>
+        <item>Toutes les 15 minutes</item>
+        <item>Toutes les 30 minutes</item>
+    </string-array>
+    <string-array name="set_cheat_menu_tv">
+        <item>Ajouter un code</item>
+        <item>Désactiver tous les codes</item>
+        <item>Modifier le code sélectionné</item>
+    </string-array>
+    <string-array name="set_editor_endmenu_tv">
+        <item>Enregistrer comme disposition globale</item>
+        <item>Enregistrer comme disposition du jeu</item>
+        <item>Continuer la modification</item>
+        <item>Quitter sans enregistrer</item>
+    </string-array>
+    <string-array name="set_editor_startmenu_tv">
+        <item>Utiliser la disposition par défaut</item>
+        <item>Charger la disposition globale</item>
+        <item>Charger la disposition du jeu</item>
+    </string-array>
+    <string-array name="set_extdisplay_screen">
+        <item>Écran supérieur</item>
+        <item>Écran inférieur</item>
+    </string-array>
+    <string-array name="set_extdisplay_type">
+        <item>"Cloner l'appareil"</item>
+        <item>"Bon rapport d'aspect"</item>
+        <item>Plein écran</item>
+    </string-array>
+    <string-array name="set_extra_funcs">
+        <item>Désactivée</item>
+        <item>Avance rapide</item>
+        <item>Sauvegarde rapide</item>
+        <item>Chargement rapide</item>
+        <item>Inverser les écrans haut/bas</item>
+        <item>Inverser les dispositions 1 et 2</item>
+        <item>Afficher/masquer les boutons virtuels</item>
+        <item>Simuler un bruit de microphone</item>
+        <item>Parcourir les dispositions paysage</item>
+        <item>Activer/désactiver le tir rapide</item>
+    </string-array>
+    <string-array name="set_ffwd_speed_items">
+        <item>50%</item>
+        <item>150%</item>
+        <item>200%</item>
+        <item>300%</item>
+        <item>400%</item>
+        <item>Illimitée</item>
+    </string-array>
+    <string-array name="set_filer_items">
+        <item>Aucun</item>
+        <item>Linéaire</item>
+        <item>Scale2X</item>
+        <item>HQ2X</item>
+        <item>Quilez</item>
+    </string-array>
+    <string-array name="set_filer_items_1cpu">
+        <item>Aucun</item>
+        <item>Linéaire</item>
+        <item>Quilez</item>
+    </string-array>
+    <string-array name="set_fs_items">
+        <item>Aucun</item>
+        <item>Manuel</item>
+        <item>Auto</item>
+    </string-array>
+    <string-array name="set_fw_colors">
+        <item>Gris ardoise clair</item>
+        <item>Séquoia</item>
+        <item>Châtaigne foncé</item>
+        <item>Magenta lavande moyen</item>
+        <item>Orange persan</item>
+        <item>Bois de rose</item>
+        <item>Kaki foncé</item>
+        <item>Mante</item>
+        <item>Viridian</item>
+        <item>Vert marin foncé</item>
+        <item>Bleu pierre de lune</item>
+        <item>Bleu Tufts</item>
+        <item>Cérulé foncé</item>
+        <item>Boîte à outils</item>
+        <item>Lavande riche</item>
+        <item>Mûre</item>
+    </string-array>
+    <string-array name="set_fw_languages">
+        <item>日本語</item>
+        <item>English</item>
+        <item>Français</item>
+        <item>Deutsch</item>
+        <item>Italiano</item>
+        <item>Español</item>
+    </string-array>
+    <string-array name="set_gm_layouts">
+        <item>Paysage 1:1</item>
+        <item>Paysage x:1</item>
+        <item>Portrait 1:1</item>
+        <item>Paysage proportionnel</item>
+        <item>Paysage plein écran</item>
+    </string-array>
+    <string-array name="set_gm_layouts_tv">
+        <item>Paysage 1:1</item>
+        <item>Paysage x:1</item>
+        <item>Portrait 1:1</item>
+        <item>Paysage proportionnel</item>
+        <item>Paysage plein écran</item>
+        <item>Portrait rotation gauche</item>
+        <item>Portrait rotation droite</item>
+    </string-array>
+    <string-array name="set_mapping_default">
+        <item>Croix;Croix, navigation dans les menus</item>
+        <item>Stick gauche;Croix, navigation dans les menus</item>
+        <item>Y;X</item>
+        <item>X;Y</item>
+        <item>B;A, annuler dans les menus</item>
+        <item>A;B, confirmer dans les menus</item>
+        <item>Play;Start</item>
+        <item>Retour;Ouvrir le menu</item>
+        <item>L1;Gâchette L</item>
+        <item>R1;Gâchette R</item>
+        <item>L3;Inverser les écrans</item>
+        <item>R3;Inverser les dispositions 1 et 2</item>
+    </string-array>
+    <string-array name="set_mapping_moga_pocket">
+        <item>Stick gauche;Croix, navigation dans les menus</item>
+        <item>Y;X</item>
+        <item>X;Y</item>
+        <item>B;A, annuler dans les menus</item>
+        <item>A;B, confirmer dans les menus</item>
+        <item>L;L</item>
+        <item>R;R</item>
+        <item>Start;Start</item>
+        <item>Select;Ouvrir le menu</item>
+        <item>Select+L;Chargement rapide</item>
+        <item>Select+R;Sauvegarde rapide</item>
+        <item>Select+X;Avance rapide</item>
+        <item>Select+Y;Inverser les écrans</item>
+    </string-array>
+    <string-array name="set_mapping_moga_pro">
+        <item>Croix;Croix, navigation dans les menus</item>
+        <item>Stick gauche;Croix, navigation dans les menus</item>
+        <item>Y;X</item>
+        <item>X;Y</item>
+        <item>B;A, annuler dans les menus</item>
+        <item>A;B, confirmer dans les menus</item>
+        <item>L2;L</item>
+        <item>R2;R</item>
+        <item>Start;Start</item>
+        <item>Select;Select</item>
+        <item>L3;Ouvrir le menu</item>
+        <item>R3+L1;Chargement rapide</item>
+        <item>R3+R1;Sauvegarde rapide</item>
+        <item>L1;Inverser les écrans</item>
+        <item>R1;Avance rapide</item>
+    </string-array>
+    <string-array name="set_mapping_shield">
+        <item>Croix;Croix, navigation dans les menus</item>
+        <item>Stick gauche;Croix, navigation dans les menus</item>
+        <item>Y;X</item>
+        <item>X;Y</item>
+        <item>B;A, annuler dans les menus</item>
+        <item>A;B, confirmer dans les menus</item>
+        <item>Play;Start</item>
+        <item>Retour;Ouvrir le menu</item>
+        <item>"L1;Appui du pointeur d'écran tactile"</item>
+        <item>R1;Avance rapide</item>
+        <item>L2;L</item>
+        <item>R2;R</item>
+        <item>L3;Inverser les écrans</item>
+        <item>R3;Inverser les dispositions 1 et 2</item>
+    </string-array>
+    <string-array name="set_mapping_xperiaplay">
+        <item>Croix;Croix, navigation dans les menus</item>
+        <item>Select;Select</item>
+        <item>Start;Start</item>
+        <item>Triangle;X</item>
+        <item>Carré;Y</item>
+        <item>Rond;A, annuler dans les menus</item>
+        <item>X;B, confirmer dans les menus</item>
+        <item>L;L</item>
+        <item>R;R</item>
+        <item>Menu;Ouvrir le menu</item>
+    </string-array>
+    <string-array name="set_menu_button_position">
+        <item>Bas</item>
+        <item>Haut</item>
+        <item>Gauche</item>
+        <item>Droite</item>
+        <item>Masqué</item>
+    </string-array>
+    <string-array name="set_mic_level_items">
+        <item>Faible</item>
+        <item>Moyen</item>
+        <item>Élevé</item>
+        <item>Très élevé</item>
+    </string-array>
+    <string-array name="set_rotation_type">
+        <item>Auto</item>
+        <item>Paysage</item>
+        <item>Paysage inversé</item>
+    </string-array>
+    <string-array name="set_rumble_dev">
+        <item>Aucun</item>
+        <item>Manette</item>
+        <item>Interne</item>
+    </string-array>
+    <string-array name="set_rumble_dev_tv">
+        <item>Aucun</item>
+        <item>Manette</item>
+    </string-array>
+    <string-array name="set_slot2_cart_type">
+        <item>Aucune</item>
+        <item>Cartouche GBA</item>
+        <item>Cartouche SRAM</item>
+        <item>Rumble Pack</item>
+        <item>Motion Pack (officiel)</item>
+        <item>Motion Pack (homebrew)</item>
+    </string-array>
+    <string-array name="set_sysdir_l">
+        <item>Dossier externe par défaut</item>
+        <item>Dossier de stockage limité</item>
+    </string-array>
+    <string-array name="set_sysdir_q">
+        <item>Dossier interne par défaut</item>
+        <item>Dossier de stockage limité</item>
+    </string-array>
+</resources>

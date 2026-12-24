@@ -1,0 +1,75 @@
+<t1>10. More options, MAC, 2nd instance and Firmware/BIOS
+
+These options are extras. You do not need to touch them to play normally. They are for multiplayer and for starting games in a different way.
+
+<t2>10.1 More options (the 3 dots of the game list)
+
+In the game list, tap the 3 dots at the top right. The "More options" window opens:
+- Games with custom settings: shows the games that have settings saved only for them.
+- Download all covers (internet): downloads the cover images of your games from the internet. It needs a connection.
+- Restore all original icons: removes the icons you changed and brings back the original ones.
+- Use Firmware and BIOS: YES / NO: chooses how games start (see 10.4).
+
+<t2>10.2 MAC
+
+The MAC is the "identity number" of your console on the network. Multiplayer uses it to tell the players apart, both in WFC and in local Wi-Fi.
+
+To open it: Settings > MAC. The row shows your MAC and whether it is "Generated" or from the "Firmware".
+
+<b>Options
+- Generated MAC (the default): the app creates a MAC of its own for your device.
+- Generate a new MAC: changes the MAC to a random one. It starts with 00:09:BF, like a real DS.
+- Firmware MAC: uses the one stored in the firmware. Careful: if two devices use the same firmware, they will have the same MAC.
+
+<b>Important
+- The MAC cannot be changed while a game is open. Close the game, change it, and it applies when you open the next one.
+- Usually you do not need to change it. Change it only if two devices have the same MAC and cannot connect.
+
+<t2>10.3 2nd instance
+
+Opens a second copy of the emulator on the same phone. This way you can load another game and connect both to each other, for example to trade Pokémon between two games.
+
+<b>Step by step
+1. Go to Settings > 2nd Instance and tap "Open 2nd instance".
+2. The room is created by itself and instance 2 joins by itself.
+3. In each instance, choose a game and enter its wireless mode.
+
+<b>Tips
+- The maximum is 2 instances.
+- Put both in split screen so neither one pauses.
+- Use different games or save files in each one. If you want the same game in both, copy the ROM with another name.
+- It works with or without Wi-Fi, and with or without mobile data.
+- Do it before opening a game. If one is already open, go back to the game list and try again.
+- While both instances are open, Create room, Find rooms, Join with IP and ZeroTier cannot be used.
+- Instance 2 keeps its saves in its own folder, so they do not mix with those of instance 1.
+- To close instance 2, open Settings in it and tap "Close 2nd Instance".
+
+<b>MAC of instance 2
+Instance 2 has its own MAC row. It is never the same as the MAC of instance 1. You can choose: Same as instance 1 (with the last bit flipped), Own generated MAC or Firmware MAC.
+
+<t2>10.4 Firmware and BIOS
+
+Normally DraStic opens the game directly. With the firmware and BIOS of a real DS, the game can start through the DS system menu, like on a real console. This is a test feature.
+
+<b>What you need
+These 3 files from your own console (the app does not include them):
+- nds_bios_arm7.bin
+- nds_bios_arm9.bin
+- nds_firmware.bin
+It also accepts the names bios7.bin, bios9.bin and firmware.bin.
+
+<b>Step by step
+1. Go to Settings > Firmware and BIOS and tap "Choose folder". Pick the folder with the 3 files.
+2. They are copied into the app by themselves. Your original files are not touched. If one is missing, the window tells you which.
+3. In the game list, tap the 3 dots > "Use Firmware and BIOS" and choose YES.
+4. Open the game. The change applies when you open the next game.
+
+<b>To go back to the normal start
+Tap the 3 dots > "Use Firmware and BIOS" and choose NO.
+
+<b>Remove BIOS
+In Settings > Firmware and BIOS, the "Remove BIOS" button deletes the copies the app made. Your original files are not deleted. After that, "Use Firmware and BIOS" goes back to NO.
+
+<b>Notes
+- If you choose YES but files are missing, the app warns you and the option stays on NO.
+- When starting from the firmware, the name, birthday, language and favorite color of DraStic (Settings > System) are written into the firmware.

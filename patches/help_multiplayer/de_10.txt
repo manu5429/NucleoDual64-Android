@@ -1,0 +1,75 @@
+<t1>10. Weitere Optionen, MAC, 2. Instanz und Firmware/BIOS
+
+Diese Optionen sind Extras. Zum normalen Spielen musst du sie nicht anfassen. Sie sind für den Mehrspielermodus und für einen anderen Spielstart da.
+
+<t2>10.1 Weitere Optionen (die 3 Punkte in der Spieleliste)
+
+Tippe in der Spieleliste oben rechts auf die 3 Punkte. Das Fenster „Weitere Optionen“ öffnet sich:
+- Spiele mit eigener Konfiguration: zeigt die Spiele, die Einstellungen nur für sich gespeichert haben.
+- Alle Cover herunterladen (Internet): lädt die Titelbilder deiner Spiele aus dem Internet. Dafür brauchst du eine Verbindung.
+- Alle Original-Icons wiederherstellen: entfernt die Icons, die du geändert hast, und bringt die ursprünglichen zurück.
+- Firmware und BIOS verwenden: JA / NEIN: legt fest, wie Spiele starten (siehe 10.4).
+
+<t2>10.2 MAC
+
+Die MAC ist die „Ausweisnummer“ deiner Konsole im Netzwerk. Der Mehrspielermodus nutzt sie, um die Spieler auseinanderzuhalten, sowohl bei WFC als auch im lokalen WLAN.
+
+So öffnest du sie: Einstellungen > MAC. Die Zeile zeigt deine MAC und ob sie „Erzeugt“ ist oder von der „Firmware“ kommt.
+
+<b>Optionen
+- Erzeugte MAC (Standard): Die App erstellt eine eigene MAC für dein Gerät.
+- Neue MAC erzeugen: ändert die MAC in eine zufällige. Sie beginnt mit 00:09:BF, wie bei einer echten DS.
+- Firmware-MAC: nutzt die MAC aus der Firmware. Vorsicht: Verwenden zwei Geräte dieselbe Firmware, haben sie dieselbe MAC.
+
+<b>Wichtig
+- Die MAC lässt sich nicht ändern, solange ein Spiel offen ist. Schließe das Spiel, ändere sie, und sie gilt beim nächsten Spielstart.
+- Normalerweise musst du sie nicht ändern. Ändere sie nur, wenn zwei Geräte dieselbe MAC haben und sich nicht verbinden können.
+
+<t2>10.3 2. Instanz
+
+Öffnet eine zweite Kopie des Emulators auf demselben Telefon. So kannst du ein anderes Spiel laden und beide miteinander verbinden, zum Beispiel um Pokémon zwischen zwei Spielen zu tauschen.
+
+<b>Schritt für Schritt
+1. Gehe zu Einstellungen > 2. Instanz und tippe auf „2. Instanz öffnen“.
+2. Der Raum wird von selbst erstellt und Instanz 2 tritt von selbst bei.
+3. Wähle in jeder Instanz ein Spiel und gehe in den drahtlosen Modus.
+
+<b>Tipps
+- Maximal 2 Instanzen.
+- Stelle beide in den Splitscreen, damit keine pausiert.
+- Nutze in jeder andere Spiele oder Spielstände. Willst du dasselbe Spiel in beiden, kopiere die ROM unter anderem Namen.
+- Funktioniert mit oder ohne WLAN und mit oder ohne mobile Daten.
+- Tu das, bevor du ein Spiel öffnest. Ist schon eines offen, gehe zur Spieleliste zurück und versuche es erneut.
+- Solange beide Instanzen offen sind, kannst du Raum erstellen, Räume suchen, Per IP beitreten und ZeroTier nicht nutzen.
+- Instanz 2 speichert ihre Spielstände in einem eigenen Ordner, sie vermischen sich also nicht mit denen von Instanz 1.
+- Um Instanz 2 zu schließen, öffne darin die Einstellungen und tippe auf „2. Instanz schließen“.
+
+<b>MAC von Instanz 2
+Instanz 2 hat eine eigene MAC-Zeile. Sie ist nie gleich der MAC von Instanz 1. Du kannst wählen: Wie Instanz 1 (mit geändertem letztem Bit), Eigene erzeugte MAC oder Firmware-MAC.
+
+<t2>10.4 Firmware und BIOS
+
+Normalerweise öffnet DraStic das Spiel direkt. Mit Firmware und BIOS einer echten DS kann das Spiel über das DS-Systemmenü starten, wie auf einer echten Konsole. Das ist eine Testfunktion.
+
+<b>Was du brauchst
+Diese 3 Dateien von deiner eigenen Konsole (die App enthält sie nicht):
+- nds_bios_arm7.bin
+- nds_bios_arm9.bin
+- nds_firmware.bin
+Akzeptiert werden auch die Namen bios7.bin, bios9.bin und firmware.bin.
+
+<b>Schritt für Schritt
+1. Gehe zu Einstellungen > Firmware und BIOS und tippe auf „Ordner wählen“. Wähle den Ordner mit den 3 Dateien.
+2. Sie werden von selbst in die App kopiert. Deine Originaldateien bleiben unverändert. Fehlt eine, sagt dir das Fenster, welche.
+3. Tippe in der Spieleliste auf die 3 Punkte > „Firmware und BIOS verwenden“ und wähle JA.
+4. Öffne das Spiel. Die Änderung gilt beim Öffnen des nächsten Spiels.
+
+<b>Zurück zum normalen Start
+Tippe auf die 3 Punkte > „Firmware und BIOS verwenden“ und wähle NEIN.
+
+<b>BIOS entfernen
+Unter Einstellungen > Firmware und BIOS löscht „BIOS entfernen“ die Kopien, die die App angelegt hat. Deine Originaldateien werden nicht gelöscht. Danach steht „Firmware und BIOS verwenden“ wieder auf NEIN.
+
+<b>Hinweise
+- Wählst du JA, aber es fehlen Dateien, warnt dich die App und die Option bleibt auf NEIN.
+- Beim Start über die Firmware werden Name, Geburtstag, Sprache und Lieblingsfarbe aus DraStic (Einstellungen > System) in die Firmware geschrieben.

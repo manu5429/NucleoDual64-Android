@@ -1,0 +1,109 @@
+.class public Lcom/dsemu/drastic/StateIo$N;
+.super Ljava/lang/Object;
+
+# interfaces
+.implements Landroid/content/DialogInterface$OnClickListener;
+
+
+# instance fields
+.field private final a:Landroid/app/Activity;
+
+.field private final b:I
+
+
+# direct methods
+.method public constructor <init>(Landroid/app/Activity;I)V
+    .locals 0
+
+    invoke-direct {p0}, Ljava/lang/Object;-><init>()V
+
+    iput-object p1, p0, Lcom/dsemu/drastic/StateIo$N;->a:Landroid/app/Activity;
+
+    iput p2, p0, Lcom/dsemu/drastic/StateIo$N;->b:I
+
+    return-void
+.end method
+
+
+# virtual methods
+.method public onClick(Landroid/content/DialogInterface;I)V
+    .locals 5
+
+    iget-object v0, p0, Lcom/dsemu/drastic/StateIo$N;->a:Landroid/app/Activity;
+
+    iget v1, p0, Lcom/dsemu/drastic/StateIo$N;->b:I
+
+    sget-object v2, Lcom/dsemu/drastic/StateIo;->game:Lcom/dsemu/drastic/filesystem/b;
+
+    if-nez v2, :cond_0
+
+    return-void
+
+    :cond_0
+    :try_start_0
+    invoke-static {v0, v2, v1}, Lcom/dsemu/drastic/ui/StateMenu;->w(Landroid/content/Context;Lcom/dsemu/drastic/filesystem/b;I)Lcom/dsemu/drastic/filesystem/b;
+
+    move-result-object v3
+
+    invoke-interface {v3, v0}, Lcom/dsemu/drastic/filesystem/b;->c(Landroid/content/Context;)Z
+
+    move-result v4
+
+    if-eqz v4, :cond_1
+
+    invoke-interface {v3, v0}, Lcom/dsemu/drastic/filesystem/b;->n(Landroid/content/Context;)Z
+    :try_end_0
+    .catch Ljava/lang/Throwable; {:try_start_0 .. :try_end_0} :catch_0
+
+    :catch_0
+    :cond_1
+    :try_start_1
+    invoke-static {v0, v2, v1}, Lcom/dsemu/drastic/StateIo;->bakFile(Landroid/content/Context;Lcom/dsemu/drastic/filesystem/b;I)Lcom/dsemu/drastic/filesystem/b;
+
+    move-result-object v3
+
+    invoke-interface {v3, v0}, Lcom/dsemu/drastic/filesystem/b;->c(Landroid/content/Context;)Z
+
+    move-result v4
+
+    if-eqz v4, :cond_2
+
+    invoke-interface {v3, v0}, Lcom/dsemu/drastic/filesystem/b;->n(Landroid/content/Context;)Z
+    :try_end_1
+    .catch Ljava/lang/Throwable; {:try_start_1 .. :try_end_1} :catch_1
+
+    :catch_1
+    :cond_2
+    invoke-static {v0, v2, v1}, Lcom/dsemu/drastic/StateIo;->exists(Landroid/content/Context;Lcom/dsemu/drastic/filesystem/b;I)Z
+
+    move-result v3
+
+    if-eqz v3, :cond_3
+
+    const-string v3, "No se pudo borrar el save state"
+
+    const-string v4, "Could not delete the save state"
+
+    invoke-static/range {v4 .. v4}, Lcom/dsemu/drastic/Lang;->t(Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v4
+
+    invoke-static {v0, v3, v4}, Lcom/dsemu/drastic/SaveIo;->toast(Landroid/content/Context;Ljava/lang/String;Ljava/lang/String;)V
+
+    return-void
+
+    :cond_3
+    const-string v3, "Save state borrado"
+
+    const-string v4, "Save state deleted"
+
+    invoke-static/range {v4 .. v4}, Lcom/dsemu/drastic/Lang;->t(Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v4
+
+    invoke-static {v0, v3, v4}, Lcom/dsemu/drastic/SaveIo;->toast(Landroid/content/Context;Ljava/lang/String;Ljava/lang/String;)V
+
+    invoke-static {v0, v2}, Lcom/dsemu/drastic/StateIo;->startManage(Landroid/app/Activity;Lcom/dsemu/drastic/filesystem/b;)V
+
+    return-void
+.end method

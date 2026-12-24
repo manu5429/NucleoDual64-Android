@@ -1,0 +1,51 @@
+<t1>11. Pokémon zwischen Generationen übertragen (Pal Park und Poké Transfer)
+
+Du kannst deine Pokémon aus einem älteren Spiel in ein neueres bringen, wie auf echten Konsolen:
+- Von Gen 3 (GBA: Rubin, Saphir, Smaragd, Feuerrot, Blattgrün) zu Gen 4 (Diamant, Perl, Platin, HeartGold, SoulSilver) mit dem Pal Park.
+- Von Gen 4 zu Gen 5 (Schwarz, Weiß, Schwarz 2, Weiß 2) mit Poké Transfer.
+
+Achtung: Beim Übertragen VERLASSEN die Pokémon das alte Spiel und können nicht zurück. Mach vorher eine Sicherung deiner Spielstände: Nutze auf dem Spielbildschirm (dort, wo „Spiel starten“ steht) „Spielstand exportieren (.sav / .dsv)“. Diese Funktionen sind experimentell und können je nach Spiel fehlschlagen.
+
+<t2>11.1 Von Gen 3 (GBA) zu Gen 4: Pal Park
+
+Das Gen-4-Spiel liest das GBA-Spiel, als steckte es im Slot 2 der DS. Dafür musst du die GBA-ROM und ihren Spielstand in einen besonderen Ordner legen.
+
+<b>Schritt für Schritt
+1. Öffne den DraStic-Ordner deines Telefons und gehe in den Ordner „slot2“. Gibt es ihn nicht, erstelle ihn.
+2. Kopiere die GBA-ROM (.gba) und ihren Spielstand (.sav) dorthin.
+3. Gib ihnen DENSELBEN Namen wie der ROM des Gen-4-Spiels. Beispiel: Heißt dein Spiel „Pokemon Platin.nds“, heißen die Dateien „Pokemon Platin.gba“ und „Pokemon Platin.sav“.
+4. Öffne das Gen-4-Spiel. Das GBA-Spiel wird von selbst geladen.
+5. Gehe im Spiel zum Pal Park (er öffnet sich, wenn du in der Story weit genug bist) und wähle, Pokémon aus dem GBA-Spiel zu übertragen. Es gehen bis zu 6 auf einmal.
+6. Speichere im Gen-4-Spiel.
+
+<b>Hinweise
+- Der GBA-Spielstand muss eine normale GBA-.sav sein (wie von VBA oder gpSP). Eine .dsv funktioniert nicht.
+- Nutzt du immer dasselbe GBA-Spiel, kannst du die Dateien slot2_gamepak.gba und slot2_gamepak.sav nennen. Sie gelten für alle Spiele ohne Datei mit eigenem Namen.
+- Nicht verwechseln: Der Spielstand des Gen-4-Spiels ist eine andere Datei und kommt nicht in slot2.
+- Der Pal Park verändert den GBA-Spielstand. Mach vorher eine Kopie.
+
+<t2>11.2 Von Gen 4 zu Gen 5: Poké Transfer
+
+Hier brauchst du 2 gleichzeitig geöffnete Spiele, als wären es 2 Konsolen: eines von Gen 4 und eines von Gen 5. Das Gen-5-Spiel schickt per DS-Download-Spiel ein Programm (den Poké Transporter) an das Gen-4-Spiel, und von dort überträgst du die Pokémon. Darum werden die 2. Instanz, Firmware und BIOS und der Spielstand des Gen-4-Spiels genutzt.
+
+<b>Was du brauchst
+- Ein Gen-4-Spiel (Diamant, Perl, Platin, HeartGold oder SoulSilver) mit Spielstand (.sav). Platin geht.
+- Ein Gen-5-Spiel (Schwarz, Weiß, Schwarz 2 oder Weiß 2) mit Spielstand, in der Story weit genug, dass Poké Transfer verfügbar ist.
+- Firmware und BIOS fertig eingerichtet (siehe 10.4). Es sind 3 Dateien von deiner eigenen Konsole: nds_bios_arm7.bin, nds_bios_arm9.bin und nds_firmware.bin.
+- Ein Spiel in jeder Instanz (siehe 10.3).
+
+<b>Schritt für Schritt
+1. Bereite den Spielstand des Gen-4-Spiels vor. Kommt er von woanders, nutze auf dem Spielbildschirm „Spielstand importieren (.sav / .dsv)“. Mach vorher eine Kopie mit „Spielstand exportieren“. Lass die Pokémon, die du übertragen willst, in den Boxen und speichere.
+2. Richte Firmware und BIOS mit den 3 Dateien ein (siehe 10.4).
+3. Gehe zu Einstellungen > 2. Instanz und tippe auf „2. Instanz öffnen“. Tu das, bevor du ein Spiel öffnest. Stelle beide in den Splitscreen.
+4. Tippe in Instanz 1 in der Spieleliste auf die 3 Punkte > „Firmware und BIOS verwenden“ und wähle JA. Diese Einstellung gilt nur für diese Instanz. In Instanz 2 lass sie auf NEIN.
+5. Öffne in Instanz 2 das Gen-5-Spiel. Jede Instanz hat einen eigenen Ordner für Spielstände: Liegt der Spielstand dieses Spiels woanders, importiere ihn in dieser Instanz. Gehe zu Poké Transfer und starte die Übertragung, bis angezeigt wird, dass es auf die andere Konsole wartet.
+6. Öffne in Instanz 1 das Gen-4-Spiel. Da es die Firmware nutzt, öffnet sich das DS-Menü. Tippe auf „DS-Download-Spiel“ (DS Download Play) und suche das Programm, das das Gen-5-Spiel sendet. Bestätige und lade es herunter.
+7. Folge den Anweisungen auf beiden Bildschirmen: Wähle bis zu 6 Pokémon aus den Boxen und übertrage sie.
+8. Speichere danach im Gen-5-Spiel. Die Pokémon sind jetzt dort.
+
+<b>Tipps
+- Klappt es nicht, schließe beide Spiele und beginne neu. Öffne zuerst das Gen-5-Spiel und warte; öffne danach das Gen-4-Spiel.
+- Halte beide Instanzen sichtbar (Splitscreen), damit keine pausiert.
+- Erscheint das DS-Menü nicht, prüfe, ob „Firmware und BIOS verwenden“ in dieser Instanz auf JA steht und die 3 Dateien stimmen.
+- Bei jeder Übertragung verlassen die Pokémon das Gen-4-Spiel. Sie können nicht zurückgegeben werden.

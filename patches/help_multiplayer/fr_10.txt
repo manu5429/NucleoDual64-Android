@@ -1,0 +1,75 @@
+<t1>10. Plus d'options, MAC, 2e instance et Firmware/BIOS
+
+Ces options sont des extras. Pour jouer normalement, tu n'as pas besoin d'y toucher. Elles servent au multijoueur et à démarrer les jeux autrement.
+
+<t2>10.1 Plus d'options (les 3 points de la liste des jeux)
+
+Dans la liste des jeux, touche les 3 points en haut à droite. La fenêtre « Plus d'options » s'ouvre :
+- Jeux avec configuration propre : affiche les jeux qui ont des réglages enregistrés rien que pour eux.
+- Télécharger toutes les jaquettes (internet) : télécharge depuis internet les images de couverture de tes jeux. Il faut une connexion.
+- Restaurer toutes les icônes d'origine : retire les icônes que tu as changées et remet celles d'origine.
+- Utiliser le firmware et le BIOS : OUI / NON : choisit comment les jeux démarrent (voir 10.4).
+
+<t2>10.2 MAC
+
+La MAC est le « numéro d'identité » de ta console sur le réseau. Le multijoueur l'utilise pour reconnaître chaque joueur, en WFC comme en Wi-Fi local.
+
+Pour l'ouvrir : Paramètres > MAC. La ligne montre ta MAC et si elle est « Générée » ou celle du « Firmware ».
+
+<b>Options
+- MAC générée (par défaut) : l'application crée une MAC propre à ton appareil.
+- Générer une nouvelle MAC : remplace la MAC par une autre au hasard. Elle commence par 00:09:BF, comme une vraie DS.
+- MAC du firmware : utilise celle du firmware. Attention : si deux appareils utilisent le même firmware, ils auront la même MAC.
+
+<b>Important
+- La MAC ne peut pas être changée quand un jeu est ouvert. Ferme le jeu, change-la, et elle s'applique à l'ouverture du jeu suivant.
+- En général, tu n'as pas besoin de la changer. Change-la seulement si deux appareils ont la même MAC et n'arrivent pas à se connecter.
+
+<t2>10.3 2e instance
+
+Ouvre une deuxième copie de l'émulateur sur le même téléphone. Tu peux ainsi charger un autre jeu et relier les deux, par exemple pour échanger des Pokémon entre deux jeux.
+
+<b>Pas à pas
+1. Va dans Paramètres > 2e instance et touche « Ouvrir la 2e instance ».
+2. La salle se crée toute seule et l'instance 2 la rejoint toute seule.
+3. Dans chaque instance, choisis un jeu et entre dans son mode sans fil.
+
+<b>Conseils
+- Le maximum est de 2 instances.
+- Mets les deux en écran partagé pour qu'aucune ne se mette en pause.
+- Utilise des jeux ou des sauvegardes différents dans chacune. Pour avoir le même jeu dans les deux, copie la ROM sous un autre nom.
+- Ça marche avec ou sans Wi-Fi, et avec ou sans données mobiles.
+- Fais-le avant d'ouvrir un jeu. Si un jeu est déjà ouvert, reviens à la liste des jeux et réessaie.
+- Tant que les 2 instances sont ouvertes, Créer une salle, Chercher des salles, Rejoindre avec l'IP et ZeroTier sont indisponibles.
+- L'instance 2 enregistre ses sauvegardes dans son propre dossier, elles ne se mélangent donc pas avec celles de l'instance 1.
+- Pour fermer l'instance 2, ouvre les Paramètres dedans et touche « Fermer la 2e instance ».
+
+<b>MAC de l'instance 2
+L'instance 2 a sa propre ligne MAC. Elle n'est jamais identique à celle de l'instance 1. Tu peux choisir : Comme l'instance 1 (avec le dernier bit inversé), MAC propre générée ou MAC du firmware.
+
+<t2>10.4 Firmware et BIOS
+
+Normalement, DraStic ouvre le jeu directement. Avec le firmware et le BIOS d'une vraie DS, le jeu peut démarrer en passant par le menu système de la DS, comme sur une vraie console. C'est une fonction de test.
+
+<b>Ce qu'il te faut
+Ces 3 fichiers de ta propre console (l'application ne les fournit pas) :
+- nds_bios_arm7.bin
+- nds_bios_arm9.bin
+- nds_firmware.bin
+Elle accepte aussi les noms bios7.bin, bios9.bin et firmware.bin.
+
+<b>Pas à pas
+1. Va dans Paramètres > Firmware et BIOS et touche « Choisir un dossier ». Choisis le dossier qui contient les 3 fichiers.
+2. Ils sont copiés tout seuls dans l'application. Tes fichiers d'origine ne sont pas touchés. S'il en manque un, la fenêtre te dit lequel.
+3. Dans la liste des jeux, touche les 3 points > « Utiliser le firmware et le BIOS » et choisis OUI.
+4. Ouvre le jeu. Le changement s'applique à l'ouverture du jeu suivant.
+
+<b>Pour revenir au démarrage normal
+Touche les 3 points > « Utiliser le firmware et le BIOS » et choisis NON.
+
+<b>Supprimer le BIOS
+Dans Paramètres > Firmware et BIOS, le bouton « Supprimer le BIOS » efface les copies faites par l'application. Tes fichiers d'origine ne sont pas effacés. Ensuite, « Utiliser le firmware et le BIOS » repasse sur NON.
+
+<b>Remarques
+- Si tu choisis OUI mais qu'il manque des fichiers, l'application te prévient et l'option reste sur NON.
+- Au démarrage depuis le firmware, le nom, l'anniversaire, la langue et la couleur préférée de DraStic (Paramètres > Système) sont écrits dans le firmware.

@@ -1,0 +1,98 @@
+<t1>9. Lokaler Mehrspieler und WFC
+
+Im Mehrspielermodus kannst du mit anderen Personen spielen. Es gibt zwei Möglichkeiten:
+- Lokal: Alle sind im selben WLAN (oder eine Person teilt ihr Internet per Hotspot / Tethering).
+- Über das Internet (WFC): Du spielst online über Community-Server (Wiimmfi, AltWFC, Kaeru...).
+
+Hinweis: Der Mehrspielermodus funktioniert nur mit der 64-Bit-Engine.
+
+<t2>9.1 So öffnest du ihn
+
+Gehe zu Einstellungen und tippe auf „Mehrspieler/WLAN“ (Multijugador/wifi). Es erscheinen zwei Optionen:
+- Lokal
+- Online-Mehrspieler
+
+Jedes Fenster hat eine Zurück-Taste. Auch die Zurück-Taste deines Telefons geht zum vorherigen Fenster zurück.
+
+<t2>9.2 Bevor du anfängst
+
+- Alle müssen dieselbe ROM haben: dasselbe Spiel, dieselbe Region und dieselbe Version. Sonst klappt die Verbindung nicht richtig.
+- Zum Spielen lokal oder über ZeroTier müssen beide dieselbe App-Version haben (du siehst sie unter Lokal und Status). Sonst können sie sich nicht verbinden.
+- Solange du in einem Raum bist oder WFC aktiv ist, funktionieren Speicherstände (Save States) nicht.
+- Bei aktivem WFC sind auch Cheats und Vorspulen ausgeschaltet.
+- In einem lokalen Raum sind Cheats gesperrt. Nur der Host kann sie erlauben (siehe 9.3).
+
+<t2>9.3 Lokal spielen (gleiches Netzwerk)
+
+<b>Tipp für weniger Verzögerung
+Nutze Tethering (Hotspot): Ein Telefon teilt sein WLAN und das andere verbindet sich damit. So ist kein Router dazwischen.
+
+<b>Wenn du der Host bist (wer den Raum erstellt)
+1. Tippe auf Mehrspieler > Lokal > Raum erstellen.
+2. Du siehst deinen Namen und deine IP. Gib sie weiter, falls jemand sie braucht.
+3. Warte. Die Spielerliste aktualisiert sich von selbst.
+4. Sobald mindestens 2 Spieler da sind, wird „Spiel wählen“ aktiv (oben rechts). Tippe darauf und öffne das Spiel.
+5. Gehe im Spiel in den drahtlosen oder lokalen Mehrspielermodus.
+
+<b>Wenn du einem Raum beitrittst
+1. Bitte den Host, zuerst den Raum zu erstellen.
+2. Tippe auf Mehrspieler > Lokal > Räume suchen. Die Suche dauert etwa 12 Sekunden. Gibt es nur einen Raum, trittst du direkt bei. Bei mehreren wählst du einen aus.
+3. Wird kein Raum gefunden, tippe auf „Per IP beitreten“ und gib die IP ein, die der Host sieht.
+4. Wenn du im Raum bist, tippe auf „Spiel wählen“, öffne das Spiel und gehe in den drahtlosen Modus.
+
+Wichtig: Erstelle den Raum oder tritt ihm bei, BEVOR du das Spiel öffnest. Ist schon ein Spiel offen, warnt dich die App. Schließe es und versuche es erneut.
+
+<b>So verlässt du den Raum
+Tippe auf „Raum schließen“ (Host) oder „Raum verlassen“ (Gast). Du kannst auch Lokal > Mehrspieler beenden antippen. Ist ein Spiel offen, schließe es zuerst.
+
+<b>Weitere Optionen unter Lokal
+- Hinweise auf Räume in der Nähe (JA / NEIN): Du wirst benachrichtigt, wenn jemand in deinem Netzwerk einen Raum erstellt.
+- Status: zeigt die Spieler, deine IP und Diagnosedaten.
+- Cheats im Raum (nur Host): erlaubt oder sperrt Cheats für alle. Sprecht euch vorher ab: In Spielen wie Mario Kart DS können Cheats die Verbindung aus dem Takt bringen oder das Spiel beenden.
+- App-Version: Lokal und Status zeigen die Versionsnummer. Sind deine Version und die des Hosts verschieden, zeigt die App „Andere Version“: Verwende dieselbe Version oder aktualisiere die App auf dieselbe Version wie die andere Person. Räume einer anderen Version erscheinen nicht unter „Räume suchen“.
+- Versionshinweis: Versucht jemand mit einer anderen Version beizutreten, sieht er in „Andere Version“ seine eigene und die des Gastgebers, und der Gastgeber erhält einen kurzen Hinweis mit der Version dieser Person.
+
+<b>Spielen mit ZeroTier (Freunde in einem anderen Netzwerk)
+ZeroTier ist ein VPN, das mehrere Personen in einem virtuellen Netzwerk zusammenbringt, auch wenn sie weit entfernt sind.
+1. Alle installieren die App ZeroTier One, treten demselben Netzwerk bei (es muss freigegeben sein) und schalten es ein.
+2. Tippe auf Mehrspieler > Lokal > Über ZeroTier spielen. Du siehst deine ZeroTier-IP.
+3. Der Host tippt auf „Raum erstellen“. Die anderen tippen auf „Mit der ZeroTier-IP des Hosts beitreten“ und geben sie ein.
+4. Danach spielt ihr wie im lokalen Modus.
+
+<b>Wenn keine Verbindung klappt
+- Prüfe, ob der Raum auf dem Telefon des Hosts noch offen ist.
+- Nutze die IP des Hosts, nicht deine eigene.
+- Beide müssen im selben WLAN sein, ohne VPN und ohne mobile Daten (außer bei ZeroTier).
+- Hat dein Router „Client-Isolation“, schalte sie aus.
+- Erscheint „Andere Version“, müssen beide dieselbe App-Version haben. Prüfe die Nummer unter Lokal > Status und aktualisiere die abweichende.
+
+<t2>9.4 Über das Internet spielen (WFC)
+
+WFC ist die „Nintendo Wi-Fi Connection“, der Online-Modus der DS-Spiele. Die Original-Server funktionieren nicht mehr, aber die Community hat neue gebaut (Wiimmfi, AltWFC, Kaeru...). Damit das Spiel den richtigen Server findet, braucht es den „DNS“.
+
+<b>Schritt für Schritt
+1. Tippe auf Mehrspieler > Online-Mehrspieler > WFC-Verbindung und wähle „An“.
+2. Tippe auf „DNS anpassen“.
+3. Wähle in Verbindung 1 einen DNS. Verbindung 2 und 3 sind optional und dienen als Ersatz (es sind die 3 WLAN-Verbindungen des Spiels). Optionen von oben nach unten: Leer (keine Daten), Keiner (Verbindung im Spiel verwenden), StarMe DNS, Kaeru WFC, Wiimmfi (WiiLink), WiiLink WFC, AltWFC und Benutzerdefiniert... (du gibst DNS 1 und DNS 2 selbst ein). Leer lässt diese Verbindung nur mit dem Namen Drastic und alles andere leer; das X neben jeder Verbindung setzt sie auf Leer. Keiner rührt diese Verbindung nicht an: Den DNS stellst du im Spiel ein (hattest du hier vorher einen DNS gewählt, wird er beim Neustart gelöscht). Ein Server aus der Liste, den du in einer Verbindung schon gewählt hast, ist in den anderen deaktiviert, damit er nicht doppelt vorkommt. Bei Benutzerdefiniert kannst du außerdem einen Namen vergeben (optional), um ihn später wiederzuerkennen, und jede Zahl des DNS liegt zwischen 0 und 255. Um eine leere Verbindung wieder im Spiel zu bearbeiten, stelle sie auf Keiner. 
+4. Schließe den Emulator oder starte das Spiel vollständig neu. Die Änderungen werden beim Neustart des Spiels übernommen.
+5. Öffne das Spiel OHNE einen lokalen Raum zu erstellen und gehe in den Online-Modus („Nintendo Wi-Fi Connection“).
+6. Wenn du magst, tippe auf „WFC-DNS testen“, um zu sehen, ob jeder DNS antwortet und ob sich das Spiel schon verbunden hat.
+
+<b>Weitere DNS-Optionen
+- Gewählte DNS und die im Spiel anzeigen: zeigt die DNS, die du gewählt hast, und die im Spiel gespeicherten.
+- DNS im Spiel löschen: löscht die im Spiel gespeicherten DNS.
+- Leer (keine Daten): lässt diese Verbindung nur mit dem Namen Drastic und alles andere leer. Das X neben jeder Verbindung setzt sie auf Leer. Gilt nach Speichern und Neustart des Spiels oder des Emulators.
+- Keiner (Verbindung im Spiel verwenden): Die App ändert diese Verbindung nicht, und du trägst den DNS im Spiel ein. Hattest du hier vorher einen DNS für diese Verbindung gewählt, wird er beim Neustart aus dem Spiel gelöscht.
+- Ein Server der Liste, den du in einer Verbindung schon gewählt hast, ist in den anderen beiden deaktiviert, damit er nicht doppelt vorkommt.
+- „DNS im Spiel löschen“ entfernt auch „Leer“ bei den Verbindungen, die du löschst. „WFC-DNS testen“ fragt eine leere Verbindung nicht ab.
+- „Leer“ wird bei jedem Öffnen oder Neustart des Spiels erneut angewendet. Der Wechsel von Leer auf Keiner stellt nicht wieder her, was die Verbindung hatte: Sie behält nur „Drastic“, bis du sie im Spiel einrichtest.
+- Ist im Spiel keine Verbindung eingerichtet, kann die App keine von Grund auf erstellen und wendet nichts an. Richte zuerst im Spiel eine ein (öffne z. B. einmal den Online-Modus).
+- Bei Benutzerdefiniert darfst du einen DNS wiederholen, aber die App warnt dich.
+
+<b>WFC ausschalten
+Tippe auf WFC-Verbindung > Aus und starte das Spiel oder den Emulator neu.
+
+<b>Tipps
+- Bei Verbindungsproblemen nutze ein VPN.
+- Sind im Spiel Cheats aktiv, bleibt es offline. Schalte die Cheats aus.
+- Nutze bei aktivem WFC nicht „Raum erstellen“: Das sind zwei verschiedene Modi.

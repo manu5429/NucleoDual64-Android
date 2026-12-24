@@ -1,0 +1,166 @@
+.class public Lcom/dsemu/drastic/SavFmt$C;
+.super Ljava/lang/Object;
+
+# interfaces
+.implements Landroid/content/DialogInterface$OnClickListener;
+
+
+# instance fields
+.field private final a:Landroid/app/Activity;
+
+.field private final b:Lcom/dsemu/drastic/filesystem/b;
+
+
+# direct methods
+.method public constructor <init>(Landroid/app/Activity;Lcom/dsemu/drastic/filesystem/b;)V
+    .locals 0
+
+    invoke-direct {p0}, Ljava/lang/Object;-><init>()V
+
+    iput-object p1, p0, Lcom/dsemu/drastic/SavFmt$C;->a:Landroid/app/Activity;
+
+    iput-object p2, p0, Lcom/dsemu/drastic/SavFmt$C;->b:Lcom/dsemu/drastic/filesystem/b;
+
+    return-void
+.end method
+
+
+# virtual methods
+.method public onClick(Landroid/content/DialogInterface;I)V
+    .locals 6
+
+    iget-object v0, p0, Lcom/dsemu/drastic/SavFmt$C;->a:Landroid/app/Activity;
+
+    iget-object v1, p0, Lcom/dsemu/drastic/SavFmt$C;->b:Lcom/dsemu/drastic/filesystem/b;
+
+    invoke-interface {p1}, Landroid/content/DialogInterface;->dismiss()V
+
+    const/4 v2, 0x1
+
+    if-ne p2, v2, :cond_0
+
+    sput-boolean v2, Lf0/h;->m0:Z
+
+    goto :goto_0
+
+    :cond_0
+    const/4 v2, 0x0
+
+    sput-boolean v2, Lf0/h;->m0:Z
+
+    :goto_0
+    :try_start_0
+    invoke-static {v0}, Lf0/h;->B(Landroid/content/Context;)V
+    :try_end_0
+    .catch Ljava/lang/Throwable; {:try_start_0 .. :try_end_0} :catch_0
+
+    :catch_0
+    const/4 v3, 0x0
+
+    const/4 v2, 0x1
+
+    if-ne p2, v2, :cond_1
+
+    const/4 v3, 0x1
+
+    :cond_1
+    invoke-static {v0, v1, v3}, Lcom/dsemu/drastic/SaveIo;->convertFmt(Landroid/content/Context;Lcom/dsemu/drastic/filesystem/b;Z)I
+
+    move-result v4
+
+    :try_start_1
+    invoke-static {}, Lf0/h;->n()J
+
+    move-result-wide v2
+
+    invoke-static {v2, v3}, Lcom/dsemu/drastic/DraSticJNI;->applyConfig(J)V
+    :try_end_1
+    .catch Ljava/lang/Throwable; {:try_start_1 .. :try_end_1} :catch_1
+
+    :catch_1
+    const/4 v2, 0x1
+
+    if-ne p2, v2, :cond_4
+
+    if-ne v4, v2, :cond_2
+
+    const-string v2, "Formato SAV activado. Se reescribi\u00f3 el guardado como .sav (el .dsv se conserva). Aplicado sin reiniciar."
+
+    const-string v3, "SAV format enabled. The save was rewritten as .sav (the .dsv is kept). Applied without restarting."
+
+    invoke-static/range {v3 .. v3}, Lcom/dsemu/drastic/Lang;->t(Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v3
+
+    goto :goto_1
+
+    :cond_2
+    const/4 v5, 0x3
+
+    if-ne v4, v5, :cond_3
+
+    const-string v2, "Formato SAV activado. Tu .sav ya era m\u00e1s reciente que el .dsv y no se toc\u00f3. Aplicado sin reiniciar."
+
+    const-string v3, "SAV format enabled. Your .sav was already newer than the .dsv and was left alone. Applied without restarting."
+
+    invoke-static/range {v3 .. v3}, Lcom/dsemu/drastic/Lang;->t(Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v3
+
+    goto :goto_1
+
+    :cond_3
+    const-string v2, "Formato SAV activado (raw). Aplicado sin reiniciar."
+
+    const-string v3, "SAV format enabled (raw). Applied without restarting."
+
+    invoke-static/range {v3 .. v3}, Lcom/dsemu/drastic/Lang;->t(Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v3
+
+    goto :goto_1
+
+    :cond_4
+    const/4 v5, 0x2
+
+    if-ne v4, v5, :cond_5
+
+    const-string v2, "Formato DSV activado. Se reescribi\u00f3 el guardado como .dsv (el .sav se conserva). Aplicado sin reiniciar."
+
+    const-string v3, "DSV format enabled. The save was rewritten as .dsv (the .sav is kept). Applied without restarting."
+
+    invoke-static/range {v3 .. v3}, Lcom/dsemu/drastic/Lang;->t(Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v3
+
+    goto :goto_1
+
+    :cond_5
+    const/4 v5, 0x3
+
+    if-ne v4, v5, :cond_6
+
+    const-string v2, "Formato DSV activado. Tu .dsv ya era m\u00e1s reciente que el .sav y no se toc\u00f3. Aplicado sin reiniciar."
+
+    const-string v3, "DSV format enabled. Your .dsv was already newer than the .sav and was left alone. Applied without restarting."
+
+    invoke-static/range {v3 .. v3}, Lcom/dsemu/drastic/Lang;->t(Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v3
+
+    goto :goto_1
+
+    :cond_6
+    const-string v2, "Formato DSV activado. Si el juego solo tiene un .sav, DraStic no lo leer\u00e1 en este formato."
+
+    const-string v3, "DSV format enabled. If the game only has a .sav, DraStic will not read it in this format."
+
+    invoke-static/range {v3 .. v3}, Lcom/dsemu/drastic/Lang;->t(Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v3
+
+    :goto_1
+    invoke-static {v0, v2, v3}, Lcom/dsemu/drastic/SaveIo;->toast(Landroid/content/Context;Ljava/lang/String;Ljava/lang/String;)V
+
+    return-void
+.end method

@@ -1,0 +1,105 @@
+.class public Lcom/dsemu/drastic/SavFmt;
+.super Ljava/lang/Object;
+
+
+# direct methods
+.method public constructor <init>()V
+    .locals 0
+
+    invoke-direct {p0}, Ljava/lang/Object;-><init>()V
+
+    return-void
+.end method
+
+.method public static show(Landroid/app/Activity;Lcom/dsemu/drastic/filesystem/b;)V
+    .locals 8
+
+    if-nez p1, :cond_0
+
+    return-void
+
+    :cond_0
+    invoke-static {p0, p1}, Lcom/dsemu/drastic/SaveIo;->detect(Landroid/content/Context;Lcom/dsemu/drastic/filesystem/b;)I
+
+    const/4 v0, 0x2
+
+    new-array v1, v0, [Ljava/lang/CharSequence;
+
+    const-string v2, "DSV - formato de DraStic (con pie)"
+
+    const-string v3, "DSV - DraStic format (with footer)"
+
+    invoke-static/range {v3 .. v3}, Lcom/dsemu/drastic/Lang;->t(Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v3
+
+    invoke-static {v2, v3}, Lcom/dsemu/drastic/SaveIo;->tr(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v2
+
+    const/4 v3, 0x0
+
+    aput-object v2, v1, v3
+
+    const-string v2, "SAV - raw (sin pie)"
+
+    const-string v4, "SAV - raw (no footer)"
+
+    invoke-static/range {v4 .. v4}, Lcom/dsemu/drastic/Lang;->t(Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v4
+
+    invoke-static {v2, v4}, Lcom/dsemu/drastic/SaveIo;->tr(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v2
+
+    const/4 v4, 0x1
+
+    aput-object v2, v1, v4
+
+    sget-boolean v5, Lf0/h;->m0:Z
+
+    new-instance v6, Landroid/app/AlertDialog$Builder;
+
+    invoke-direct {v6, p0}, Landroid/app/AlertDialog$Builder;-><init>(Landroid/content/Context;)V
+
+    const-string v2, "Formato de guardado (activa \"Use raw .sav format\" con SAV)"
+
+    const-string v7, "Save format (SAV turns on \"Use raw .sav format\")"
+
+    invoke-static/range {v7 .. v7}, Lcom/dsemu/drastic/Lang;->t(Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v7
+
+    invoke-static {v2, v7}, Lcom/dsemu/drastic/SaveIo;->tr(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v2
+
+    invoke-virtual {v6, v2}, Landroid/app/AlertDialog$Builder;->setTitle(Ljava/lang/CharSequence;)Landroid/app/AlertDialog$Builder;
+
+    new-instance v2, Lcom/dsemu/drastic/SavFmt$C;
+
+    invoke-direct {v2, p0, p1}, Lcom/dsemu/drastic/SavFmt$C;-><init>(Landroid/app/Activity;Lcom/dsemu/drastic/filesystem/b;)V
+
+    invoke-virtual {v6, v1, v5, v2}, Landroid/app/AlertDialog$Builder;->setSingleChoiceItems([Ljava/lang/CharSequence;ILandroid/content/DialogInterface$OnClickListener;)Landroid/app/AlertDialog$Builder;
+
+    const-string v2, "Cancelar"
+
+    const-string v7, "Cancel"
+
+    invoke-static/range {v7 .. v7}, Lcom/dsemu/drastic/Lang;->t(Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v7
+
+    invoke-static {v2, v7}, Lcom/dsemu/drastic/SaveIo;->tr(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v2
+
+    const/4 v7, 0x0
+
+    invoke-virtual {v6, v2, v7}, Landroid/app/AlertDialog$Builder;->setNegativeButton(Ljava/lang/CharSequence;Landroid/content/DialogInterface$OnClickListener;)Landroid/app/AlertDialog$Builder;
+
+    invoke-virtual {v6}, Landroid/app/AlertDialog$Builder;->show()Landroid/app/AlertDialog;
+
+    return-void
+.end method

@@ -1,0 +1,75 @@
+<t1>10. Mais opções, MAC, 2ª instância e Firmware/BIOS
+
+Estas opções são extras. Você não precisa mexer nelas para jogar normalmente. Servem para o multijogador e para iniciar jogos de outra forma.
+
+<t2>10.1 Mais opções (os 3 pontos da lista de jogos)
+
+Na lista de jogos, toque nos 3 pontos no canto superior direito. Abre-se a janela "Mais opções":
+- Games with custom settings: mostra os jogos que têm configurações salvas só para eles.
+- Download all covers (internet): baixa as capas dos seus jogos da internet. Precisa de conexão.
+- Restore all original icons: remove os ícones que você mudou e traz de volta os originais.
+- Usar firmware e BIOS: SIM / NÃO: escolhe como os jogos iniciam (veja 10.4).
+
+<t2>10.2 MAC
+
+O MAC é o "número de identidade" do seu console na rede. O multijogador o usa para distinguir os jogadores, tanto no WFC quanto no Wi-Fi local.
+
+Para abrir: Settings > MAC. A linha mostra seu MAC e se ele é "Gerado" ou do "Firmware".
+
+<b>Opções
+- MAC gerado (o padrão): o app cria um MAC próprio para o seu aparelho.
+- Generate a new MAC: troca o MAC por um aleatório. Ele começa com 00:09:BF, como um DS de verdade.
+- MAC do firmware: usa o que está guardado no firmware. Cuidado: se dois aparelhos usarem o mesmo firmware, terão o mesmo MAC.
+
+<b>Importante
+- O MAC não pode ser alterado com um jogo aberto. Feche o jogo, altere e a mudança vale quando você abrir o próximo.
+- Normalmente não é preciso mudá-lo. Mude só se dois aparelhos tiverem o mesmo MAC e não conseguirem se conectar.
+
+<t2>10.3 2ª instância
+
+Abre uma segunda cópia do emulador no mesmo celular. Assim você pode carregar outro jogo e conectar os dois entre si, por exemplo para trocar Pokémon entre dois jogos.
+
+<b>Passo a passo
+1. Vá em Settings > 2ª instância e toque em "Abrir 2ª instância".
+2. A sala é criada sozinha e a instância 2 entra sozinha.
+3. Em cada instância, escolha um jogo e entre no modo sem fio.
+
+<b>Dicas
+- O máximo é 2 instâncias.
+- Coloque as duas em tela dividida para que nenhuma pause.
+- Use jogos ou arquivos de save diferentes em cada uma. Se quiser o mesmo jogo nas duas, copie a ROM com outro nome.
+- Funciona com ou sem Wi-Fi, e com ou sem dados móveis.
+- Faça isso antes de abrir um jogo. Se já houver um aberto, volte à lista de jogos e tente de novo.
+- Enquanto as duas instâncias estiverem abertas, não dá para usar Criar sala, Buscar salas, Entrar com IP nem ZeroTier.
+- A instância 2 guarda seus saves em uma pasta própria, para não se misturarem com os da instância 1.
+- Para fechar a instância 2, abra Settings nela e toque em "Fechar instância".
+
+<b>MAC da instância 2
+A instância 2 tem sua própria linha de MAC. Ele nunca é igual ao MAC da instância 1. Você pode escolher: Igual à instância 1 (com o último bit invertido), MAC gerado próprio ou MAC do firmware.
+
+<t2>10.4 Firmware e BIOS
+
+Normalmente o DraStic abre o jogo diretamente. Com o firmware e a BIOS de um DS de verdade, o jogo pode iniciar pelo menu do sistema do DS, como em um console real. É uma função de teste.
+
+<b>O que você precisa
+Estes 3 arquivos do seu próprio console (o app não os inclui):
+- nds_bios_arm7.bin
+- nds_bios_arm9.bin
+- nds_firmware.bin
+Também aceita os nomes bios7.bin, bios9.bin e firmware.bin.
+
+<b>Passo a passo
+1. Vá em Settings > Firmware e BIOS e toque em "Escolher pasta". Escolha a pasta com os 3 arquivos.
+2. Eles são copiados para o app automaticamente. Seus arquivos originais não são alterados. Se faltar algum, a janela avisa qual.
+3. Na lista de jogos, toque nos 3 pontos > "Usar firmware e BIOS" e escolha SIM.
+4. Abra o jogo. A mudança vale a partir do próximo jogo que você abrir.
+
+<b>Para voltar ao início normal
+Toque nos 3 pontos > "Usar firmware e BIOS" e escolha NÃO.
+
+<b>Remover BIOS
+Em Settings > Firmware e BIOS, o botão "Remover BIOS" apaga as cópias que o app fez. Seus arquivos originais não são apagados. Depois disso, "Usar firmware e BIOS" volta para NÃO.
+
+<b>Notas
+- Se você escolher SIM mas faltarem arquivos, o app avisa e a opção continua em NÃO.
+- Ao iniciar pelo firmware, o nome, o aniversário, o idioma e a cor favorita do DraStic (Settings > System) são gravados no firmware.

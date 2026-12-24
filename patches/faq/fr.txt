@@ -1,0 +1,20 @@
+<b>Q: Cette version fonctionne-t-elle sur mon téléphone ?
+R: Seulement sur les téléphones avec un processeur 64 bits (arm64), c'est-à-dire presque tous ceux des dernières années. Si ton téléphone est en 32 bits, l'application ne s'ouvrira pas.
+
+<b>Q: Pourquoi je ne peux pas utiliser les Save States dans une salle ou avec le WFC ?
+R: Parce que les Save States désynchronisent les joueurs. Tant que tu es dans une salle ou que tu utilises le WFC, sauvegarde avec la sauvegarde normale du jeu. Quand tu quittes la salle ou coupes le WFC, ils refonctionnent.
+
+<b>Q: Mon ami ne voit pas ma salle. Que faire ?
+R: Crée la salle AVANT d'ouvrir le jeu. Vous devez être sur le même Wi-Fi, sans VPN et sans données mobiles, et le routeur ne doit pas avoir l'« isolation des clients ». Si elle n'apparaît toujours pas, ton ami peut rejoindre en tapant ton IP. Pour des amis sur un autre réseau, utilise ZeroTier. Plus de détails au point {a} de Aide > Instructions.
+
+<b>Q: Le WFC ne se connecte pas. Que vérifier ?
+R: Après avoir changé le DNS, il faut fermer complètement l'émulateur et le rouvrir. Ouvre le jeu sans créer de salle locale, coupe les cheats et essaie un autre DNS ou un VPN. Les serveurs WFC sont tenus par la communauté et sont parfois en panne. Voir le point {b}.
+
+<b>Q: Quels fichiers me faut-il pour utiliser le firmware de la DS ?
+R: Trois fichiers de ta propre console : nds_bios_arm7.bin, nds_bios_arm9.bin et nds_firmware.bin (bios7.bin, bios9.bin et firmware.bin sont aussi acceptés). Choisis leur dossier dans Paramètres > Firmware et BIOS, puis mets « Utiliser le firmware et le BIOS : OUI » dans les 3 points de la liste des jeux. Voir le point {d}.
+
+<b>Q: Puis-je ouvrir deux jeux en même temps ?
+R: Oui, avec la 2e instance : Paramètres > 2e instance. Maximum 2, de préférence en écran partagé. Voir le point {c}.
+
+<b>Q: J'ai transféré un Pokémon vers un autre jeu. Puis-je le récupérer ?
+R: Non. Quand tu le transfères, il quitte l'ancien jeu et ne revient pas. Fais d'abord une copie de tes sauvegardes. Voir le point {e}.

@@ -1,0 +1,73 @@
+.class public Lcom/dsemu/drastic/SaveIo$R;
+.super Ljava/lang/Object;
+
+# interfaces
+.implements Landroid/content/DialogInterface$OnClickListener;
+
+
+# instance fields
+.field private final a:Landroid/app/Activity;
+
+.field private final b:[I
+
+
+# direct methods
+.method public constructor <init>(Landroid/app/Activity;[I)V
+    .locals 0
+
+    invoke-direct {p0}, Ljava/lang/Object;-><init>()V
+
+    iput-object p1, p0, Lcom/dsemu/drastic/SaveIo$R;->a:Landroid/app/Activity;
+
+    iput-object p2, p0, Lcom/dsemu/drastic/SaveIo$R;->b:[I
+
+    return-void
+.end method
+
+
+# virtual methods
+.method public onClick(Landroid/content/DialogInterface;I)V
+    .locals 4
+
+    iget-object v0, p0, Lcom/dsemu/drastic/SaveIo$R;->b:[I
+
+    aget v0, v0, p2
+
+    iget-object v1, p0, Lcom/dsemu/drastic/SaveIo$R;->a:Landroid/app/Activity;
+
+    if-nez v0, :cond_0
+
+    const-string v2, "Este es el guardado actual del juego. Toca un respaldo para restaurarlo."
+
+    const-string v3, "This is the game\'s current save. Tap a backup to restore it."
+
+    invoke-static/range {v3 .. v3}, Lcom/dsemu/drastic/Lang;->t(Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v3
+
+    invoke-static {v1, v2, v3}, Lcom/dsemu/drastic/SaveIo;->toast(Landroid/content/Context;Ljava/lang/String;Ljava/lang/String;)V
+
+    return-void
+
+    :cond_0
+    const/16 v2, 0x64
+
+    if-ne v0, v2, :cond_1
+
+    const-string v2, "Este es el guardado .sav (formato raw) del juego. Para respaldarlo usa Exportar guardado."
+
+    const-string v3, "This is the game\'s .sav (raw format) save. Use Export save to back it up."
+
+    invoke-static/range {v3 .. v3}, Lcom/dsemu/drastic/Lang;->t(Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v3
+
+    invoke-static {v1, v2, v3}, Lcom/dsemu/drastic/SaveIo;->toast(Landroid/content/Context;Ljava/lang/String;Ljava/lang/String;)V
+
+    return-void
+
+    :cond_1
+    invoke-static {v1, v0}, Lcom/dsemu/drastic/SaveIo;->chooseAction(Landroid/app/Activity;I)V
+
+    return-void
+.end method

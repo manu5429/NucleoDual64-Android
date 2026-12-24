@@ -1,0 +1,20 @@
+<b>P: Esta versão funciona no meu celular?
+R: Só em celulares com processador de 64 bits (arm64), que são quase todos dos últimos anos. Se o seu celular for de 32 bits, o app não vai abrir.
+
+<b>P: Por que não consigo usar os Save States em uma sala ou com o WFC?
+R: Porque os Save States dessincronizam os jogadores. Enquanto você estiver em uma sala ou usando o WFC, salve com o save normal do jogo. Ao sair da sala ou desligar o WFC, eles voltam a funcionar.
+
+<b>P: Meu amigo não vê a minha sala. O que eu faço?
+R: Crie a sala ANTES de abrir o jogo. Os dois precisam estar no mesmo Wi-Fi, sem VPN e sem dados móveis, e o roteador não pode ter "isolamento de clientes". Se mesmo assim não aparecer, seu amigo pode entrar digitando o seu IP. Para amigos em outra rede, use o ZeroTier. Mais detalhes no ponto {a} de Ajuda > Instruções.
+
+<b>P: O WFC não conecta. O que eu confiro?
+R: Depois de mudar o DNS, é preciso fechar o emulador por completo e abrir de novo. Abra o jogo sem criar uma sala local, desligue os truques e tente outro DNS ou uma VPN. Os servidores do WFC são da comunidade e às vezes ficam fora do ar. Veja o ponto {b}.
+
+<b>P: Quais arquivos eu preciso para usar o firmware do DS?
+R: Três arquivos do seu próprio console: nds_bios_arm7.bin, nds_bios_arm9.bin e nds_firmware.bin (também aceita bios7.bin, bios9.bin e firmware.bin). Escolha a pasta deles em Settings > Firmware e BIOS e depois coloque "Usar firmware e BIOS: SIM" nos 3 pontinhos da lista de jogos. Veja o ponto {d}.
+
+<b>P: Posso abrir dois jogos ao mesmo tempo?
+R: Sim, com a 2ª instância: Settings > 2ª instância. O máximo é 2, e o melhor é usar tela dividida. Veja o ponto {c}.
+
+<b>P: Passei um Pokémon para outro jogo. Dá para pegá-lo de volta?
+R: Não. Ao passá-lo, ele sai do jogo antigo e não volta. Faça antes uma cópia dos seus saves. Veja o ponto {e}.

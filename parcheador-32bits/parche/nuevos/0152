@@ -1,0 +1,5177 @@
+.class public Lcom/dsemu/drastic/ui/Elem;
+.super Ljava/lang/Object;
+
+# interfaces
+.implements Landroid/content/DialogInterface$OnClickListener;
+
+
+# annotations
+.annotation system Ldalvik/annotation/MemberClasses;
+    value = {
+        Lcom/dsemu/drastic/ui/Elem$Back;
+    }
+.end annotation
+
+
+# static fields
+.field static final BASE:I = 0x2
+
+.field static final BG:I = 0x4
+
+.field static final BTN:I = 0x1
+
+.field static final DPAD:I = 0x0
+
+.field static final KNOB:I = 0x3
+
+.field static final REQ:I = 0x5c2
+
+
+# instance fields
+.field final a:Landroid/app/Activity;
+
+.field final key:Ljava/lang/String;
+
+.field final keys:[Ljava/lang/String;
+
+.field final mode:I
+
+.field final type:I
+
+
+# direct methods
+.method constructor <init>(Landroid/app/Activity;IILjava/lang/String;[Ljava/lang/String;)V
+    .locals 0
+
+    .prologue
+    invoke-direct {p0}, Ljava/lang/Object;-><init>()V
+
+    iput-object p1, p0, Lcom/dsemu/drastic/ui/Elem;->a:Landroid/app/Activity;
+
+    iput p2, p0, Lcom/dsemu/drastic/ui/Elem;->mode:I
+
+    iput p3, p0, Lcom/dsemu/drastic/ui/Elem;->type:I
+
+    iput-object p4, p0, Lcom/dsemu/drastic/ui/Elem;->key:Ljava/lang/String;
+
+    iput-object p5, p0, Lcom/dsemu/drastic/ui/Elem;->keys:[Ljava/lang/String;
+
+    return-void
+.end method
+
+.method static addImage(Landroid/view/View;Landroid/widget/LinearLayout;Ljava/lang/String;Landroid/graphics/Bitmap;)V
+    .locals 6
+
+    .prologue
+    const/4 v5, 0x0
+
+    invoke-virtual {p1}, Landroid/widget/LinearLayout;->getContext()Landroid/content/Context;
+
+    move-result-object v0
+
+    invoke-virtual {v0}, Landroid/content/Context;->getResources()Landroid/content/res/Resources;
+
+    move-result-object v1
+
+    invoke-virtual {v1}, Landroid/content/res/Resources;->getDisplayMetrics()Landroid/util/DisplayMetrics;
+
+    move-result-object v1
+
+    iget v1, v1, Landroid/util/DisplayMetrics;->density:F
+
+    if-eqz p2, :cond_0
+
+    new-instance v2, Landroid/widget/TextView;
+
+    invoke-direct {v2, v0}, Landroid/widget/TextView;-><init>(Landroid/content/Context;)V
+
+    invoke-virtual {v2, p2}, Landroid/widget/TextView;->setText(Ljava/lang/CharSequence;)V
+
+    invoke-virtual {p1, v2}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;)V
+
+    :cond_0
+    if-nez p3, :cond_1
+
+    new-instance v1, Landroid/widget/TextView;
+
+    invoke-direct {v1, v0}, Landroid/widget/TextView;-><init>(Landroid/content/Context;)V
+
+    const-string v0, "(no se pudo leer la imagen)"
+
+    const-string v2, "(could not read the image)"
+
+    invoke-static {v0, v2}, Lcom/dsemu/drastic/ui/Elem;->t(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v0
+
+    invoke-virtual {v1, v0}, Landroid/widget/TextView;->setText(Ljava/lang/CharSequence;)V
+
+    invoke-virtual {p1, v1}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;)V
+
+    :goto_0
+    return-void
+
+    :cond_1
+    new-instance v2, Landroid/widget/ImageView;
+
+    invoke-direct {v2, v0}, Landroid/widget/ImageView;-><init>(Landroid/content/Context;)V
+
+    invoke-virtual {v2, p3}, Landroid/widget/ImageView;->setImageBitmap(Landroid/graphics/Bitmap;)V
+
+    const/4 v0, 0x1
+
+    invoke-virtual {v2, v0}, Landroid/widget/ImageView;->setAdjustViewBounds(Z)V
+
+    sget-object v0, Landroid/widget/ImageView$ScaleType;->FIT_CENTER:Landroid/widget/ImageView$ScaleType;
+
+    invoke-virtual {v2, v0}, Landroid/widget/ImageView;->setScaleType(Landroid/widget/ImageView$ScaleType;)V
+
+    const v0, -0x9f9fa0
+
+    invoke-virtual {v2, v0}, Landroid/widget/ImageView;->setBackgroundColor(I)V
+
+    new-instance v0, Landroid/widget/LinearLayout$LayoutParams;
+
+    const/4 v3, -0x1
+
+    const/high16 v4, 0x432a0000    # 170.0f
+
+    mul-float/2addr v4, v1
+
+    float-to-int v4, v4
+
+    invoke-direct {v0, v3, v4}, Landroid/widget/LinearLayout$LayoutParams;-><init>(II)V
+
+    const/high16 v3, 0x40800000    # 4.0f
+
+    mul-float/2addr v3, v1
+
+    float-to-int v3, v3
+
+    const/high16 v4, 0x41200000    # 10.0f
+
+    mul-float/2addr v1, v4
+
+    float-to-int v1, v1
+
+    invoke-virtual {v0, v5, v3, v5, v1}, Landroid/widget/LinearLayout$LayoutParams;->setMargins(IIII)V
+
+    invoke-virtual {p1, v2, v0}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;Landroid/view/ViewGroup$LayoutParams;)V
+
+    goto :goto_0
+.end method
+
+.method public static alias(Ljava/lang/String;)Ljava/lang/String;
+    .locals 2
+
+    const-string v0, "direction_pad_state_"
+
+    const-string v1, "dpad_"
+
+    invoke-virtual {p0, v0, v1}, Ljava/lang/String;->replace(Ljava/lang/CharSequence;Ljava/lang/CharSequence;)Ljava/lang/String;
+
+    move-result-object p0
+
+    const-string v0, "face_buttons_state_"
+
+    const-string v1, "padbuttons_"
+
+    invoke-virtual {p0, v0, v1}, Ljava/lang/String;->replace(Ljava/lang/CharSequence;Ljava/lang/CharSequence;)Ljava/lang/String;
+
+    move-result-object p0
+
+    const-string v0, "analog_stick_"
+
+    const-string v1, "stick_"
+
+    invoke-virtual {p0, v0, v1}, Ljava/lang/String;->replace(Ljava/lang/CharSequence;Ljava/lang/CharSequence;)Ljava/lang/String;
+
+    move-result-object p0
+
+    const-string v0, "_without_controls"
+
+    const-string v1, ""
+
+    invoke-virtual {p0, v0, v1}, Ljava/lang/String;->replace(Ljava/lang/CharSequence;Ljava/lang/CharSequence;)Ljava/lang/String;
+
+    move-result-object p0
+
+    return-object p0
+.end method
+
+.method public static apply(Landroid/content/Context;[I[IZ)V
+    .locals 7
+
+    .prologue
+    const/4 v1, 0x0
+
+    const/16 v3, 0x9
+
+    const-string v4, "dpad"
+
+    const v5, 0x7f0e0002
+
+    move-object v0, p0
+
+    move-object v2, p1
+
+    move v6, p3
+
+    invoke-static/range {v0 .. v6}, Lcom/dsemu/drastic/ui/Elem;->applyOne(Landroid/content/Context;I[IILjava/lang/String;IZ)V
+
+    const/4 v1, 0x1
+
+    const/4 v3, 0x2
+
+    const-string v4, "padbuttons"
+
+    const v5, 0x7f0e0022
+
+    move-object v0, p0
+
+    move-object v2, p2
+
+    move v6, p3
+
+    invoke-static/range {v0 .. v6}, Lcom/dsemu/drastic/ui/Elem;->applyOne(Landroid/content/Context;I[IILjava/lang/String;IZ)V
+
+    return-void
+.end method
+
+.method static applyOne(Landroid/content/Context;I[IILjava/lang/String;IZ)V
+    .locals 7
+
+    .prologue
+    const/4 v1, 0x0
+
+    :try_start_0
+    invoke-static {p0, p1}, Lcom/dsemu/drastic/ui/Elem;->sel(Landroid/content/Context;I)Ljava/lang/String;
+
+    move-result-object v3
+
+    if-nez v3, :cond_1
+
+    :cond_0
+    :goto_0
+    return-void
+
+    :cond_1
+    move v2, v1
+
+    :goto_1
+    if-ge v2, p3, :cond_0
+
+    array-length v0, p2
+
+    if-ge v2, v0, :cond_0
+
+    const/4 v0, 0x0
+
+    const-string v4, "lib:"
+
+    invoke-virtual {v3, v4}, Ljava/lang/String;->startsWith(Ljava/lang/String;)Z
+
+    move-result v4
+
+    if-eqz v4, :cond_4
+
+    new-instance v0, Ljava/io/File;
+
+    invoke-static {p0, p1}, Lcom/dsemu/drastic/ui/Elem;->lib(Landroid/content/Context;I)Ljava/io/File;
+
+    move-result-object v4
+
+    const/4 v5, 0x4
+
+    invoke-virtual {v3, v5}, Ljava/lang/String;->substring(I)Ljava/lang/String;
+
+    move-result-object v5
+
+    invoke-direct {v0, v4, v5}, Ljava/io/File;-><init>(Ljava/io/File;Ljava/lang/String;)V
+
+    invoke-static {v0}, Lcom/dsemu/drastic/ui/Elem;->decodeFile(Ljava/io/File;)Landroid/graphics/Bitmap;
+
+    move-result-object v0
+
+    :cond_2
+    :goto_2
+    if-nez v0, :cond_3
+
+    invoke-virtual {p0}, Landroid/content/Context;->getResources()Landroid/content/res/Resources;
+
+    move-result-object v4
+
+    mul-int/lit8 v0, v2, 0x2
+
+    add-int v5, p5, v0
+
+    if-eqz p6, :cond_5
+
+    const/4 v0, 0x1
+
+    :goto_3
+    add-int/2addr v0, v5
+
+    invoke-virtual {v4, v0}, Landroid/content/res/Resources;->openRawResource(I)Ljava/io/InputStream;
+
+    move-result-object v4
+
+    invoke-static {v4}, Landroid/graphics/BitmapFactory;->decodeStream(Ljava/io/InputStream;)Landroid/graphics/Bitmap;
+
+    move-result-object v0
+
+    invoke-virtual {v4}, Ljava/io/InputStream;->close()V
+
+    :cond_3
+    const/16 v4, 0xde1
+
+    aget v5, p2, v2
+
+    invoke-static {v4, v5}, Landroid/opengl/GLES20;->glBindTexture(II)V
+
+    const/16 v4, 0xde1
+
+    const/16 v5, 0x2801
+
+    const v6, 0x46180400    # 9729.0f
+
+    invoke-static {v4, v5, v6}, Landroid/opengl/GLES20;->glTexParameterf(IIF)V
+
+    const/16 v4, 0xde1
+
+    const/16 v5, 0x2800
+
+    const v6, 0x46180400    # 9729.0f
+
+    invoke-static {v4, v5, v6}, Landroid/opengl/GLES20;->glTexParameterf(IIF)V
+
+    const/16 v4, 0xde1
+
+    const/16 v5, 0x2802
+
+    const v6, 0x47012f00    # 33071.0f
+
+    invoke-static {v4, v5, v6}, Landroid/opengl/GLES20;->glTexParameterf(IIF)V
+
+    const/16 v4, 0xde1
+
+    const/16 v5, 0x2803
+
+    const v6, 0x47012f00    # 33071.0f
+
+    invoke-static {v4, v5, v6}, Landroid/opengl/GLES20;->glTexParameterf(IIF)V
+
+    const/16 v4, 0xde1
+
+    const/4 v5, 0x0
+
+    const/4 v6, 0x0
+
+    invoke-static {v4, v5, v0, v6}, Landroid/opengl/GLUtils;->texImage2D(IILandroid/graphics/Bitmap;I)V
+
+    invoke-virtual {v0}, Landroid/graphics/Bitmap;->recycle()V
+
+    add-int/lit8 v0, v2, 0x1
+
+    move v2, v0
+
+    goto :goto_1
+
+    :cond_4
+    const-string v4, "skin:"
+
+    invoke-virtual {v3, v4}, Ljava/lang/String;->startsWith(Ljava/lang/String;)Z
+
+    move-result v4
+
+    if-eqz v4, :cond_2
+
+    const/4 v0, 0x5
+
+    invoke-virtual {v3, v0}, Ljava/lang/String;->substring(I)Ljava/lang/String;
+
+    move-result-object v0
+
+    invoke-static {p0, v0, p4, v2, p6}, Lcom/dsemu/drastic/ui/Elem;->fromSkin(Landroid/content/Context;Ljava/lang/String;Ljava/lang/String;IZ)Landroid/graphics/Bitmap;
+    :try_end_0
+    .catch Ljava/lang/Exception; {:try_start_0 .. :try_end_0} :catch_0
+
+    move-result-object v0
+
+    goto :goto_2
+
+    :cond_5
+    move v0, v1
+
+    goto :goto_3
+
+    :catch_0
+    move-exception v0
+
+    const-string v1, "Elem"
+
+    invoke-static {v1, v0}, Landroid/util/Log;->w(Ljava/lang/String;Ljava/lang/Throwable;)I
+
+    goto/16 :goto_0
+.end method
+
+.method static box(Landroid/content/Context;)Landroid/widget/LinearLayout;
+    .locals 4
+
+    .prologue
+    new-instance v0, Landroid/widget/LinearLayout;
+
+    invoke-direct {v0, p0}, Landroid/widget/LinearLayout;-><init>(Landroid/content/Context;)V
+
+    const/4 v1, 0x1
+
+    invoke-virtual {v0, v1}, Landroid/widget/LinearLayout;->setOrientation(I)V
+
+    const/high16 v1, 0x41a00000    # 20.0f
+
+    invoke-virtual {p0}, Landroid/content/Context;->getResources()Landroid/content/res/Resources;
+
+    move-result-object v2
+
+    invoke-virtual {v2}, Landroid/content/res/Resources;->getDisplayMetrics()Landroid/util/DisplayMetrics;
+
+    move-result-object v2
+
+    iget v2, v2, Landroid/util/DisplayMetrics;->density:F
+
+    mul-float/2addr v1, v2
+
+    float-to-int v1, v1
+
+    div-int/lit8 v2, v1, 0x2
+
+    const/4 v3, 0x0
+
+    invoke-virtual {v0, v1, v2, v1, v3}, Landroid/widget/LinearLayout;->setPadding(IIII)V
+
+    return-object v0
+.end method
+
+.method static decodeFile(Ljava/io/File;)Landroid/graphics/Bitmap;
+    .locals 1
+
+    .prologue
+    invoke-virtual {p0}, Ljava/io/File;->exists()Z
+
+    move-result v0
+
+    if-eqz v0, :cond_0
+
+    invoke-virtual {p0}, Ljava/io/File;->getPath()Ljava/lang/String;
+
+    move-result-object v0
+
+    invoke-static {v0}, Landroid/graphics/BitmapFactory;->decodeFile(Ljava/lang/String;)Landroid/graphics/Bitmap;
+
+    move-result-object v0
+
+    :goto_0
+    return-object v0
+
+    :cond_0
+    const/4 v0, 0x0
+
+    goto :goto_0
+.end method
+
+.method static decodeSmall([B)Landroid/graphics/Bitmap;
+    .locals 4
+
+    .prologue
+    const/4 v2, 0x1
+
+    const/4 v3, 0x0
+
+    new-instance v0, Landroid/graphics/BitmapFactory$Options;
+
+    invoke-direct {v0}, Landroid/graphics/BitmapFactory$Options;-><init>()V
+
+    iput-boolean v2, v0, Landroid/graphics/BitmapFactory$Options;->inJustDecodeBounds:Z
+
+    array-length v1, p0
+
+    invoke-static {p0, v3, v1, v0}, Landroid/graphics/BitmapFactory;->decodeByteArray([BIILandroid/graphics/BitmapFactory$Options;)Landroid/graphics/Bitmap;
+
+    iput v2, v0, Landroid/graphics/BitmapFactory$Options;->inSampleSize:I
+
+    :goto_0
+    iget v1, v0, Landroid/graphics/BitmapFactory$Options;->outWidth:I
+
+    iget v2, v0, Landroid/graphics/BitmapFactory$Options;->outHeight:I
+
+    invoke-static {v1, v2}, Ljava/lang/Math;->max(II)I
+
+    move-result v1
+
+    iget v2, v0, Landroid/graphics/BitmapFactory$Options;->inSampleSize:I
+
+    div-int/2addr v1, v2
+
+    const/16 v2, 0x400
+
+    if-le v1, v2, :cond_0
+
+    iget v1, v0, Landroid/graphics/BitmapFactory$Options;->inSampleSize:I
+
+    mul-int/lit8 v1, v1, 0x2
+
+    iput v1, v0, Landroid/graphics/BitmapFactory$Options;->inSampleSize:I
+
+    goto :goto_0
+
+    :cond_0
+    iput-boolean v3, v0, Landroid/graphics/BitmapFactory$Options;->inJustDecodeBounds:Z
+
+    array-length v1, p0
+
+    invoke-static {p0, v3, v1, v0}, Landroid/graphics/BitmapFactory;->decodeByteArray([BIILandroid/graphics/BitmapFactory$Options;)Landroid/graphics/Bitmap;
+
+    move-result-object v0
+
+    return-object v0
+.end method
+
+.method static dialog(Landroid/app/Activity;Ljava/lang/String;Landroid/widget/LinearLayout;Ljava/lang/String;Lcom/dsemu/drastic/ui/Elem;Lcom/dsemu/drastic/ui/Elem;Lcom/dsemu/drastic/ui/Elem$Back;)V
+    .locals 3
+
+    .prologue
+    new-instance v0, Landroid/widget/ScrollView;
+
+    invoke-direct {v0, p0}, Landroid/widget/ScrollView;-><init>(Landroid/content/Context;)V
+
+    invoke-virtual {v0, p2}, Landroid/widget/ScrollView;->addView(Landroid/view/View;)V
+
+    invoke-static {p0}, Lcom/dsemu/drastic/DlgSkin;->builder(Landroid/content/Context;)Landroid/app/AlertDialog$Builder;
+
+    move-result-object v1
+
+    invoke-virtual {v1, p1}, Landroid/app/AlertDialog$Builder;->setTitle(Ljava/lang/CharSequence;)Landroid/app/AlertDialog$Builder;
+
+    move-result-object v1
+
+    invoke-virtual {v1, v0}, Landroid/app/AlertDialog$Builder;->setView(Landroid/view/View;)Landroid/app/AlertDialog$Builder;
+
+    move-result-object v0
+
+    if-eqz p4, :cond_0
+
+    invoke-virtual {v0, p3, p4}, Landroid/app/AlertDialog$Builder;->setPositiveButton(Ljava/lang/CharSequence;Landroid/content/DialogInterface$OnClickListener;)Landroid/app/AlertDialog$Builder;
+
+    :cond_0
+    if-eqz p5, :cond_1
+
+    const-string v1, "Borrar"
+
+    const-string v2, "Delete"
+
+    invoke-static {v1, v2}, Lcom/dsemu/drastic/ui/Elem;->t(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v1
+
+    invoke-virtual {v0, v1, p5}, Landroid/app/AlertDialog$Builder;->setNeutralButton(Ljava/lang/CharSequence;Landroid/content/DialogInterface$OnClickListener;)Landroid/app/AlertDialog$Builder;
+
+    :cond_1
+    invoke-static {v0, p6}, Lcom/dsemu/drastic/ui/Elem;->show(Landroid/app/AlertDialog$Builder;Lcom/dsemu/drastic/ui/Elem$Back;)V
+
+    return-void
+.end method
+
+.method static extras(Landroid/content/Context;Ljava/lang/String;)Ljava/util/Map;
+    .locals 7
+    .annotation system Ldalvik/annotation/Signature;
+        value = {
+            "(",
+            "Landroid/content/Context;",
+            "Ljava/lang/String;",
+            ")",
+            "Ljava/util/Map",
+            "<",
+            "Ljava/lang/String;",
+            "[B>;"
+        }
+    .end annotation
+
+    .annotation system Ldalvik/annotation/Throws;
+        value = {
+            Ljava/io/IOException;
+        }
+    .end annotation
+
+    .prologue
+    new-instance v0, Ljava/util/LinkedHashMap;
+
+    invoke-direct {v0}, Ljava/util/LinkedHashMap;-><init>()V
+
+    invoke-static {p0, p1}, Lcom/dsemu/drastic/ui/Elem;->skinZip(Landroid/content/Context;Ljava/lang/String;)Lcom/dsemu/drastic/filesystem/b;
+
+    move-result-object v1
+
+    if-nez v1, :cond_0
+
+    :goto_0
+    return-object v0
+
+    :cond_0
+    new-instance v2, Ljava/util/zip/ZipInputStream;
+
+    invoke-interface {v1, p0}, Lcom/dsemu/drastic/filesystem/b;->h(Landroid/content/Context;)Ljava/io/InputStream;
+
+    move-result-object v1
+
+    invoke-direct {v2, v1}, Ljava/util/zip/ZipInputStream;-><init>(Ljava/io/InputStream;)V
+
+    :cond_1
+    :goto_1
+    :try_start_0
+    invoke-virtual {v2}, Ljava/util/zip/ZipInputStream;->getNextEntry()Ljava/util/zip/ZipEntry;
+
+    move-result-object v1
+
+    if-eqz v1, :cond_4
+
+    invoke-virtual {v1}, Ljava/util/zip/ZipEntry;->getName()Ljava/lang/String;
+
+    move-result-object v1
+
+    const-string v3, "stick_base.png"
+
+    invoke-virtual {v1, v3}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+
+    move-result v3
+
+    if-nez v3, :cond_2
+
+    const-string v3, "stick_knob.png"
+
+    invoke-virtual {v1, v3}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+
+    move-result v3
+
+    if-nez v3, :cond_2
+
+    const-string v3, "fondo/"
+
+    invoke-virtual {v1, v3}, Ljava/lang/String;->startsWith(Ljava/lang/String;)Z
+
+    move-result v3
+
+    if-eqz v3, :cond_1
+
+    :cond_2
+    new-instance v3, Ljava/io/ByteArrayOutputStream;
+
+    invoke-direct {v3}, Ljava/io/ByteArrayOutputStream;-><init>()V
+
+    const/16 v4, 0x2000
+
+    new-array v4, v4, [B
+
+    :goto_2
+    invoke-virtual {v2, v4}, Ljava/util/zip/ZipInputStream;->read([B)I
+
+    move-result v5
+
+    if-lez v5, :cond_3
+
+    const/4 v6, 0x0
+
+    invoke-virtual {v3, v4, v6, v5}, Ljava/io/ByteArrayOutputStream;->write([BII)V
+    :try_end_0
+    .catchall {:try_start_0 .. :try_end_0} :catchall_0
+
+    goto :goto_2
+
+    :catchall_0
+    move-exception v0
+
+    invoke-virtual {v2}, Ljava/util/zip/ZipInputStream;->close()V
+
+    throw v0
+
+    :cond_3
+    :try_start_1
+    invoke-virtual {v3}, Ljava/io/ByteArrayOutputStream;->toByteArray()[B
+
+    move-result-object v3
+
+    invoke-interface {v0, v1, v3}, Ljava/util/Map;->put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
+    :try_end_1
+    .catchall {:try_start_1 .. :try_end_1} :catchall_0
+
+    goto :goto_1
+
+    :cond_4
+    invoke-virtual {v2}, Ljava/util/zip/ZipInputStream;->close()V
+
+    goto :goto_0
+.end method
+
+.method static fromSkin(Landroid/content/Context;Ljava/lang/String;Ljava/lang/String;IZ)Landroid/graphics/Bitmap;
+    .locals 6
+    .annotation system Ldalvik/annotation/Throws;
+        value = {
+            Ljava/io/IOException;
+        }
+    .end annotation
+
+    .prologue
+    const/4 v1, 0x0
+
+    invoke-static {p0, p1}, Lcom/dsemu/drastic/ui/Elem;->skinZip(Landroid/content/Context;Ljava/lang/String;)Lcom/dsemu/drastic/filesystem/b;
+
+    move-result-object v2
+
+    if-nez v2, :cond_0
+
+    move-object v0, v1
+
+    :goto_0
+    return-object v0
+
+    :cond_0
+    new-instance v0, Ljava/lang/StringBuilder;
+
+    invoke-direct {v0}, Ljava/lang/StringBuilder;-><init>()V
+
+    invoke-virtual {v0, p2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v0
+
+    const-string v3, "_"
+
+    invoke-virtual {v0, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v0
+
+    invoke-virtual {v0, p3}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
+
+    move-result-object v3
+
+    if-eqz p4, :cond_2
+
+    const-string v0, "_low"
+
+    :goto_1
+    invoke-virtual {v3, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v0
+
+    const-string v3, ".png"
+
+    invoke-virtual {v0, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v0
+
+    invoke-virtual {v0}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+
+    move-result-object v3
+
+    new-instance v0, Ljava/lang/StringBuilder;
+
+    invoke-direct {v0}, Ljava/lang/StringBuilder;-><init>()V
+
+    invoke-virtual {v0, p2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v0
+
+    const-string v4, "_"
+
+    invoke-virtual {v0, v4}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v0
+
+    invoke-virtual {v0, p3}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
+
+    move-result-object v4
+
+    if-eqz p4, :cond_3
+
+    const-string v0, ""
+
+    :goto_2
+    invoke-virtual {v4, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v0
+
+    const-string v4, ".png"
+
+    invoke-virtual {v0, v4}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v0
+
+    invoke-virtual {v0}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+
+    move-result-object v4
+
+    new-instance v5, Ljava/util/zip/ZipInputStream;
+
+    invoke-interface {v2, p0}, Lcom/dsemu/drastic/filesystem/b;->h(Landroid/content/Context;)Ljava/io/InputStream;
+
+    move-result-object v0
+
+    invoke-direct {v5, v0}, Ljava/util/zip/ZipInputStream;-><init>(Ljava/io/InputStream;)V
+
+    move-object v0, v1
+
+    :cond_1
+    :goto_3
+    :try_start_0
+    invoke-virtual {v5}, Ljava/util/zip/ZipInputStream;->getNextEntry()Ljava/util/zip/ZipEntry;
+
+    move-result-object v1
+
+    if-eqz v1, :cond_5
+
+    invoke-virtual {v1}, Ljava/util/zip/ZipEntry;->getName()Ljava/lang/String;
+
+    move-result-object v1
+
+    sget-object v2, Ljava/util/Locale;->US:Ljava/util/Locale;
+
+    invoke-virtual {v1, v2}, Ljava/lang/String;->toLowerCase(Ljava/util/Locale;)Ljava/lang/String;
+
+    move-result-object v1
+
+    const/16 v2, 0x2f
+
+    invoke-virtual {v1, v2}, Ljava/lang/String;->lastIndexOf(I)I
+
+    move-result v2
+
+    add-int/lit8 v2, v2, 0x1
+
+    invoke-virtual {v1, v2}, Ljava/lang/String;->substring(I)Ljava/lang/String;
+
+    move-result-object v1
+
+    invoke-virtual {v1, v3}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+
+    move-result v2
+
+    if-eqz v2, :cond_4
+
+    invoke-static {v5}, Landroid/graphics/BitmapFactory;->decodeStream(Ljava/io/InputStream;)Landroid/graphics/Bitmap;
+    :try_end_0
+    .catchall {:try_start_0 .. :try_end_0} :catchall_0
+
+    move-result-object v0
+
+    invoke-virtual {v5}, Ljava/util/zip/ZipInputStream;->close()V
+
+    goto :goto_0
+
+    :cond_2
+    const-string v0, ""
+
+    goto :goto_1
+
+    :cond_3
+    const-string v0, "_low"
+
+    goto :goto_2
+
+    :cond_4
+    :try_start_1
+    invoke-virtual {v1, v4}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+
+    move-result v1
+
+    if-eqz v1, :cond_1
+
+    invoke-static {v5}, Landroid/graphics/BitmapFactory;->decodeStream(Ljava/io/InputStream;)Landroid/graphics/Bitmap;
+    :try_end_1
+    .catchall {:try_start_1 .. :try_end_1} :catchall_0
+
+    move-result-object v0
+
+    goto :goto_3
+
+    :cond_5
+    invoke-virtual {v5}, Ljava/util/zip/ZipInputStream;->close()V
+
+    goto/16 :goto_0
+
+    :catchall_0
+    move-exception v0
+
+    invoke-virtual {v5}, Ljava/util/zip/ZipInputStream;->close()V
+
+    throw v0
+.end method
+
+.method static joystick(Landroid/content/Context;[B[B)Landroid/graphics/Bitmap;
+    .locals 10
+    .annotation system Ldalvik/annotation/Throws;
+        value = {
+            Ljava/io/IOException;
+        }
+    .end annotation
+
+    .prologue
+    const/16 v2, 0x200
+
+    const/high16 v9, 0x44000000    # 512.0f
+
+    const/high16 v8, 0x43b30000    # 358.0f
+
+    const/high16 v7, 0x431a0000    # 154.0f
+
+    const/4 v6, 0x0
+
+    if-nez p1, :cond_0
+
+    invoke-virtual {p0}, Landroid/content/Context;->getAssets()Landroid/content/res/AssetManager;
+
+    move-result-object v0
+
+    const-string v1, "stick_base.png"
+
+    invoke-virtual {v0, v1}, Landroid/content/res/AssetManager;->open(Ljava/lang/String;)Ljava/io/InputStream;
+
+    move-result-object v0
+
+    invoke-static {v0}, Lcom/dsemu/drastic/ui/Elem;->read(Ljava/io/InputStream;)[B
+
+    move-result-object p1
+
+    :cond_0
+    if-nez p2, :cond_1
+
+    invoke-virtual {p0}, Landroid/content/Context;->getAssets()Landroid/content/res/AssetManager;
+
+    move-result-object v0
+
+    const-string v1, "stick_knob.png"
+
+    invoke-virtual {v0, v1}, Landroid/content/res/AssetManager;->open(Ljava/lang/String;)Ljava/io/InputStream;
+
+    move-result-object v0
+
+    invoke-static {v0}, Lcom/dsemu/drastic/ui/Elem;->read(Ljava/io/InputStream;)[B
+
+    move-result-object p2
+
+    :cond_1
+    sget-object v0, Landroid/graphics/Bitmap$Config;->ARGB_8888:Landroid/graphics/Bitmap$Config;
+
+    invoke-static {v2, v2, v0}, Landroid/graphics/Bitmap;->createBitmap(IILandroid/graphics/Bitmap$Config;)Landroid/graphics/Bitmap;
+
+    move-result-object v0
+
+    new-instance v1, Landroid/graphics/Canvas;
+
+    invoke-direct {v1, v0}, Landroid/graphics/Canvas;-><init>(Landroid/graphics/Bitmap;)V
+
+    new-instance v2, Landroid/graphics/Paint;
+
+    const/4 v3, 0x3
+
+    invoke-direct {v2, v3}, Landroid/graphics/Paint;-><init>(I)V
+
+    invoke-static {p1}, Lcom/dsemu/drastic/ui/Elem;->decodeSmall([B)Landroid/graphics/Bitmap;
+
+    move-result-object v3
+
+    const/4 v4, 0x0
+
+    new-instance v5, Landroid/graphics/RectF;
+
+    invoke-direct {v5, v6, v6, v9, v9}, Landroid/graphics/RectF;-><init>(FFFF)V
+
+    invoke-virtual {v1, v3, v4, v5, v2}, Landroid/graphics/Canvas;->drawBitmap(Landroid/graphics/Bitmap;Landroid/graphics/Rect;Landroid/graphics/RectF;Landroid/graphics/Paint;)V
+
+    invoke-static {p2}, Lcom/dsemu/drastic/ui/Elem;->decodeSmall([B)Landroid/graphics/Bitmap;
+
+    move-result-object v3
+
+    const/4 v4, 0x0
+
+    new-instance v5, Landroid/graphics/RectF;
+
+    invoke-direct {v5, v7, v7, v8, v8}, Landroid/graphics/RectF;-><init>(FFFF)V
+
+    invoke-virtual {v1, v3, v4, v5, v2}, Landroid/graphics/Canvas;->drawBitmap(Landroid/graphics/Bitmap;Landroid/graphics/Rect;Landroid/graphics/RectF;Landroid/graphics/Paint;)V
+
+    return-object v0
+.end method
+
+.method static lib(Landroid/content/Context;I)Ljava/io/File;
+    .locals 4
+
+    .prologue
+    new-instance v0, Ljava/io/File;
+
+    new-instance v1, Ljava/io/File;
+
+    invoke-virtual {p0}, Landroid/content/Context;->getFilesDir()Ljava/io/File;
+
+    move-result-object v2
+
+    const-string v3, "elem_ui"
+
+    invoke-direct {v1, v2, v3}, Ljava/io/File;-><init>(Ljava/io/File;Ljava/lang/String;)V
+
+    invoke-static {p1}, Ljava/lang/String;->valueOf(I)Ljava/lang/String;
+
+    move-result-object v2
+
+    invoke-direct {v0, v1, v2}, Ljava/io/File;-><init>(Ljava/io/File;Ljava/lang/String;)V
+
+    invoke-virtual {v0}, Ljava/io/File;->mkdirs()Z
+
+    return-object v0
+.end method
+
+.method public static list(Landroid/app/Activity;I)V
+    .locals 12
+
+    .prologue
+    const/4 v11, 0x2
+
+    const/4 v2, 0x0
+
+    :try_start_0
+    new-instance v4, Ljava/util/ArrayList;
+
+    invoke-direct {v4}, Ljava/util/ArrayList;-><init>()V
+
+    new-instance v5, Ljava/util/ArrayList;
+
+    invoke-direct {v5}, Ljava/util/ArrayList;-><init>()V
+
+    const/4 v1, 0x4
+
+    if-ne p1, v1, :cond_3
+
+    invoke-static {}, Lf0/h;->l()Lcom/dsemu/drastic/filesystem/b;
+
+    move-result-object v2
+
+    invoke-static {p0}, Lcom/dsemu/drastic/ui/Elem;->prefs(Landroid/content/Context;)Landroid/content/SharedPreferences;
+
+    move-result-object v1
+
+    const-string v3, "imported_skins"
+
+    new-instance v6, Ljava/util/HashSet;
+
+    invoke-direct {v6}, Ljava/util/HashSet;-><init>()V
+
+    invoke-interface {v1, v3, v6}, Landroid/content/SharedPreferences;->getStringSet(Ljava/lang/String;Ljava/util/Set;)Ljava/util/Set;
+
+    move-result-object v1
+
+    invoke-interface {v1}, Ljava/util/Set;->iterator()Ljava/util/Iterator;
+
+    move-result-object v3
+
+    :cond_0
+    :goto_0
+    invoke-interface {v3}, Ljava/util/Iterator;->hasNext()Z
+
+    move-result v1
+
+    if-eqz v1, :cond_1
+
+    invoke-interface {v3}, Ljava/util/Iterator;->next()Ljava/lang/Object;
+
+    move-result-object v1
+
+    check-cast v1, Ljava/lang/String;
+
+    invoke-interface {v2, v1}, Lcom/dsemu/drastic/filesystem/b;->u(Ljava/lang/String;)Lcom/dsemu/drastic/filesystem/b;
+
+    move-result-object v6
+
+    if-eqz v6, :cond_0
+
+    invoke-interface {v6, p0}, Lcom/dsemu/drastic/filesystem/b;->c(Landroid/content/Context;)Z
+
+    move-result v6
+
+    if-eqz v6, :cond_0
+
+    new-instance v6, Ljava/lang/StringBuilder;
+
+    invoke-direct {v6}, Ljava/lang/StringBuilder;-><init>()V
+
+    const-string v7, "bg:"
+
+    invoke-virtual {v6, v7}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v6
+
+    invoke-virtual {v6, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v1
+
+    invoke-virtual {v1}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+
+    move-result-object v1
+
+    invoke-virtual {v4, v1}, Ljava/util/ArrayList;->add(Ljava/lang/Object;)Z
+    :try_end_0
+    .catch Ljava/lang/Exception; {:try_start_0 .. :try_end_0} :catch_0
+
+    goto :goto_0
+
+    :catch_0
+    move-exception v1
+
+    new-instance v2, Ljava/lang/StringBuilder;
+
+    invoke-direct {v2}, Ljava/lang/StringBuilder;-><init>()V
+
+    const-string v3, "Error: "
+
+    invoke-virtual {v2, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v2
+
+    invoke-virtual {v1}, Ljava/lang/Exception;->getMessage()Ljava/lang/String;
+
+    move-result-object v1
+
+    invoke-virtual {v2, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v1
+
+    invoke-virtual {v1}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+
+    move-result-object v1
+
+    invoke-static {p0, v1}, Lcom/dsemu/drastic/ui/Elem;->toast(Landroid/content/Context;Ljava/lang/String;)V
+
+    :goto_1
+    return-void
+
+    :cond_1
+    :try_start_1
+    invoke-static {v4}, Ljava/util/Collections;->sort(Ljava/util/List;)V
+
+    invoke-virtual {v4}, Ljava/util/ArrayList;->iterator()Ljava/util/Iterator;
+
+    move-result-object v2
+
+    :goto_2
+    invoke-interface {v2}, Ljava/util/Iterator;->hasNext()Z
+
+    move-result v1
+
+    if-eqz v1, :cond_2
+
+    invoke-interface {v2}, Ljava/util/Iterator;->next()Ljava/lang/Object;
+
+    move-result-object v1
+
+    check-cast v1, Ljava/lang/String;
+
+    const/4 v3, 0x3
+
+    invoke-virtual {v1, v3}, Ljava/lang/String;->substring(I)Ljava/lang/String;
+
+    move-result-object v1
+
+    invoke-virtual {v5, v1}, Ljava/util/ArrayList;->add(Ljava/lang/Object;)Z
+
+    goto :goto_2
+
+    :cond_2
+    invoke-virtual {v4}, Ljava/util/ArrayList;->isEmpty()Z
+
+    move-result v1
+
+    if-eqz v1, :cond_d
+
+    const-string v1, "No hay fondos importados"
+
+    const-string v2, "No imported backgrounds"
+
+    invoke-static {v1, v2}, Lcom/dsemu/drastic/ui/Elem;->t(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v1
+
+    invoke-static {p0, v1}, Lcom/dsemu/drastic/ui/Elem;->toast(Landroid/content/Context;Ljava/lang/String;)V
+
+    invoke-static {p0}, Lcom/dsemu/drastic/ui/Elem;->menu(Landroid/app/Activity;)V
+
+    goto :goto_1
+
+    :cond_3
+    if-lt p1, v11, :cond_6
+
+    invoke-static {p0, p1}, Lcom/dsemu/drastic/ui/Elem;->syncStick(Landroid/content/Context;I)V
+
+    invoke-static {p0, p1}, Lcom/dsemu/drastic/ui/Elem;->stickFile(Landroid/content/Context;I)Ljava/io/File;
+
+    move-result-object v1
+
+    invoke-virtual {v1}, Ljava/io/File;->exists()Z
+
+    move-result v1
+
+    if-eqz v1, :cond_5
+
+    invoke-static {p0, p1}, Lcom/dsemu/drastic/ui/Elem;->sel(Landroid/content/Context;I)Ljava/lang/String;
+
+    move-result-object v1
+
+    :goto_3
+    move-object v3, v1
+
+    :goto_4
+    const-string v1, "add"
+
+    invoke-virtual {v4, v1}, Ljava/util/ArrayList;->add(Ljava/lang/Object;)Z
+
+    const-string v1, "+ A\u00f1adir imagen PNG/JPG"
+
+    const-string v6, "+ Add PNG/JPG image"
+
+    invoke-static {v1, v6}, Lcom/dsemu/drastic/ui/Elem;->t(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v1
+
+    invoke-virtual {v5, v1}, Ljava/util/ArrayList;->add(Ljava/lang/Object;)Z
+
+    if-ge p1, v11, :cond_4
+
+    const-string v1, "skin"
+
+    invoke-virtual {v4, v1}, Ljava/util/ArrayList;->add(Ljava/lang/Object;)Z
+
+    const-string v1, "Seg\u00fan la skin activa"
+
+    const-string v6, "Follow the active skin"
+
+    invoke-static {v1, v6}, Lcom/dsemu/drastic/ui/Elem;->t(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v1
+
+    invoke-virtual {v5, v1}, Ljava/util/ArrayList;->add(Ljava/lang/Object;)Z
+
+    :cond_4
+    const-string v1, "def"
+
+    invoke-virtual {v4, v1}, Ljava/util/ArrayList;->add(Ljava/lang/Object;)Z
+
+    const-string v1, "Original de la app"
+
+    const-string v6, "App default"
+
+    invoke-static {v1, v6}, Lcom/dsemu/drastic/ui/Elem;->t(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v1
+
+    invoke-virtual {v5, v1}, Ljava/util/ArrayList;->add(Ljava/lang/Object;)Z
+
+    invoke-static {p0, p1}, Lcom/dsemu/drastic/ui/Elem;->lib(Landroid/content/Context;I)Ljava/io/File;
+
+    move-result-object v1
+
+    invoke-virtual {v1}, Ljava/io/File;->listFiles()[Ljava/io/File;
+
+    move-result-object v6
+
+    invoke-static {v6}, Ljava/util/Arrays;->sort([Ljava/lang/Object;)V
+
+    array-length v7, v6
+
+    move v1, v2
+
+    :goto_5
+    if-ge v1, v7, :cond_7
+
+    aget-object v8, v6, v1
+
+    new-instance v9, Ljava/lang/StringBuilder;
+
+    invoke-direct {v9}, Ljava/lang/StringBuilder;-><init>()V
+
+    const-string v10, "lib:"
+
+    invoke-virtual {v9, v10}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v9
+
+    invoke-virtual {v8}, Ljava/io/File;->getName()Ljava/lang/String;
+
+    move-result-object v10
+
+    invoke-virtual {v9, v10}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v9
+
+    invoke-virtual {v9}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+
+    move-result-object v9
+
+    invoke-virtual {v4, v9}, Ljava/util/ArrayList;->add(Ljava/lang/Object;)Z
+
+    invoke-virtual {v8}, Ljava/io/File;->getName()Ljava/lang/String;
+
+    move-result-object v8
+
+    invoke-virtual {v5, v8}, Ljava/util/ArrayList;->add(Ljava/lang/Object;)Z
+
+    add-int/lit8 v1, v1, 0x1
+
+    goto :goto_5
+
+    :cond_5
+    const-string v1, "def"
+
+    goto :goto_3
+
+    :cond_6
+    invoke-static {p0, p1}, Lcom/dsemu/drastic/ui/Elem;->sel(Landroid/content/Context;I)Ljava/lang/String;
+
+    move-result-object v1
+
+    if-nez v1, :cond_e
+
+    const-string v1, "skin"
+
+    move-object v3, v1
+
+    goto :goto_4
+
+    :cond_7
+    const/4 v1, 0x4
+
+    if-ge p1, v1, :cond_b
+
+    invoke-static {p0}, Lcom/dsemu/drastic/ui/Elem;->skins(Landroid/content/Context;)Ljava/util/List;
+
+    move-result-object v1
+
+    invoke-interface {v1}, Ljava/util/List;->iterator()Ljava/util/Iterator;
+
+    move-result-object v6
+
+    :cond_8
+    :goto_6
+    invoke-interface {v6}, Ljava/util/Iterator;->hasNext()Z
+
+    move-result v1
+
+    if-eqz v1, :cond_b
+
+    invoke-interface {v6}, Ljava/util/Iterator;->next()Ljava/lang/Object;
+
+    move-result-object v1
+
+    check-cast v1, Ljava/lang/String;
+
+    const/4 v7, 0x2
+
+    if-lt p1, v7, :cond_a
+
+    invoke-static {p0, v1}, Lcom/dsemu/drastic/ui/Elem;->extras(Landroid/content/Context;Ljava/lang/String;)Ljava/util/Map;
+
+    move-result-object v7
+
+    const-string v8, "stick_base.png"
+
+    const/4 v9, 0x2
+
+    if-eq p1, v9, :cond_9
+
+    const-string v8, "stick_knob.png"
+
+    :cond_9
+    invoke-interface {v7, v8}, Ljava/util/Map;->containsKey(Ljava/lang/Object;)Z
+
+    move-result v7
+
+    if-eqz v7, :cond_8
+
+    :cond_a
+    new-instance v7, Ljava/lang/StringBuilder;
+
+    invoke-direct {v7}, Ljava/lang/StringBuilder;-><init>()V
+
+    const-string v8, "skin:"
+
+    invoke-virtual {v7, v8}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v7
+
+    invoke-virtual {v7, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v7
+
+    invoke-virtual {v7}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+
+    move-result-object v7
+
+    invoke-virtual {v4, v7}, Ljava/util/ArrayList;->add(Ljava/lang/Object;)Z
+
+    new-instance v7, Ljava/lang/StringBuilder;
+
+    invoke-direct {v7}, Ljava/lang/StringBuilder;-><init>()V
+
+    const-string v8, "Skin: "
+
+    invoke-virtual {v7, v8}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v7
+
+    invoke-virtual {v7, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v1
+
+    invoke-virtual {v1}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+
+    move-result-object v1
+
+    invoke-virtual {v5, v1}, Ljava/util/ArrayList;->add(Ljava/lang/Object;)Z
+
+    goto :goto_6
+
+    :cond_b
+    :goto_7
+    invoke-virtual {v4}, Ljava/util/ArrayList;->size()I
+
+    move-result v1
+
+    if-ge v2, v1, :cond_d
+
+    invoke-virtual {v4, v2}, Ljava/util/ArrayList;->get(I)Ljava/lang/Object;
+
+    move-result-object v1
+
+    check-cast v1, Ljava/lang/String;
+
+    invoke-virtual {v1, v3}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+
+    move-result v1
+
+    if-eqz v1, :cond_c
+
+    new-instance v1, Ljava/lang/StringBuilder;
+
+    invoke-direct {v1}, Ljava/lang/StringBuilder;-><init>()V
+
+    const-string v6, "\u2713 "
+
+    invoke-virtual {v1, v6}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v6
+
+    invoke-virtual {v5, v2}, Ljava/util/ArrayList;->get(I)Ljava/lang/Object;
+
+    move-result-object v1
+
+    check-cast v1, Ljava/lang/String;
+
+    invoke-virtual {v6, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v1
+
+    invoke-virtual {v1}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+
+    move-result-object v1
+
+    invoke-virtual {v5, v2, v1}, Ljava/util/ArrayList;->set(ILjava/lang/Object;)Ljava/lang/Object;
+
+    :cond_c
+    add-int/lit8 v1, v2, 0x1
+
+    move v2, v1
+
+    goto :goto_7
+
+    :cond_d
+    invoke-static {p0}, Lcom/dsemu/drastic/DlgSkin;->builder(Landroid/content/Context;)Landroid/app/AlertDialog$Builder;
+
+    move-result-object v1
+
+    invoke-static {p1}, Lcom/dsemu/drastic/ui/Elem;->typeName(I)Ljava/lang/String;
+
+    move-result-object v2
+
+    invoke-virtual {v1, v2}, Landroid/app/AlertDialog$Builder;->setTitle(Ljava/lang/CharSequence;)Landroid/app/AlertDialog$Builder;
+
+    move-result-object v8
+
+    const/4 v1, 0x0
+
+    new-array v1, v1, [Ljava/lang/String;
+
+    invoke-virtual {v5, v1}, Ljava/util/ArrayList;->toArray([Ljava/lang/Object;)[Ljava/lang/Object;
+
+    move-result-object v1
+
+    move-object v0, v1
+
+    check-cast v0, [Ljava/lang/CharSequence;
+
+    move-object v7, v0
+
+    new-instance v1, Lcom/dsemu/drastic/ui/Elem;
+
+    const/4 v3, 0x1
+
+    const/4 v5, 0x0
+
+    const/4 v2, 0x0
+
+    new-array v2, v2, [Ljava/lang/String;
+
+    invoke-virtual {v4, v2}, Ljava/util/ArrayList;->toArray([Ljava/lang/Object;)[Ljava/lang/Object;
+
+    move-result-object v6
+
+    check-cast v6, [Ljava/lang/String;
+
+    move-object v2, p0
+
+    move v4, p1
+
+    invoke-direct/range {v1 .. v6}, Lcom/dsemu/drastic/ui/Elem;-><init>(Landroid/app/Activity;IILjava/lang/String;[Ljava/lang/String;)V
+
+    invoke-virtual {v8, v7, v1}, Landroid/app/AlertDialog$Builder;->setItems([Ljava/lang/CharSequence;Landroid/content/DialogInterface$OnClickListener;)Landroid/app/AlertDialog$Builder;
+
+    move-result-object v1
+
+    new-instance v2, Lcom/dsemu/drastic/ui/Elem$Back;
+
+    const/4 v3, 0x1
+
+    const/4 v4, 0x0
+
+    const/4 v5, 0x0
+
+    invoke-direct {v2, p0, v3, v4, v5}, Lcom/dsemu/drastic/ui/Elem$Back;-><init>(Landroid/app/Activity;IILjava/lang/String;)V
+
+    invoke-static {v1, v2}, Lcom/dsemu/drastic/ui/Elem;->show(Landroid/app/AlertDialog$Builder;Lcom/dsemu/drastic/ui/Elem$Back;)V
+    :try_end_1
+    .catch Ljava/lang/Exception; {:try_start_1 .. :try_end_1} :catch_0
+
+    goto/16 :goto_1
+
+    :cond_e
+    move-object v3, v1
+
+    goto/16 :goto_4
+.end method
+
+.method public static menu(Landroid/app/Activity;)V
+    .locals 0
+
+    invoke-static {p0}, Lcom/dsemu/drastic/ui/ElemMenu;->menu(Landroid/app/Activity;)V
+
+    return-void
+.end method
+
+.method public static menuTypes(Landroid/app/Activity;)V
+    .locals 0
+
+    invoke-static {p0}, Lcom/dsemu/drastic/ui/ElemMenu;->all(Landroid/app/Activity;)V
+
+    return-void
+.end method
+
+.method static note(Landroid/widget/LinearLayout;Ljava/lang/String;)V
+    .locals 2
+
+    .prologue
+    new-instance v0, Landroid/widget/TextView;
+
+    invoke-virtual {p0}, Landroid/widget/LinearLayout;->getContext()Landroid/content/Context;
+
+    move-result-object v1
+
+    invoke-direct {v0, v1}, Landroid/widget/TextView;-><init>(Landroid/content/Context;)V
+
+    invoke-virtual {v0, p1}, Landroid/widget/TextView;->setText(Ljava/lang/CharSequence;)V
+
+    invoke-virtual {p0, v0}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;)V
+
+    return-void
+.end method
+
+.method public static onResult(Landroid/app/Activity;ILandroid/content/Intent;)V
+    .locals 10
+
+    .prologue
+    const/16 v9, 0x3c
+
+    const/4 v6, 0x0
+
+    const/4 v0, -0x1
+
+    if-ne p1, v0, :cond_0
+
+    if-eqz p2, :cond_0
+
+    invoke-virtual {p2}, Landroid/content/Intent;->getData()Landroid/net/Uri;
+
+    move-result-object v0
+
+    if-nez v0, :cond_1
+
+    :cond_0
+    :goto_0
+    return-void
+
+    :cond_1
+    :try_start_0
+    invoke-static {p0}, Lcom/dsemu/drastic/ui/Elem;->prefs(Landroid/content/Context;)Landroid/content/SharedPreferences;
+
+    move-result-object v0
+
+    const-string v1, "elem_pick"
+
+    const/4 v2, 0x0
+
+    invoke-interface {v0, v1, v2}, Landroid/content/SharedPreferences;->getInt(Ljava/lang/String;I)I
+
+    move-result v7
+
+    invoke-virtual {p2}, Landroid/content/Intent;->getData()Landroid/net/Uri;
+
+    move-result-object v1
+
+    new-instance v0, Landroid/graphics/BitmapFactory$Options;
+
+    invoke-direct {v0}, Landroid/graphics/BitmapFactory$Options;-><init>()V
+
+    const/4 v2, 0x1
+
+    iput-boolean v2, v0, Landroid/graphics/BitmapFactory$Options;->inJustDecodeBounds:Z
+
+    invoke-virtual {p0}, Landroid/app/Activity;->getContentResolver()Landroid/content/ContentResolver;
+
+    move-result-object v2
+
+    invoke-virtual {v2, v1}, Landroid/content/ContentResolver;->openInputStream(Landroid/net/Uri;)Ljava/io/InputStream;
+
+    move-result-object v2
+
+    const/4 v3, 0x0
+
+    invoke-static {v2, v3, v0}, Landroid/graphics/BitmapFactory;->decodeStream(Ljava/io/InputStream;Landroid/graphics/Rect;Landroid/graphics/BitmapFactory$Options;)Landroid/graphics/Bitmap;
+
+    invoke-virtual {v2}, Ljava/io/InputStream;->close()V
+
+    const/4 v2, 0x1
+
+    iput v2, v0, Landroid/graphics/BitmapFactory$Options;->inSampleSize:I
+
+    :goto_1
+    iget v2, v0, Landroid/graphics/BitmapFactory$Options;->outWidth:I
+
+    iget v3, v0, Landroid/graphics/BitmapFactory$Options;->outHeight:I
+
+    invoke-static {v2, v3}, Ljava/lang/Math;->max(II)I
+
+    move-result v2
+
+    iget v3, v0, Landroid/graphics/BitmapFactory$Options;->inSampleSize:I
+
+    div-int/2addr v2, v3
+
+    const/16 v3, 0x400
+
+    if-le v2, v3, :cond_2
+
+    iget v2, v0, Landroid/graphics/BitmapFactory$Options;->inSampleSize:I
+
+    mul-int/lit8 v2, v2, 0x2
+
+    iput v2, v0, Landroid/graphics/BitmapFactory$Options;->inSampleSize:I
+    :try_end_0
+    .catch Ljava/lang/Exception; {:try_start_0 .. :try_end_0} :catch_0
+
+    goto :goto_1
+
+    :catch_0
+    move-exception v0
+
+    new-instance v1, Ljava/lang/StringBuilder;
+
+    invoke-direct {v1}, Ljava/lang/StringBuilder;-><init>()V
+
+    const-string v2, "Error: "
+
+    invoke-virtual {v1, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v1
+
+    invoke-virtual {v0}, Ljava/lang/Exception;->getMessage()Ljava/lang/String;
+
+    move-result-object v0
+
+    invoke-virtual {v1, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v0
+
+    invoke-virtual {v0}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+
+    move-result-object v0
+
+    invoke-static {p0, v0}, Lcom/dsemu/drastic/ui/Elem;->toast(Landroid/content/Context;Ljava/lang/String;)V
+
+    goto :goto_0
+
+    :cond_2
+    const/4 v2, 0x0
+
+    :try_start_1
+    iput-boolean v2, v0, Landroid/graphics/BitmapFactory$Options;->inJustDecodeBounds:Z
+
+    invoke-virtual {p0}, Landroid/app/Activity;->getContentResolver()Landroid/content/ContentResolver;
+
+    move-result-object v2
+
+    invoke-virtual {v2, v1}, Landroid/content/ContentResolver;->openInputStream(Landroid/net/Uri;)Ljava/io/InputStream;
+
+    move-result-object v2
+
+    const/4 v3, 0x0
+
+    invoke-static {v2, v3, v0}, Landroid/graphics/BitmapFactory;->decodeStream(Ljava/io/InputStream;Landroid/graphics/Rect;Landroid/graphics/BitmapFactory$Options;)Landroid/graphics/Bitmap;
+
+    move-result-object v8
+
+    invoke-virtual {v2}, Ljava/io/InputStream;->close()V
+
+    if-nez v8, :cond_3
+
+    const-string v0, "No es una imagen v\u00e1lida"
+
+    const-string v1, "Not a valid image"
+
+    invoke-static {v0, v1}, Lcom/dsemu/drastic/ui/Elem;->t(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v0
+
+    invoke-static {p0, v0}, Lcom/dsemu/drastic/ui/Elem;->toast(Landroid/content/Context;Ljava/lang/String;)V
+
+    goto :goto_0
+
+    :cond_3
+    invoke-virtual {p0}, Landroid/app/Activity;->getContentResolver()Landroid/content/ContentResolver;
+
+    move-result-object v0
+
+    const/4 v2, 0x1
+
+    new-array v2, v2, [Ljava/lang/String;
+
+    const/4 v3, 0x0
+
+    const-string v4, "_display_name"
+
+    aput-object v4, v2, v3
+
+    const/4 v3, 0x0
+
+    const/4 v4, 0x0
+
+    const/4 v5, 0x0
+
+    invoke-virtual/range {v0 .. v5}, Landroid/content/ContentResolver;->query(Landroid/net/Uri;[Ljava/lang/String;Ljava/lang/String;[Ljava/lang/String;Ljava/lang/String;)Landroid/database/Cursor;
+
+    move-result-object v1
+
+    if-eqz v1, :cond_9
+
+    invoke-interface {v1}, Landroid/database/Cursor;->moveToFirst()Z
+
+    move-result v0
+
+    if-eqz v0, :cond_8
+
+    const/4 v0, 0x0
+
+    invoke-interface {v1, v0}, Landroid/database/Cursor;->getString(I)Ljava/lang/String;
+
+    move-result-object v0
+
+    :goto_2
+    invoke-interface {v1}, Landroid/database/Cursor;->close()V
+
+    :goto_3
+    if-nez v0, :cond_4
+
+    const-string v0, "imagen"
+
+    :cond_4
+    const/16 v1, 0x2e
+
+    invoke-virtual {v0, v1}, Ljava/lang/String;->lastIndexOf(I)I
+
+    move-result v1
+
+    if-lez v1, :cond_5
+
+    const/4 v2, 0x0
+
+    invoke-virtual {v0, v2, v1}, Ljava/lang/String;->substring(II)Ljava/lang/String;
+
+    move-result-object v0
+
+    :cond_5
+    const/16 v1, 0x2f
+
+    const/16 v2, 0x5f
+
+    invoke-virtual {v0, v1, v2}, Ljava/lang/String;->replace(CC)Ljava/lang/String;
+
+    move-result-object v0
+
+    invoke-virtual {v0}, Ljava/lang/String;->length()I
+
+    move-result v1
+
+    if-le v1, v9, :cond_7
+
+    const/4 v1, 0x0
+
+    const/16 v2, 0x3c
+
+    invoke-virtual {v0, v1, v2}, Ljava/lang/String;->substring(II)Ljava/lang/String;
+
+    move-result-object v0
+
+    move-object v2, v0
+
+    :goto_4
+    new-instance v1, Ljava/io/File;
+
+    invoke-static {p0, v7}, Lcom/dsemu/drastic/ui/Elem;->lib(Landroid/content/Context;I)Ljava/io/File;
+
+    move-result-object v0
+
+    new-instance v3, Ljava/lang/StringBuilder;
+
+    invoke-direct {v3}, Ljava/lang/StringBuilder;-><init>()V
+
+    invoke-virtual {v3, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v3
+
+    const-string v4, ".png"
+
+    invoke-virtual {v3, v4}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v3
+
+    invoke-virtual {v3}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+
+    move-result-object v3
+
+    invoke-direct {v1, v0, v3}, Ljava/io/File;-><init>(Ljava/io/File;Ljava/lang/String;)V
+
+    const/4 v0, 0x2
+
+    :goto_5
+    invoke-virtual {v1}, Ljava/io/File;->exists()Z
+
+    move-result v3
+
+    if-eqz v3, :cond_6
+
+    new-instance v1, Ljava/io/File;
+
+    invoke-static {p0, v7}, Lcom/dsemu/drastic/ui/Elem;->lib(Landroid/content/Context;I)Ljava/io/File;
+
+    move-result-object v3
+
+    new-instance v4, Ljava/lang/StringBuilder;
+
+    invoke-direct {v4}, Ljava/lang/StringBuilder;-><init>()V
+
+    invoke-virtual {v4, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v4
+
+    const-string v5, " ("
+
+    invoke-virtual {v4, v5}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v4
+
+    invoke-virtual {v4, v0}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
+
+    move-result-object v4
+
+    const-string v5, ").png"
+
+    invoke-virtual {v4, v5}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v4
+
+    invoke-virtual {v4}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+
+    move-result-object v4
+
+    invoke-direct {v1, v3, v4}, Ljava/io/File;-><init>(Ljava/io/File;Ljava/lang/String;)V
+
+    add-int/lit8 v0, v0, 0x1
+
+    goto :goto_5
+
+    :cond_6
+    new-instance v0, Ljava/io/FileOutputStream;
+
+    invoke-direct {v0, v1}, Ljava/io/FileOutputStream;-><init>(Ljava/io/File;)V
+
+    sget-object v2, Landroid/graphics/Bitmap$CompressFormat;->PNG:Landroid/graphics/Bitmap$CompressFormat;
+
+    const/16 v3, 0x64
+
+    invoke-virtual {v8, v2, v3, v0}, Landroid/graphics/Bitmap;->compress(Landroid/graphics/Bitmap$CompressFormat;ILjava/io/OutputStream;)Z
+
+    invoke-virtual {v0}, Ljava/io/FileOutputStream;->close()V
+
+    new-instance v0, Ljava/lang/StringBuilder;
+
+    invoke-direct {v0}, Ljava/lang/StringBuilder;-><init>()V
+
+    const-string v2, "lib:"
+
+    invoke-virtual {v0, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v0
+
+    invoke-virtual {v1}, Ljava/io/File;->getName()Ljava/lang/String;
+
+    move-result-object v1
+
+    invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v0
+
+    invoke-virtual {v0}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+
+    move-result-object v0
+
+    invoke-static {p0, v7, v0}, Lcom/dsemu/drastic/ui/Elem;->preview(Landroid/app/Activity;ILjava/lang/String;)V
+    :try_end_1
+    .catch Ljava/lang/Exception; {:try_start_1 .. :try_end_1} :catch_0
+
+    goto/16 :goto_0
+
+    :cond_7
+    move-object v2, v0
+
+    goto :goto_4
+
+    :cond_8
+    move-object v0, v6
+
+    goto/16 :goto_2
+
+    :cond_9
+    move-object v0, v6
+
+    goto/16 :goto_3
+.end method
+
+.method static prefs(Landroid/content/Context;)Landroid/content/SharedPreferences;
+    .locals 2
+
+    .prologue
+    const-string v0, "drastic_ui"
+
+    const/4 v1, 0x0
+
+    invoke-virtual {p0, v0, v1}, Landroid/content/Context;->getSharedPreferences(Ljava/lang/String;I)Landroid/content/SharedPreferences;
+
+    move-result-object v0
+
+    return-object v0
+.end method
+
+.method static preview(Landroid/app/Activity;ILjava/lang/String;)V
+    .locals 11
+
+    .prologue
+    const/4 v10, 0x4
+
+    const/4 v3, 0x2
+
+    const/4 v6, 0x0
+
+    :try_start_0
+    invoke-static {p1}, Lcom/dsemu/drastic/ui/Elem;->typeName(I)Ljava/lang/String;
+
+    move-result-object v0
+
+    const-string v1, "lib:"
+
+    invoke-virtual {p2, v1}, Ljava/lang/String;->startsWith(Ljava/lang/String;)Z
+
+    move-result v1
+
+    if-eqz v1, :cond_1
+
+    new-instance v0, Ljava/io/File;
+
+    invoke-static {p0, p1}, Lcom/dsemu/drastic/ui/Elem;->lib(Landroid/content/Context;I)Ljava/io/File;
+
+    move-result-object v1
+
+    const/4 v2, 0x4
+
+    invoke-virtual {p2, v2}, Ljava/lang/String;->substring(I)Ljava/lang/String;
+
+    move-result-object v2
+
+    invoke-direct {v0, v1, v2}, Ljava/io/File;-><init>(Ljava/io/File;Ljava/lang/String;)V
+
+    invoke-static {v0}, Lcom/dsemu/drastic/ui/Elem;->decodeFile(Ljava/io/File;)Landroid/graphics/Bitmap;
+
+    move-result-object v1
+
+    const/4 v0, 0x4
+
+    invoke-virtual {p2, v0}, Ljava/lang/String;->substring(I)Ljava/lang/String;
+
+    move-result-object v0
+
+    move-object v8, v0
+
+    :goto_0
+    invoke-static {p0}, Lcom/dsemu/drastic/ui/Elem;->box(Landroid/content/Context;)Landroid/widget/LinearLayout;
+
+    move-result-object v9
+
+    const/4 v0, 0x0
+
+    const/4 v2, 0x0
+
+    invoke-static {v0, v9, v2, v1}, Lcom/dsemu/drastic/ui/Elem;->addImage(Landroid/view/View;Landroid/widget/LinearLayout;Ljava/lang/String;Landroid/graphics/Bitmap;)V
+
+    if-ne p1, v10, :cond_8
+
+    move-object v7, v6
+
+    :goto_1
+    const-string v0, "lib:"
+
+    invoke-virtual {p2, v0}, Ljava/lang/String;->startsWith(Ljava/lang/String;)Z
+
+    move-result v0
+
+    if-nez v0, :cond_0
+
+    if-ne p1, v10, :cond_9
+
+    :cond_0
+    new-instance v0, Lcom/dsemu/drastic/ui/Elem;
+
+    const/4 v2, 0x3
+
+    const/4 v5, 0x0
+
+    move-object v1, p0
+
+    move v3, p1
+
+    move-object v4, p2
+
+    invoke-direct/range {v0 .. v5}, Lcom/dsemu/drastic/ui/Elem;-><init>(Landroid/app/Activity;IILjava/lang/String;[Ljava/lang/String;)V
+
+    move-object v5, v0
+
+    :goto_2
+    const-string v0, "Usar"
+
+    const-string v1, "Use"
+
+    invoke-static {v0, v1}, Lcom/dsemu/drastic/ui/Elem;->t(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v3
+
+    new-instance v6, Lcom/dsemu/drastic/ui/Elem$Back;
+
+    const/4 v0, 0x2
+
+    const/4 v1, 0x0
+
+    invoke-direct {v6, p0, v0, p1, v1}, Lcom/dsemu/drastic/ui/Elem$Back;-><init>(Landroid/app/Activity;IILjava/lang/String;)V
+
+    move-object v0, p0
+
+    move-object v1, v8
+
+    move-object v2, v9
+
+    move-object v4, v7
+
+    invoke-static/range {v0 .. v6}, Lcom/dsemu/drastic/ui/Elem;->dialog(Landroid/app/Activity;Ljava/lang/String;Landroid/widget/LinearLayout;Ljava/lang/String;Lcom/dsemu/drastic/ui/Elem;Lcom/dsemu/drastic/ui/Elem;Lcom/dsemu/drastic/ui/Elem$Back;)V
+
+    :goto_3
+    return-void
+
+    :cond_1
+    const-string v1, "skin:"
+
+    invoke-virtual {p2, v1}, Ljava/lang/String;->startsWith(Ljava/lang/String;)Z
+
+    move-result v1
+
+    if-eqz v1, :cond_3
+
+    const/4 v0, 0x5
+
+    invoke-virtual {p2, v0}, Ljava/lang/String;->substring(I)Ljava/lang/String;
+
+    move-result-object v1
+
+    if-nez p1, :cond_2
+
+    const-string v0, "dpad"
+
+    :goto_4
+    const/4 v2, 0x0
+
+    const/4 v3, 0x0
+
+    invoke-static {p0, v1, v0, v2, v3}, Lcom/dsemu/drastic/ui/Elem;->fromSkin(Landroid/content/Context;Ljava/lang/String;Ljava/lang/String;IZ)Landroid/graphics/Bitmap;
+
+    move-result-object v1
+
+    const/4 v0, 0x5
+
+    invoke-virtual {p2, v0}, Ljava/lang/String;->substring(I)Ljava/lang/String;
+
+    move-result-object v0
+
+    move-object v8, v0
+
+    goto :goto_0
+
+    :cond_2
+    const-string v0, "padbuttons"
+
+    goto :goto_4
+
+    :cond_3
+    const-string v1, "bg:"
+
+    invoke-virtual {p2, v1}, Ljava/lang/String;->startsWith(Ljava/lang/String;)Z
+
+    move-result v1
+
+    if-eqz v1, :cond_4
+
+    invoke-static {}, Lf0/h;->l()Lcom/dsemu/drastic/filesystem/b;
+
+    move-result-object v0
+
+    const/4 v1, 0x3
+
+    invoke-virtual {p2, v1}, Ljava/lang/String;->substring(I)Ljava/lang/String;
+
+    move-result-object v1
+
+    invoke-interface {v0, v1}, Lcom/dsemu/drastic/filesystem/b;->u(Ljava/lang/String;)Lcom/dsemu/drastic/filesystem/b;
+
+    move-result-object v0
+
+    invoke-interface {v0, p0}, Lcom/dsemu/drastic/filesystem/b;->h(Landroid/content/Context;)Ljava/io/InputStream;
+
+    move-result-object v0
+
+    invoke-static {v0}, Landroid/graphics/BitmapFactory;->decodeStream(Ljava/io/InputStream;)Landroid/graphics/Bitmap;
+
+    move-result-object v1
+
+    const/4 v0, 0x3
+
+    invoke-virtual {p2, v0}, Ljava/lang/String;->substring(I)Ljava/lang/String;
+
+    move-result-object v0
+
+    move-object v8, v0
+
+    goto :goto_0
+
+    :cond_4
+    if-lt p1, v3, :cond_6
+
+    invoke-virtual {p0}, Landroid/app/Activity;->getAssets()Landroid/content/res/AssetManager;
+
+    move-result-object v2
+
+    if-ne p1, v3, :cond_5
+
+    const-string v1, "stick_base.png"
+
+    :goto_5
+    invoke-virtual {v2, v1}, Landroid/content/res/AssetManager;->open(Ljava/lang/String;)Ljava/io/InputStream;
+
+    move-result-object v2
+
+    invoke-static {v2}, Landroid/graphics/BitmapFactory;->decodeStream(Ljava/io/InputStream;)Landroid/graphics/Bitmap;
+
+    move-result-object v1
+
+    invoke-virtual {v2}, Ljava/io/InputStream;->close()V
+
+    move-object v8, v0
+
+    goto/16 :goto_0
+
+    :cond_5
+    const-string v1, "stick_knob.png"
+
+    goto :goto_5
+
+    :cond_6
+    invoke-virtual {p0}, Landroid/app/Activity;->getResources()Landroid/content/res/Resources;
+
+    move-result-object v2
+
+    if-nez p1, :cond_7
+
+    const v1, 0x7f0e0002
+
+    :goto_6
+    invoke-virtual {v2, v1}, Landroid/content/res/Resources;->openRawResource(I)Ljava/io/InputStream;
+
+    move-result-object v2
+
+    invoke-static {v2}, Landroid/graphics/BitmapFactory;->decodeStream(Ljava/io/InputStream;)Landroid/graphics/Bitmap;
+
+    move-result-object v1
+
+    invoke-virtual {v2}, Ljava/io/InputStream;->close()V
+
+    move-object v8, v0
+
+    goto/16 :goto_0
+
+    :cond_7
+    const v1, 0x7f0e0022
+
+    goto :goto_6
+
+    :cond_8
+    new-instance v0, Lcom/dsemu/drastic/ui/Elem;
+
+    const/4 v2, 0x2
+
+    const/4 v5, 0x0
+
+    move-object v1, p0
+
+    move v3, p1
+
+    move-object v4, p2
+
+    invoke-direct/range {v0 .. v5}, Lcom/dsemu/drastic/ui/Elem;-><init>(Landroid/app/Activity;IILjava/lang/String;[Ljava/lang/String;)V
+    :try_end_0
+    .catch Ljava/lang/Exception; {:try_start_0 .. :try_end_0} :catch_0
+
+    move-object v7, v0
+
+    goto/16 :goto_1
+
+    :cond_9
+    move-object v5, v6
+
+    goto/16 :goto_2
+
+    :catch_0
+    move-exception v0
+
+    new-instance v1, Ljava/lang/StringBuilder;
+
+    invoke-direct {v1}, Ljava/lang/StringBuilder;-><init>()V
+
+    const-string v2, "Error: "
+
+    invoke-virtual {v1, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v1
+
+    invoke-virtual {v0}, Ljava/lang/Exception;->getMessage()Ljava/lang/String;
+
+    move-result-object v0
+
+    invoke-virtual {v1, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v0
+
+    invoke-virtual {v0}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+
+    move-result-object v0
+
+    invoke-static {p0, v0}, Lcom/dsemu/drastic/ui/Elem;->toast(Landroid/content/Context;Ljava/lang/String;)V
+
+    goto/16 :goto_3
+.end method
+
+.method static read(Ljava/io/InputStream;)[B
+    .locals 4
+    .annotation system Ldalvik/annotation/Throws;
+        value = {
+            Ljava/io/IOException;
+        }
+    .end annotation
+
+    .prologue
+    new-instance v0, Ljava/io/ByteArrayOutputStream;
+
+    invoke-direct {v0}, Ljava/io/ByteArrayOutputStream;-><init>()V
+
+    const/16 v1, 0x2000
+
+    new-array v1, v1, [B
+
+    :goto_0
+    invoke-virtual {p0, v1}, Ljava/io/InputStream;->read([B)I
+
+    move-result v2
+
+    if-lez v2, :cond_0
+
+    const/4 v3, 0x0
+
+    invoke-virtual {v0, v1, v3, v2}, Ljava/io/ByteArrayOutputStream;->write([BII)V
+
+    goto :goto_0
+
+    :cond_0
+    invoke-virtual {p0}, Ljava/io/InputStream;->close()V
+
+    invoke-virtual {v0}, Ljava/io/ByteArrayOutputStream;->toByteArray()[B
+
+    move-result-object v0
+
+    return-object v0
+.end method
+
+.method public static reset(Landroid/content/Context;)V
+    .locals 3
+
+    const/4 v0, 0x0
+
+    :goto_0
+    const/4 v1, 0x3
+
+    if-gt v0, v1, :cond_0
+
+    const/4 v2, 0x0
+
+    invoke-static {p0, v0, v2}, Lcom/dsemu/drastic/ui/Elem;->setSel(Landroid/content/Context;ILjava/lang/String;)V
+
+    add-int/lit8 v0, v0, 0x1
+
+    goto :goto_0
+
+    :cond_0
+    invoke-static {p0}, Lcom/dsemu/drastic/Stick;->resetSkin(Landroid/content/Context;)V
+
+    return-void
+.end method
+
+.method public static savePad(Landroid/content/Context;[BLjava/lang/String;)I
+    .locals 13
+    .annotation system Ldalvik/annotation/Throws;
+        value = {
+            Ljava/io/IOException;
+        }
+    .end annotation
+
+    .prologue
+    sget-object v0, Ljava/util/Locale;->US:Ljava/util/Locale;
+
+    invoke-virtual {p2, v0}, Ljava/lang/String;->toLowerCase(Ljava/util/Locale;)Ljava/lang/String;
+
+    move-result-object v0
+
+    const-string v1, ".zip"
+
+    invoke-virtual {v0, v1}, Ljava/lang/String;->endsWith(Ljava/lang/String;)Z
+
+    move-result v0
+
+    if-eqz v0, :cond_0
+
+    const/4 v0, 0x0
+
+    invoke-virtual {p2}, Ljava/lang/String;->length()I
+
+    move-result v1
+
+    add-int/lit8 v1, v1, -0x4
+
+    invoke-virtual {p2, v0, v1}, Ljava/lang/String;->substring(II)Ljava/lang/String;
+
+    move-result-object p2
+
+    :cond_0
+    const-string v0, "Simple"
+
+    invoke-virtual {p2, v0}, Ljava/lang/String;->equalsIgnoreCase(Ljava/lang/String;)Z
+
+    move-result v0
+
+    if-nez v0, :cond_1
+
+    const-string v0, "Simple-II"
+
+    invoke-virtual {p2, v0}, Ljava/lang/String;->equalsIgnoreCase(Ljava/lang/String;)Z
+
+    move-result v0
+
+    if-nez v0, :cond_1
+
+    const-string v0, "Neon"
+
+    invoke-virtual {p2, v0}, Ljava/lang/String;->equalsIgnoreCase(Ljava/lang/String;)Z
+
+    move-result v0
+
+    if-eqz v0, :cond_2
+
+    :cond_1
+    new-instance v0, Ljava/lang/StringBuilder;
+
+    invoke-direct {v0}, Ljava/lang/StringBuilder;-><init>()V
+
+    invoke-virtual {v0, p2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v0
+
+    const-string v1, "-mio"
+
+    invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v0
+
+    invoke-virtual {v0}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+
+    move-result-object p2
+
+    :cond_2
+    invoke-static {}, Lcom/dsemu/drastic/filesystem/d;->i()Lcom/dsemu/drastic/filesystem/b;
+
+    move-result-object v0
+
+    const-string v1, "virtual_controller"
+
+    invoke-interface {v0, v1}, Lcom/dsemu/drastic/filesystem/b;->u(Ljava/lang/String;)Lcom/dsemu/drastic/filesystem/b;
+
+    move-result-object v0
+
+    invoke-interface {v0, p0}, Lcom/dsemu/drastic/filesystem/b;->s(Landroid/content/Context;)Z
+
+    new-instance v4, Ljava/util/zip/ZipOutputStream;
+
+    new-instance v1, Ljava/lang/StringBuilder;
+
+    invoke-direct {v1}, Ljava/lang/StringBuilder;-><init>()V
+
+    invoke-virtual {v1, p2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v1
+
+    const-string v2, ".zip"
+
+    invoke-virtual {v1, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v1
+
+    invoke-virtual {v1}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+
+    move-result-object v1
+
+    invoke-interface {v0, v1}, Lcom/dsemu/drastic/filesystem/b;->u(Ljava/lang/String;)Lcom/dsemu/drastic/filesystem/b;
+
+    move-result-object v0
+
+    invoke-interface {v0, p0}, Lcom/dsemu/drastic/filesystem/b;->f(Landroid/content/Context;)Ljava/io/OutputStream;
+
+    move-result-object v0
+
+    invoke-direct {v4, v0}, Ljava/util/zip/ZipOutputStream;-><init>(Ljava/io/OutputStream;)V
+
+    new-instance v5, Ljava/util/zip/ZipInputStream;
+
+    new-instance v0, Ljava/io/ByteArrayInputStream;
+
+    invoke-direct {v0, p1}, Ljava/io/ByteArrayInputStream;-><init>([B)V
+
+    invoke-direct {v5, v0}, Ljava/util/zip/ZipInputStream;-><init>(Ljava/io/InputStream;)V
+
+    new-instance v6, Ljava/util/HashSet;
+
+    invoke-direct {v6}, Ljava/util/HashSet;-><init>()V
+
+    new-instance v7, Ljava/util/ArrayList;
+
+    invoke-direct {v7}, Ljava/util/ArrayList;-><init>()V
+
+    :cond_3
+    :goto_0
+    invoke-virtual {v5}, Ljava/util/zip/ZipInputStream;->getNextEntry()Ljava/util/zip/ZipEntry;
+
+    move-result-object v0
+
+    if-eqz v0, :cond_f
+
+    invoke-virtual {v0}, Ljava/util/zip/ZipEntry;->isDirectory()Z
+
+    move-result v1
+
+    if-nez v1, :cond_3
+
+    invoke-virtual {v0}, Ljava/util/zip/ZipEntry;->getName()Ljava/lang/String;
+
+    move-result-object v1
+
+    invoke-virtual {v0}, Ljava/util/zip/ZipEntry;->getName()Ljava/lang/String;
+
+    move-result-object v0
+
+    const/16 v2, 0x2f
+
+    invoke-virtual {v0, v2}, Ljava/lang/String;->lastIndexOf(I)I
+
+    move-result v0
+
+    add-int/lit8 v0, v0, 0x1
+
+    invoke-virtual {v1, v0}, Ljava/lang/String;->substring(I)Ljava/lang/String;
+
+    move-result-object v8
+
+    invoke-static {v8}, Lcom/dsemu/drastic/ui/Elem;->alias(Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v8
+
+    sget-object v0, Ljava/util/Locale;->US:Ljava/util/Locale;
+
+    invoke-virtual {v8, v0}, Ljava/lang/String;->toLowerCase(Ljava/util/Locale;)Ljava/lang/String;
+
+    move-result-object v3
+
+    const-string v0, "."
+
+    invoke-virtual {v3, v0}, Ljava/lang/String;->startsWith(Ljava/lang/String;)Z
+
+    move-result v0
+
+    if-nez v0, :cond_3
+
+    const-string v0, "stick_base.png"
+
+    invoke-virtual {v3, v0}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+
+    move-result v0
+
+    if-nez v0, :cond_4
+
+    const-string v0, "stick_knob.png"
+
+    invoke-virtual {v3, v0}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+
+    move-result v0
+
+    if-eqz v0, :cond_9
+
+    :cond_4
+    const/4 v0, 0x1
+
+    :goto_1
+    const-string v1, "dpad_"
+
+    invoke-virtual {v3, v1}, Ljava/lang/String;->startsWith(Ljava/lang/String;)Z
+
+    move-result v1
+
+    if-nez v1, :cond_5
+
+    const-string v1, "padbuttons_"
+
+    invoke-virtual {v3, v1}, Ljava/lang/String;->startsWith(Ljava/lang/String;)Z
+
+    move-result v1
+
+    if-eqz v1, :cond_a
+
+    :cond_5
+    const/4 v1, 0x1
+
+    :goto_2
+    const-string v2, ".png"
+
+    invoke-virtual {v3, v2}, Ljava/lang/String;->endsWith(Ljava/lang/String;)Z
+
+    move-result v2
+
+    if-nez v2, :cond_6
+
+    const-string v2, ".jpg"
+
+    invoke-virtual {v3, v2}, Ljava/lang/String;->endsWith(Ljava/lang/String;)Z
+
+    move-result v2
+
+    if-nez v2, :cond_6
+
+    const-string v2, ".jpeg"
+
+    invoke-virtual {v3, v2}, Ljava/lang/String;->endsWith(Ljava/lang/String;)Z
+
+    move-result v2
+
+    if-nez v2, :cond_6
+
+    const-string v2, ".bmp"
+
+    invoke-virtual {v3, v2}, Ljava/lang/String;->endsWith(Ljava/lang/String;)Z
+
+    move-result v2
+
+    if-eqz v2, :cond_b
+
+    :cond_6
+    const/4 v2, 0x1
+
+    :goto_3
+    if-nez v0, :cond_7
+
+    if-nez v1, :cond_7
+
+    if-eqz v2, :cond_3
+
+    :cond_7
+    if-nez v0, :cond_8
+
+    if-eqz v1, :cond_c
+
+    :cond_8
+    move-object v2, v3
+
+    :goto_4
+    invoke-virtual {v6, v2}, Ljava/util/HashSet;->add(Ljava/lang/Object;)Z
+
+    move-result v9
+
+    if-eqz v9, :cond_3
+
+    new-instance v9, Ljava/io/ByteArrayOutputStream;
+
+    invoke-direct {v9}, Ljava/io/ByteArrayOutputStream;-><init>()V
+
+    const/16 v10, 0x2000
+
+    new-array v10, v10, [B
+
+    :goto_5
+    invoke-virtual {v5, v10}, Ljava/util/zip/ZipInputStream;->read([B)I
+
+    move-result v11
+
+    if-lez v11, :cond_d
+
+    const/4 v12, 0x0
+
+    invoke-virtual {v9, v10, v12, v11}, Ljava/io/ByteArrayOutputStream;->write([BII)V
+
+    goto :goto_5
+
+    :cond_9
+    const/4 v0, 0x0
+
+    goto :goto_1
+
+    :cond_a
+    const/4 v1, 0x0
+
+    goto :goto_2
+
+    :cond_b
+    const/4 v2, 0x0
+
+    goto :goto_3
+
+    :cond_c
+    new-instance v2, Ljava/lang/StringBuilder;
+
+    invoke-direct {v2}, Ljava/lang/StringBuilder;-><init>()V
+
+    const-string v9, "fondo/"
+
+    invoke-virtual {v2, v9}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v2
+
+    invoke-virtual {v2, v8}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v2
+
+    invoke-virtual {v2}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+
+    move-result-object v2
+
+    goto :goto_4
+
+    :cond_d
+    invoke-virtual {v9}, Ljava/io/ByteArrayOutputStream;->toByteArray()[B
+
+    move-result-object v9
+
+    new-instance v10, Ljava/util/zip/ZipEntry;
+
+    invoke-direct {v10, v2}, Ljava/util/zip/ZipEntry;-><init>(Ljava/lang/String;)V
+
+    invoke-virtual {v4, v10}, Ljava/util/zip/ZipOutputStream;->putNextEntry(Ljava/util/zip/ZipEntry;)V
+
+    invoke-virtual {v4, v9}, Ljava/util/zip/ZipOutputStream;->write([B)V
+
+    invoke-virtual {v4}, Ljava/util/zip/ZipOutputStream;->closeEntry()V
+
+    if-eqz v0, :cond_e
+
+    new-instance v0, Ljava/io/File;
+
+    new-instance v1, Ljava/io/File;
+
+    invoke-virtual {p0}, Landroid/content/Context;->getFilesDir()Ljava/io/File;
+
+    move-result-object v2
+
+    const-string v8, "stick_ui"
+
+    invoke-direct {v1, v2, v8}, Ljava/io/File;-><init>(Ljava/io/File;Ljava/lang/String;)V
+
+    invoke-direct {v0, v1, v3}, Ljava/io/File;-><init>(Ljava/io/File;Ljava/lang/String;)V
+
+    invoke-virtual {v0}, Ljava/io/File;->getParentFile()Ljava/io/File;
+
+    move-result-object v1
+
+    invoke-virtual {v1}, Ljava/io/File;->mkdirs()Z
+
+    invoke-static {v0, v9}, Lcom/dsemu/drastic/ui/Elem;->write(Ljava/io/File;[B)V
+
+    invoke-static {}, Lcom/dsemu/drastic/Stick;->reload()V
+
+    goto/16 :goto_0
+
+    :cond_e
+    if-nez v1, :cond_3
+
+    invoke-static {}, Lf0/h;->l()Lcom/dsemu/drastic/filesystem/b;
+
+    move-result-object v0
+
+    invoke-interface {v0, v8}, Lcom/dsemu/drastic/filesystem/b;->u(Ljava/lang/String;)Lcom/dsemu/drastic/filesystem/b;
+
+    move-result-object v0
+
+    invoke-interface {v0, p0}, Lcom/dsemu/drastic/filesystem/b;->f(Landroid/content/Context;)Ljava/io/OutputStream;
+
+    move-result-object v0
+
+    invoke-virtual {v0, v9}, Ljava/io/OutputStream;->write([B)V
+
+    invoke-virtual {v0}, Ljava/io/OutputStream;->close()V
+
+    invoke-virtual {v7, v8}, Ljava/util/ArrayList;->add(Ljava/lang/Object;)Z
+
+    goto/16 :goto_0
+
+    :cond_f
+    invoke-virtual {v4}, Ljava/util/zip/ZipOutputStream;->close()V
+
+    new-instance v0, Ljava/util/HashSet;
+
+    invoke-static {p0}, Lcom/dsemu/drastic/ui/Elem;->prefs(Landroid/content/Context;)Landroid/content/SharedPreferences;
+
+    move-result-object v1
+
+    const-string v2, "imported_pads"
+
+    new-instance v3, Ljava/util/HashSet;
+
+    invoke-direct {v3}, Ljava/util/HashSet;-><init>()V
+
+    invoke-interface {v1, v2, v3}, Landroid/content/SharedPreferences;->getStringSet(Ljava/lang/String;Ljava/util/Set;)Ljava/util/Set;
+
+    move-result-object v1
+
+    invoke-direct {v0, v1}, Ljava/util/HashSet;-><init>(Ljava/util/Collection;)V
+
+    new-instance v1, Ljava/lang/StringBuilder;
+
+    invoke-direct {v1}, Ljava/lang/StringBuilder;-><init>()V
+
+    invoke-virtual {v1, p2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v1
+
+    const-string v2, ".zip"
+
+    invoke-virtual {v1, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v1
+
+    invoke-virtual {v1}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+
+    move-result-object v1
+
+    invoke-virtual {v0, v1}, Ljava/util/HashSet;->add(Ljava/lang/Object;)Z
+
+    new-instance v1, Ljava/util/HashSet;
+
+    invoke-static {p0}, Lcom/dsemu/drastic/ui/Elem;->prefs(Landroid/content/Context;)Landroid/content/SharedPreferences;
+
+    move-result-object v2
+
+    const-string v3, "imported_skins"
+
+    new-instance v4, Ljava/util/HashSet;
+
+    invoke-direct {v4}, Ljava/util/HashSet;-><init>()V
+
+    invoke-interface {v2, v3, v4}, Landroid/content/SharedPreferences;->getStringSet(Ljava/lang/String;Ljava/util/Set;)Ljava/util/Set;
+
+    move-result-object v2
+
+    invoke-direct {v1, v2}, Ljava/util/HashSet;-><init>(Ljava/util/Collection;)V
+
+    invoke-virtual {v1, v7}, Ljava/util/HashSet;->addAll(Ljava/util/Collection;)Z
+
+    invoke-static {p0}, Lcom/dsemu/drastic/ui/Elem;->prefs(Landroid/content/Context;)Landroid/content/SharedPreferences;
+
+    move-result-object v2
+
+    invoke-interface {v2}, Landroid/content/SharedPreferences;->edit()Landroid/content/SharedPreferences$Editor;
+
+    move-result-object v2
+
+    const-string v3, "imported_pads"
+
+    invoke-interface {v2, v3, v0}, Landroid/content/SharedPreferences$Editor;->putStringSet(Ljava/lang/String;Ljava/util/Set;)Landroid/content/SharedPreferences$Editor;
+
+    move-result-object v0
+
+    const-string v2, "imported_skins"
+
+    invoke-interface {v0, v2, v1}, Landroid/content/SharedPreferences$Editor;->putStringSet(Ljava/lang/String;Ljava/util/Set;)Landroid/content/SharedPreferences$Editor;
+
+    move-result-object v0
+
+    invoke-interface {v0}, Landroid/content/SharedPreferences$Editor;->commit()Z
+
+    const-string v0, "  \u2192 Piel (mando)"
+
+    invoke-static {p2, v0}, Lcom/dsemu/drastic/ui/SkinZip;->add(Ljava/lang/String;Ljava/lang/String;)V
+
+    const/4 v0, 0x1
+
+    return v0
+.end method
+
+.method static sel(Landroid/content/Context;I)Ljava/lang/String;
+    .locals 3
+
+    .prologue
+    invoke-static {p0}, Lcom/dsemu/drastic/ui/Elem;->prefs(Landroid/content/Context;)Landroid/content/SharedPreferences;
+
+    move-result-object v0
+
+    new-instance v1, Ljava/lang/StringBuilder;
+
+    invoke-direct {v1}, Ljava/lang/StringBuilder;-><init>()V
+
+    const-string v2, "elem_"
+
+    invoke-virtual {v1, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v1
+
+    invoke-virtual {v1, p1}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
+
+    move-result-object v1
+
+    invoke-virtual {v1}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+
+    move-result-object v1
+
+    const/4 v2, 0x0
+
+    invoke-interface {v0, v1, v2}, Landroid/content/SharedPreferences;->getString(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v0
+
+    return-object v0
+.end method
+
+.method static setSel(Landroid/content/Context;ILjava/lang/String;)V
+    .locals 3
+
+    .prologue
+    invoke-static {p0}, Lcom/dsemu/drastic/ui/Elem;->prefs(Landroid/content/Context;)Landroid/content/SharedPreferences;
+
+    move-result-object v0
+
+    invoke-interface {v0}, Landroid/content/SharedPreferences;->edit()Landroid/content/SharedPreferences$Editor;
+
+    move-result-object v0
+
+    if-nez p2, :cond_0
+
+    new-instance v1, Ljava/lang/StringBuilder;
+
+    invoke-direct {v1}, Ljava/lang/StringBuilder;-><init>()V
+
+    const-string v2, "elem_"
+
+    invoke-virtual {v1, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v1
+
+    invoke-virtual {v1, p1}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
+
+    move-result-object v1
+
+    invoke-virtual {v1}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+
+    move-result-object v1
+
+    invoke-interface {v0, v1}, Landroid/content/SharedPreferences$Editor;->remove(Ljava/lang/String;)Landroid/content/SharedPreferences$Editor;
+
+    :goto_0
+    invoke-interface {v0}, Landroid/content/SharedPreferences$Editor;->commit()Z
+
+    return-void
+
+    :cond_0
+    new-instance v1, Ljava/lang/StringBuilder;
+
+    invoke-direct {v1}, Ljava/lang/StringBuilder;-><init>()V
+
+    const-string v2, "elem_"
+
+    invoke-virtual {v1, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v1
+
+    invoke-virtual {v1, p1}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
+
+    move-result-object v1
+
+    invoke-virtual {v1}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+
+    move-result-object v1
+
+    invoke-interface {v0, v1, p2}, Landroid/content/SharedPreferences$Editor;->putString(Ljava/lang/String;Ljava/lang/String;)Landroid/content/SharedPreferences$Editor;
+
+    goto :goto_0
+.end method
+
+.method static show(Landroid/app/AlertDialog$Builder;Lcom/dsemu/drastic/ui/Elem$Back;)V
+    .locals 2
+
+    .prologue
+    const-string v0, "\u2190 Atr\u00e1s"
+
+    const-string v1, "\u2190 Back"
+
+    invoke-static {v0, v1}, Lcom/dsemu/drastic/ui/Elem;->t(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v0
+
+    invoke-virtual {p0, v0, p1}, Landroid/app/AlertDialog$Builder;->setNegativeButton(Ljava/lang/CharSequence;Landroid/content/DialogInterface$OnClickListener;)Landroid/app/AlertDialog$Builder;
+
+    invoke-static {p0}, Lcom/dsemu/drastic/DlgSkin;->show(Landroid/app/AlertDialog$Builder;)Landroid/app/AlertDialog;
+
+    move-result-object v0
+
+    invoke-virtual {v0, p1}, Landroid/app/AlertDialog;->setOnCancelListener(Landroid/content/DialogInterface$OnCancelListener;)V
+
+    const/4 v1, 0x0
+
+    invoke-virtual {v0, v1}, Landroid/app/AlertDialog;->setCanceledOnTouchOutside(Z)V
+
+    return-void
+.end method
+
+.method public static skinElems(Landroid/app/Activity;Ljava/lang/String;)V
+    .locals 0
+
+    invoke-static {p0, p1}, Lcom/dsemu/drastic/ui/ElemMenu;->zip(Landroid/app/Activity;Ljava/lang/String;)V
+
+    return-void
+.end method
+
+.method public static skinList(Landroid/app/Activity;)V
+    .locals 7
+
+    .prologue
+    const/4 v0, 0x0
+
+    sput-object v0, Lcom/dsemu/drastic/ui/ElemMenu;->openedFrom:Ljava/lang/String;
+
+    const/4 v4, 0x0
+
+    const/4 v3, 0x0
+
+    invoke-static {p0}, Lcom/dsemu/drastic/ui/Elem;->skins(Landroid/content/Context;)Ljava/util/List;
+
+    move-result-object v0
+
+    invoke-interface {v0}, Ljava/util/List;->isEmpty()Z
+
+    move-result v1
+
+    if-eqz v1, :cond_1
+
+    invoke-static {p0}, Lcom/dsemu/drastic/ui/Elem;->prefs(Landroid/content/Context;)Landroid/content/SharedPreferences;
+
+    move-result-object v0
+
+    const-string v1, "imported_skins"
+
+    new-instance v2, Ljava/util/HashSet;
+
+    invoke-direct {v2}, Ljava/util/HashSet;-><init>()V
+
+    invoke-interface {v0, v1, v2}, Landroid/content/SharedPreferences;->getStringSet(Ljava/lang/String;Ljava/util/Set;)Ljava/util/Set;
+
+    move-result-object v0
+
+    invoke-interface {v0}, Ljava/util/Set;->isEmpty()Z
+
+    move-result v0
+
+    if-eqz v0, :cond_0
+
+    const-string v0, "No hay skins importadas"
+
+    const-string v1, "No imported skins"
+
+    invoke-static {v0, v1}, Lcom/dsemu/drastic/ui/Elem;->t(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v0
+
+    invoke-static {p0, v0}, Lcom/dsemu/drastic/ui/Elem;->toast(Landroid/content/Context;Ljava/lang/String;)V
+
+    invoke-static {p0}, Lcom/dsemu/drastic/ui/Customize;->showMenu(Landroid/app/Activity;)V
+
+    :goto_0
+    return-void
+
+    :cond_0
+    const/4 v0, 0x4
+
+    invoke-static {p0, v0}, Lcom/dsemu/drastic/ui/Elem;->list(Landroid/app/Activity;I)V
+
+    goto :goto_0
+
+    :cond_1
+    new-array v1, v3, [Ljava/lang/String;
+
+    invoke-interface {v0, v1}, Ljava/util/List;->toArray([Ljava/lang/Object;)[Ljava/lang/Object;
+
+    move-result-object v5
+
+    check-cast v5, [Ljava/lang/String;
+
+    invoke-static {p0}, Lcom/dsemu/drastic/DlgSkin;->builder(Landroid/content/Context;)Landroid/app/AlertDialog$Builder;
+
+    move-result-object v0
+
+    const-string v1, "Skins importadas (toca para ver)"
+
+    const-string v2, "Imported skins (tap to view)"
+
+    invoke-static {v1, v2}, Lcom/dsemu/drastic/ui/Elem;->t(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v1
+
+    invoke-virtual {v0, v1}, Landroid/app/AlertDialog$Builder;->setTitle(Ljava/lang/CharSequence;)Landroid/app/AlertDialog$Builder;
+
+    move-result-object v6
+
+    new-instance v0, Lcom/dsemu/drastic/ui/Elem;
+
+    const/16 v2, 0x8
+
+    move-object v1, p0
+
+    invoke-direct/range {v0 .. v5}, Lcom/dsemu/drastic/ui/Elem;-><init>(Landroid/app/Activity;IILjava/lang/String;[Ljava/lang/String;)V
+
+    invoke-virtual {v6, v5, v0}, Landroid/app/AlertDialog$Builder;->setItems([Ljava/lang/CharSequence;Landroid/content/DialogInterface$OnClickListener;)Landroid/app/AlertDialog$Builder;
+
+    move-result-object v0
+
+    new-instance v1, Lcom/dsemu/drastic/ui/Elem$Back;
+
+    invoke-direct {v1, p0, v3, v3, v4}, Lcom/dsemu/drastic/ui/Elem$Back;-><init>(Landroid/app/Activity;IILjava/lang/String;)V
+
+    invoke-static {v0, v1}, Lcom/dsemu/drastic/ui/Elem;->show(Landroid/app/AlertDialog$Builder;Lcom/dsemu/drastic/ui/Elem$Back;)V
+
+    goto :goto_0
+.end method
+
+.method public static skinPreview(Landroid/app/Activity;Ljava/lang/String;)V
+    .locals 10
+
+    .prologue
+    const/4 v2, 0x1
+
+    const/4 v3, 0x0
+
+    :try_start_0
+    invoke-static {p0}, Lcom/dsemu/drastic/ui/Elem;->box(Landroid/content/Context;)Landroid/widget/LinearLayout;
+
+    move-result-object v7
+
+    const/4 v0, 0x0
+
+    const/4 v1, 0x0
+
+    invoke-static {v1}, Lcom/dsemu/drastic/ui/Elem;->typeName(I)Ljava/lang/String;
+
+    move-result-object v1
+
+    const-string v4, "dpad"
+
+    const/4 v5, 0x0
+
+    const/4 v6, 0x0
+
+    invoke-static {p0, p1, v4, v5, v6}, Lcom/dsemu/drastic/ui/Elem;->fromSkin(Landroid/content/Context;Ljava/lang/String;Ljava/lang/String;IZ)Landroid/graphics/Bitmap;
+
+    move-result-object v4
+
+    invoke-static {v0, v7, v1, v4}, Lcom/dsemu/drastic/ui/Elem;->addImage(Landroid/view/View;Landroid/widget/LinearLayout;Ljava/lang/String;Landroid/graphics/Bitmap;)V
+
+    const/4 v0, 0x0
+
+    const/4 v1, 0x1
+
+    invoke-static {v1}, Lcom/dsemu/drastic/ui/Elem;->typeName(I)Ljava/lang/String;
+
+    move-result-object v1
+
+    const-string v4, "padbuttons"
+
+    const/4 v5, 0x0
+
+    const/4 v6, 0x0
+
+    invoke-static {p0, p1, v4, v5, v6}, Lcom/dsemu/drastic/ui/Elem;->fromSkin(Landroid/content/Context;Ljava/lang/String;Ljava/lang/String;IZ)Landroid/graphics/Bitmap;
+
+    move-result-object v4
+
+    invoke-static {v0, v7, v1, v4}, Lcom/dsemu/drastic/ui/Elem;->addImage(Landroid/view/View;Landroid/widget/LinearLayout;Ljava/lang/String;Landroid/graphics/Bitmap;)V
+
+    invoke-static {p0, p1}, Lcom/dsemu/drastic/ui/Elem;->extras(Landroid/content/Context;Ljava/lang/String;)Ljava/util/Map;
+
+    move-result-object v4
+
+    const-string v0, "stick_base.png"
+
+    invoke-interface {v4, v0}, Ljava/util/Map;->get(Ljava/lang/Object;)Ljava/lang/Object;
+
+    move-result-object v0
+
+    check-cast v0, [B
+
+    const-string v1, "stick_knob.png"
+
+    invoke-interface {v4, v1}, Ljava/util/Map;->get(Ljava/lang/Object;)Ljava/lang/Object;
+
+    move-result-object v1
+
+    check-cast v1, [B
+
+    if-nez v0, :cond_0
+
+    if-eqz v1, :cond_1
+
+    :cond_0
+    const/4 v5, 0x0
+
+    const-string v6, "Joystick"
+
+    invoke-static {p0, v0, v1}, Lcom/dsemu/drastic/ui/Elem;->joystick(Landroid/content/Context;[B[B)Landroid/graphics/Bitmap;
+
+    move-result-object v0
+
+    invoke-static {v5, v7, v6, v0}, Lcom/dsemu/drastic/ui/Elem;->addImage(Landroid/view/View;Landroid/widget/LinearLayout;Ljava/lang/String;Landroid/graphics/Bitmap;)V
+
+    :goto_0
+    invoke-interface {v4}, Ljava/util/Map;->entrySet()Ljava/util/Set;
+
+    move-result-object v0
+
+    invoke-interface {v0}, Ljava/util/Set;->iterator()Ljava/util/Iterator;
+
+    move-result-object v4
+
+    :goto_1
+    invoke-interface {v4}, Ljava/util/Iterator;->hasNext()Z
+
+    move-result v0
+
+    if-eqz v0, :cond_2
+
+    invoke-interface {v4}, Ljava/util/Iterator;->next()Ljava/lang/Object;
+
+    move-result-object v0
+
+    check-cast v0, Ljava/util/Map$Entry;
+
+    invoke-interface {v0}, Ljava/util/Map$Entry;->getKey()Ljava/lang/Object;
+
+    move-result-object v1
+
+    check-cast v1, Ljava/lang/String;
+
+    const-string v5, "fondo/"
+
+    invoke-virtual {v1, v5}, Ljava/lang/String;->startsWith(Ljava/lang/String;)Z
+
+    move-result v1
+
+    if-eqz v1, :cond_4
+
+    const/4 v3, 0x0
+
+    new-instance v1, Ljava/lang/StringBuilder;
+
+    invoke-direct {v1}, Ljava/lang/StringBuilder;-><init>()V
+
+    const-string v5, "Fondo: "
+
+    const-string v6, "Background: "
+
+    invoke-static {v5, v6}, Lcom/dsemu/drastic/ui/Elem;->t(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v5
+
+    invoke-virtual {v1, v5}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v5
+
+    invoke-interface {v0}, Ljava/util/Map$Entry;->getKey()Ljava/lang/Object;
+
+    move-result-object v1
+
+    check-cast v1, Ljava/lang/String;
+
+    const/4 v6, 0x6
+
+    invoke-virtual {v1, v6}, Ljava/lang/String;->substring(I)Ljava/lang/String;
+
+    move-result-object v1
+
+    invoke-virtual {v5, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v1
+
+    invoke-virtual {v1}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+
+    move-result-object v1
+
+    invoke-interface {v0}, Ljava/util/Map$Entry;->getValue()Ljava/lang/Object;
+
+    move-result-object v0
+
+    check-cast v0, [B
+
+    invoke-static {v0}, Lcom/dsemu/drastic/ui/Elem;->decodeSmall([B)Landroid/graphics/Bitmap;
+
+    move-result-object v0
+
+    invoke-static {v3, v7, v1, v0}, Lcom/dsemu/drastic/ui/Elem;->addImage(Landroid/view/View;Landroid/widget/LinearLayout;Ljava/lang/String;Landroid/graphics/Bitmap;)V
+
+    move v0, v2
+
+    :goto_2
+    move v3, v0
+
+    goto :goto_1
+
+    :cond_1
+    const-string v0, "Joystick: esta skin no incluye"
+
+    const-string v1, "Joystick: not included in this skin"
+
+    invoke-static {v0, v1}, Lcom/dsemu/drastic/ui/Elem;->t(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v0
+
+    invoke-static {v7, v0}, Lcom/dsemu/drastic/ui/Elem;->note(Landroid/widget/LinearLayout;Ljava/lang/String;)V
+    :try_end_0
+    .catch Ljava/lang/Exception; {:try_start_0 .. :try_end_0} :catch_0
+
+    goto :goto_0
+
+    :catch_0
+    move-exception v0
+
+    new-instance v1, Ljava/lang/StringBuilder;
+
+    invoke-direct {v1}, Ljava/lang/StringBuilder;-><init>()V
+
+    const-string v2, "Error: "
+
+    invoke-virtual {v1, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v1
+
+    invoke-virtual {v0}, Ljava/lang/Exception;->getMessage()Ljava/lang/String;
+
+    move-result-object v0
+
+    invoke-virtual {v1, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v0
+
+    invoke-virtual {v0}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+
+    move-result-object v0
+
+    invoke-static {p0, v0}, Lcom/dsemu/drastic/ui/Elem;->toast(Landroid/content/Context;Ljava/lang/String;)V
+
+    :goto_3
+    return-void
+
+    :cond_2
+    if-nez v3, :cond_3
+
+    :try_start_1
+    const-string v0, "Fondos: esta skin no incluye"
+
+    const-string v1, "Backgrounds: not included in this skin"
+
+    invoke-static {v0, v1}, Lcom/dsemu/drastic/ui/Elem;->t(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v0
+
+    invoke-static {v7, v0}, Lcom/dsemu/drastic/ui/Elem;->note(Landroid/widget/LinearLayout;Ljava/lang/String;)V
+
+    :cond_3
+    const-string v0, "Usar"
+
+    const-string v1, "Use"
+
+    invoke-static {v0, v1}, Lcom/dsemu/drastic/ui/Elem;->t(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v9
+
+    new-instance v0, Lcom/dsemu/drastic/ui/Elem;
+
+    const/4 v2, 0x4
+
+    const/4 v3, 0x0
+
+    const/4 v5, 0x0
+
+    move-object v1, p0
+
+    move-object v4, p1
+
+    invoke-direct/range {v0 .. v5}, Lcom/dsemu/drastic/ui/Elem;-><init>(Landroid/app/Activity;IILjava/lang/String;[Ljava/lang/String;)V
+
+    new-instance v1, Lcom/dsemu/drastic/ui/Elem;
+
+    const/4 v3, 0x5
+
+    const/4 v4, 0x0
+
+    const/4 v6, 0x0
+
+    move-object v2, p0
+
+    move-object v5, p1
+
+    invoke-direct/range {v1 .. v6}, Lcom/dsemu/drastic/ui/Elem;-><init>(Landroid/app/Activity;IILjava/lang/String;[Ljava/lang/String;)V
+
+    new-instance v8, Lcom/dsemu/drastic/ui/Elem$Back;
+
+    const/4 v2, 0x3
+
+    const/4 v3, 0x0
+
+    const/4 v4, 0x0
+
+    invoke-direct {v8, p0, v2, v3, v4}, Lcom/dsemu/drastic/ui/Elem$Back;-><init>(Landroid/app/Activity;IILjava/lang/String;)V
+
+    move-object v2, p0
+
+    move-object v3, p1
+
+    move-object v4, v7
+
+    move-object v5, v9
+
+    move-object v6, v0
+
+    move-object v7, v1
+
+    invoke-static/range {v2 .. v8}, Lcom/dsemu/drastic/ui/Elem;->dialog(Landroid/app/Activity;Ljava/lang/String;Landroid/widget/LinearLayout;Ljava/lang/String;Lcom/dsemu/drastic/ui/Elem;Lcom/dsemu/drastic/ui/Elem;Lcom/dsemu/drastic/ui/Elem$Back;)V
+    :try_end_1
+    .catch Ljava/lang/Exception; {:try_start_1 .. :try_end_1} :catch_0
+
+    goto :goto_3
+
+    :cond_4
+    move v0, v3
+
+    goto :goto_2
+.end method
+
+.method static skinZip(Landroid/content/Context;Ljava/lang/String;)Lcom/dsemu/drastic/filesystem/b;
+    .locals 4
+
+    .prologue
+    const/4 v1, 0x0
+
+    invoke-static {}, Lcom/dsemu/drastic/filesystem/d;->i()Lcom/dsemu/drastic/filesystem/b;
+
+    move-result-object v0
+
+    const-string v2, "virtual_controller"
+
+    invoke-interface {v0, v2}, Lcom/dsemu/drastic/filesystem/b;->u(Ljava/lang/String;)Lcom/dsemu/drastic/filesystem/b;
+
+    move-result-object v0
+
+    if-nez v0, :cond_0
+
+    move-object v0, v1
+
+    :goto_0
+    if-eqz v0, :cond_1
+
+    invoke-interface {v0, p0}, Lcom/dsemu/drastic/filesystem/b;->c(Landroid/content/Context;)Z
+
+    move-result v2
+
+    if-eqz v2, :cond_1
+
+    :goto_1
+    return-object v0
+
+    :cond_0
+    new-instance v2, Ljava/lang/StringBuilder;
+
+    invoke-direct {v2}, Ljava/lang/StringBuilder;-><init>()V
+
+    invoke-virtual {v2, p1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v2
+
+    const-string v3, ".zip"
+
+    invoke-virtual {v2, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v2
+
+    invoke-virtual {v2}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+
+    move-result-object v2
+
+    invoke-interface {v0, v2}, Lcom/dsemu/drastic/filesystem/b;->u(Ljava/lang/String;)Lcom/dsemu/drastic/filesystem/b;
+
+    move-result-object v0
+
+    goto :goto_0
+
+    :cond_1
+    move-object v0, v1
+
+    goto :goto_1
+.end method
+
+.method static skins(Landroid/content/Context;)Ljava/util/List;
+    .locals 5
+    .annotation system Ldalvik/annotation/Signature;
+        value = {
+            "(",
+            "Landroid/content/Context;",
+            ")",
+            "Ljava/util/List",
+            "<",
+            "Ljava/lang/String;",
+            ">;"
+        }
+    .end annotation
+
+    .prologue
+    new-instance v1, Ljava/util/ArrayList;
+
+    invoke-direct {v1}, Ljava/util/ArrayList;-><init>()V
+
+    invoke-static {p0}, Lcom/dsemu/drastic/ui/Elem;->prefs(Landroid/content/Context;)Landroid/content/SharedPreferences;
+
+    move-result-object v0
+
+    const-string v2, "imported_pads"
+
+    new-instance v3, Ljava/util/HashSet;
+
+    invoke-direct {v3}, Ljava/util/HashSet;-><init>()V
+
+    invoke-interface {v0, v2, v3}, Landroid/content/SharedPreferences;->getStringSet(Ljava/lang/String;Ljava/util/Set;)Ljava/util/Set;
+
+    move-result-object v0
+
+    invoke-interface {v0}, Ljava/util/Set;->iterator()Ljava/util/Iterator;
+
+    move-result-object v2
+
+    :cond_0
+    :goto_0
+    invoke-interface {v2}, Ljava/util/Iterator;->hasNext()Z
+
+    move-result v0
+
+    if-eqz v0, :cond_2
+
+    invoke-interface {v2}, Ljava/util/Iterator;->next()Ljava/lang/Object;
+
+    move-result-object v0
+
+    check-cast v0, Ljava/lang/String;
+
+    sget-object v3, Ljava/util/Locale;->US:Ljava/util/Locale;
+
+    invoke-virtual {v0, v3}, Ljava/lang/String;->toLowerCase(Ljava/util/Locale;)Ljava/lang/String;
+
+    move-result-object v3
+
+    const-string v4, ".zip"
+
+    invoke-virtual {v3, v4}, Ljava/lang/String;->endsWith(Ljava/lang/String;)Z
+
+    move-result v3
+
+    if-eqz v3, :cond_1
+
+    const/4 v3, 0x0
+
+    invoke-virtual {v0}, Ljava/lang/String;->length()I
+
+    move-result v4
+
+    add-int/lit8 v4, v4, -0x4
+
+    invoke-virtual {v0, v3, v4}, Ljava/lang/String;->substring(II)Ljava/lang/String;
+
+    move-result-object v0
+
+    :cond_1
+    invoke-static {p0, v0}, Lcom/dsemu/drastic/ui/Elem;->skinZip(Landroid/content/Context;Ljava/lang/String;)Lcom/dsemu/drastic/filesystem/b;
+
+    move-result-object v3
+
+    if-eqz v3, :cond_0
+
+    invoke-virtual {v1, v0}, Ljava/util/ArrayList;->add(Ljava/lang/Object;)Z
+
+    goto :goto_0
+
+    :cond_2
+    invoke-static {v1}, Ljava/util/Collections;->sort(Ljava/util/List;)V
+
+    return-object v1
+.end method
+
+.method static stickFile(Landroid/content/Context;I)Ljava/io/File;
+    .locals 4
+
+    .prologue
+    new-instance v1, Ljava/io/File;
+
+    new-instance v2, Ljava/io/File;
+
+    invoke-virtual {p0}, Landroid/content/Context;->getFilesDir()Ljava/io/File;
+
+    move-result-object v0
+
+    const-string v3, "stick_ui"
+
+    invoke-direct {v2, v0, v3}, Ljava/io/File;-><init>(Ljava/io/File;Ljava/lang/String;)V
+
+    const/4 v0, 0x2
+
+    if-ne p1, v0, :cond_0
+
+    const-string v0, "stick_base.png"
+
+    :goto_0
+    invoke-direct {v1, v2, v0}, Ljava/io/File;-><init>(Ljava/io/File;Ljava/lang/String;)V
+
+    return-object v1
+
+    :cond_0
+    const-string v0, "stick_knob.png"
+
+    goto :goto_0
+.end method
+
+.method static syncStick(Landroid/content/Context;I)V
+    .locals 10
+    .annotation system Ldalvik/annotation/Throws;
+        value = {
+            Ljava/io/IOException;
+        }
+    .end annotation
+
+    .prologue
+    invoke-static {p0, p1}, Lcom/dsemu/drastic/ui/Elem;->stickFile(Landroid/content/Context;I)Ljava/io/File;
+
+    move-result-object v0
+
+    invoke-virtual {v0}, Ljava/io/File;->exists()Z
+
+    move-result v1
+
+    if-nez v1, :cond_0
+
+    :goto_0
+    return-void
+
+    :cond_0
+    new-instance v1, Ljava/io/FileInputStream;
+
+    invoke-direct {v1, v0}, Ljava/io/FileInputStream;-><init>(Ljava/io/File;)V
+
+    invoke-static {v1}, Lcom/dsemu/drastic/ui/Elem;->read(Ljava/io/InputStream;)[B
+
+    move-result-object v1
+
+    invoke-static {p0, p1}, Lcom/dsemu/drastic/ui/Elem;->lib(Landroid/content/Context;I)Ljava/io/File;
+
+    move-result-object v0
+
+    invoke-virtual {v0}, Ljava/io/File;->listFiles()[Ljava/io/File;
+
+    move-result-object v2
+
+    array-length v3, v2
+
+    const/4 v0, 0x0
+
+    :goto_1
+    if-ge v0, v3, :cond_2
+
+    aget-object v4, v2, v0
+
+    invoke-virtual {v4}, Ljava/io/File;->length()J
+
+    move-result-wide v6
+
+    array-length v5, v1
+
+    int-to-long v8, v5
+
+    cmp-long v5, v6, v8
+
+    if-nez v5, :cond_1
+
+    new-instance v5, Ljava/io/FileInputStream;
+
+    invoke-direct {v5, v4}, Ljava/io/FileInputStream;-><init>(Ljava/io/File;)V
+
+    invoke-static {v5}, Lcom/dsemu/drastic/ui/Elem;->read(Ljava/io/InputStream;)[B
+
+    move-result-object v5
+
+    invoke-static {v5, v1}, Ljava/util/Arrays;->equals([B[B)Z
+
+    move-result v5
+
+    if-eqz v5, :cond_1
+
+    new-instance v0, Ljava/lang/StringBuilder;
+
+    invoke-direct {v0}, Ljava/lang/StringBuilder;-><init>()V
+
+    const-string v1, "lib:"
+
+    invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v0
+
+    invoke-virtual {v4}, Ljava/io/File;->getName()Ljava/lang/String;
+
+    move-result-object v1
+
+    invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v0
+
+    invoke-virtual {v0}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+
+    move-result-object v0
+
+    invoke-static {p0, p1, v0}, Lcom/dsemu/drastic/ui/Elem;->setSel(Landroid/content/Context;ILjava/lang/String;)V
+
+    goto :goto_0
+
+    :cond_1
+    add-int/lit8 v0, v0, 0x1
+
+    goto :goto_1
+
+    :cond_2
+    new-instance v0, Ljava/util/zip/CRC32;
+
+    invoke-direct {v0}, Ljava/util/zip/CRC32;-><init>()V
+
+    invoke-virtual {v0, v1}, Ljava/util/zip/CRC32;->update([B)V
+
+    new-instance v2, Ljava/lang/StringBuilder;
+
+    invoke-direct {v2}, Ljava/lang/StringBuilder;-><init>()V
+
+    const-string v3, "importado_"
+
+    invoke-virtual {v2, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v2
+
+    invoke-virtual {v0}, Ljava/util/zip/CRC32;->getValue()J
+
+    move-result-wide v4
+
+    invoke-static {v4, v5}, Ljava/lang/Long;->toHexString(J)Ljava/lang/String;
+
+    move-result-object v0
+
+    invoke-virtual {v2, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v0
+
+    const-string v2, ".png"
+
+    invoke-virtual {v0, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v0
+
+    invoke-virtual {v0}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+
+    move-result-object v0
+
+    new-instance v2, Ljava/io/File;
+
+    invoke-static {p0, p1}, Lcom/dsemu/drastic/ui/Elem;->lib(Landroid/content/Context;I)Ljava/io/File;
+
+    move-result-object v3
+
+    invoke-direct {v2, v3, v0}, Ljava/io/File;-><init>(Ljava/io/File;Ljava/lang/String;)V
+
+    invoke-static {v2, v1}, Lcom/dsemu/drastic/ui/Elem;->write(Ljava/io/File;[B)V
+
+    new-instance v1, Ljava/lang/StringBuilder;
+
+    invoke-direct {v1}, Ljava/lang/StringBuilder;-><init>()V
+
+    const-string v2, "lib:"
+
+    invoke-virtual {v1, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v1
+
+    invoke-virtual {v1, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v0
+
+    invoke-virtual {v0}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+
+    move-result-object v0
+
+    invoke-static {p0, p1, v0}, Lcom/dsemu/drastic/ui/Elem;->setSel(Landroid/content/Context;ILjava/lang/String;)V
+
+    goto/16 :goto_0
+.end method
+
+.method static t(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+    .locals 1
+
+    .prologue
+    invoke-static {}, Lcom/dsemu/drastic/ui/Customize;->isEs()Z
+
+    move-result v0
+
+    if-eqz v0, :cond_0
+
+    :goto_0
+    return-object p0
+
+    :cond_0
+    invoke-static {p1}, Lcom/dsemu/drastic/Lang;->t(Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object p0
+
+    goto :goto_0
+.end method
+
+.method public static title()Ljava/lang/String;
+    .locals 2
+
+    .prologue
+    const-string v0, "Elementos individuales (con vista previa)"
+
+    const-string v1, "Individual elements (with preview)"
+
+    invoke-static {v0, v1}, Lcom/dsemu/drastic/ui/Elem;->t(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v0
+
+    return-object v0
+.end method
+
+.method static toast(Landroid/content/Context;Ljava/lang/String;)V
+    .locals 1
+
+    .prologue
+    const/4 v0, 0x1
+
+    invoke-static {p0, p1, v0}, Landroid/widget/Toast;->makeText(Landroid/content/Context;Ljava/lang/CharSequence;I)Landroid/widget/Toast;
+
+    move-result-object v0
+
+    invoke-virtual {v0}, Landroid/widget/Toast;->show()V
+
+    return-void
+.end method
+
+.method static typeName(I)Ljava/lang/String;
+    .locals 2
+
+    .prologue
+    packed-switch p0, :pswitch_data_0
+
+    const-string v0, "Fondos"
+
+    const-string v1, "Backgrounds"
+
+    invoke-static {v0, v1}, Lcom/dsemu/drastic/ui/Elem;->t(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v0
+
+    :goto_0
+    return-object v0
+
+    :pswitch_0
+    const-string v0, "Cruceta"
+
+    const-string v1, "D-pad"
+
+    invoke-static {v0, v1}, Lcom/dsemu/drastic/ui/Elem;->t(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v0
+
+    goto :goto_0
+
+    :pswitch_1
+    const-string v0, "Botones"
+
+    const-string v1, "Buttons"
+
+    invoke-static {v0, v1}, Lcom/dsemu/drastic/ui/Elem;->t(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v0
+
+    goto :goto_0
+
+    :pswitch_2
+    const-string v0, "Joystick: base"
+
+    const-string v1, "Joystick: base"
+
+    invoke-static {v0, v1}, Lcom/dsemu/drastic/ui/Elem;->t(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v0
+
+    goto :goto_0
+
+    :pswitch_3
+    const-string v0, "Joystick: perilla"
+
+    const-string v1, "Joystick: knob"
+
+    invoke-static {v0, v1}, Lcom/dsemu/drastic/ui/Elem;->t(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v0
+
+    goto :goto_0
+
+    :pswitch_data_0
+    .packed-switch 0x0
+        :pswitch_0
+        :pswitch_1
+        :pswitch_2
+        :pswitch_3
+    .end packed-switch
+.end method
+
+.method static write(Ljava/io/File;[B)V
+    .locals 1
+    .annotation system Ldalvik/annotation/Throws;
+        value = {
+            Ljava/io/IOException;
+        }
+    .end annotation
+
+    .prologue
+    new-instance v0, Ljava/io/FileOutputStream;
+
+    invoke-direct {v0, p0}, Ljava/io/FileOutputStream;-><init>(Ljava/io/File;)V
+
+    invoke-virtual {v0, p1}, Ljava/io/FileOutputStream;->write([B)V
+
+    invoke-virtual {v0}, Ljava/io/FileOutputStream;->close()V
+
+    return-void
+.end method
+
+
+# virtual methods
+.method delete()V
+    .locals 5
+
+    .prologue
+    const/4 v4, 0x4
+
+    iget v0, p0, Lcom/dsemu/drastic/ui/Elem;->type:I
+
+    if-ne v0, v4, :cond_1
+
+    iget-object v0, p0, Lcom/dsemu/drastic/ui/Elem;->key:Ljava/lang/String;
+
+    const/4 v1, 0x3
+
+    invoke-virtual {v0, v1}, Ljava/lang/String;->substring(I)Ljava/lang/String;
+
+    move-result-object v0
+
+    invoke-static {}, Lf0/h;->l()Lcom/dsemu/drastic/filesystem/b;
+
+    move-result-object v1
+
+    invoke-interface {v1, v0}, Lcom/dsemu/drastic/filesystem/b;->u(Ljava/lang/String;)Lcom/dsemu/drastic/filesystem/b;
+
+    move-result-object v1
+
+    iget-object v2, p0, Lcom/dsemu/drastic/ui/Elem;->a:Landroid/app/Activity;
+
+    invoke-interface {v1, v2}, Lcom/dsemu/drastic/filesystem/b;->n(Landroid/content/Context;)Z
+
+    new-instance v1, Ljava/util/HashSet;
+
+    iget-object v2, p0, Lcom/dsemu/drastic/ui/Elem;->a:Landroid/app/Activity;
+
+    invoke-static {v2}, Lcom/dsemu/drastic/ui/Elem;->prefs(Landroid/content/Context;)Landroid/content/SharedPreferences;
+
+    move-result-object v2
+
+    const-string v3, "imported_skins"
+
+    new-instance v4, Ljava/util/HashSet;
+
+    invoke-direct {v4}, Ljava/util/HashSet;-><init>()V
+
+    invoke-interface {v2, v3, v4}, Landroid/content/SharedPreferences;->getStringSet(Ljava/lang/String;Ljava/util/Set;)Ljava/util/Set;
+
+    move-result-object v2
+
+    invoke-direct {v1, v2}, Ljava/util/HashSet;-><init>(Ljava/util/Collection;)V
+
+    invoke-virtual {v1, v0}, Ljava/util/HashSet;->remove(Ljava/lang/Object;)Z
+
+    iget-object v0, p0, Lcom/dsemu/drastic/ui/Elem;->a:Landroid/app/Activity;
+
+    invoke-static {v0}, Lcom/dsemu/drastic/ui/Elem;->prefs(Landroid/content/Context;)Landroid/content/SharedPreferences;
+
+    move-result-object v0
+
+    invoke-interface {v0}, Landroid/content/SharedPreferences;->edit()Landroid/content/SharedPreferences$Editor;
+
+    move-result-object v0
+
+    const-string v2, "imported_skins"
+
+    invoke-interface {v0, v2, v1}, Landroid/content/SharedPreferences$Editor;->putStringSet(Ljava/lang/String;Ljava/util/Set;)Landroid/content/SharedPreferences$Editor;
+
+    move-result-object v0
+
+    invoke-interface {v0}, Landroid/content/SharedPreferences$Editor;->commit()Z
+
+    :cond_0
+    :goto_0
+    iget-object v0, p0, Lcom/dsemu/drastic/ui/Elem;->a:Landroid/app/Activity;
+
+    const-string v1, "Borrado"
+
+    const-string v2, "Deleted"
+
+    invoke-static {v1, v2}, Lcom/dsemu/drastic/ui/Elem;->t(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v1
+
+    invoke-static {v0, v1}, Lcom/dsemu/drastic/ui/Elem;->toast(Landroid/content/Context;Ljava/lang/String;)V
+
+    return-void
+
+    :cond_1
+    iget-object v0, p0, Lcom/dsemu/drastic/ui/Elem;->key:Ljava/lang/String;
+
+    iget-object v1, p0, Lcom/dsemu/drastic/ui/Elem;->a:Landroid/app/Activity;
+
+    iget v2, p0, Lcom/dsemu/drastic/ui/Elem;->type:I
+
+    invoke-static {v1, v2}, Lcom/dsemu/drastic/ui/Elem;->sel(Landroid/content/Context;I)Ljava/lang/String;
+
+    move-result-object v1
+
+    invoke-virtual {v0, v1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+
+    move-result v0
+
+    new-instance v1, Ljava/io/File;
+
+    iget-object v2, p0, Lcom/dsemu/drastic/ui/Elem;->a:Landroid/app/Activity;
+
+    iget v3, p0, Lcom/dsemu/drastic/ui/Elem;->type:I
+
+    invoke-static {v2, v3}, Lcom/dsemu/drastic/ui/Elem;->lib(Landroid/content/Context;I)Ljava/io/File;
+
+    move-result-object v2
+
+    iget-object v3, p0, Lcom/dsemu/drastic/ui/Elem;->key:Ljava/lang/String;
+
+    invoke-virtual {v3, v4}, Ljava/lang/String;->substring(I)Ljava/lang/String;
+
+    move-result-object v3
+
+    invoke-direct {v1, v2, v3}, Ljava/io/File;-><init>(Ljava/io/File;Ljava/lang/String;)V
+
+    invoke-virtual {v1}, Ljava/io/File;->delete()Z
+
+    if-eqz v0, :cond_0
+
+    iget v0, p0, Lcom/dsemu/drastic/ui/Elem;->type:I
+
+    const/4 v1, 0x2
+
+    if-lt v0, v1, :cond_2
+
+    iget-object v0, p0, Lcom/dsemu/drastic/ui/Elem;->a:Landroid/app/Activity;
+
+    iget v1, p0, Lcom/dsemu/drastic/ui/Elem;->type:I
+
+    invoke-static {v0, v1}, Lcom/dsemu/drastic/ui/Elem;->stickFile(Landroid/content/Context;I)Ljava/io/File;
+
+    move-result-object v0
+
+    invoke-virtual {v0}, Ljava/io/File;->delete()Z
+
+    iget-object v0, p0, Lcom/dsemu/drastic/ui/Elem;->a:Landroid/app/Activity;
+
+    iget v1, p0, Lcom/dsemu/drastic/ui/Elem;->type:I
+
+    const/4 v2, 0x0
+
+    invoke-static {v0, v1, v2}, Lcom/dsemu/drastic/ui/Elem;->setSel(Landroid/content/Context;ILjava/lang/String;)V
+
+    invoke-static {}, Lcom/dsemu/drastic/Stick;->reload()V
+
+    invoke-static {}, Lcom/dsemu/drastic/Stick;->redraw()V
+
+    goto :goto_0
+
+    :cond_2
+    iget-object v0, p0, Lcom/dsemu/drastic/ui/Elem;->a:Landroid/app/Activity;
+
+    iget v1, p0, Lcom/dsemu/drastic/ui/Elem;->type:I
+
+    const-string v2, "def"
+
+    invoke-static {v0, v1, v2}, Lcom/dsemu/drastic/ui/Elem;->setSel(Landroid/content/Context;ILjava/lang/String;)V
+
+    goto :goto_0
+.end method
+
+.method deleteSkin()V
+    .locals 6
+    .annotation system Ldalvik/annotation/Throws;
+        value = {
+            Ljava/io/IOException;
+        }
+    .end annotation
+
+    .prologue
+    const/4 v5, 0x0
+
+    iget-object v0, p0, Lcom/dsemu/drastic/ui/Elem;->a:Landroid/app/Activity;
+
+    iget-object v1, p0, Lcom/dsemu/drastic/ui/Elem;->key:Ljava/lang/String;
+
+    invoke-static {v0, v1}, Lcom/dsemu/drastic/ui/Elem;->extras(Landroid/content/Context;Ljava/lang/String;)Ljava/util/Map;
+
+    move-result-object v2
+
+    const/4 v0, 0x2
+
+    move v1, v0
+
+    :goto_0
+    const/4 v0, 0x3
+
+    if-gt v1, v0, :cond_1
+
+    iget-object v0, p0, Lcom/dsemu/drastic/ui/Elem;->a:Landroid/app/Activity;
+
+    invoke-static {v0, v1}, Lcom/dsemu/drastic/ui/Elem;->stickFile(Landroid/content/Context;I)Ljava/io/File;
+
+    move-result-object v3
+
+    invoke-virtual {v3}, Ljava/io/File;->getName()Ljava/lang/String;
+
+    move-result-object v0
+
+    invoke-interface {v2, v0}, Ljava/util/Map;->get(Ljava/lang/Object;)Ljava/lang/Object;
+
+    move-result-object v0
+
+    check-cast v0, [B
+
+    if-eqz v0, :cond_0
+
+    invoke-virtual {v3}, Ljava/io/File;->exists()Z
+
+    move-result v4
+
+    if-eqz v4, :cond_0
+
+    new-instance v4, Ljava/io/FileInputStream;
+
+    invoke-direct {v4, v3}, Ljava/io/FileInputStream;-><init>(Ljava/io/File;)V
+
+    invoke-static {v4}, Lcom/dsemu/drastic/ui/Elem;->read(Ljava/io/InputStream;)[B
+
+    move-result-object v4
+
+    invoke-static {v4, v0}, Ljava/util/Arrays;->equals([B[B)Z
+
+    move-result v0
+
+    if-eqz v0, :cond_0
+
+    invoke-virtual {v3}, Ljava/io/File;->delete()Z
+
+    iget-object v0, p0, Lcom/dsemu/drastic/ui/Elem;->a:Landroid/app/Activity;
+
+    invoke-static {v0, v1, v5}, Lcom/dsemu/drastic/ui/Elem;->setSel(Landroid/content/Context;ILjava/lang/String;)V
+
+    invoke-static {}, Lcom/dsemu/drastic/Stick;->reload()V
+
+    invoke-static {}, Lcom/dsemu/drastic/Stick;->redraw()V
+
+    :cond_0
+    add-int/lit8 v0, v1, 0x1
+
+    move v1, v0
+
+    goto :goto_0
+
+    :cond_1
+    iget-object v0, p0, Lcom/dsemu/drastic/ui/Elem;->a:Landroid/app/Activity;
+
+    iget-object v1, p0, Lcom/dsemu/drastic/ui/Elem;->key:Ljava/lang/String;
+
+    invoke-static {v0, v1}, Lcom/dsemu/drastic/ui/Elem;->skinZip(Landroid/content/Context;Ljava/lang/String;)Lcom/dsemu/drastic/filesystem/b;
+
+    move-result-object v0
+
+    if-eqz v0, :cond_2
+
+    iget-object v1, p0, Lcom/dsemu/drastic/ui/Elem;->a:Landroid/app/Activity;
+
+    invoke-interface {v0, v1}, Lcom/dsemu/drastic/filesystem/b;->n(Landroid/content/Context;)Z
+
+    :cond_2
+    new-instance v0, Ljava/util/HashSet;
+
+    iget-object v1, p0, Lcom/dsemu/drastic/ui/Elem;->a:Landroid/app/Activity;
+
+    invoke-static {v1}, Lcom/dsemu/drastic/ui/Elem;->prefs(Landroid/content/Context;)Landroid/content/SharedPreferences;
+
+    move-result-object v1
+
+    const-string v2, "imported_pads"
+
+    new-instance v3, Ljava/util/HashSet;
+
+    invoke-direct {v3}, Ljava/util/HashSet;-><init>()V
+
+    invoke-interface {v1, v2, v3}, Landroid/content/SharedPreferences;->getStringSet(Ljava/lang/String;Ljava/util/Set;)Ljava/util/Set;
+
+    move-result-object v1
+
+    invoke-direct {v0, v1}, Ljava/util/HashSet;-><init>(Ljava/util/Collection;)V
+
+    new-instance v1, Ljava/lang/StringBuilder;
+
+    invoke-direct {v1}, Ljava/lang/StringBuilder;-><init>()V
+
+    iget-object v2, p0, Lcom/dsemu/drastic/ui/Elem;->key:Ljava/lang/String;
+
+    invoke-virtual {v1, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v1
+
+    const-string v2, ".zip"
+
+    invoke-virtual {v1, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v1
+
+    invoke-virtual {v1}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+
+    move-result-object v1
+
+    invoke-virtual {v0, v1}, Ljava/util/HashSet;->remove(Ljava/lang/Object;)Z
+
+    iget-object v1, p0, Lcom/dsemu/drastic/ui/Elem;->key:Ljava/lang/String;
+
+    invoke-virtual {v0, v1}, Ljava/util/HashSet;->remove(Ljava/lang/Object;)Z
+
+    iget-object v1, p0, Lcom/dsemu/drastic/ui/Elem;->a:Landroid/app/Activity;
+
+    invoke-static {v1}, Lcom/dsemu/drastic/ui/Elem;->prefs(Landroid/content/Context;)Landroid/content/SharedPreferences;
+
+    move-result-object v1
+
+    invoke-interface {v1}, Landroid/content/SharedPreferences;->edit()Landroid/content/SharedPreferences$Editor;
+
+    move-result-object v1
+
+    const-string v2, "imported_pads"
+
+    invoke-interface {v1, v2, v0}, Landroid/content/SharedPreferences$Editor;->putStringSet(Ljava/lang/String;Ljava/util/Set;)Landroid/content/SharedPreferences$Editor;
+
+    move-result-object v0
+
+    invoke-interface {v0}, Landroid/content/SharedPreferences$Editor;->commit()Z
+
+    const/4 v0, 0x0
+
+    :goto_1
+    const/4 v1, 0x1
+
+    if-gt v0, v1, :cond_4
+
+    new-instance v1, Ljava/lang/StringBuilder;
+
+    invoke-direct {v1}, Ljava/lang/StringBuilder;-><init>()V
+
+    const-string v2, "skin:"
+
+    invoke-virtual {v1, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v1
+
+    iget-object v2, p0, Lcom/dsemu/drastic/ui/Elem;->key:Ljava/lang/String;
+
+    invoke-virtual {v1, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v1
+
+    invoke-virtual {v1}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+
+    move-result-object v1
+
+    iget-object v2, p0, Lcom/dsemu/drastic/ui/Elem;->a:Landroid/app/Activity;
+
+    invoke-static {v2, v0}, Lcom/dsemu/drastic/ui/Elem;->sel(Landroid/content/Context;I)Ljava/lang/String;
+
+    move-result-object v2
+
+    invoke-virtual {v1, v2}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+
+    move-result v1
+
+    if-eqz v1, :cond_3
+
+    iget-object v1, p0, Lcom/dsemu/drastic/ui/Elem;->a:Landroid/app/Activity;
+
+    const-string v2, "def"
+
+    invoke-static {v1, v0, v2}, Lcom/dsemu/drastic/ui/Elem;->setSel(Landroid/content/Context;ILjava/lang/String;)V
+
+    :cond_3
+    add-int/lit8 v0, v0, 0x1
+
+    goto :goto_1
+
+    :cond_4
+    iget-object v0, p0, Lcom/dsemu/drastic/ui/Elem;->key:Ljava/lang/String;
+
+    sget-object v1, Lf0/h;->g:Ljava/lang/String;
+
+    invoke-virtual {v0, v1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+
+    move-result v0
+
+    if-eqz v0, :cond_5
+
+    sput-object v5, Lf0/h;->g:Ljava/lang/String;
+
+    const-string v0, "Original"
+
+    const-string v1, "Default"
+
+    invoke-static {v0, v1}, Lcom/dsemu/drastic/ui/Elem;->t(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v0
+
+    invoke-virtual {p0, v0}, Lcom/dsemu/drastic/ui/Elem;->label(Ljava/lang/String;)V
+
+    :cond_5
+    iget-object v0, p0, Lcom/dsemu/drastic/ui/Elem;->a:Landroid/app/Activity;
+
+    const-string v1, "Skin borrada"
+
+    const-string v2, "Skin deleted"
+
+    invoke-static {v1, v2}, Lcom/dsemu/drastic/ui/Elem;->t(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v1
+
+    invoke-static {v0, v1}, Lcom/dsemu/drastic/ui/Elem;->toast(Landroid/content/Context;Ljava/lang/String;)V
+
+    return-void
+.end method
+
+.method label(Ljava/lang/String;)V
+    .locals 2
+
+    .prologue
+    iget-object v0, p0, Lcom/dsemu/drastic/ui/Elem;->a:Landroid/app/Activity;
+
+    const v1, 0x7f090239
+
+    invoke-virtual {v0, v1}, Landroid/app/Activity;->findViewById(I)Landroid/view/View;
+
+    move-result-object v0
+
+    instance-of v1, v0, Landroid/widget/TextView;
+
+    if-eqz v1, :cond_0
+
+    check-cast v0, Landroid/widget/TextView;
+
+    invoke-virtual {v0, p1}, Landroid/widget/TextView;->setText(Ljava/lang/CharSequence;)V
+
+    :cond_0
+    return-void
+.end method
+
+.method public onClick(Landroid/content/DialogInterface;I)V
+    .locals 11
+
+    .prologue
+    const/4 v3, 0x7
+
+    const/4 v2, 0x6
+
+    const/4 v7, 0x4
+
+    const/4 v6, 0x5
+
+    const/4 v10, 0x3
+
+    :try_start_0
+    iget v0, p0, Lcom/dsemu/drastic/ui/Elem;->mode:I
+
+    if-nez v0, :cond_1
+
+    if-ltz p2, :cond_0
+
+    iget-object v0, p0, Lcom/dsemu/drastic/ui/Elem;->a:Landroid/app/Activity;
+
+    invoke-static {v0, p2}, Lcom/dsemu/drastic/ui/Elem;->list(Landroid/app/Activity;I)V
+
+    :cond_0
+    :goto_0
+    return-void
+
+    :cond_1
+    iget v0, p0, Lcom/dsemu/drastic/ui/Elem;->mode:I
+
+    const/4 v1, 0x1
+
+    if-ne v0, v1, :cond_4
+
+    iget-object v0, p0, Lcom/dsemu/drastic/ui/Elem;->keys:[Ljava/lang/String;
+
+    aget-object v0, v0, p2
+
+    const-string v1, "add"
+
+    invoke-virtual {v0, v1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+
+    move-result v1
+
+    if-eqz v1, :cond_2
+
+    iget v0, p0, Lcom/dsemu/drastic/ui/Elem;->type:I
+
+    invoke-virtual {p0, v0}, Lcom/dsemu/drastic/ui/Elem;->pick(I)V
+    :try_end_0
+    .catch Ljava/lang/Exception; {:try_start_0 .. :try_end_0} :catch_0
+
+    goto :goto_0
+
+    :catch_0
+    move-exception v0
+
+    iget-object v1, p0, Lcom/dsemu/drastic/ui/Elem;->a:Landroid/app/Activity;
+
+    new-instance v2, Ljava/lang/StringBuilder;
+
+    invoke-direct {v2}, Ljava/lang/StringBuilder;-><init>()V
+
+    const-string v3, "Error: "
+
+    invoke-virtual {v2, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v2
+
+    invoke-virtual {v0}, Ljava/lang/Exception;->getMessage()Ljava/lang/String;
+
+    move-result-object v0
+
+    invoke-virtual {v2, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v0
+
+    invoke-virtual {v0}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+
+    move-result-object v0
+
+    invoke-static {v1, v0}, Lcom/dsemu/drastic/ui/Elem;->toast(Landroid/content/Context;Ljava/lang/String;)V
+
+    goto :goto_0
+
+    :cond_2
+    :try_start_1
+    const-string v1, "skin"
+
+    invoke-virtual {v0, v1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+
+    move-result v1
+
+    if-eqz v1, :cond_3
+
+    iget-object v0, p0, Lcom/dsemu/drastic/ui/Elem;->a:Landroid/app/Activity;
+
+    iget v1, p0, Lcom/dsemu/drastic/ui/Elem;->type:I
+
+    const/4 v2, 0x0
+
+    invoke-static {v0, v1, v2}, Lcom/dsemu/drastic/ui/Elem;->setSel(Landroid/content/Context;ILjava/lang/String;)V
+
+    iget-object v0, p0, Lcom/dsemu/drastic/ui/Elem;->a:Landroid/app/Activity;
+
+    const-string v1, "Se usar\u00e1 la skin activa"
+
+    const-string v2, "The active skin will be used"
+
+    invoke-static {v1, v2}, Lcom/dsemu/drastic/ui/Elem;->t(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v1
+
+    invoke-static {v0, v1}, Lcom/dsemu/drastic/ui/Elem;->toast(Landroid/content/Context;Ljava/lang/String;)V
+
+    goto :goto_0
+
+    :cond_3
+    iget-object v1, p0, Lcom/dsemu/drastic/ui/Elem;->a:Landroid/app/Activity;
+
+    iget v2, p0, Lcom/dsemu/drastic/ui/Elem;->type:I
+
+    invoke-static {v1, v2, v0}, Lcom/dsemu/drastic/ui/Elem;->preview(Landroid/app/Activity;ILjava/lang/String;)V
+
+    goto :goto_0
+
+    :cond_4
+    iget v0, p0, Lcom/dsemu/drastic/ui/Elem;->mode:I
+
+    const/4 v1, 0x2
+
+    if-ne v0, v1, :cond_5
+
+    invoke-virtual {p0}, Lcom/dsemu/drastic/ui/Elem;->use()V
+
+    goto :goto_0
+
+    :cond_5
+    iget v0, p0, Lcom/dsemu/drastic/ui/Elem;->mode:I
+
+    if-eq v0, v10, :cond_6
+
+    iget v0, p0, Lcom/dsemu/drastic/ui/Elem;->mode:I
+
+    if-ne v0, v6, :cond_a
+
+    :cond_6
+    iget v0, p0, Lcom/dsemu/drastic/ui/Elem;->mode:I
+
+    if-ne v0, v6, :cond_7
+
+    iget-object v0, p0, Lcom/dsemu/drastic/ui/Elem;->key:Ljava/lang/String;
+
+    :goto_1
+    iget-object v1, p0, Lcom/dsemu/drastic/ui/Elem;->a:Landroid/app/Activity;
+
+    invoke-static {v1}, Lcom/dsemu/drastic/DlgSkin;->builder(Landroid/content/Context;)Landroid/app/AlertDialog$Builder;
+
+    move-result-object v1
+
+    new-instance v4, Ljava/lang/StringBuilder;
+
+    invoke-direct {v4}, Ljava/lang/StringBuilder;-><init>()V
+
+    const-string v5, "\u00bfBorrar "
+
+    const-string v8, "Delete "
+
+    invoke-static {v5, v8}, Lcom/dsemu/drastic/ui/Elem;->t(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v5
+
+    invoke-virtual {v4, v5}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v4
+
+    invoke-virtual {v4, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v0
+
+    const-string v4, "?"
+
+    invoke-virtual {v0, v4}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v0
+
+    invoke-virtual {v0}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+
+    move-result-object v0
+
+    invoke-virtual {v1, v0}, Landroid/app/AlertDialog$Builder;->setTitle(Ljava/lang/CharSequence;)Landroid/app/AlertDialog$Builder;
+
+    move-result-object v8
+
+    const-string v0, "Borrar"
+
+    const-string v1, "Delete"
+
+    invoke-static {v0, v1}, Lcom/dsemu/drastic/ui/Elem;->t(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v9
+
+    new-instance v0, Lcom/dsemu/drastic/ui/Elem;
+
+    iget-object v1, p0, Lcom/dsemu/drastic/ui/Elem;->a:Landroid/app/Activity;
+
+    iget v4, p0, Lcom/dsemu/drastic/ui/Elem;->mode:I
+
+    if-ne v4, v10, :cond_8
+
+    :goto_2
+    iget v3, p0, Lcom/dsemu/drastic/ui/Elem;->type:I
+
+    iget-object v4, p0, Lcom/dsemu/drastic/ui/Elem;->key:Ljava/lang/String;
+
+    const/4 v5, 0x0
+
+    invoke-direct/range {v0 .. v5}, Lcom/dsemu/drastic/ui/Elem;-><init>(Landroid/app/Activity;IILjava/lang/String;[Ljava/lang/String;)V
+
+    invoke-virtual {v8, v9, v0}, Landroid/app/AlertDialog$Builder;->setPositiveButton(Ljava/lang/CharSequence;Landroid/content/DialogInterface$OnClickListener;)Landroid/app/AlertDialog$Builder;
+
+    move-result-object v1
+
+    const-string v0, "Cancelar"
+
+    const-string v2, "Cancel"
+
+    invoke-static {v0, v2}, Lcom/dsemu/drastic/ui/Elem;->t(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v2
+
+    new-instance v3, Lcom/dsemu/drastic/ui/Elem$Back;
+
+    iget-object v4, p0, Lcom/dsemu/drastic/ui/Elem;->a:Landroid/app/Activity;
+
+    iget v0, p0, Lcom/dsemu/drastic/ui/Elem;->mode:I
+
+    if-ne v0, v10, :cond_9
+
+    move v0, v6
+
+    :goto_3
+    iget v5, p0, Lcom/dsemu/drastic/ui/Elem;->type:I
+
+    iget-object v6, p0, Lcom/dsemu/drastic/ui/Elem;->key:Ljava/lang/String;
+
+    invoke-direct {v3, v4, v0, v5, v6}, Lcom/dsemu/drastic/ui/Elem$Back;-><init>(Landroid/app/Activity;IILjava/lang/String;)V
+
+    invoke-virtual {v1, v2, v3}, Landroid/app/AlertDialog$Builder;->setNegativeButton(Ljava/lang/CharSequence;Landroid/content/DialogInterface$OnClickListener;)Landroid/app/AlertDialog$Builder;
+
+    move-result-object v0
+
+    invoke-static {v0}, Lcom/dsemu/drastic/DlgSkin;->show(Landroid/app/AlertDialog$Builder;)Landroid/app/AlertDialog;
+
+    goto/16 :goto_0
+
+    :cond_7
+    iget-object v0, p0, Lcom/dsemu/drastic/ui/Elem;->key:Ljava/lang/String;
+
+    iget-object v1, p0, Lcom/dsemu/drastic/ui/Elem;->key:Ljava/lang/String;
+
+    const/16 v4, 0x3a
+
+    invoke-virtual {v1, v4}, Ljava/lang/String;->indexOf(I)I
+
+    move-result v1
+
+    add-int/lit8 v1, v1, 0x1
+
+    invoke-virtual {v0, v1}, Ljava/lang/String;->substring(I)Ljava/lang/String;
+
+    move-result-object v0
+
+    goto :goto_1
+
+    :cond_8
+    move v2, v3
+
+    goto :goto_2
+
+    :cond_9
+    move v0, v7
+
+    goto :goto_3
+
+    :cond_a
+    iget v0, p0, Lcom/dsemu/drastic/ui/Elem;->mode:I
+
+    if-ne v0, v7, :cond_b
+
+    invoke-virtual {p0}, Lcom/dsemu/drastic/ui/Elem;->useSkin()V
+
+    goto/16 :goto_0
+
+    :cond_b
+    iget v0, p0, Lcom/dsemu/drastic/ui/Elem;->mode:I
+
+    if-ne v0, v2, :cond_c
+
+    invoke-virtual {p0}, Lcom/dsemu/drastic/ui/Elem;->delete()V
+
+    iget-object v0, p0, Lcom/dsemu/drastic/ui/Elem;->a:Landroid/app/Activity;
+
+    iget v1, p0, Lcom/dsemu/drastic/ui/Elem;->type:I
+
+    invoke-static {v0, v1}, Lcom/dsemu/drastic/ui/Elem;->list(Landroid/app/Activity;I)V
+
+    goto/16 :goto_0
+
+    :cond_c
+    iget v0, p0, Lcom/dsemu/drastic/ui/Elem;->mode:I
+
+    if-ne v0, v3, :cond_d
+
+    invoke-virtual {p0}, Lcom/dsemu/drastic/ui/Elem;->deleteSkin()V
+
+    iget-object v0, p0, Lcom/dsemu/drastic/ui/Elem;->a:Landroid/app/Activity;
+
+    invoke-static {v0}, Lcom/dsemu/drastic/ui/Elem;->skinList(Landroid/app/Activity;)V
+
+    goto/16 :goto_0
+
+    :cond_d
+    iget v0, p0, Lcom/dsemu/drastic/ui/Elem;->mode:I
+
+    const/16 v1, 0x8
+
+    if-ne v0, v1, :cond_e
+
+    if-ltz p2, :cond_0
+
+    iget-object v0, p0, Lcom/dsemu/drastic/ui/Elem;->a:Landroid/app/Activity;
+
+    iget-object v1, p0, Lcom/dsemu/drastic/ui/Elem;->keys:[Ljava/lang/String;
+
+    aget-object v1, v1, p2
+
+    invoke-static {v0, v1}, Lcom/dsemu/drastic/ui/Elem;->skinPreview(Landroid/app/Activity;Ljava/lang/String;)V
+    :try_end_1
+    .catch Ljava/lang/Exception; {:try_start_1 .. :try_end_1} :catch_0
+
+    goto/16 :goto_0
+
+    :cond_e
+    const/16 v1, 0x9
+
+    if-ne v0, v1, :cond_10
+
+    if-ltz p2, :cond_0
+
+    iget-object v0, p0, Lcom/dsemu/drastic/ui/Elem;->keys:[Ljava/lang/String;
+
+    aget-object v0, v0, p2
+
+    const-string v1, "__types__"
+
+    invoke-virtual {v0, v1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+
+    move-result v1
+
+    if-eqz v1, :cond_f
+
+    iget-object v0, p0, Lcom/dsemu/drastic/ui/Elem;->a:Landroid/app/Activity;
+
+    invoke-static {v0}, Lcom/dsemu/drastic/ui/Elem;->menuTypes(Landroid/app/Activity;)V
+
+    goto/16 :goto_0
+
+    :cond_f
+    iget-object v1, p0, Lcom/dsemu/drastic/ui/Elem;->a:Landroid/app/Activity;
+
+    invoke-static {v1, v0}, Lcom/dsemu/drastic/ui/Elem;->skinElems(Landroid/app/Activity;Ljava/lang/String;)V
+
+    goto/16 :goto_0
+
+    :cond_10
+    const/16 v1, 0xa
+
+    if-ne v0, v1, :cond_0
+
+    if-ltz p2, :cond_0
+
+    iget-object v0, p0, Lcom/dsemu/drastic/ui/Elem;->a:Landroid/app/Activity;
+
+    iget-object v1, p0, Lcom/dsemu/drastic/ui/Elem;->key:Ljava/lang/String;
+
+    const/4 v3, 0x2
+
+    if-ne p2, v3, :cond_11
+
+    invoke-static {v0, v1}, Lcom/dsemu/drastic/ui/Elem;->skinPreview(Landroid/app/Activity;Ljava/lang/String;)V
+
+    goto/16 :goto_0
+
+    :cond_11
+    new-instance v2, Ljava/lang/StringBuilder;
+
+    invoke-direct {v2}, Ljava/lang/StringBuilder;-><init>()V
+
+    const-string v3, "skin:"
+
+    invoke-virtual {v2, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    invoke-virtual {v2, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    invoke-virtual {v2}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+
+    move-result-object v2
+
+    invoke-static {v0, p2, v2}, Lcom/dsemu/drastic/ui/Elem;->preview(Landroid/app/Activity;ILjava/lang/String;)V
+
+    goto/16 :goto_0
+.end method
+
+.method pick(I)V
+    .locals 3
+
+    .prologue
+    iget-object v0, p0, Lcom/dsemu/drastic/ui/Elem;->a:Landroid/app/Activity;
+
+    invoke-static {v0}, Lcom/dsemu/drastic/ui/Elem;->prefs(Landroid/content/Context;)Landroid/content/SharedPreferences;
+
+    move-result-object v0
+
+    invoke-interface {v0}, Landroid/content/SharedPreferences;->edit()Landroid/content/SharedPreferences$Editor;
+
+    move-result-object v0
+
+    const-string v1, "elem_pick"
+
+    invoke-interface {v0, v1, p1}, Landroid/content/SharedPreferences$Editor;->putInt(Ljava/lang/String;I)Landroid/content/SharedPreferences$Editor;
+
+    move-result-object v0
+
+    invoke-interface {v0}, Landroid/content/SharedPreferences$Editor;->commit()Z
+
+    new-instance v0, Landroid/content/Intent;
+
+    const-string v1, "android.intent.action.OPEN_DOCUMENT"
+
+    invoke-direct {v0, v1}, Landroid/content/Intent;-><init>(Ljava/lang/String;)V
+
+    const-string v1, "android.intent.category.OPENABLE"
+
+    invoke-virtual {v0, v1}, Landroid/content/Intent;->addCategory(Ljava/lang/String;)Landroid/content/Intent;
+
+    const-string v1, "image/*"
+
+    invoke-virtual {v0, v1}, Landroid/content/Intent;->setType(Ljava/lang/String;)Landroid/content/Intent;
+
+    iget-object v1, p0, Lcom/dsemu/drastic/ui/Elem;->a:Landroid/app/Activity;
+
+    const/16 v2, 0x5c2
+
+    invoke-virtual {v1, v0, v2}, Landroid/app/Activity;->startActivityForResult(Landroid/content/Intent;I)V
+
+    return-void
+.end method
+
+.method use()V
+    .locals 6
+    .annotation system Ldalvik/annotation/Throws;
+        value = {
+            Ljava/io/IOException;
+        }
+    .end annotation
+
+    .prologue
+    iget v0, p0, Lcom/dsemu/drastic/ui/Elem;->type:I
+
+    const/4 v1, 0x2
+
+    if-lt v0, v1, :cond_3
+
+    iget-object v0, p0, Lcom/dsemu/drastic/ui/Elem;->a:Landroid/app/Activity;
+
+    iget v1, p0, Lcom/dsemu/drastic/ui/Elem;->type:I
+
+    invoke-static {v0, v1}, Lcom/dsemu/drastic/ui/Elem;->stickFile(Landroid/content/Context;I)Ljava/io/File;
+
+    move-result-object v0
+
+    iget-object v1, p0, Lcom/dsemu/drastic/ui/Elem;->key:Ljava/lang/String;
+
+    const-string v2, "skin:"
+
+    invoke-virtual {v1, v2}, Ljava/lang/String;->startsWith(Ljava/lang/String;)Z
+
+    move-result v1
+
+    if-eqz v1, :cond_1
+
+    iget-object v1, p0, Lcom/dsemu/drastic/ui/Elem;->a:Landroid/app/Activity;
+
+    iget-object v2, p0, Lcom/dsemu/drastic/ui/Elem;->key:Ljava/lang/String;
+
+    const/4 v3, 0x5
+
+    invoke-virtual {v2, v3}, Ljava/lang/String;->substring(I)Ljava/lang/String;
+
+    move-result-object v2
+
+    invoke-static {v1, v2}, Lcom/dsemu/drastic/ui/Elem;->extras(Landroid/content/Context;Ljava/lang/String;)Ljava/util/Map;
+
+    move-result-object v1
+
+    iget v2, p0, Lcom/dsemu/drastic/ui/Elem;->type:I
+
+    const/4 v3, 0x2
+
+    const-string v4, "stick_base.png"
+
+    if-eq v2, v3, :cond_0
+
+    const-string v4, "stick_knob.png"
+
+    :cond_0
+    invoke-interface {v1, v4}, Ljava/util/Map;->get(Ljava/lang/Object;)Ljava/lang/Object;
+
+    move-result-object v1
+
+    check-cast v1, [B
+
+    if-eqz v1, :cond_2
+
+    invoke-virtual {v0}, Ljava/io/File;->getParentFile()Ljava/io/File;
+
+    move-result-object v2
+
+    invoke-virtual {v2}, Ljava/io/File;->mkdirs()Z
+
+    invoke-static {v0, v1}, Lcom/dsemu/drastic/ui/Elem;->write(Ljava/io/File;[B)V
+
+    iget-object v0, p0, Lcom/dsemu/drastic/ui/Elem;->a:Landroid/app/Activity;
+
+    iget v1, p0, Lcom/dsemu/drastic/ui/Elem;->type:I
+
+    iget-object v2, p0, Lcom/dsemu/drastic/ui/Elem;->key:Ljava/lang/String;
+
+    invoke-static {v0, v1, v2}, Lcom/dsemu/drastic/ui/Elem;->setSel(Landroid/content/Context;ILjava/lang/String;)V
+
+    goto :goto_0
+
+    :cond_1
+    iget-object v1, p0, Lcom/dsemu/drastic/ui/Elem;->key:Ljava/lang/String;
+
+    const-string v2, "lib:"
+
+    invoke-virtual {v1, v2}, Ljava/lang/String;->startsWith(Ljava/lang/String;)Z
+
+    move-result v1
+
+    if-eqz v1, :cond_2
+
+    invoke-virtual {v0}, Ljava/io/File;->getParentFile()Ljava/io/File;
+
+    move-result-object v1
+
+    invoke-virtual {v1}, Ljava/io/File;->mkdirs()Z
+
+    new-instance v1, Ljava/io/FileInputStream;
+
+    new-instance v2, Ljava/io/File;
+
+    iget-object v3, p0, Lcom/dsemu/drastic/ui/Elem;->a:Landroid/app/Activity;
+
+    iget v4, p0, Lcom/dsemu/drastic/ui/Elem;->type:I
+
+    invoke-static {v3, v4}, Lcom/dsemu/drastic/ui/Elem;->lib(Landroid/content/Context;I)Ljava/io/File;
+
+    move-result-object v3
+
+    iget-object v4, p0, Lcom/dsemu/drastic/ui/Elem;->key:Ljava/lang/String;
+
+    const/4 v5, 0x4
+
+    invoke-virtual {v4, v5}, Ljava/lang/String;->substring(I)Ljava/lang/String;
+
+    move-result-object v4
+
+    invoke-direct {v2, v3, v4}, Ljava/io/File;-><init>(Ljava/io/File;Ljava/lang/String;)V
+
+    invoke-direct {v1, v2}, Ljava/io/FileInputStream;-><init>(Ljava/io/File;)V
+
+    invoke-static {v1}, Lcom/dsemu/drastic/ui/Elem;->read(Ljava/io/InputStream;)[B
+
+    move-result-object v1
+
+    invoke-static {v0, v1}, Lcom/dsemu/drastic/ui/Elem;->write(Ljava/io/File;[B)V
+
+    iget-object v0, p0, Lcom/dsemu/drastic/ui/Elem;->a:Landroid/app/Activity;
+
+    iget v1, p0, Lcom/dsemu/drastic/ui/Elem;->type:I
+
+    iget-object v2, p0, Lcom/dsemu/drastic/ui/Elem;->key:Ljava/lang/String;
+
+    invoke-static {v0, v1, v2}, Lcom/dsemu/drastic/ui/Elem;->setSel(Landroid/content/Context;ILjava/lang/String;)V
+
+    :goto_0
+    invoke-static {}, Lcom/dsemu/drastic/Stick;->reload()V
+
+    invoke-static {}, Lcom/dsemu/drastic/Stick;->redraw()V
+
+    :goto_1
+    iget-object v0, p0, Lcom/dsemu/drastic/ui/Elem;->a:Landroid/app/Activity;
+
+    const-string v1, "Aplicado. Se ver\u00e1 al entrar al juego."
+
+    const-string v2, "Applied. You will see it when you enter a game."
+
+    invoke-static {v1, v2}, Lcom/dsemu/drastic/ui/Elem;->t(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v1
+
+    invoke-static {v0, v1}, Lcom/dsemu/drastic/ui/Elem;->toast(Landroid/content/Context;Ljava/lang/String;)V
+
+    return-void
+
+    :cond_2
+    invoke-virtual {v0}, Ljava/io/File;->delete()Z
+
+    iget-object v0, p0, Lcom/dsemu/drastic/ui/Elem;->a:Landroid/app/Activity;
+
+    iget v1, p0, Lcom/dsemu/drastic/ui/Elem;->type:I
+
+    const/4 v2, 0x0
+
+    invoke-static {v0, v1, v2}, Lcom/dsemu/drastic/ui/Elem;->setSel(Landroid/content/Context;ILjava/lang/String;)V
+
+    goto :goto_0
+
+    :cond_3
+    iget-object v0, p0, Lcom/dsemu/drastic/ui/Elem;->a:Landroid/app/Activity;
+
+    iget v1, p0, Lcom/dsemu/drastic/ui/Elem;->type:I
+
+    iget-object v2, p0, Lcom/dsemu/drastic/ui/Elem;->key:Ljava/lang/String;
+
+    invoke-static {v0, v1, v2}, Lcom/dsemu/drastic/ui/Elem;->setSel(Landroid/content/Context;ILjava/lang/String;)V
+
+    goto :goto_1
+.end method
+
+.method useSkin()V
+    .locals 6
+    .annotation system Ldalvik/annotation/Throws;
+        value = {
+            Ljava/io/IOException;
+        }
+    .end annotation
+
+    .prologue
+    const/4 v5, 0x0
+
+    iget-object v0, p0, Lcom/dsemu/drastic/ui/Elem;->a:Landroid/app/Activity;
+
+    iget-object v1, p0, Lcom/dsemu/drastic/ui/Elem;->key:Ljava/lang/String;
+
+    invoke-static {v0, v1}, Lcom/dsemu/drastic/ui/Elem;->extras(Landroid/content/Context;Ljava/lang/String;)Ljava/util/Map;
+
+    move-result-object v2
+
+    const-string v0, "stick_base.png"
+
+    invoke-interface {v2, v0}, Ljava/util/Map;->containsKey(Ljava/lang/Object;)Z
+
+    move-result v0
+
+    if-nez v0, :cond_0
+
+    const-string v0, "stick_knob.png"
+
+    invoke-interface {v2, v0}, Ljava/util/Map;->containsKey(Ljava/lang/Object;)Z
+
+    move-result v0
+
+    if-eqz v0, :cond_3
+
+    :cond_0
+    const/4 v0, 0x2
+
+    move v1, v0
+
+    :goto_0
+    const/4 v0, 0x3
+
+    if-gt v1, v0, :cond_2
+
+    iget-object v0, p0, Lcom/dsemu/drastic/ui/Elem;->a:Landroid/app/Activity;
+
+    invoke-static {v0, v1}, Lcom/dsemu/drastic/ui/Elem;->stickFile(Landroid/content/Context;I)Ljava/io/File;
+
+    move-result-object v3
+
+    invoke-virtual {v3}, Ljava/io/File;->getName()Ljava/lang/String;
+
+    move-result-object v0
+
+    invoke-interface {v2, v0}, Ljava/util/Map;->get(Ljava/lang/Object;)Ljava/lang/Object;
+
+    move-result-object v0
+
+    check-cast v0, [B
+
+    if-nez v0, :cond_1
+
+    invoke-virtual {v3}, Ljava/io/File;->delete()Z
+
+    :goto_1
+    iget-object v0, p0, Lcom/dsemu/drastic/ui/Elem;->a:Landroid/app/Activity;
+
+    invoke-static {v0, v1, v5}, Lcom/dsemu/drastic/ui/Elem;->setSel(Landroid/content/Context;ILjava/lang/String;)V
+
+    add-int/lit8 v0, v1, 0x1
+
+    move v1, v0
+
+    goto :goto_0
+
+    :cond_1
+    invoke-virtual {v3}, Ljava/io/File;->getParentFile()Ljava/io/File;
+
+    move-result-object v4
+
+    invoke-virtual {v4}, Ljava/io/File;->mkdirs()Z
+
+    invoke-static {v3, v0}, Lcom/dsemu/drastic/ui/Elem;->write(Ljava/io/File;[B)V
+
+    goto :goto_1
+
+    :cond_2
+    invoke-static {}, Lcom/dsemu/drastic/Stick;->reload()V
+
+    invoke-static {}, Lcom/dsemu/drastic/Stick;->redraw()V
+
+    :cond_3
+    iget-object v0, p0, Lcom/dsemu/drastic/ui/Elem;->key:Ljava/lang/String;
+
+    sput-object v0, Lf0/h;->g:Ljava/lang/String;
+
+    iget-object v0, p0, Lcom/dsemu/drastic/ui/Elem;->a:Landroid/app/Activity;
+
+    const/4 v1, 0x0
+
+    invoke-static {v0, v1, v5}, Lcom/dsemu/drastic/ui/Elem;->setSel(Landroid/content/Context;ILjava/lang/String;)V
+
+    iget-object v0, p0, Lcom/dsemu/drastic/ui/Elem;->a:Landroid/app/Activity;
+
+    const/4 v1, 0x1
+
+    invoke-static {v0, v1, v5}, Lcom/dsemu/drastic/ui/Elem;->setSel(Landroid/content/Context;ILjava/lang/String;)V
+
+    iget-object v0, p0, Lcom/dsemu/drastic/ui/Elem;->key:Ljava/lang/String;
+
+    invoke-virtual {p0, v0}, Lcom/dsemu/drastic/ui/Elem;->label(Ljava/lang/String;)V
+
+    iget-object v0, p0, Lcom/dsemu/drastic/ui/Elem;->a:Landroid/app/Activity;
+
+    new-instance v1, Ljava/lang/StringBuilder;
+
+    invoke-direct {v1}, Ljava/lang/StringBuilder;-><init>()V
+
+    const-string v2, "Skin aplicada: "
+
+    const-string v3, "Skin applied: "
+
+    invoke-static {v2, v3}, Lcom/dsemu/drastic/ui/Elem;->t(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v2
+
+    invoke-virtual {v1, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v1
+
+    iget-object v2, p0, Lcom/dsemu/drastic/ui/Elem;->key:Ljava/lang/String;
+
+    invoke-virtual {v1, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v1
+
+    invoke-virtual {v1}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+
+    move-result-object v1
+
+    invoke-static {v0, v1}, Lcom/dsemu/drastic/ui/Elem;->toast(Landroid/content/Context;Ljava/lang/String;)V
+
+    return-void
+.end method

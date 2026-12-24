@@ -1,0 +1,98 @@
+<t1>9. Local multiplayer and WFC
+
+Multiplayer lets you play with other people. There are two ways:
+- Local: everyone is on the same Wi-Fi network (or one person shares their internet using tethering / hotspot).
+- Over the Internet (WFC): you play online using community servers (Wiimmfi, AltWFC, Kaeru...).
+
+Note: multiplayer only works with the 64-bit engine.
+
+<t2>9.1 How to open it
+
+Go to Settings and tap "Multiplayer/wifi". Two options appear:
+- Local
+- Online multiplayer
+
+Every window has a Back button. The Back button of your phone also returns to the previous window.
+
+<t2>9.2 Before you start
+
+- Everyone must have the same ROM: the same game, the same region and the same version. Otherwise they cannot connect properly.
+- To play locally or over ZeroTier, both players must have the same app version (you can see it in Local and in Status). Otherwise they can't connect.
+- While you are in a room, or while WFC is on, save states do not work.
+- With WFC on, cheats and fast-forward are also turned off.
+- In a local room, cheats are blocked. Only the host can allow them (see 9.3).
+
+<t2>9.3 Playing locally (same network)
+
+<b>Tip for less lag
+Use tethering (hotspot): one phone shares its Wi-Fi and the other connects to it. This way there is no router in between.
+
+<b>If you are the host (the one who creates the room)
+1. Tap Multiplayer > Local > Create room.
+2. You will see your name and your IP. If someone needs it, give it to them.
+3. Wait. The player list updates by itself.
+4. When there are at least 2 players, "Choose game" turns on (top right). Tap it and open the game.
+5. Inside the game, enter its wireless or local multiplayer mode.
+
+<b>If you are joining a room
+1. Ask the host to create the room first.
+2. Tap Multiplayer > Local > Find rooms. The search takes about 12 seconds. If there is only one room, you join it directly. If there are several, pick one.
+3. If it does not find the room, tap "Join with IP" and type the IP shown to the host.
+4. Once you are in the room, tap "Choose game", open the game and enter its wireless mode.
+
+Important: create or join the room BEFORE opening the game. If a game is already open, the app tells you. Close it and try again.
+
+<b>How to leave
+Tap "Close room" (host) or "Leave room" (guest). You can also tap Local > Stop multiplayer. If a game is open, close it first.
+
+<b>Other Local options
+- Nearby room alerts (YES / NO): tells you when someone creates a room on your network.
+- Status: shows the players, your IP and diagnostic data.
+- Cheats in the room (host only): allows or blocks cheats for everyone. Agree with the others first: in games like Mario Kart DS, cheats can desync or close the match.
+- App version: Local and Status show the version number. If your version and the host's are different, the app shows "Different version": use the same version or update the app to the same version as the other person. Rooms from another version don't show up in "Find rooms".
+- Version notice: if someone with another version tries to join, they see both their number and the host's in "Different version", and the host gets a short notice with that person's version.
+
+<b>Playing with ZeroTier (friends on another network)
+ZeroTier is a VPN that puts several people on one virtual network, even if they are far apart.
+1. Everyone installs the ZeroTier One app, joins the same network (it must be authorized) and turns it on.
+2. Tap Multiplayer > Local > Play via ZeroTier. You will see your ZeroTier IP.
+3. The host taps "Create room". The others tap "Join with the host's ZeroTier IP" and type it.
+4. After that, you play the same way as in local.
+
+<b>If it cannot connect
+- Check that the room is still open on the host's phone.
+- Use the host's IP, not your own.
+- Both must be on the same Wi-Fi, with no VPN and no mobile data (except with ZeroTier).
+- If your router has "client isolation", turn it off.
+- If "Different version" appears, both players must have the same app version. Check the number in Local > Status and update whichever one is different.
+
+<t2>9.4 Playing over the Internet (WFC)
+
+WFC is "Nintendo Wi-Fi Connection", the online mode of DS games. The original servers no longer work, but the community built new ones (Wiimmfi, AltWFC, Kaeru...). To use them, the game must find the right server. That is done with the "DNS".
+
+<b>Step by step
+1. Tap Multiplayer > Online multiplayer > WFC connection and choose "On".
+2. Tap "Customize DNS".
+3. In Connection 1, choose a DNS. Connections 2 and 3 are optional and work as backups (they are the 3 Wi-Fi connections of the game). Options, from top to bottom: Empty (no data), None (uses the connection inside the game), StarMe DNS, Kaeru WFC, Wiimmfi (WiiLink), WiiLink WFC, AltWFC and Custom... (you type DNS 1 and DNS 2). Empty leaves that connection with only the name Drastic and everything else blank; the X next to each connection sets it to Empty. None does not touch that connection: you set the DNS inside the game (if you had chosen a DNS here before, it is erased when you restart). A server from the list that you already chose in one connection appears disabled in the others, so it is not repeated. With Custom you can also give it a name (optional) to recognize it later, and each number of the DNS goes from 0 to 255. To edit an Empty connection inside the game again, change it to None. 
+4. Close the emulator or restart the game completely. Changes apply when the game restarts.
+5. Open the game WITHOUT creating a local room and enter its online mode ("Nintendo Wi-Fi Connection").
+6. If you want, tap "Test WFC DNS" to see if each DNS answers and if the game has already connected.
+
+<b>Other DNS options
+- View chosen DNS and the ones inside the game: shows the DNS you chose and the ones saved in the game.
+- Erase DNS inside the game: erases the DNS saved in the game.
+- Empty (no data): leaves that connection with only the name Drastic and everything else blank. The X next to each connection sets it to Empty. It applies when you save and restart the game or the emulator.
+- None (uses the connection inside the game): the app doesn't touch that connection and you set the DNS inside the game. If you had chosen a DNS here for that connection before, it is erased from the game on restart.
+- A list server you already chose in one connection appears disabled in the other two, so it isn't repeated.
+- "Erase DNS inside the game" also removes the Empty setting from the connections you erase. "Test WFC DNS" does not query an Empty connection.
+- Empty is applied again every time you open or restart the game. Going from Empty to None does not bring back what the connection had: it stays with only "Drastic" until you set it up inside the game.
+- If no connection is set up inside the game, the app cannot create one from scratch and applies nothing. Set one up in the game first (for example, open its online mode once).
+- With Custom you can repeat a DNS, but the app warns you.
+
+<b>To turn WFC off
+Tap WFC connection > Off and restart the game or the emulator.
+
+<b>Tips
+- If you have connection problems, use a VPN.
+- If the game has cheats on, it stays offline. Turn the cheats off.
+- With WFC on, do not use "Create room": they are two different modes.

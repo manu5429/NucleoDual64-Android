@@ -1,0 +1,20 @@
+<b>Q: Does this version work on my phone?
+A: Only on phones with a 64-bit processor (arm64), which is almost every phone from the last few years. If your phone is 32-bit, the app will not open.
+
+<b>Q: Why can't I use save states in a room or with WFC?
+A: Because save states put the players out of sync. While you are in a room or using WFC, save with the game's normal in-game save. When you leave the room or turn WFC off, they work again.
+
+<b>Q: My friend can't see my room. What do I do?
+A: Create the room BEFORE opening the game. Both phones must be on the same Wi-Fi, with no VPN and no mobile data, and the router must not have "client isolation". If it still does not show up, your friend can join by typing your IP. For friends on another network, use ZeroTier. More details in section {a} of Help > Instructions.
+
+<b>Q: WFC won't connect. What should I check?
+A: After changing the DNS you must close the emulator completely and open it again. Open the game without creating a local room, turn cheats off, and try another DNS or a VPN. WFC servers are run by the community and are sometimes down. See section {b}.
+
+<b>Q: Which files do I need to use the DS firmware?
+A: Three files from your own console: nds_bios_arm7.bin, nds_bios_arm9.bin and nds_firmware.bin (it also accepts bios7.bin, bios9.bin and firmware.bin). Pick their folder in Settings > Firmware and BIOS, then set "Use Firmware and BIOS: YES" in the 3 dots of the game list. See section {d}.
+
+<b>Q: Can I have two games open at once?
+A: Yes, with the 2nd instance: Settings > 2nd Instance. The maximum is 2, and it is best to put them in split screen. See section {c}.
+
+<b>Q: I moved a Pokémon to another game. Can I get it back?
+A: No. When you move it, it leaves the old game and does not come back. Back up your saves first. See section {e}.

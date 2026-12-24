@@ -1,0 +1,245 @@
+.class public Lcom/dsemu/drastic/Del;
+.super Ljava/lang/Object;
+
+# interfaces
+.implements Landroid/widget/AdapterView$OnItemLongClickListener;
+.implements Landroid/content/DialogInterface$OnClickListener;
+
+
+# instance fields
+.field private final a:Landroid/app/Activity;
+
+.field private final d:Landroid/app/AlertDialog;
+
+.field private final g:Lcom/dsemu/drastic/filesystem/b;
+
+.field private final s:[I
+
+.field private final save:Z
+
+.field private slot:I
+
+
+# direct methods
+.method private constructor <init>(Landroid/app/Activity;Landroid/app/AlertDialog;[IZLcom/dsemu/drastic/filesystem/b;)V
+    .locals 0
+
+    invoke-direct {p0}, Ljava/lang/Object;-><init>()V
+
+    iput-object p1, p0, Lcom/dsemu/drastic/Del;->a:Landroid/app/Activity;
+
+    iput-object p2, p0, Lcom/dsemu/drastic/Del;->d:Landroid/app/AlertDialog;
+
+    iput-object p3, p0, Lcom/dsemu/drastic/Del;->s:[I
+
+    iput-boolean p4, p0, Lcom/dsemu/drastic/Del;->save:Z
+
+    iput-object p5, p0, Lcom/dsemu/drastic/Del;->g:Lcom/dsemu/drastic/filesystem/b;
+
+    return-void
+.end method
+
+.method public static attach(Landroid/app/Activity;Landroid/app/AlertDialog;[IZLcom/dsemu/drastic/filesystem/b;)V
+    .locals 6
+
+    new-instance v0, Lcom/dsemu/drastic/Del;
+
+    move-object v1, p0
+
+    move-object v2, p1
+
+    move-object v3, p2
+
+    move v4, p3
+
+    move-object v5, p4
+
+    invoke-direct/range {v0 .. v5}, Lcom/dsemu/drastic/Del;-><init>(Landroid/app/Activity;Landroid/app/AlertDialog;[IZLcom/dsemu/drastic/filesystem/b;)V
+
+    invoke-virtual {p1}, Landroid/app/AlertDialog;->getListView()Landroid/widget/ListView;
+
+    move-result-object v1
+
+    if-eqz v1, :cond_0
+
+    invoke-virtual {v1, v0}, Landroid/widget/ListView;->setOnItemLongClickListener(Landroid/widget/AdapterView$OnItemLongClickListener;)V
+
+    :cond_0
+    return-void
+.end method
+
+.method private static wipe(Landroid/content/Context;Lcom/dsemu/drastic/filesystem/b;)V
+    .locals 1
+
+    invoke-interface {p1, p0}, Lcom/dsemu/drastic/filesystem/b;->c(Landroid/content/Context;)Z
+
+    move-result v0
+
+    if-eqz v0, :cond_0
+
+    invoke-interface {p1, p0}, Lcom/dsemu/drastic/filesystem/b;->n(Landroid/content/Context;)Z
+
+    :cond_0
+    return-void
+.end method
+
+
+# virtual methods
+.method public onClick(Landroid/content/DialogInterface;I)V
+    .locals 6
+
+    iget-object v0, p0, Lcom/dsemu/drastic/Del;->a:Landroid/app/Activity;
+
+    iget-object v1, p0, Lcom/dsemu/drastic/Del;->g:Lcom/dsemu/drastic/filesystem/b;
+
+    iget v2, p0, Lcom/dsemu/drastic/Del;->slot:I
+
+    :try_start_0
+    invoke-static {v0, v1, v2}, Lcom/dsemu/drastic/ui/StateMenu;->w(Landroid/content/Context;Lcom/dsemu/drastic/filesystem/b;I)Lcom/dsemu/drastic/filesystem/b;
+
+    move-result-object v3
+
+    invoke-static {v0, v3}, Lcom/dsemu/drastic/Del;->wipe(Landroid/content/Context;Lcom/dsemu/drastic/filesystem/b;)V
+
+    invoke-static {v0, v1, v2}, Lcom/dsemu/drastic/StateIo;->bakFile(Landroid/content/Context;Lcom/dsemu/drastic/filesystem/b;I)Lcom/dsemu/drastic/filesystem/b;
+
+    move-result-object v3
+
+    invoke-static {v0, v3}, Lcom/dsemu/drastic/Del;->wipe(Landroid/content/Context;Lcom/dsemu/drastic/filesystem/b;)V
+    :try_end_0
+    .catch Ljava/lang/Throwable; {:try_start_0 .. :try_end_0} :catch_0
+
+    :catch_0
+    invoke-static {v0, v1, v2}, Lcom/dsemu/drastic/StateIo;->exists(Landroid/content/Context;Lcom/dsemu/drastic/filesystem/b;I)Z
+
+    move-result v3
+
+    if-eqz v3, :cond_0
+
+    const-string v4, "No se pudo borrar el save state"
+
+    const-string v5, "Could not delete the save state"
+
+    invoke-static/range {v5 .. v5}, Lcom/dsemu/drastic/Lang;->t(Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v5
+
+    goto :goto_0
+
+    :cond_0
+    const-string v4, "Save state borrado"
+
+    const-string v5, "Save state deleted"
+
+    invoke-static/range {v5 .. v5}, Lcom/dsemu/drastic/Lang;->t(Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v5
+
+    :goto_0
+    invoke-static {v0, v4, v5}, Lcom/dsemu/drastic/SaveIo;->toast(Landroid/content/Context;Ljava/lang/String;Ljava/lang/String;)V
+
+    iget-object v3, p0, Lcom/dsemu/drastic/Del;->d:Landroid/app/AlertDialog;
+
+    invoke-virtual {v3}, Landroid/app/AlertDialog;->dismiss()V
+
+    new-instance v3, Lcom/dsemu/drastic/StateIo$P;
+
+    iget-boolean v4, p0, Lcom/dsemu/drastic/Del;->save:Z
+
+    invoke-direct {v3, v0, v4}, Lcom/dsemu/drastic/StateIo$P;-><init>(Landroid/app/Activity;Z)V
+
+    invoke-virtual {v0}, Landroid/app/Activity;->getWindow()Landroid/view/Window;
+
+    move-result-object v4
+
+    invoke-virtual {v4}, Landroid/view/Window;->getDecorView()Landroid/view/View;
+
+    move-result-object v4
+
+    invoke-virtual {v4, v3}, Landroid/view/View;->post(Ljava/lang/Runnable;)Z
+
+    return-void
+.end method
+
+.method public onItemLongClick(Landroid/widget/AdapterView;Landroid/view/View;IJ)Z
+    .locals 7
+
+    iget-object v0, p0, Lcom/dsemu/drastic/Del;->a:Landroid/app/Activity;
+
+    iget-object v1, p0, Lcom/dsemu/drastic/Del;->s:[I
+
+    aget v1, v1, p3
+
+    iput v1, p0, Lcom/dsemu/drastic/Del;->slot:I
+
+    iget-object v2, p0, Lcom/dsemu/drastic/Del;->g:Lcom/dsemu/drastic/filesystem/b;
+
+    invoke-static {v0, v2, v1}, Lcom/dsemu/drastic/StateIo;->exists(Landroid/content/Context;Lcom/dsemu/drastic/filesystem/b;I)Z
+
+    move-result v2
+
+    const/4 v3, 0x1
+
+    if-nez v2, :cond_0
+
+    return v3
+
+    :cond_0
+    invoke-static {v0}, Lcom/dsemu/drastic/DlgSkin;->builder(Landroid/content/Context;)Landroid/app/AlertDialog$Builder;
+
+    move-result-object v2
+
+    invoke-static {v1}, Lcom/dsemu/drastic/StateIo;->label(I)Ljava/lang/String;
+
+    move-result-object v1
+
+    invoke-virtual {v2, v1}, Landroid/app/AlertDialog$Builder;->setTitle(Ljava/lang/CharSequence;)Landroid/app/AlertDialog$Builder;
+
+    const-string v4, "\u00bfEliminar este save state? No se puede deshacer."
+
+    const-string v5, "Delete this save state? This cannot be undone."
+
+    invoke-static/range {v5 .. v5}, Lcom/dsemu/drastic/Lang;->t(Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v5
+
+    invoke-static {v4, v5}, Lcom/dsemu/drastic/SaveIo;->tr(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v4
+
+    invoke-virtual {v2, v4}, Landroid/app/AlertDialog$Builder;->setMessage(Ljava/lang/CharSequence;)Landroid/app/AlertDialog$Builder;
+
+    const-string v4, "Eliminar"
+
+    const-string v5, "Delete"
+
+    invoke-static/range {v5 .. v5}, Lcom/dsemu/drastic/Lang;->t(Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v5
+
+    invoke-static {v4, v5}, Lcom/dsemu/drastic/SaveIo;->tr(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v4
+
+    invoke-virtual {v2, v4, p0}, Landroid/app/AlertDialog$Builder;->setPositiveButton(Ljava/lang/CharSequence;Landroid/content/DialogInterface$OnClickListener;)Landroid/app/AlertDialog$Builder;
+
+    const-string v4, "Cancelar"
+
+    const-string v5, "Cancel"
+
+    invoke-static/range {v5 .. v5}, Lcom/dsemu/drastic/Lang;->t(Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v5
+
+    invoke-static {v4, v5}, Lcom/dsemu/drastic/SaveIo;->tr(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v4
+
+    const/4 v5, 0x0
+
+    invoke-virtual {v2, v4, v5}, Landroid/app/AlertDialog$Builder;->setNegativeButton(Ljava/lang/CharSequence;Landroid/content/DialogInterface$OnClickListener;)Landroid/app/AlertDialog$Builder;
+
+    invoke-static {v2}, Lcom/dsemu/drastic/DlgSkin;->show(Landroid/app/AlertDialog$Builder;)Landroid/app/AlertDialog;
+
+    return v3
+.end method

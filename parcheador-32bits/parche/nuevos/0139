@@ -1,0 +1,45 @@
+.class public Lcom/dsemu/drastic/ui/CoverAll$K;
+.super Ljava/lang/Object;
+
+# interfaces
+.implements Landroid/content/DialogInterface$OnClickListener;
+
+
+# instance fields
+.field private final a:Landroid/app/Activity;
+
+
+# direct methods
+.method public constructor <init>(Landroid/app/Activity;)V
+    .locals 0
+
+    invoke-direct {p0}, Ljava/lang/Object;-><init>()V
+
+    iput-object p1, p0, Lcom/dsemu/drastic/ui/CoverAll$K;->a:Landroid/app/Activity;
+
+    return-void
+.end method
+
+
+# virtual methods
+.method public onClick(Landroid/content/DialogInterface;I)V
+    .locals 3
+
+    const/4 v0, 0x1
+
+    sput-boolean v0, Lcom/dsemu/drastic/ui/CoverAll;->cancel:Z
+
+    iget-object v0, p0, Lcom/dsemu/drastic/ui/CoverAll$K;->a:Landroid/app/Activity;
+
+    const-string v1, "Cancelando... termina el juego actual y se detiene"
+
+    const-string v2, "Cancelling... it stops after the current game"
+
+    invoke-static/range {v2 .. v2}, Lcom/dsemu/drastic/Lang;->t(Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v2
+
+    invoke-static {v0, v1, v2}, Lcom/dsemu/drastic/SaveIo;->toast(Landroid/content/Context;Ljava/lang/String;Ljava/lang/String;)V
+
+    return-void
+.end method

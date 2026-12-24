@@ -1,0 +1,98 @@
+<t1>9. Multigiocatore locale e WFC
+
+Con il multigiocatore puoi giocare con altre persone. Ci sono due modi:
+- Locale: tutti sono sulla stessa rete Wi-Fi (oppure una persona condivide la sua connessione con il tethering / hotspot).
+- Tramite Internet (WFC): giochi online usando i server della community (Wiimmfi, AltWFC, Kaeru...).
+
+Nota: il multigiocatore funziona solo con il motore a 64 bit.
+
+<t2>9.1 Come aprirlo
+
+Vai in Impostazioni e tocca «Multijugador/wifi». Compaiono due opzioni:
+- Locale
+- Multigiocatore online
+
+Ogni finestra ha un pulsante Indietro. Anche il pulsante Indietro del telefono torna alla finestra precedente.
+
+<t2>9.2 Prima di iniziare
+
+- Tutti devono avere la stessa ROM: stesso gioco, stessa regione e stessa versione. Altrimenti la connessione non funziona bene.
+- Per giocare in locale o con ZeroTier, entrambi devono avere la stessa versione dell'app (la vedi in Locale e in Stato). Altrimenti non possono connettersi.
+- Finché sei in una stanza, o con il WFC attivo, i salvataggi rapidi (stati salvati) non funzionano.
+- Con il WFC attivo vengono disattivati anche i trucchi e l'avanzamento rapido.
+- In una stanza locale i trucchi sono bloccati. Solo l'host può permetterli (vedi 9.3).
+
+<t2>9.3 Giocare in locale (stessa rete)
+
+<b>Consiglio per avere meno lag
+Usa il tethering (hotspot): un telefono condivide il suo Wi-Fi e l'altro si collega a quella rete. Così non c'è nessun router in mezzo.
+
+<b>Se sei l'host (chi crea la stanza)
+1. Tocca Multigiocatore > Locale > Crea stanza.
+2. Vedrai il tuo nome e il tuo IP. Se qualcuno ne ha bisogno, daglielo.
+3. Aspetta. L'elenco dei giocatori si aggiorna da solo.
+4. Quando ci sono almeno 2 giocatori, si attiva «Scegli gioco» (in alto a destra). Toccalo e apri il gioco.
+5. Dentro il gioco, entra nella sua modalità wireless o multigiocatore locale.
+
+<b>Se vuoi entrare in una stanza
+1. Chiedi all'host di creare prima la stanza.
+2. Tocca Multigiocatore > Locale > Cerca stanze. La ricerca dura circa 12 secondi. Se c'è una sola stanza, entri subito. Se ce ne sono più di una, scegline una.
+3. Se non la trova, tocca «Unisciti con IP» e scrivi l'IP che vede l'host.
+4. Quando sei nella stanza, tocca «Scegli gioco», apri il gioco ed entra nella sua modalità wireless.
+
+Importante: crea la stanza o entra PRIMA di aprire il gioco. Se un gioco è già aperto, l'app ti avvisa. Chiudilo e riprova.
+
+<b>Come uscire
+Tocca «Chiudi stanza» (host) oppure «Esci dalla stanza» (ospite). Puoi anche toccare Locale > Interrompi il multigiocatore. Se c'è un gioco aperto, chiudilo prima.
+
+<b>Altre opzioni di Locale
+- Avvisi stanze vicine (SÌ / NO): ti avvisa quando qualcuno crea una stanza sulla tua rete.
+- Stato: mostra i giocatori, il tuo IP e dati di diagnostica.
+- Trucchi nella stanza (solo host): permette o blocca i trucchi per tutti. Mettetevi prima d'accordo: in giochi come Mario Kart DS i trucchi possono far perdere la sincronia o chiudere la partita.
+- Versione dell'app: Locale e Stato mostrano il numero di versione. Se la tua versione e quella dell'host sono diverse, l'app mostra «Versione diversa»: usa la stessa versione o aggiorna l'app alla stessa versione dell'altra persona. Le stanze di un'altra versione non compaiono in «Cerca stanze».
+- Avviso di versione: se qualcuno con un'altra versione prova a entrare, vede la propria versione e quella dell'host in «Versione diversa», e l'host riceve un breve avviso con la versione di quella persona.
+
+<b>Giocare con ZeroTier (amici su un'altra rete)
+ZeroTier è una VPN che mette più persone in una rete virtuale, anche se sono lontane.
+1. Tutti installano l'app ZeroTier One, entrano nella stessa rete (deve essere autorizzata) e la attivano.
+2. Tocca Multigiocatore > Locale > Gioca tramite ZeroTier. Vedrai il tuo IP ZeroTier.
+3. L'host tocca «Crea stanza». Gli altri toccano «Unisciti con l'IP ZeroTier dell'host» e lo scrivono.
+4. Poi si gioca come in locale.
+
+<b>Se non riesce a connettersi
+- Controlla che la stanza sia ancora aperta sul telefono dell'host.
+- Usa l'IP dell'host, non il tuo.
+- Entrambi devono essere sullo stesso Wi-Fi, senza VPN e senza dati mobili (tranne con ZeroTier).
+- Se il router ha l'«isolamento dei client», disattivalo.
+- Se compare «Versione diversa», entrambi devono avere la stessa versione dell'app. Controlla il numero in Locale > Stato e aggiorna quella diversa.
+
+<t2>9.4 Giocare tramite Internet (WFC)
+
+WFC è la «Nintendo Wi-Fi Connection», la modalità online dei giochi DS. I server originali non funzionano più, ma la community ne ha creati di nuovi (Wiimmfi, AltWFC, Kaeru...). Per usarli, il gioco deve trovare il server giusto. Questo si fa con il «DNS».
+
+<b>Passo dopo passo
+1. Tocca Multigiocatore > Multigiocatore online > Connessione WFC e scegli «Attivato».
+2. Tocca «Personalizza DNS».
+3. Nella Connessione 1 scegli un DNS. Le connessioni 2 e 3 sono facoltative e servono come alternativa (sono le 3 connessioni Wi-Fi del gioco). Opzioni, dall'alto in basso: Vuota (senza dati), Nessuno (usa la connessione nel gioco), StarMe DNS, Kaeru WFC, Wiimmfi (WiiLink), WiiLink WFC, AltWFC e Personalizzato... (scrivi tu DNS 1 e DNS 2). Vuota lascia quella connessione solo con il nome Drastic e tutto il resto in bianco; la X accanto a ogni connessione la imposta su Vuota. Nessuno non tocca quella connessione: il DNS lo imposti nel gioco (se prima avevi scelto un DNS qui, viene cancellato al riavvio). Un server dell'elenco già scelto in una connessione risulta disattivato nelle altre, così non si ripete. Con Personalizzato puoi anche dargli un nome (facoltativo) per riconoscerlo in seguito, e ogni numero del DNS va da 0 a 255. Per modificare di nuovo nel gioco una connessione Vuota, impostala su Nessuno. 
+4. Chiudi del tutto l'emulatore o riavvia il gioco. Le modifiche si applicano al riavvio del gioco.
+5. Apri il gioco SENZA creare una stanza locale ed entra nella sua modalità online («Nintendo Wi-Fi Connection»).
+6. Se vuoi, tocca «Prova DNS WFC» per vedere se ogni DNS risponde e se il gioco si è già connesso.
+
+<b>Altre opzioni DNS
+- Vedi i DNS scelti e quelli all'interno del gioco: mostra i DNS che hai scelto e quelli salvati nel gioco.
+- Cancella DNS all'interno del gioco: cancella i DNS salvati nel gioco.
+- Vuota (senza dati): lascia quella connessione solo con il nome Drastic e tutto il resto in bianco. La X accanto a ogni connessione la imposta su Vuota. Si applica dopo il salvataggio e il riavvio del gioco o dell'emulatore.
+- Nessuno (usa la connessione nel gioco): l'app non tocca quella connessione e imposti tu il DNS nel gioco. Se prima avevi scelto qui un DNS per quella connessione, viene cancellato dal gioco al riavvio.
+- Un server dell'elenco già scelto in una connessione appare disattivato nelle altre due, per non ripeterlo.
+- «Cancella DNS all'interno del gioco» toglie anche «Vuota» dalle connessioni che cancelli. «Prova DNS WFC» non interroga una connessione Vuota.
+- «Vuota» viene riapplicata ogni volta che apri o riavvii il gioco. Passare da Vuota a Nessuno non ripristina ciò che la connessione aveva: resta solo con «Drastic» finché non la configuri nel gioco.
+- Se nessuna connessione è configurata nel gioco, l'app non può crearne una da zero e non applica nulla. Configurane prima una nel gioco (per esempio, apri una volta la sua modalità online).
+- Con Personalizzato puoi ripetere un DNS, ma l'app ti avvisa.
+
+<b>Per disattivare il WFC
+Tocca Connessione WFC > Disattivato e riavvia il gioco o l'emulatore.
+
+<b>Consigli
+- Se hai problemi di connessione, usa una VPN.
+- Se il gioco ha i trucchi attivi, resta offline. Disattiva i trucchi.
+- Con il WFC attivo non usare «Crea stanza»: sono due modalità diverse.

@@ -1,0 +1,56 @@
+<b>Version 2.7 (64 Bits) (unofficial):
+
+- WICHTIG: Dies ist KEINE offizielle Version von DraStic. Es ist ein inoffizieller, modifizierter Build, der weder mit den ursprünglichen Entwicklern verbunden ist noch von ihnen unterstützt wird.
+- Sprachauswahl mit 6 Sprachen hinzugefügt: Spanisch, Englisch, Japanisch, Deutsch, Französisch und Portugiesisch (Brasilien).
+- Dunkler und heller Modus hinzugefügt.
+- Option zum direkten Importieren von Skins (Hintergründe und Steuerung) hinzugefügt.
+- Möglichkeit hinzugefügt, Spielstände in den Formaten (.sav / .dsv) zu importieren und zu exportieren.
+- Möglichkeit hinzugefügt, Save States zu importieren und zu exportieren.
+- Verwaltung für Save States und Spielstände hinzugefügt.
+- Spielcover können heruntergeladen, eigene Symbole verwendet und die Originalsymbole wiederhergestellt werden.
+- Option hinzugefügt, einem Spiel ein GBA-Modul und eine Speicherdatei im Format (.sav) zuzuweisen. Diese Funktion ist mit Titeln wie Pokémon Platin, Diamant und Perl kompatibel.
+- Individuelle Einstellungen pro Spiel oder die allgemeinen Einstellungen des Emulators können verwendet werden.
+- Joystick-Anpassung verbessert: Größe, Position auf dem Bildschirm und Sichtbarkeit sind einstellbar.
+- Auto-Run-Tasten hinzugefügt, die das Gedrückthalten einer Touch-Taste auf dem Bildschirm simulieren. Nützlich in Spielen wie New Super Mario Bros. DS und Super Mario 64 DS.
+- Speicherproblem in Pokémon Schwarz/Weiß 1 und 2 behoben.
+- Beim Speichern kann nun das Format des Spielstands (.sav / .dsv) gewählt werden.
+- Unter Optionen > Audio gibt es nun eine Option, die Spielmusik im Schnellvorlauf stummzuschalten.
+- Die allgemeine Oberfläche des Emulators wurde überarbeitet.
+- Die Statusleiste des Systems bleibt nun sichtbar.
+- Du kannst jetzt mit Freunden im selben WLAN spielen (Einstellungen > Mehrspieler/WLAN): Raum erstellen, Räume suchen oder mit der IP des Gastgebers beitreten. Das klappt auch mit ZeroTier.
+- Außerdem kannst du online über Nintendo WFC spielen. Du wählst pro Slot einen DNS, testest ihn und kannst ihn jederzeit ansehen oder löschen.
+- Die App findet Räume in deinem Netzwerk von selbst (das dauert etwa 12 Sekunden) und sagt dir Bescheid, wenn jemand in der Nähe einen erstellt. Im Status siehst du, wer verbunden ist, deine IP und ein paar Daten zur Fehlersuche. Dafür fragt sie die nötigen WLAN-Berechtigungen ab.
+- In einem Raum gibt es ein Chat-Symbol, damit ihr euch beim Spielen unterhalten könnt.
+- Der Gastgeber entscheidet, ob im Raum Cheats erlaubt sind. Bei aktivem WFC sind Cheats und Schnellvorlauf aus.
+- Solange du in einem Raum bist oder WFC nutzt, kannst du keine Save States verwenden (auch nicht über das Tastenrad), und die App sagt dir, warum.
+- „Aktiver Raum“ erscheint jetzt in einer blauen Karte oben im Fenster „Lokal“, direkt über „Raum erstellen“, damit man es gut sieht.
+- Neu: „Weitere Optionen“ in der Spieleliste (die 3 Punkte): Spiele mit eigenen Einstellungen, alle Cover herunterladen, Originalsymbole wiederherstellen und Firmware und BIOS verwenden: JA / NEIN.
+- Neue MAC-Optionen: die generierte, eine neue erzeugen oder die der Firmware.
+- Du kannst jetzt eine 2. Instanz öffnen und zwei Spiele gleichzeitig im geteilten Bildschirm laufen lassen. Sie hat eigene Einstellungen, Spielstände, einen eigenen Benutzer („instanz2“) und eine eigene MAC, und wenn du dort ein Spiel schließt, bleibt Instanz 1 offen.
+- In der Benutzerliste tippst du auf „instanz2“, um sie einzurichten oder zu löschen, und hältst einen anderen Benutzer gedrückt, um ihn zu löschen.
+- Früher konnte man die DS-Firmware nicht laden. Jetzt geht es: Unter Einstellungen > Firmware und BIOS wählst du den Ordner mit deinen Dateien, und die App kopiert sie selbst, ohne die Originale anzufassen.
+- Spiele können jetzt über die DS-Firmware und das BIOS starten, was der DS-Download-Modus braucht. Dein Name, Geburtstag, Sprache und Lieblingsfarbe aus DraStic gehen in die Firmware, und was du im DS-Menü änderst, wird getrennt gespeichert. Du brauchst 3 Dateien von deiner eigenen Konsole: nds_bios_arm7.bin, nds_bios_arm9.bin und nds_firmware.bin (auch bios7.bin, bios9.bin und firmware.bin werden akzeptiert).
+- Pokémon lassen sich jetzt zwischen den Generationen übertragen: von GBA zu Gen 4 mit dem Pal Park und von Gen 4 zu Gen 5 mit dem Poké Transfer (experimentell).
+- Sichere vor dem Übertragen von Pokémon deine Spielstände („Spielstand exportieren“ auf dem Spielbildschirm): Übertragene Pokémon verlassen das ursprüngliche Spiel und können nicht zurückgeholt werden.
+- Die App läuft jetzt mit einer 64-Bit-Engine, die sich selbst auswählt, und heißt deshalb DraStic (64Bits).
+- Diese Version läuft nur auf Handys mit 64-Bit-Prozessor (arm64). Ist dein Handy 32-Bit, startet sie nicht.
+- Noch in der Testphase: der Start über die Firmware, Pal Park, Poké Transfer und das Spielen über WFC (das auf Community-Server angewiesen ist, die manchmal ausfallen). Je nach Spiel können sie Probleme machen.
+- Danksagungen: Der Kern der 64-Bit-Engine ist SeedlessDS-Core (GPL-3.0 oder neuer). Lokales WLAN und WFC verwenden Code von melonDS und ENet. Einzelheiten stehen unter Hilfe > Lizenzen und Danksagungen und unter Über.
+- Die Hilfe hat in jeder Zeile ein Symbol, eine neue Zeile „Lizenzen und Danksagungen“ und drei neue Abschnitte in der Anleitung (9, 10 und 11).
+- Das Änderungsprotokoll wird jetzt in deiner Sprache angezeigt.
+- „Raum aktiv“ erscheint jetzt auch in Blau in der Karte „Lokal“ des Mehrspieler-Menüs, damit man sofort sieht, dass ein Raum offen ist. Der schwebende 1/2-Button positioniert sich selbst neu, wenn sich die Fenstergröße ändert (Splitscreen oder Drehen des Telefons).
+- Wenn du „2. Instanz“ ohne Splitscreen antippst, erklärt jetzt ein Hinweis, wie man ihn einrichtet; du kannst abbrechen oder trotzdem öffnen.
+- Wenn beide Instanzen aktiv sind, ist „Mehrspieler beenden“ deaktiviert, damit die Verbindung zwischen ihnen nicht abbricht.
+- Wenn beide Instanzen aktiv sind, sind auch „Raum schließen“ und „Raum verlassen“ (Raumfenster und Chat-Panel) deaktiviert, damit die Verbindung zwischen ihnen nicht abbricht.
+- Der unter „DNS-Server“ gewählte DNS wird jetzt angewendet, sobald du speicherst und das Spiel neu startest (vorher erst nach dem Schließen und erneuten Öffnen des Spiels).
+- Unter „DNS-Server“ heißt „Slot 1/2/3“ jetzt „Verbindung 1/2/3“, und der Hinweis lautet „Schließe den Emulator oder starte das Spiel vollständig neu, damit die Änderung wirksam wird“.
+- Benutzerdefinierter DNS: Jeder Verbindung kann jetzt ein Name gegeben werden (optional); Fehlermeldungen nennen DNS 1 oder DNS 2 und erinnern daran, dass jede Zahl von 0 bis 255 geht. Die Felder akzeptieren nur Ziffern und Punkte, und „Verbindung“ bricht nicht mehr um.
+- DNS: Neue Option „Leer“ (über „Keiner“), die die Verbindung nur mit dem Namen Drastic und alles andere leer lässt, sowie ein X neben jeder Verbindung, um sie auf Leer zu setzen.
+- DNS: Wenn du eine Verbindung von einem gewählten DNS auf „Keiner“ stellst, wird der von der App im Spiel gesetzte DNS beim Neustart des Spiels gelöscht. „Leer“ und „Keiner“ gelten nach Speichern und Neustart des Spiels oder des Emulators.
+- DNS: In einer Verbindung bereits gewählte Server der Liste sind in den anderen deaktiviert. „Leer“ heißt jetzt „Leer (keine Daten)“ und „Keiner“ heißt „Keiner (Verbindung im Spiel verwenden)“: Den DNS musst du im Spiel eintragen.
+- Lokales WLAN und ZeroTier: Beide Spieler müssen jetzt dieselbe App-Version haben (zu sehen unter Lokal und Status). Räume einer anderen Version erscheinen nicht in der Suche, und beim Beitritt per IP sagt dir der Hinweis „Andere Version“, dass du dieselbe Version verwenden oder die App gemeinsam mit der anderen Person aktualisieren sollst.
+- Hilfe: WFC-Schritt 3 erklärt jetzt Leer, Keiner, das X und die deaktivierten Server; neue Punkte zu „DNS im Spiel löschen“, wann „Leer“ angewendet wird und was zu tun ist, wenn im Spiel keine Verbindung eingerichtet ist.
+- Andere Version: Der Hinweis zeigt jetzt auch die Version des Gastgebers, und der Gastgeber bekommt einen kurzen Hinweis, wenn jemand mit einer anderen Version seinem Raum beitreten will.
+
+von: ぐ manuel ゞ
+Letzte Änderung: 20.12.2026

@@ -1,0 +1,156 @@
+.class public Lcom/dsemu/drastic/FfMute;
+.super Ljava/lang/Object;
+
+
+# static fields
+.field public static cnt:I
+
+.field public static last:Z
+
+
+# direct methods
+.method public constructor <init>()V
+    .locals 0
+
+    invoke-direct {p0}, Ljava/lang/Object;-><init>()V
+
+    return-void
+.end method
+
+.method public static apply()V
+    .locals 2
+
+    :try_start_0
+    const/4 v0, 0x1
+
+    invoke-static {v0}, Lcom/dsemu/drastic/DraSticJNI;->pauseSystem(I)V
+
+    const/4 v0, 0x0
+
+    invoke-static {v0}, Lcom/dsemu/drastic/DraSticJNI;->pauseSystem(I)V
+    :try_end_0
+    .catch Ljava/lang/Throwable; {:try_start_0 .. :try_end_0} :catch_0
+
+    :catch_0
+    return-void
+.end method
+
+.method public static poll()V
+    .locals 3
+
+    sget-boolean v0, Lf0/h;->ffm:Z
+
+    if-eqz v0, :cond_0
+
+    sget-boolean v0, Lf0/h;->V:Z
+
+    goto :goto_0
+
+    :cond_0
+    const/4 v0, 0x0
+
+    :goto_0
+    sget-boolean v1, Lcom/dsemu/drastic/FfMute;->last:Z
+
+    if-eq v0, v1, :cond_1
+
+    invoke-static {}, Lcom/dsemu/drastic/FfMute;->syncNow()V
+
+    :cond_1
+    return-void
+.end method
+
+.method public static sync(Landroid/content/Context;)V
+    .locals 0
+
+    invoke-static {}, Lcom/dsemu/drastic/FfMute;->syncNow()V
+
+    return-void
+.end method
+
+.method public static syncNow()V
+    .locals 2
+
+    :try_start_0
+    sget-boolean v0, Lf0/h;->ffm:Z
+
+    if-eqz v0, :cond_0
+
+    sget-boolean v0, Lf0/h;->V:Z
+
+    if-eqz v0, :cond_0
+
+    const/4 v0, 0x1
+
+    sput-boolean v0, Lcom/dsemu/drastic/FfMute;->last:Z
+
+    const/4 v0, 0x0
+
+    goto :goto_0
+
+    :cond_0
+    const/4 v0, 0x0
+
+    sput-boolean v0, Lcom/dsemu/drastic/FfMute;->last:Z
+
+    sget v0, Lf0/h;->F:I
+
+    mul-int/lit8 v0, v0, 0xa
+
+    :goto_0
+    invoke-static {v0}, Lcom/dsemu/drastic/DraSticJNI;->setAudioVolume(I)V
+    :try_end_0
+    .catch Ljava/lang/Throwable; {:try_start_0 .. :try_end_0} :catch_0
+
+    :catch_0
+    return-void
+.end method
+
+.method public static wire(Landroid/app/Activity;)V
+    .locals 4
+
+    const v0, 0x7f0902dc
+
+    invoke-virtual {p0, v0}, Landroid/app/Activity;->findViewById(I)Landroid/view/View;
+
+    move-result-object v0
+
+    instance-of v1, v0, Landroid/widget/CheckBox;
+
+    if-nez v1, :cond_0
+
+    return-void
+
+    :cond_0
+    check-cast v0, Landroid/widget/CheckBox;
+
+    const/4 v1, 0x0
+
+    invoke-virtual {v0, v1}, Landroid/widget/CompoundButton;->setOnCheckedChangeListener(Landroid/widget/CompoundButton$OnCheckedChangeListener;)V
+
+    const-string v1, "Silenciar el sonido en modo r\u00e1pido (fast-forward)"
+
+    const-string v2, "Mute sound during fast-forward"
+
+    invoke-static/range {v2 .. v2}, Lcom/dsemu/drastic/Lang;->t(Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v2
+
+    invoke-static {v1, v2}, Lcom/dsemu/drastic/SaveIo;->tr(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v1
+
+    invoke-virtual {v0, v1}, Landroid/widget/TextView;->setText(Ljava/lang/CharSequence;)V
+
+    sget-boolean v1, Lf0/h;->ffm:Z
+
+    invoke-virtual {v0, v1}, Landroid/widget/CompoundButton;->setChecked(Z)V
+
+    new-instance v1, Lcom/dsemu/drastic/FfMute$L;
+
+    invoke-direct {v1}, Lcom/dsemu/drastic/FfMute$L;-><init>()V
+
+    invoke-virtual {v0, v1}, Landroid/widget/CompoundButton;->setOnCheckedChangeListener(Landroid/widget/CompoundButton$OnCheckedChangeListener;)V
+
+    return-void
+.end method

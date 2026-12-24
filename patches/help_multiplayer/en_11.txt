@@ -1,0 +1,51 @@
+<t1>11. Moving Pokémon between generations (Pal Park and Poké Transfer)
+
+You can move your Pokémon from an older game to a newer one, just like on real consoles:
+- From Gen 3 (GBA: Ruby, Sapphire, Emerald, FireRed, LeafGreen) to Gen 4 (Diamond, Pearl, Platinum, HeartGold, SoulSilver), using Pal Park.
+- From Gen 4 to Gen 5 (Black, White, Black 2, White 2), using Poké Transfer.
+
+Warning: when you move them, the Pokémon LEAVE the old game and cannot come back. Back up your saves first: on the game's screen (where "Start game" appears) use "Export save (.sav / .dsv)". These features are experimental and may fail depending on the game.
+
+<t2>11.1 From Gen 3 (GBA) to Gen 4: Pal Park
+
+The Gen 4 game reads the GBA game as if it were in the DS slot 2. For that, you must put the GBA ROM and its save in a special folder.
+
+<b>Step by step
+1. Open the DraStic folder of your phone and go into the "slot2" folder. If it does not exist, create it.
+2. Copy the GBA ROM (.gba) and its save (.sav) there.
+3. Give them the SAME name as the ROM of the Gen 4 game. Example: if your game is "Pokemon Platinum.nds", the files will be "Pokemon Platinum.gba" and "Pokemon Platinum.sav".
+4. Open the Gen 4 game. The GBA game loads by itself.
+5. Inside the game, go to Pal Park (it opens once you are far enough in the story) and choose to move Pokémon from the GBA game. You can move up to 6 at a time.
+6. Save the game in the Gen 4 game.
+
+<b>Notes
+- The GBA save must be a normal GBA .sav (like the ones from VBA or gpSP). A .dsv does not work.
+- If you always use the same GBA game, you can name them slot2_gamepak.gba and slot2_gamepak.sav. They are used by the games that do not have a file with their own name.
+- Do not mix them up: the save of the Gen 4 game is a different file and does not go in slot2.
+- Pal Park changes the GBA save. Make a copy first.
+
+<t2>11.2 From Gen 4 to Gen 5: Poké Transfer
+
+Here you need 2 games open at the same time, as if they were 2 consoles: one Gen 4 and one Gen 5. The Gen 5 game sends a program (the Poké Transporter) to the Gen 4 game through DS Download Play, and from there you move the Pokémon. That is why the 2nd instance, Firmware and BIOS and the Gen 4 save are used.
+
+<b>What you need
+- A Gen 4 game (Diamond, Pearl, Platinum, HeartGold or SoulSilver) with its save (.sav). Platinum works.
+- A Gen 5 game (Black, White, Black 2 or White 2) with its save, far enough in the story for Poké Transfer to be available.
+- Firmware and BIOS already set up (see 10.4). They are 3 files from your own console: nds_bios_arm7.bin, nds_bios_arm9.bin and nds_firmware.bin.
+- One game in each instance (see 10.3).
+
+<b>Step by step
+1. Prepare the save of the Gen 4 game. If it comes from somewhere else, on the game's screen use "Import save (.sav / .dsv)". First make a copy with "Export save". Leave the Pokémon you want to move in the boxes and save the game.
+2. Set up Firmware and BIOS with the 3 files (see 10.4).
+3. Go to Settings > 2nd Instance and tap "Open 2nd instance". Do it before opening any game. Put both in split screen.
+4. In instance 1, in the game list, tap the 3 dots > "Use Firmware and BIOS" and choose YES. This setting belongs to that instance only. In instance 2 leave it on NO.
+5. In instance 2 open the Gen 5 game. Each instance has its own saves folder: if the save of that game is somewhere else, import it in that instance. Enter Poké Transfer and start the transfer until it says it is waiting for the other console.
+6. In instance 1 open the Gen 4 game. Since it uses the firmware, the DS menu opens. Tap "DS Download Play" and look for the program sent by the Gen 5 game. Accept and download it.
+7. Follow the instructions on both screens: choose up to 6 Pokémon from the boxes and move them.
+8. When it is done, save in the Gen 5 game. The Pokémon are there now.
+
+<b>Tips
+- If it fails, close both games and start again. Open the Gen 5 game first and wait; then open the Gen 4 game.
+- Keep both instances visible (split screen) so neither one pauses.
+- If the DS menu does not appear, check that "Use Firmware and BIOS" is on YES in that instance and that the 3 files are correct.
+- Every time you move Pokémon, they leave the Gen 4 game. They cannot be returned.

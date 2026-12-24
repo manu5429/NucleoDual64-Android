@@ -1,0 +1,175 @@
+.class public Lcom/dsemu/drastic/DlgSkin;
+.super Ljava/lang/Object;
+
+
+# direct methods
+.method public static builder(Landroid/content/Context;)Landroid/app/AlertDialog$Builder;
+    .locals 2
+
+    new-instance v0, Landroid/app/AlertDialog$Builder;
+
+    invoke-static {p0}, Lcom/dsemu/drastic/DlgSkin;->theme(Landroid/content/Context;)I
+
+    move-result v1
+
+    invoke-direct {v0, p0, v1}, Landroid/app/AlertDialog$Builder;-><init>(Landroid/content/Context;I)V
+
+    return-object v0
+.end method
+
+.method public static paint(Landroid/app/AlertDialog;)V
+    .locals 8
+
+    invoke-virtual {p0}, Landroid/app/Dialog;->getContext()Landroid/content/Context;
+
+    move-result-object v0
+
+    invoke-static {v0}, Lcom/dsemu/drastic/ThemedActivity;->isDark(Landroid/content/Context;)Z
+
+    move-result v1
+
+    if-eqz v1, :cond_0
+
+    const v2, -0xd4d4d2
+
+    const v3, -0x1
+
+    const v4, -0x7f343c
+
+    goto :goto_0
+
+    :cond_0
+    const v2, -0x1
+
+    const v3, -0xdedede
+
+    const v4, -0xff8695
+
+    :goto_0
+    invoke-virtual {v0}, Landroid/content/Context;->getResources()Landroid/content/res/Resources;
+
+    move-result-object v0
+
+    invoke-virtual {v0}, Landroid/content/res/Resources;->getDisplayMetrics()Landroid/util/DisplayMetrics;
+
+    move-result-object v0
+
+    iget v0, v0, Landroid/util/DisplayMetrics;->density:F
+
+    invoke-virtual {p0}, Landroid/app/Dialog;->getWindow()Landroid/view/Window;
+
+    move-result-object v1
+
+    new-instance v5, Landroid/graphics/drawable/GradientDrawable;
+
+    invoke-direct {v5}, Landroid/graphics/drawable/GradientDrawable;-><init>()V
+
+    invoke-virtual {v5, v2}, Landroid/graphics/drawable/GradientDrawable;->setColor(I)V
+
+    const/high16 v6, 0x41800000    # 16.0f
+
+    mul-float/2addr v6, v0
+
+    invoke-virtual {v5, v6}, Landroid/graphics/drawable/GradientDrawable;->setCornerRadius(F)V
+
+    float-to-int v6, v6
+
+    new-instance v7, Landroid/graphics/drawable/InsetDrawable;
+
+    invoke-direct {v7, v5, v6}, Landroid/graphics/drawable/InsetDrawable;-><init>(Landroid/graphics/drawable/Drawable;I)V
+
+    invoke-virtual {v1, v7}, Landroid/view/Window;->setBackgroundDrawable(Landroid/graphics/drawable/Drawable;)V
+
+    invoke-virtual {v1}, Landroid/view/Window;->getDecorView()Landroid/view/View;
+
+    move-result-object v1
+
+    invoke-static {v1, v3, v4}, Lcom/dsemu/drastic/DlgSkin;->walk(Landroid/view/View;II)V
+
+    return-void
+.end method
+
+.method public static show(Landroid/app/AlertDialog$Builder;)Landroid/app/AlertDialog;
+    .locals 1
+
+    invoke-virtual {p0}, Landroid/app/AlertDialog$Builder;->show()Landroid/app/AlertDialog;
+
+    move-result-object v0
+
+    invoke-static {v0}, Lcom/dsemu/drastic/DlgSkin;->paint(Landroid/app/AlertDialog;)V
+
+    return-object v0
+.end method
+
+.method public static theme(Landroid/content/Context;)I
+    .locals 1
+
+    invoke-static {p0}, Lcom/dsemu/drastic/ThemedActivity;->isDark(Landroid/content/Context;)Z
+
+    move-result v0
+
+    if-eqz v0, :cond_0
+
+    const/4 v0, 0x4
+
+    return v0
+
+    :cond_0
+    const/4 v0, 0x5
+
+    return v0
+.end method
+
+.method private static walk(Landroid/view/View;II)V
+    .locals 4
+
+    instance-of v0, p0, Landroid/widget/Button;
+
+    if-eqz v0, :cond_0
+
+    check-cast p0, Landroid/widget/TextView;
+
+    invoke-virtual {p0, p2}, Landroid/widget/TextView;->setTextColor(I)V
+
+    return-void
+
+    :cond_0
+    instance-of v0, p0, Landroid/widget/TextView;
+
+    if-eqz v0, :cond_1
+
+    check-cast p0, Landroid/widget/TextView;
+
+    invoke-virtual {p0, p1}, Landroid/widget/TextView;->setTextColor(I)V
+
+    return-void
+
+    :cond_1
+    instance-of v0, p0, Landroid/view/ViewGroup;
+
+    if-eqz v0, :cond_2
+
+    check-cast p0, Landroid/view/ViewGroup;
+
+    const/4 v0, 0x0
+
+    :goto_0
+    invoke-virtual {p0}, Landroid/view/ViewGroup;->getChildCount()I
+
+    move-result v1
+
+    if-ge v0, v1, :cond_2
+
+    invoke-virtual {p0, v0}, Landroid/view/ViewGroup;->getChildAt(I)Landroid/view/View;
+
+    move-result-object v2
+
+    invoke-static {v2, p1, p2}, Lcom/dsemu/drastic/DlgSkin;->walk(Landroid/view/View;II)V
+
+    add-int/lit8 v0, v0, 0x1
+
+    goto :goto_0
+
+    :cond_2
+    return-void
+.end method

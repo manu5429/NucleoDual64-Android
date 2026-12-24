@@ -1,0 +1,65 @@
+<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NúcleoDual64</title>
+<style>
+:root{--f:#e9ecf5;--t:#1b2140;--p:#fff;--a:#3346c8;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--f:#14172b;--t:#e8eaf6;--p:#222746;--a:#9aa8ff;color-scheme:dark}}
+body{margin:0;background:var(--f);color:var(--t);font:17px/1.6 system-ui,sans-serif}
+main{max-width:34rem;margin:auto;padding:2rem 1.2rem}
+h1{line-height:1.15}
+.pantalla{background:var(--p);border:3px solid var(--a);border-radius:10px;padding:1rem;margin:1rem 0;overflow-wrap:anywhere}
+input,a{color:var(--a)}
+input{max-width:100%}
+fieldset{border:0;margin:0;padding:0}
+fieldset label{display:block;padding:.3rem 0}
+input[type=radio]{accent-color:var(--a)}
+</style>
+<main>
+<h1>NúcleoDual64</h1>
+<p>Este es un proyecto hecho para seguir disfrutando los juegos de Nintendo DS en teléfonos Android de 64 y 32 bits, con multijugador y varias mejoras. La versión de 32 bits puede no incluir las mismas funciones que la de 64.</p>
+<p>Antes de seguir, algo importante: <b>no es una versión oficial de DraStic</b>. No tengo relación con sus creadores y ellos no dan soporte a este proyecto. Aquí tampoco encontrarás juegos, BIOS ni el APK de DraStic: cada persona usa su propia copia. La versión de 64 bits usa el motor SeedlessDS-Core, reconstruido a partir de DraStic.</p>
+<p><b>Versión actual: 2.7.0 BETA, para 64 y 32 bits.</b> Pronto se seguirá actualizando.</p>
+<p>Tu APK se procesa en este dispositivo y no se sube a ningún servidor.</p>
+<div class="pantalla"><fieldset id="version"><legend>Elige la versión</legend>
+<label><input type="radio" name="v" value="64" checked> 64 bits (teléfonos recientes)</label>
+<label><input type="radio" name="v" value="32"> 32 bits</label></fieldset></div>
+<div class="pantalla"><label>Elige tu APK r2.6.0.4a original<br><input type="file" id="apk" accept=".apk"></label></div>
+<p>SHA-256 del DraStic que necesitas (r2.6.0.4a):<br><code style="overflow-wrap:anywhere;user-select:all">be180f0b6d31c9528e2df6441d995e26cbdcaf817931b79da98ae6860e37e6c5</code></p>
+<div class="pantalla" id="estado" role="status">Esperando tu APK.</div>
+<p id="huella" style="overflow-wrap:anywhere;font-size:.85rem"></p>
+<p><b>Antes de instalar:</b> respalda tus partidas. Si ya tienes DraStic, habrá que desinstalarlo. <span id="requisito"></span></p>
+<p id="motor">SHA-256 del motor de 64 bits de esta versión (libdrastic_arm64.so):<br><code style="overflow-wrap:anywhere;user-select:all">3cea930cbd7c7c7d0891b6b5f07d5aa6a7d087988df94c2ee003ca47af9df88e</code></p>
+<p><a href="https://github.com/manu5429/NucleoDual64-Android">Código fuente y licencias (GPL-3.0)</a></p>
+</main>
+<script src="apk.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const version=()=>document.querySelector('input[name=v]:checked').value;
+function mostrar(){
+  const es64=version()==='64';
+  $('requisito').textContent=es64?'La de 64 bits necesita Android 8.0 o superior de 64 bits.':'La de 32 bits es para teléfonos que admiten apps de 32 bits; algunos de solo 64 bits no la instalan.';
+  $('motor').hidden=!es64;
+}
+$('version').onchange=()=>{mostrar();$('apk').value='';$('huella').textContent='';$('estado').textContent='Esperando tu APK.'};
+mostrar();
+$('apk').onchange=async e=>{
+  $('huella').textContent='';
+  const f=e.target.files[0];if(!f)return;e.target.disabled=true;
+  const v=version();$('version').disabled=true;
+  try{
+    $('estado').textContent='Comprobando tu APK…';
+    const bytes=new Uint8Array(await f.arrayBuffer());
+    const sha2=hex(await sha(bytes));
+    const bueno='be180f0b6d31c9528e2df6441d995e26cbdcaf817931b79da98ae6860e37e6c5';
+    $('huella').textContent='SHA-256 de tu archivo: '+sha2+(sha2===bueno?' (coincide con el original)':' (no coincide)');
+    if(sha2!==bueno)throw new Error('Este APK no es el DraStic r2.6.0.4a original: puede ser un mod, otra versión o un archivo dañado. No se modificó nada. Elige el original.');
+    const parche=await fetch(v==='64'?'parche.bin':'parche32.bin');if(!parche.ok)throw new Error('No se pudo cargar el parche. Recarga la página.');
+    let clave;try{clave=JSON.parse(localStorage.getItem('clave'))}catch{}
+    if(!clave){clave=await crearClave();try{localStorage.setItem('clave',JSON.stringify(clave))}catch{}}
+    const out=await aplicar(bytes,new Uint8Array(await parche.arrayBuffer()),clave,(i,n)=>{if(i%50==0)$('estado').textContent=`Preparando: ${i} de ${n}`});
+    $('huella').textContent='SHA-256 del APK que acabas de generar: '+hex(await sha(out));
+    const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([out],{type:'application/vnd.android.package-archive'}));
+    a.download=`DraStic_2.7.0-${v}bits - BETA.apk`;a.textContent=`Descargar APK de ${v} bits`;$('estado').replaceChildren(a);
+  }catch(err){$('estado').textContent=err.message}
+  e.target.disabled=false;$('version').disabled=false;
+};
+                                                                 </script>
