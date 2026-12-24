@@ -4,4 +4,4 @@
 
 在 64 位手机上，模拟由 SeedlessDS-Core（GPL-3.0 或更高版本）完成，这是一个第三方内核。本地 Wi-Fi 和 WFC 使用了 melonDS（GPL-3.0 或更高版本）的代码，网络部分使用 ENet（MIT）。上面列出的开发者制作的是原版 DraStic，而不是这个版本。
 
-更多详情见 帮助 > 许可证和致谢。GPL 部分的源代码可以向本版本的作者索取。
+更多详情见 帮助 > 许可证和致谢。GPL 部分的源代码： https://github.com/manu5429/NucleoDual64-Android
