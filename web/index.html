@@ -1,8 +1,9 @@
 <!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>NúcleoDual64</title>
+<title>NúcleoDual64 (unofficial)</title>
 <style>
 :root{--f:#e9ecf5;--t:#1b2140;--p:#fff;--a:#3346c8;color-scheme:light}
-@media(prefers-color-scheme:dark){:root{--f:#14172b;--t:#e8eaf6;--p:#222746;--a:#9aa8ff;color-scheme:dark}}
+@media(prefers-color-scheme:dark){:root:not([data-tema=claro]){--f:#14172b;--t:#e8eaf6;--p:#222746;--a:#9aa8ff;color-scheme:dark}}
+:root[data-tema=oscuro]{--f:#14172b;--t:#e8eaf6;--p:#222746;--a:#9aa8ff;color-scheme:dark}
 body{margin:0;background:var(--f);color:var(--t);font:17px/1.6 system-ui,sans-serif}
 main{max-width:34rem;margin:auto;padding:2rem 1.2rem}
 h1{line-height:1.15}
@@ -12,54 +13,240 @@ input{max-width:100%}
 fieldset{border:0;margin:0;padding:0}
 fieldset label{display:block;padding:.3rem 0}
 input[type=radio]{accent-color:var(--a)}
+.ajustes{display:flex;flex-wrap:wrap;gap:.5rem 1.2rem;font-size:.9rem}
+select{font:inherit;color:var(--t);background:var(--p);border:2px solid var(--a);border-radius:6px}
+summary{cursor:pointer;font-weight:700}
+details[open] summary{margin-bottom:.5rem}
+details h2{font-size:1.1rem}
+details ul{padding-left:1.2rem}
+details li{margin:.4rem 0}
 </style>
 <main>
-<h1>NúcleoDual64</h1>
-<p>Este es un proyecto hecho para seguir disfrutando los juegos de Nintendo DS en teléfonos Android de 64 y 32 bits, con multijugador y varias mejoras. La versión de 32 bits puede no incluir las mismas funciones que la de 64.</p>
-<p>Antes de seguir, algo importante: <b>no es una versión oficial de DraStic</b>. No tengo relación con sus creadores y ellos no dan soporte a este proyecto. Aquí tampoco encontrarás juegos, BIOS ni el APK de DraStic: cada persona usa su propia copia. La versión de 64 bits usa el motor SeedlessDS-Core, reconstruido a partir de DraStic.</p>
-<p><b>Versión actual: 2.7.0 BETA, para 64 y 32 bits.</b> Pronto se seguirá actualizando.</p>
-<p>Tu APK se procesa en este dispositivo y no se sube a ningún servidor.</p>
-<div class="pantalla"><fieldset id="version"><legend>Elige la versión</legend>
-<label><input type="radio" name="v" value="64" checked> 64 bits (teléfonos recientes)</label>
-<label><input type="radio" name="v" value="32"> 32 bits</label></fieldset></div>
-<div class="pantalla"><label>Elige tu APK r2.6.0.4a original<br><input type="file" id="apk" accept=".apk"></label></div>
-<p>SHA-256 del DraStic que necesitas (r2.6.0.4a):<br><code style="overflow-wrap:anywhere;user-select:all">be180f0b6d31c9528e2df6441d995e26cbdcaf817931b79da98ae6860e37e6c5</code></p>
-<div class="pantalla" id="estado" role="status">Esperando tu APK.</div>
+<div class="ajustes"><label><span data-i="idioma">Idioma</span> <select id="idioma"><option value="auto" data-i="auto">Automático</option><option value="es">Español</option><option value="en">English</option><option value="pt">Português</option><option value="fr">Français</option><option value="de">Deutsch</option><option value="zh">中文</option><option value="ja">日本語</option></select></label>
+<label><span data-i="tema">Tema</span> <select id="tema"><option value="auto" data-i="auto">Automático</option><option value="claro" data-i="claro">Claro</option><option value="oscuro" data-i="oscuro">Oscuro</option></select></label></div>
+<h1>NúcleoDual64 (unofficial)</h1>
+<div class="pantalla" role="note"><strong data-i="oficial">NO es una versión oficial de DraStic. No está hecha, revisada ni respaldada por Exophase.</strong></div>
+<p><b data-i="version">Versión actual: 2.7.0 BETA, para 64 y 32 bits. Pronto se seguirá actualizando.</b></p>
+<p data-i="aviso">Esta es una modificación no oficial de DraStic. No tiene nada que ver con el autor original: no le hagas reclamos ni le reportes errores. La versión de 64 bits usa SeedlessDS-Core, una reconstrucción hecha a partir de DraStic.</p>
+<p data-i="creditos">DraStic es obra de su autor original, Exophase. La conectividad inalámbrica usa código de melonDS.</p>
+<p data-i="privado">Tu APK se procesa en este dispositivo y no se sube a ningún servidor.</p>
+<div class="pantalla"><fieldset id="version"><legend data-i="elige">Elige la versión</legend>
+<label><input type="radio" name="v" value="64" checked> <span data-i="v64">64 bits (teléfonos recientes)</span></label>
+<label><input type="radio" name="v" value="32"> <span data-i="v32">32 bits</span></label></fieldset><p data-i="nota32" style="margin:.5rem 0 0;font-size:.9rem">La versión de 32 bits no tiene segunda instancia, multijugador ni otras funciones de la de 64 bits.</p></div>
+<div class="pantalla"><label><span data-i="apk">Elige tu APK r2.6.0.4a original</span><br><input type="file" id="apk" accept=".apk"></label></div>
+<p><span data-i="sha_apk">SHA-256 del DraStic que necesitas (r2.6.0.4a):</span><br><code style="overflow-wrap:anywhere;user-select:all">be180f0b6d31c9528e2df6441d995e26cbdcaf817931b79da98ae6860e37e6c5</code></p>
+<div class="pantalla" id="estado" role="status"></div>
 <p id="huella" style="overflow-wrap:anywhere;font-size:.85rem"></p>
-<p><b>Antes de instalar:</b> respalda tus partidas. Si ya tienes DraStic, habrá que desinstalarlo. <span id="requisito"></span></p>
-<p id="motor">SHA-256 del motor de 64 bits de esta versión (libdrastic_arm64.so):<br><code style="overflow-wrap:anywhere;user-select:all">405760c9428b5895bf5be30a92a98bd228d62982d5514c03baf63ceff69bde06</code></p>
-<p><a href="https://github.com/manu5429/NucleoDual64-Android">Código fuente y licencias (GPL-3.0)</a></p>
+<p><b data-i="antes">Antes de instalar: respalda tus partidas. Si ya tienes DraStic, habrá que desinstalarlo.</b> <span id="requisito"></span></p>
+<p id="motor"><span data-i="motor">SHA-256 del motor de 64 bits de esta versión</span> (libdrastic_arm64.so):<br><code style="overflow-wrap:anywhere;user-select:all">3cea930cbd7c7c7d0891b6b5f07d5aa6a7d087988df94c2ee003ca47af9df88e</code></p>
+<details class="pantalla"><summary data-i="s_req">Qué necesitas</summary>
+<div lang="es">
+<ul>
+<li>Android 8.0 o superior para la versión de 64 bits.</li>
+<li>Para la versión de 64 bits: procesador y sistema arm64-v8a. Usa el motor SeedlessDS-Core, reconstruido a partir de DraStic.</li>
+<li>Para la versión de 32 bits: un teléfono que admita apps de 32 bits. Usa el motor de tu propio APK. <strong>La versión de 32 bits no trae las funciones de la de 64 bits.</strong></li>
+<li>Tu propia copia de DraStic r2.6.0.4a.</li>
+</ul>
+<p>Si algo falla, cuéntalo en la <a href="https://github.com/manu5429/NucleoDual64-Android/issues">pestaña Issues</a>: di qué teléfono usas, tu versión de Android, el juego y qué estabas haciendo. Con eso es mucho más fácil encontrar el problema.</p>
+</div></details>
+<details class="pantalla"><summary data-i="s_nuevo">Qué hay de nuevo</summary>
+<div lang="es">
+<h2>Versión 2.7 (64 Bits) (unofficial)</h2>
+<ul>
+<li>Se agregó la selección de 6 idiomas: español, inglés, japonés, alemán, francés y portugués (Brasil).</li>
+<li>Se agregó un modo oscuro y claro.</li>
+<li>Se añadió una opción para importar directamente skins (fondos y controles).</li>
+<li>Se pueden importar y exportar partidas guardadas en los formatos .sav / .dsv, y elegir el formato a la hora de guardar.</li>
+<li>Se pueden importar y exportar Save States, con un administrador para gestionarlos junto a las partidas guardadas.</li>
+<li>Se añadió la posibilidad de descargar carátulas para los juegos, utilizar iconos personalizados y restaurar los iconos originales.</li>
+<li>Se incorporó la opción de añadir un cartucho de GBA y una partida guardada en formato (.sav) dentro de un juego. Esta función es compatible con títulos como Pokémon Platino, Diamante y Perla.</li>
+<li>Se agregó la posibilidad de utilizar configuraciones individuales para cada juego o mantener la configuración general del emulador.</li>
+<li>Se mejoró la personalización de los joysticks, permitiendo cambiar su tamaño, posición en pantalla y visibilidad.</li>
+<li>Se añadieron botones de Auto-Run, que permiten simular la pulsación continua de un botón táctil en pantalla. Esta función resulta útil en juegos como New Super Mario Bros. DS y Super Mario 64 DS.</li>
+<li>Se arregló el problema de guardado de partida de Pokémon Blanco/Negro 1 y 2.</li>
+<li>Se añadió en Opciones &gt; Audio una opción para silenciar la música del juego mientras se usa el Modo Rápido.</li>
+<li>Se cambió la interfaz general del emulador.</li>
+<li>Ahora se mantendrá visible la barra de estado del sistema.</li>
+<li>Ahora puedes jugar con tus amigos en la misma red Wi-Fi (Ajustes &gt; Multijugador/wifi): crea una sala, busca salas o entra con la IP del anfitrión. También funciona con ZeroTier.</li>
+<li>También puedes jugar por Internet con Nintendo WFC. Eliges un DNS por conexión (1, 2 y 3), lo pruebas y lo revisas o lo borras cuando quieras.</li>
+<li>La app busca salas sola en tu red (tarda unos 12 segundos) y te avisa cuando alguien crea una cerca. En Estado ves quién está conectado, tu IP y datos para resolver problemas. Para esto pide los permisos de Wi-Fi que necesita.</li>
+<li>Dentro de una sala hay un icono de chat para hablar con los demás mientras juegan.</li>
+<li>El anfitrión decide si se pueden usar trucos en la sala. Con WFC activado, los trucos y el avance rápido se apagan.</li>
+<li>Mientras estás en una sala o usas WFC no se pueden usar los estados guardados (tampoco desde la rueda de botones), y la app te explica por qué.</li>
+<li>«Sala activa» sale en una tarjeta azul arriba de la ventana Local (encima de «Crear sala») y dentro de la tarjeta «Local» del menú Multijugador. El botón flotante 1/2 se recoloca solo si cambia el tamaño de la ventana (pantalla dividida o girar el teléfono).</li>
+<li>Nuevo «Más opciones» en la lista de juegos (los 3 puntos): juegos con configuración propia, descargar todas las carátulas, restaurar los iconos originales y Usar Firmware y Bios: SÍ / NO.</li>
+<li>Nuevas opciones de MAC: la generada, generar una nueva o la del firmware.</li>
+<li>Ahora puedes abrir una 2da instancia y tener dos juegos a la vez en pantalla dividida. Tiene sus propios ajustes, guardados, usuario («instancia2») y MAC, y si cierras un juego ahí, la instancia 1 sigue abierta.</li>
+<li>En la lista de usuarios, toca «instancia2» para configurarla o borrarla, y mantén pulsado otro usuario para borrarlo.</li>
+<li>Antes no se podía cargar el firmware del DS. Ahora sí: en Ajustes &gt; Firmware y BIOS eliges la carpeta con tus archivos y la app los copia sola, sin tocar los originales.</li>
+<li>Los juegos ya pueden arrancar desde el firmware y la BIOS del DS, algo necesario para el modo Descarga DS. Tu nombre, cumpleaños, idioma y color favorito de DraStic pasan al firmware, y lo que cambies en el menú del DS se guarda aparte. Necesitas 3 archivos de tu propia consola: nds_bios_arm7.bin, nds_bios_arm9.bin y nds_firmware.bin (también acepta bios7.bin, bios9.bin y firmware.bin).</li>
+<li>Ya se pueden pasar Pokémon entre generaciones: de GBA a 4ª gen con Pal Park, y de 4ª a 5ª gen con Poké Transfer (es experimental).</li>
+<li>Antes de pasar Pokémon, haz una copia de tus guardados («Exportar guardado» en la pantalla del juego): los Pokémon que pasas salen del juego de origen y no se pueden devolver.</li>
+<li>La app ahora funciona con un motor de 64 bits que se elige solo, y por eso se llama DraStic (64Bits).</li>
+<li>Todavía están en prueba el arranque desde firmware, Pal Park, Poké Transfer y el juego por WFC (que depende de servidores de la comunidad y a veces fallan). Pueden fallar según el juego.</li>
+<li>La Ayuda tiene un icono en cada fila, una fila nueva de «Licencias y créditos», tres secciones nuevas en Instrucciones (9, 10 y 11) y explicaciones sobre las opciones de DNS y qué hacer si el juego no tiene ninguna conexión configurada.</li>
+<li>El registro de cambios ahora se muestra en tu idioma.</li>
+<li>Si tocas «2da Instancia» sin estar en pantalla dividida, ahora sale un aviso que explica cómo ponerla; puedes cancelar o abrir igual.</li>
+<li>Con las 2 instancias activas, «Detener multijugador», «Cerrar sala» y «Salir de la sala» quedan desactivados para no romper la conexión entre ellas.</li>
+<li>Los cambios en «Servidor DNS» (también «Vacío» y «Ninguno») se aplican al guardar y reiniciar por completo el juego o el emulador.</li>
+<li>DNS personalizado: puedes ponerle un nombre (opcional) a cada conexión. Los campos solo aceptan números y puntos, y los avisos dicen si falla el DNS 1 o el DNS 2 (cada número va de 0 a 255).</li>
+<li>«Vacío (sin datos)» deja la conexión solo con el nombre Drastic; la X junto a cada conexión hace lo mismo. «Ninguno (usa la conexión dentro del juego)» requiere poner el DNS dentro del juego, y borra el que la app hubiera puesto. Un servidor ya elegido en una conexión se desactiva en las otras.</li>
+<li>Wi-Fi local y ZeroTier: los dos jugadores deben tener la misma versión de la app (se ve en Local y en Estado). Las salas de otra versión no aparecen en la búsqueda; si te unes por IP, el aviso «Versión distinta» muestra la versión del anfitrión, y el anfitrión también recibe un aviso.</li>
+</ul>
+<p>por: ぐ manuel ゞ<br>Última modificación: <time datetime="2026-12-20">20/12/2026</time></p>
+</div></details>
+<details class="pantalla"><summary data-i="s_gracias">Gracias</summary>
+<div lang="es">
+<p>Este proyecto se apoya en el trabajo de otras personas: DraStic es obra de Exophase y sus autores; el núcleo viene de SeedlessDS-Core; y la parte inalámbrica, de melonDS y WatermelonDS. El motor de 64 bits (SeedlessDS-Core) es GPL-3.0 o posterior, y el Wi-Fi local y el WFC usan también ENet. Los créditos y licencias están en LICENCIAS.md.</p>
+</div></details>
+<p><a data-i="fuente" href="https://github.com/manu5429/NucleoDual64-Android">Código fuente y licencias (GPL-3.0)</a></p>
 </main>
 <script src="apk.js"></script>
 <script>
-const $=id=>document.getElementById(id);
-const version=()=>document.querySelector('input[name=v]:checked').value;
-function mostrar(){
-  const es64=version()==='64';
-  $('requisito').textContent=es64?'La de 64 bits necesita Android 8.0 o superior de 64 bits.':'La de 32 bits es para teléfonos que admiten apps de 32 bits; algunos de solo 64 bits no la instalan.';
-  $('motor').hidden=!es64;
-}
-$('version').onchange=()=>{mostrar();$('apk').value='';$('huella').textContent='';$('estado').textContent='Esperando tu APK.'};
-mostrar();
-$('apk').onchange=async e=>{
-  $('huella').textContent='';
-  const f=e.target.files[0];if(!f)return;e.target.disabled=true;
-  const v=version();$('version').disabled=true;
-  try{
-    $('estado').textContent='Comprobando tu APK…';
-    const bytes=new Uint8Array(await f.arrayBuffer());
-    const sha2=hex(await sha(bytes));
-    const bueno='be180f0b6d31c9528e2df6441d995e26cbdcaf817931b79da98ae6860e37e6c5';
-    $('huella').textContent='SHA-256 de tu archivo: '+sha2+(sha2===bueno?' (coincide con el original)':' (no coincide)');
-    if(sha2!==bueno)throw new Error('Este APK no es el DraStic r2.6.0.4a original: puede ser un mod, otra versión o un archivo dañado. No se modificó nada. Elige el original.');
-    const parche=await fetch(v==='64'?'parche.bin':'parche32.bin');if(!parche.ok)throw new Error('No se pudo cargar el parche. Recarga la página.');
-    let clave;try{clave=JSON.parse(localStorage.getItem('clave'))}catch{}
-    if(!clave){clave=await crearClave();try{localStorage.setItem('clave',JSON.stringify(clave))}catch{}}
-    const out=await aplicar(bytes,new Uint8Array(await parche.arrayBuffer()),clave,(i,n)=>{if(i%50==0)$('estado').textContent=`Preparando: ${i} de ${n}`});
-    $('huella').textContent='SHA-256 del APK que acabas de generar: '+hex(await sha(out));
-    const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([out],{type:'application/vnd.android.package-archive'}));
-    a.download=`DraStic_2.7.0-${v}bits - BETA.apk`;a.textContent=`Descargar APK de ${v} bits`;$('estado').replaceChildren(a);
-  }catch(err){$('estado').textContent=err.message}
-  e.target.disabled=false;$('version').disabled=false;
-};
-                                                                 </script>
+const TEXTOS={
+"es": {
+"s_req": "Qué necesitas",
+"s_nuevo": "Qué hay de nuevo",
+"s_gracias": "Gracias",
+"version": "Versión actual: 2.7.0 BETA, para 64 y 32 bits. Pronto se seguirá actualizando.",
+"aviso": "Esta es una modificación no oficial de DraStic. No tiene nada que ver con el autor original: no le hagas reclamos ni le reportes errores. La versión de 64 bits usa SeedlessDS-Core, una reconstrucción hecha a partir de DraStic.",
+"privado": "Tu APK se procesa en este dispositivo y no se sube a ningún servidor.",
+"elige": "Elige la versión",
+"v64": "64 bits (teléfonos recientes)",
+"v32": "32 bits",
+"apk": "Elige tu APK r2.6.0.4a original",
+"sha_apk": "SHA-256 del DraStic que necesitas (r2.6.0.4a):",
+"espera": "Esperando tu APK.",
+"comprobando": "Comprobando tu APK…",
+"preparando": "Preparando: {i} de {n}",
+"descargar": "Descargar APK de {v} bits",
+"tu_sha": "SHA-256 de tu archivo:",
+"coincide": "(coincide con el original)",
+"nocoincide": "(no coincide)",
+"malo": "Este APK no es el DraStic r2.6.0.4a original. No se modificó nada. Elige el original.",
+"sinparche": "No se pudo cargar el parche. Recarga la página.",
+"fallo": "No se pudo preparar el APK.",
+"antes": "Antes de instalar: respalda tus partidas. Si ya tienes DraStic, habrá que desinstalarlo.",
+"req64": "La de 64 bits necesita Android 8.0 o superior de 64 bits.",
+"req32": "La de 32 bits necesita un teléfono que admita apps de 32 bits.",
+"generado": "SHA-256 del APK que acabas de generar:",
+"motor": "SHA-256 del motor de 64 bits de esta versión",
+"fuente": "Código fuente y licencias (GPL-3.0)",
+"idioma": "Idioma",
+"tema": "Tema",
+"auto": "Automático",
+"claro": "Claro",
+"oscuro": "Oscuro",
+"creditos": "DraStic es obra de su autor original, Exophase. La conectividad inalámbrica usa código de melonDS.",
+"nota32": "La versión de 32 bits no tiene segunda instancia, multijugador ni otras funciones de la de 64 bits.",
+"oficial": "NO es una versión oficial de DraStic. No está hecha, revisada ni respaldada por Exophase."
+},
+"en": {
+"s_req": "What you need (in Spanish)",
+"s_nuevo": "What’s new (in Spanish)",
+"s_gracias": "Thanks (in Spanish)",
+"version": "Current version: 2.7.0 BETA, for 64 and 32 bit. More updates coming soon.",
+"aviso": "This is an unofficial modification of DraStic. It has nothing to do with the original author: do not send them complaints or bug reports. The 64-bit version uses SeedlessDS-Core, a reconstruction made from DraStic.",
+"privado": "Your APK is processed on this device and is not uploaded to any server.",
+"elige": "Choose the version",
+"v64": "64 bit (recent phones)",
+"v32": "32 bit",
+"apk": "Choose your original r2.6.0.4a APK",
+"sha_apk": "SHA-256 of the DraStic you need (r2.6.0.4a):",
+"espera": "Waiting for your APK.",
+"comprobando": "Checking your APK…",
+"preparando": "Preparing: {i} of {n}",
+"descargar": "Download {v}-bit APK",
+"tu_sha": "SHA-256 of your file:",
+"coincide": "(matches the original)",
+"nocoincide": "(does not match)",
+"malo": "This APK is not the original DraStic r2.6.0.4a. Nothing was modified. Choose the original.",
+"sinparche": "Could not load the patch. Reload the page.",
+"fallo": "Could not prepare the APK.",
+"antes": "Before installing: back up your saves. If you already have DraStic, you will need to uninstall it.",
+"req64": "The 64-bit version needs 64-bit Android 8.0 or later.",
+"req32": "The 32-bit version needs a phone that supports 32-bit apps.",
+"generado": "SHA-256 of the APK you just built:",
+"motor": "SHA-256 of this version’s 64-bit engine",
+"fuente": "Source code and licenses (GPL-3.0)",
+"idioma": "Language",
+"tema": "Theme",
+"auto": "Automatic",
+"claro": "Light",
+"oscuro": "Dark",
+"creditos": "DraStic was created by its original author, Exophase. Wireless connectivity uses code from melonDS.",
+"nota32": "The 32-bit version has no second instance, no multiplayer and lacks other features of the 64-bit version.",
+"oficial": "This is NOT an official version of DraStic. It is not made, reviewed or endorsed by Exophase."
+},
+"pt": {
+"s_req": "O que você precisa (em espanhol)",
+"s_nuevo": "Novidades (em espanhol)",
+"s_gracias": "Agradecimentos (em espanhol)",
+"version": "Versão atual: 2.7.0 BETA, para 64 e 32 bits. Em breve haverá mais atualizações.",
+"aviso": "Esta é uma modificação não oficial do DraStic. Não tem nada a ver com o autor original: não envie reclamações nem relatos de erros a ele. A versão de 64 bits usa o SeedlessDS-Core, uma reconstrução feita a partir do DraStic.",
+"privado": "Seu APK é processado neste aparelho e não é enviado a nenhum servidor.",
+"elige": "Escolha a versão",
+"v64": "64 bits (celulares recentes)",
+"v32": "32 bits",
+"apk": "Escolha seu APK r2.6.0.4a original",
+"sha_apk": "SHA-256 do DraStic necessário (r2.6.0.4a):",
+"espera": "Aguardando seu APK.",
+"comprobando": "Verificando seu APK…",
+"preparando": "Preparando: {i} de {n}",
+"descargar": "Baixar APK de {v} bits",
+"tu_sha": "SHA-256 do seu arquivo:",
+"coincide": "(igual ao original)",
+"nocoincide": "(não corresponde)",
+"malo": "Este APK não é o DraStic r2.6.0.4a original. Nada foi modificado. Escolha o original.",
+"sinparche": "Não foi possível carregar o patch. Recarregue a página.",
+"fallo": "Não foi possível preparar o APK.",
+"antes": "Antes de instalar: faça backup dos seus saves. Se você já tem o DraStic, será preciso desinstalá-lo.",
+"req64": "A versão de 64 bits precisa de Android 8.0 ou superior de 64 bits.",
+"req32": "A versão de 32 bits precisa de um celular compatível com apps de 32 bits.",
+"generado": "SHA-256 do APK que você acabou de gerar:",
+"motor": "SHA-256 do motor de 64 bits desta versão",
+"fuente": "Código-fonte e licenças (GPL-3.0)",
+"idioma": "Idioma",
+"tema": "Tema",
+"auto": "Automático",
+"claro": "Claro",
+"oscuro": "Escuro",
+"creditos": "O DraStic é obra do seu autor original, Exophase. A conectividade sem fio usa código do melonDS.",
+"nota32": "A versão de 32 bits não tem segunda instância, multijogador nem outras funções da versão de 64 bits.",
+"oficial": "NÃO é uma versão oficial do DraStic. Não foi feita, revisada nem apoiada por Exophase."
+},
+"fr": {
+"s_req": "Ce qu’il vous faut (en espagnol)",
+"s_nuevo": "Nouveautés (en espagnol)",
+"s_gracias": "Remerciements (en espagnol)",
+"version": "Version actuelle : 2.7.0 BÊTA, en 64 et 32 bits. D’autres mises à jour suivront.",
+"aviso": "Ceci est une modification non officielle de DraStic. Elle n’a aucun lien avec l’auteur original : ne lui envoyez ni réclamations ni signalements de bugs. La version 64 bits utilise SeedlessDS-Core, une reconstruction réalisée à partir de DraStic.",
+"privado": "Votre APK est traité sur cet appareil et n’est envoyé à aucun serveur.",
+"elige": "Choisissez la version",
+"v64": "64 bits (téléphones récents)",
+"v32": "32 bits",
+"apk": "Choisissez votre APK r2.6.0.4a original",
+"sha_apk": "SHA-256 du DraStic requis (r2.6.0.4a) :",
+"espera": "En attente de votre APK.",
+"comprobando": "Vérification de votre APK…",
+"preparando": "Préparation : {i} sur {n}",
+"descargar": "Télécharger l’APK {v} bits",
+"tu_sha": "SHA-256 de votre fichier :",
+"coincide": "(identique à l’original)",
+"nocoincide": "(ne correspond pas)",
+"malo": "Cet APK n’est pas le DraStic r2.6.0.4a original. Rien n’a été modifié. Choisissez l’original.",
+"sinparche": "Impossible de charger le patch. Rechargez la page.",
+"fallo": "Impossible de préparer l’APK.",
+"antes": "Avant d’installer : sauvegardez vos parties. Si DraStic est déjà installé, il faudra le désinstaller.",
+"req64": "La version 64 bits nécessite Android 8.0 ou plus en 64 bits.",
+"req32": "La version 32 bits nécessite un téléphone compatible avec les applis 32 bits.",
+"generado": "SHA-256 de l’APK que vous venez de créer :",
+"motor": "SHA-256 du moteur 64 bits de cette version",
+"fuente": "Code source et licences (GPL-3.0)",
+"idioma": "Langue",
+"tema": "Thème",
+"auto": "Automatique",
+"claro": "Clair",
+"oscuro": "Sombre",
+"creditos": "DraStic est l’œuvre de son auteur original, Exophase. La connectivité sans fil utilise du code de melonDS.",
+"nota32": "La version 32 bits n’a ni s
