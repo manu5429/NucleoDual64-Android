@@ -20,6 +20,10 @@ details[open] summary{margin-bottom:.5rem}
 details h2{font-size:1.1rem}
 details ul{padding-left:1.2rem}
 details li{margin:.4rem 0}
+.galeria{display:grid;grid-template-columns:repeat(auto-fill,minmax(8.5rem,1fr));gap:.8rem}
+figure{margin:0}
+figure img{display:block;width:100%;height:auto;aspect-ratio:9/18;object-fit:contain;background:#000;border-radius:8px}
+figcaption{font-size:.8rem;line-height:1.3;margin-top:.3rem}
 </style>
 <main>
 <div class="ajustes"><label><span data-i="idioma">Idioma</span> <select id="idioma"><option value="auto" data-i="auto">Automático</option><option value="es">Español</option><option value="en">English</option><option value="pt">Português</option><option value="fr">Français</option><option value="de">Deutsch</option><option value="zh">中文</option><option value="ja">日本語</option></select></label>
@@ -39,6 +43,23 @@ details li{margin:.4rem 0}
 <p id="huella" style="overflow-wrap:anywhere;font-size:.85rem"></p>
 <p><b data-i="antes">Antes de instalar: respalda tus partidas. Si ya tienes DraStic, habrá que desinstalarlo.</b> <span id="requisito"></span></p>
 <p id="motor"><span data-i="motor">SHA-256 del motor de 64 bits de esta versión</span> (libdrastic_arm64.so):<br><code style="overflow-wrap:anywhere;user-select:all">405760c9428b5895bf5be30a92a98bd228d62982d5514c03baf63ceff69bde06</code></p>
+<h2 data-i="s_capturas">Capturas</h2>
+<div class="galeria">
+<figure><a href="captura1.webp"><img src="captura1.webp" alt="" data-a="c_inicio" loading="lazy" width="540" height="1084"></a><figcaption data-i="c_inicio">Menú principal</figcaption></figure>
+<figure><a href="captura2.webp"><img src="captura2.webp" alt="" data-a="c_opciones" loading="lazy" width="540" height="1083"></a><figcaption data-i="c_opciones">Opciones</figcaption></figure>
+<figure><a href="captura3.webp"><img src="captura3.webp" alt="" data-a="c_wfc" loading="lazy" width="540" height="1072"></a><figcaption data-i="c_wfc">Multijugador por Internet</figcaption></figure>
+<figure><a href="captura4.webp"><img src="captura4.webp" alt="" data-a="c_menu" loading="lazy" width="540" height="1157"></a><figcaption data-i="c_menu">Menú de Nintendo DS</figcaption></figure>
+<figure><a href="captura5.webp"><img src="captura5.webp" alt="" data-a="c_carrera" loading="lazy" width="540" height="1156"></a><figcaption data-i="c_carrera">Carrera multijugador en Mario Kart DS</figcaption></figure>
+<figure><a href="captura6.webp"><img src="captura6.webp" alt="" data-a="c_multi" loading="lazy" width="540" height="1155"></a><figcaption data-i="c_multi">Carrera en la pista de lava</figcaption></figure>
+<figure><a href="captura7.webp"><img src="captura7.webp" alt="" data-a="c_inter" loading="lazy" width="540" height="1097"></a><figcaption data-i="c_inter">Intercambio entre dos instancias</figcaption></figure>
+<figure><a href="captura8.webp"><img src="captura8.webp" alt="" data-a="c_gts" loading="lazy" width="540" height="1145"></a><figcaption data-i="c_gts">Sala de la GTS en Pokémon</figcaption></figure>
+<figure><a href="captura9.webp"><img src="captura9.webp" alt="" data-a="c_config" loading="lazy" width="540" height="1156"></a><figcaption data-i="c_config">Configuración Wi-Fi de Nintendo</figcaption></figure>
+<figure><a href="captura10.webp"><img src="captura10.webp" alt="" data-a="c_union" loading="lazy" width="540" height="1086"></a><figcaption data-i="c_union">Sala Unión en Pokémon</figcaption></figure>
+<figure><a href="captura11.webp"><img src="captura11.webp" alt="" data-a="c_grupo" loading="lazy" width="540" height="1089"></a><figcaption data-i="c_grupo">Crear un grupo en Mario Kart DS</figcaption></figure>
+<figure><a href="captura12.webp"><img src="captura12.webp" alt="" data-a="c_combate" loading="lazy" width="540" height="1086"></a><figcaption data-i="c_combate">Combate Pokémon entre dos instancias</figcaption></figure>
+<figure><a href="captura13.webp"><img src="captura13.webp" alt="" data-a="c_juego" loading="lazy" width="540" height="1089"></a><figcaption data-i="c_juego">Opciones de juego y partidas guardadas</figcaption></figure>
+<figure><a href="captura14.webp"><img src="captura14.webp" alt="" data-a="c_bios" loading="lazy" width="540" height="1089"></a><figcaption data-i="c_bios">Firmware y BIOS del DS</figcaption></figure>
+</div>
 <details class="pantalla"><summary data-i="s_req">Qué necesitas</summary>
 <div lang="es">
 <ul>
@@ -139,7 +160,22 @@ const TEXTOS={
 "oscuro": "Oscuro",
 "creditos": "DraStic es obra de su autor original, Exophase. La conectividad inalámbrica usa código de melonDS.",
 "nota32": "La versión de 32 bits no tiene segunda instancia, multijugador ni otras funciones de la de 64 bits.",
-"oficial": "NO es una versión oficial de DraStic. No está hecha, revisada ni respaldada por Exophase."
+"oficial": "NO es una versión oficial de DraStic. No está hecha, revisada ni respaldada por Exophase.",
+"s_capturas": "Capturas",
+"c_inicio": "Menú principal",
+"c_opciones": "Opciones",
+"c_wfc": "Multijugador por Internet",
+"c_menu": "Menú de Nintendo DS",
+"c_carrera": "Carrera multijugador en Mario Kart DS",
+"c_multi": "Carrera en la pista de lava",
+"c_inter": "Intercambio entre dos instancias",
+"c_gts": "Sala de la GTS en Pokémon",
+"c_config": "Configuración Wi-Fi de Nintendo",
+"c_union": "Sala Unión en Pokémon",
+"c_grupo": "Crear un grupo en Mario Kart DS",
+"c_combate": "Combate Pokémon entre dos instancias",
+"c_juego": "Opciones de juego y partidas guardadas",
+"c_bios": "Firmware y BIOS del DS"
 },
 "en": {
 "s_req": "What you need (in Spanish)",
@@ -176,7 +212,22 @@ const TEXTOS={
 "oscuro": "Dark",
 "creditos": "DraStic was created by its original author, Exophase. Wireless connectivity uses code from melonDS.",
 "nota32": "The 32-bit version has no second instance, no multiplayer and lacks other features of the 64-bit version.",
-"oficial": "This is NOT an official version of DraStic. It is not made, reviewed or endorsed by Exophase."
+"oficial": "This is NOT an official version of DraStic. It is not made, reviewed or endorsed by Exophase.",
+"s_capturas": "Screenshots",
+"c_inicio": "Main menu",
+"c_opciones": "Options",
+"c_wfc": "Internet multiplayer",
+"c_menu": "Nintendo DS menu",
+"c_carrera": "Multiplayer race in Mario Kart DS",
+"c_multi": "Race on the lava track",
+"c_inter": "Trade between two instances",
+"c_gts": "GTS room in Pokémon",
+"c_config": "Nintendo Wi-Fi setup",
+"c_union": "Union Room in Pokémon",
+"c_grupo": "Creating a group in Mario Kart DS",
+"c_combate": "Pokémon battle between two instances",
+"c_juego": "Game and save file options",
+"c_bios": "DS firmware and BIOS"
 },
 "pt": {
 "s_req": "O que você precisa (em espanhol)",
@@ -213,7 +264,22 @@ const TEXTOS={
 "oscuro": "Escuro",
 "creditos": "O DraStic é obra do seu autor original, Exophase. A conectividade sem fio usa código do melonDS.",
 "nota32": "A versão de 32 bits não tem segunda instância, multijogador nem outras funções da versão de 64 bits.",
-"oficial": "NÃO é uma versão oficial do DraStic. Não foi feita, revisada nem apoiada por Exophase."
+"oficial": "NÃO é uma versão oficial do DraStic. Não foi feita, revisada nem apoiada por Exophase.",
+"s_capturas": "Capturas de tela",
+"c_inicio": "Menu principal",
+"c_opciones": "Opções",
+"c_wfc": "Multijogador pela Internet",
+"c_menu": "Menu do Nintendo DS",
+"c_carrera": "Corrida multijogador em Mario Kart DS",
+"c_multi": "Corrida na pista de lava",
+"c_inter": "Troca entre duas instâncias",
+"c_gts": "Sala da GTS em Pokémon",
+"c_config": "Configuração Wi-Fi da Nintendo",
+"c_union": "Sala União em Pokémon",
+"c_grupo": "Criação de grupo em Mario Kart DS",
+"c_combate": "Batalha Pokémon entre duas instâncias",
+"c_juego": "Opções do jogo e dos saves",
+"c_bios": "Firmware e BIOS do DS"
 },
 "fr": {
 "s_req": "Ce qu’il vous faut (en espagnol)",
@@ -249,4 +315,242 @@ const TEXTOS={
 "claro": "Clair",
 "oscuro": "Sombre",
 "creditos": "DraStic est l’œuvre de son auteur original, Exophase. La connectivité sans fil utilise du code de melonDS.",
-"nota32": "La version 32 bits n’a ni s
+"nota32": "La version 32 bits n’a ni seconde instance, ni multijoueur, ni les autres fonctions de la version 64 bits.",
+"oficial": "Ceci n’est PAS une version officielle de DraStic. Elle n’est ni créée, ni vérifiée, ni approuvée par Exophase.",
+"s_capturas": "Captures d’écran",
+"c_inicio": "Menu principal",
+"c_opciones": "Options",
+"c_wfc": "Multijoueur par Internet",
+"c_menu": "Menu de la Nintendo DS",
+"c_carrera": "Course multijoueur dans Mario Kart DS",
+"c_multi": "Course sur le circuit de lave",
+"c_inter": "Échange entre deux instances",
+"c_gts": "Salle de la GTS dans Pokémon",
+"c_config": "Configuration Wi-Fi Nintendo",
+"c_union": "Salle Union dans Pokémon",
+"c_grupo": "Création d’un groupe dans Mario Kart DS",
+"c_combate": "Combat Pokémon entre deux instances",
+"c_juego": "Options du jeu et des sauvegardes",
+"c_bios": "Firmware et BIOS de la DS"
+},
+"de": {
+"s_req": "Was du brauchst",
+"s_nuevo": "Was ist neu",
+"s_gracias": "Danke",
+"version": "Aktuelle Version: 2.7.0 BETA, für 64 und 32 Bit. Weitere Updates folgen bald.",
+"aviso": "Dies ist eine inoffizielle Modifikation von DraStic. Sie hat nichts mit dem ursprünglichen Autor zu tun: Richte keine Beschwerden oder Fehlermeldungen an ihn. Die 64-Bit-Version nutzt SeedlessDS-Core, eine aus DraStic erstellte Rekonstruktion.",
+"privado": "Deine APK wird auf diesem Gerät verarbeitet und auf keinen Server hochgeladen.",
+"elige": "Wähle die Version",
+"v64": "64 Bit (neuere Telefone)",
+"v32": "32 Bit",
+"apk": "Wähle deine originale r2.6.0.4a-APK",
+"sha_apk": "SHA-256 des benötigten DraStic (r2.6.0.4a):",
+"espera": "Warte auf deine APK.",
+"comprobando": "Deine APK wird geprüft…",
+"preparando": "Wird vorbereitet: {i} von {n}",
+"descargar": "{v}-Bit-APK herunterladen",
+"tu_sha": "SHA-256 deiner Datei:",
+"coincide": "(stimmt mit dem Original überein)",
+"nocoincide": "(stimmt nicht überein)",
+"malo": "Diese APK ist nicht das originale DraStic r2.6.0.4a. Es wurde nichts geändert. Wähle das Original.",
+"sinparche": "Der Patch konnte nicht geladen werden. Lade die Seite neu.",
+"fallo": "Die APK konnte nicht vorbereitet werden.",
+"antes": "Vor der Installation: Sichere deine Spielstände. Falls du DraStic schon hast, muss es deinstalliert werden.",
+"req64": "Die 64-Bit-Version benötigt Android 8.0 oder höher mit 64 Bit.",
+"req32": "Die 32-Bit-Version benötigt ein Telefon, das 32-Bit-Apps unterstützt.",
+"generado": "SHA-256 der soeben erzeugten APK:",
+"motor": "SHA-256 der 64-Bit-Engine dieser Version",
+"fuente": "Quellcode und Lizenzen (GPL-3.0)",
+"idioma": "Sprache",
+"tema": "Design",
+"auto": "Automatisch",
+"claro": "Hell",
+"oscuro": "Dunkel",
+"creditos": "DraStic ist das Werk seines ursprünglichen Autors Exophase. Die drahtlose Verbindung nutzt Code von melonDS.",
+"nota32": "Die 32-Bit-Version hat keine zweite Instanz, keinen Mehrspielermodus und keine anderen Funktionen der 64-Bit-Version.",
+"oficial": "Dies ist KEINE offizielle Version von DraStic. Sie wurde von Exophase weder erstellt noch geprüft oder unterstützt.",
+"s_capturas": "Screenshots",
+"c_inicio": "Hauptmenü",
+"c_opciones": "Optionen",
+"c_wfc": "Mehrspieler über das Internet",
+"c_menu": "Nintendo-DS-Menü",
+"c_carrera": "Mehrspielerrennen in Mario Kart DS",
+"c_multi": "Rennen auf der Lavastrecke",
+"c_inter": "Tausch zwischen zwei Instanzen",
+"c_gts": "GTS-Raum in Pokémon",
+"c_config": "Nintendo-Wi-Fi-Einrichtung",
+"c_union": "Kontaktraum in Pokémon",
+"c_grupo": "Gruppe erstellen in Mario Kart DS",
+"c_combate": "Pokémon-Kampf zwischen zwei Instanzen",
+"c_juego": "Spiel- und Speicherstandoptionen",
+"c_bios": "DS-Firmware und BIOS"
+},
+"zh": {
+"s_req": "使用要求",
+"s_nuevo": "更新内容",
+"s_gracias": "致谢",
+"version": "当前版本：2.7.0 BETA，支持 64 位和 32 位。后续会继续更新。",
+"aviso": "这是 DraStic 的非官方修改版，与原作者无关：请勿向原作者投诉或反馈错误。64 位版本使用 SeedlessDS-Core，这是基于 DraStic 重建的核心。",
+"privado": "你的 APK 仅在本设备上处理，不会上传到任何服务器。",
+"elige": "选择版本",
+"v64": "64 位（较新的手机）",
+"v32": "32 位",
+"apk": "选择原版 r2.6.0.4a APK",
+"sha_apk": "所需 DraStic（r2.6.0.4a）的 SHA-256：",
+"espera": "等待你的 APK。",
+"comprobando": "正在检查 APK…",
+"preparando": "正在处理：{i} / {n}",
+"descargar": "下载 {v} 位 APK",
+"tu_sha": "你的文件的 SHA-256：",
+"coincide": "（与原版一致）",
+"nocoincide": "（不一致）",
+"malo": "此 APK 不是原版 DraStic r2.6.0.4a。未做任何修改。请选择原版。",
+"sinparche": "无法加载补丁。请刷新页面。",
+"fallo": "无法生成 APK。",
+"antes": "安装前请备份存档。如果已安装 DraStic，需要先卸载。",
+"req64": "64 位版本需要 Android 8.0 或更高版本的 64 位系统。",
+"req32": "32 位版本需要支持 32 位应用的手机。",
+"generado": "刚生成的 APK 的 SHA-256：",
+"motor": "本版本 64 位引擎的 SHA-256",
+"fuente": "源代码与许可证（GPL-3.0）",
+"idioma": "语言",
+"tema": "主题",
+"auto": "自动",
+"claro": "浅色",
+"oscuro": "深色",
+"creditos": "DraStic 是原作者 Exophase 的作品。无线连接功能使用了 melonDS 的代码。",
+"nota32": "32 位版本没有第二实例、多人游戏及 64 位版本的其他功能。",
+"oficial": "这不是 DraStic 官方版本。Exophase 未参与制作、审核或认可。",
+"s_capturas": "游戏截图",
+"c_inicio": "主菜单",
+"c_opciones": "选项",
+"c_wfc": "互联网多人游戏",
+"c_menu": "Nintendo DS 菜单",
+"c_carrera": "《马力欧卡丁车 DS》多人比赛",
+"c_multi": "熔岩赛道比赛",
+"c_inter": "两个实例之间交换",
+"c_gts": "《宝可梦》GTS 房间",
+"c_config": "任天堂 Wi-Fi 设置",
+"c_union": "《宝可梦》联盟房间",
+"c_grupo": "在《马力欧卡丁车 DS》中创建小组",
+"c_combate": "两个实例之间的宝可梦对战",
+"c_juego": "游戏与存档选项",
+"c_bios": "DS 固件与 BIOS"
+},
+"ja": {
+"s_req": "必要なもの",
+"s_nuevo": "新着情報",
+"s_gracias": "謝辞",
+"version": "現在のバージョン：2.7.0 BETA（64ビット・32ビット）。今後も更新予定です。",
+"aviso": "これは DraStic の非公式な改造版です。原作者とは一切関係がありません。原作者への苦情やバグ報告はしないでください。64ビット版は、DraStic をもとに再構築した SeedlessDS-Core を使用しています。",
+"privado": "APK はこの端末内で処理され、サーバーには送信されません。",
+"elige": "バージョンを選択",
+"v64": "64ビット（最近のスマートフォン）",
+"v32": "32ビット",
+"apk": "オリジナルの r2.6.0.4a APK を選択",
+"sha_apk": "必要な DraStic（r2.6.0.4a）の SHA-256：",
+"espera": "APK を待っています。",
+"comprobando": "APK を確認しています…",
+"preparando": "準備中：{i} / {n}",
+"descargar": "{v}ビット版 APK をダウンロード",
+"tu_sha": "ファイルの SHA-256：",
+"coincide": "（オリジナルと一致）",
+"nocoincide": "（不一致）",
+"malo": "この APK はオリジナルの DraStic r2.6.0.4a ではありません。何も変更していません。オリジナルを選択してください。",
+"sinparche": "パッチを読み込めませんでした。ページを再読み込みしてください。",
+"fallo": "APK を作成できませんでした。",
+"antes": "インストール前にセーブデータをバックアップしてください。DraStic がある場合はアンインストールが必要です。",
+"req64": "64ビット版には 64ビットの Android 8.0 以降が必要です。",
+"req32": "32ビット版には 32ビットアプリに対応した端末が必要です。",
+"generado": "生成した APK の SHA-256：",
+"motor": "このバージョンの 64ビットエンジンの SHA-256",
+"fuente": "ソースコードとライセンス（GPL-3.0）",
+"idioma": "言語",
+"tema": "テーマ",
+"auto": "自動",
+"claro": "ライト",
+"oscuro": "ダーク",
+"creditos": "DraStic は原作者 Exophase の作品です。ワイヤレス通信には melonDS のコードを使用しています。",
+"nota32": "32ビット版には、第2インスタンス、マルチプレイなど64ビット版の機能はありません。",
+"oficial": "これは DraStic の公式版ではありません。Exophase が作成・確認・承認したものではありません。",
+"s_capturas": "スクリーンショット",
+"c_inicio": "メインメニュー",
+"c_opciones": "オプション",
+"c_wfc": "インターネット対戦",
+"c_menu": "ニンテンドーDSのメニュー",
+"c_carrera": "マリオカートDSの対戦レース",
+"c_multi": "溶岩コースのレース",
+"c_inter": "2つのインスタンス間の交換",
+"c_gts": "ポケモンのGTSルーム",
+"c_config": "ニンテンドーWi-Fiの設定",
+"c_union": "ポケモンのユニオンルーム",
+"c_grupo": "マリオカートDSでグループ作成",
+"c_combate": "2つのインスタンス間のポケモンバトル",
+"c_juego": "ゲームとセーブデータの設定",
+"c_bios": "DSのファームウェアとBIOS"
+}
+};
+
+const $=id=>document.getElementById(id);
+const guardado=k=>{try{return localStorage.getItem(k)}catch{return null}};
+const guardar=(k,v)=>{try{localStorage.setItem(k,v)}catch{}};
+let lang='es';
+const tx=(k,d={})=>TEXTOS[lang][k].replace(/\{(\w+)\}/g,(_,n)=>d[n]);
+// Textos que cambian mientras se usa la página: se recuerdan para poder retraducirlos.
+let estado=['espera'],huella=null,enlace=null;
+function pintar(){
+  if(enlace){enlace.textContent=tx('descargar',{v:enlace.dataset.v});$('estado').replaceChildren(enlace)}
+  else $('estado').textContent=tx(...estado);
+  $('huella').textContent=!huella?'':huella.generado?tx('generado')+' '+huella.sha:tx('tu_sha')+' '+huella.sha+' '+tx(huella.ok?'coincide':'nocoincide');
+}
+const version=()=>document.querySelector('input[name=v]:checked').value;
+function mostrar(){
+  const es64=version()==='64';
+  $('requisito').textContent=tx(es64?'req64':'req32');
+  $('motor').hidden=!es64;
+}
+function idioma(){
+  let l=$('idioma').value;
+  if(l==='auto')l=(navigator.languages||[navigator.language]).map(x=>x.slice(0,2).toLowerCase()).find(x=>TEXTOS[x])||'en';
+  lang=l;document.documentElement.lang=l;
+  document.querySelectorAll('[data-i]').forEach(e=>e.textContent=tx(e.dataset.i));
+  document.querySelectorAll('[data-a]').forEach(e=>e.alt=tx(e.dataset.a));
+  mostrar();pintar();
+}
+function tema(){
+  const t=$('tema').value;
+  if(t==='auto')delete document.documentElement.dataset.tema;else document.documentElement.dataset.tema=t;
+}
+for(const[id,f]of[['idioma',idioma],['tema',tema]]){
+  const s=$(id),v=guardado(id);
+  if([...s.options].some(o=>o.value===v))s.value=v;
+  s.onchange=()=>{guardar(id,s.value);f()};
+}
+tema();idioma();
+
+$('version').onchange=()=>{$('apk').value='';huella=enlace=null;estado=['espera'];mostrar();pintar()};
+$('apk').onchange=async e=>{
+  const f=e.target.files[0];if(!f)return;e.target.disabled=true;
+  const v=version();$('version').disabled=true;huella=enlace=null;
+  const decir=(...a)=>{estado=a;pintar()};
+  try{
+    decir('comprobando');
+    const bytes=new Uint8Array(await f.arrayBuffer());
+    const sha2=hex(await sha(bytes));
+    const ok=sha2==='be180f0b6d31c9528e2df6441d995e26cbdcaf817931b79da98ae6860e37e6c5';
+    huella={sha:sha2,ok};
+    if(!ok){decir('malo')}else{
+      const parche=await fetch(v==='64'?'parche.bin':'parche32.bin').catch(()=>null);
+      if(!parche||!parche.ok){decir('sinparche')}else{
+        let clave;try{clave=JSON.parse(guardado('clave'))}catch{}
+        if(!clave){clave=await crearClave();guardar('clave',JSON.stringify(clave))}
+        const out=await aplicar(bytes,new Uint8Array(await parche.arrayBuffer()),clave,(i,n)=>{if(i%50==0)decir('preparando',{i,n})});
+        huella={sha:hex(await sha(out)),generado:true};
+        enlace=document.createElement('a');enlace.href=URL.createObjectURL(new Blob([out],{type:'application/vnd.android.package-archive'}));
+        enlace.download=`DraStic_2.7.0-${v}bits - BETA.apk`;enlace.dataset.v=v;pintar();
+      }
+    }
+  }catch(err){console.error(err);decir('fallo')}
+  e.target.disabled=false;$('version').disabled=false;
+};
+</script>
