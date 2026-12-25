@@ -1,0 +1,797 @@
+<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NúcleoDual64 (unofficial)</title>
+<style>
+:root{--f:#e9ecf5;--t:#1b2140;--p:#fff;--a:#3346c8;color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-tema=claro]){--f:#14172b;--t:#e8eaf6;--p:#222746;--a:#9aa8ff;color-scheme:dark}}
+:root[data-tema=oscuro]{--f:#14172b;--t:#e8eaf6;--p:#222746;--a:#9aa8ff;color-scheme:dark}
+body{margin:0;background:var(--f);color:var(--t);font:17px/1.6 system-ui,sans-serif}
+main{max-width:34rem;margin:auto;padding:2rem 1.2rem}
+h1{line-height:1.15}
+.pantalla{background:var(--p);border:3px solid var(--a);border-radius:10px;padding:1rem;margin:1rem 0;overflow-wrap:anywhere}
+input,a{color:var(--a)}
+input{max-width:100%}
+fieldset{border:0;margin:0;padding:0}
+fieldset label{display:block;padding:.3rem 0}
+input[type=radio]{accent-color:var(--a)}
+.ajustes{display:flex;flex-wrap:wrap;gap:.5rem 1.2rem;font-size:.9rem}
+select{font:inherit;color:var(--t);background:var(--p);border:2px solid var(--a);border-radius:6px}
+section h2{font-size:1.1rem}
+section ul{padding-left:1.2rem}
+section li{margin:.4rem 0}
+.galeria{display:grid;grid-template-columns:repeat(auto-fill,minmax(8.5rem,1fr));gap:.8rem}
+figure{margin:0}
+figure img{display:block;width:100%;height:auto;aspect-ratio:9/18;object-fit:contain;background:#000;border-radius:8px}
+figcaption{font-size:.8rem;line-height:1.3;margin-top:.3rem}
+h2{font-size:1.15rem;margin:1.8rem 0 .5rem;line-height:1.3}
+.num{display:inline-grid;place-items:center;width:1.7em;height:1.7em;border-radius:50%;background:var(--a);color:var(--p);font-size:.9em;margin-right:.3rem}
+.oculto{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.pantalla>p:first-child{margin-top:0}
+.pantalla>p:last-child{margin-bottom:0}
+#requisito,[data-i=nota32],[data-i=privado]{font-size:.9rem;margin:.5rem 0 0}
+#huella{overflow-wrap:anywhere;font-size:.85rem}
+section h3{font-size:1rem;margin:1.2rem 0 .3rem}
+.barra{position:relative;display:flex;justify-content:flex-end}
+#boton{font:inherit;font-weight:700;color:var(--t);background:var(--p);border:2px solid var(--a);border-radius:8px;padding:.35rem .8rem;cursor:pointer}
+#menu{position:absolute;top:calc(100% + .4rem);right:0;z-index:1;box-sizing:border-box;width:min(20rem,100%);background:var(--p);border:3px solid var(--a);border-radius:10px;padding:.5rem;box-shadow:0 8px 24px #0006}
+#menu>a{display:block;padding:.55rem .7rem;border-radius:6px;color:var(--t);text-decoration:none}
+#menu>a[aria-current]{background:var(--a);color:var(--p);font-weight:700}
+.grupo{margin:.5rem 0 .2rem;padding:.5rem .7rem 0;border-top:1px solid var(--a);font-size:.8rem;font-weight:700;color:var(--a)}
+.ajustes{padding:.2rem .7rem .5rem}
+section{scroll-margin-top:100vh}
+[hidden]{display:none!important}
+#volver{margin:1rem 0}
+#volver a{display:flex;align-items:center;gap:.7rem;padding:.6rem 1rem .6rem .6rem;border-radius:999px;background:var(--a);color:var(--p);font-weight:700;line-height:1.3;text-decoration:none;box-shadow:0 4px 12px #0003}
+.flecha{display:grid;place-items:center;flex:none;width:2rem;height:2rem;border-radius:50%;background:var(--p);color:var(--a);font-size:1.2rem}
+#volver a:active{transform:scale(.98)}
+.barra{position:fixed;top:.8rem;right:max(1rem,calc(50% - 15.8rem));z-index:2}
+main{padding-top:4.5rem}
+#boton{border-radius:999px;padding:.55rem 1rem;box-shadow:0 4px 14px #0005}
+#menu{width:min(20rem,calc(100vw - 2rem));max-height:calc(100vh - 6rem);max-height:calc(100dvh - 6rem);overflow-y:auto}
+</style>
+<main>
+<header class="barra">
+<button type="button" id="boton" aria-expanded="false" aria-controls="menu"><span aria-hidden="true">☰</span> <span data-i="menu">Menú</span></button>
+<nav id="menu" hidden>
+<a href="#inicio" data-i="inicio">Crear el APK</a>
+<p class="grupo" data-i="mas">Más información</p>
+<a href="#s_req" data-i="s_req">Qué necesitas</a>
+<a href="#s_capturas" data-i="s_capturas">Capturas</a>
+<a href="#s_nuevo" data-i="s_nuevo">Qué hay de nuevo</a>
+<a href="#s_ayuda" data-i="s_ayuda">¿Algo falló?</a>
+<a href="#s_verificar" data-i="s_verificar">Verificar archivos (SHA-256)</a>
+<a href="#s_gracias" data-i="s_gracias">Créditos y licencias</a>
+<p class="grupo" data-i="ajustes">Ajustes</p>
+<div class="ajustes"><label><span data-i="idioma">Idioma</span> <select id="idioma"><option value="auto" data-i="auto">Automático</option><option value="es">Español</option><option value="en">English</option><option value="pt">Português</option><option value="fr">Français</option><option value="de">Deutsch</option><option value="zh">中文</option><option value="ja">日本語</option></select></label>
+<label><span data-i="tema">Tema</span> <select id="tema"><option value="auto" data-i="auto">Automático</option><option value="claro" data-i="claro">Claro</option><option value="oscuro" data-i="oscuro">Oscuro</option></select></label></div>
+</nav>
+</header>
+<div id="inicio">
+<h1>NúcleoDual64 (unofficial)</h1>
+<p><b data-i="version">Versión actual: 2.7.0 BETA, para 64 y 32 bits. Pronto se seguirá actualizando.</b></p>
+<div class="pantalla" role="note"><strong data-i="oficial">NO es una versión oficial de DraStic. No está hecha, revisada ni respaldada por Exophase.</strong>
+<p data-i="aviso">Esta es una modificación no oficial de DraStic. No tiene nada que ver con el autor original: no le hagas reclamos ni le reportes errores. La versión de 64 bits usa SeedlessDS-Core, una reconstrucción hecha a partir de DraStic.</p></div>
+<p><b data-i="dsi">Aún no tiene soporte para juegos DSi.</b></p>
+
+<h2><span class="num">1</span> <span data-i="paso1">Elige la versión</span></h2>
+<div class="pantalla"><fieldset id="version"><legend class="oculto" data-i="elige">Elige la versión</legend>
+<label><input type="radio" name="v" value="64" checked> <span data-i="v64">64 bits (teléfonos recientes)</span></label>
+<label><input type="radio" name="v" value="32"> <span data-i="v32">32 bits</span></label></fieldset>
+<p id="requisito"></p>
+<p data-i="nota32">La versión de 32 bits no tiene segunda instancia, multijugador ni otras funciones de la de 64 bits.</p></div>
+
+<h2><span class="num">2</span> <span data-i="paso2">Selecciona tu APK original</span></h2>
+<div class="pantalla"><label><span data-i="apk">Elige tu APK r2.6.0.4a original</span><br><input type="file" id="apk" accept=".apk"></label>
+<p data-i="privado">Tu APK se procesa en este dispositivo y no se sube a ningún servidor.</p></div>
+
+<h2><span class="num">3</span> <span data-i="paso3">Descarga e instala</span></h2>
+<p><b data-i="antes">Antes de instalar: respalda tus partidas. Si ya tienes DraStic, habrá que desinstalarlo.</b></p>
+<div class="pantalla" id="estado" role="status"></div>
+<p id="huella"></p>
+
+</div>
+<p id="volver" hidden><a href="#inicio"><span class="flecha" aria-hidden="true">←</span><span data-i="volver">Volver a crear el APK</span></a></p>
+<section id="s_req" hidden>
+<h2 data-i="s_req" tabindex="-1">Qué necesitas</h2>
+<div lang="es" data-l="req">
+<ul>
+<li>Android 8.0 o superior para la versión de 64 bits.</li>
+<li>Para la versión de 64 bits: procesador y sistema arm64-v8a. Usa el motor SeedlessDS-Core, reconstruido a partir de DraStic.</li>
+<li>Para la versión de 32 bits: un teléfono que admita apps de 32 bits. Usa el motor de tu propio APK. <strong>La versión de 32 bits no trae las funciones de la de 64 bits.</strong></li>
+<li>Tu propia copia de DraStic r2.6.0.4a.</li>
+</ul>
+</div>
+</section>
+<section id="s_capturas" hidden>
+<h2 data-i="s_capturas" tabindex="-1">Capturas</h2>
+<div class="galeria">
+<figure><a href="captura1.webp"><img src="captura1.webp" alt="" data-a="c_inicio" loading="lazy" width="540" height="1084"></a><figcaption data-i="c_inicio">Menú principal</figcaption></figure>
+<figure><a href="captura2.webp"><img src="captura2.webp" alt="" data-a="c_opciones" loading="lazy" width="540" height="1083"></a><figcaption data-i="c_opciones">Opciones</figcaption></figure>
+<figure><a href="captura3.webp"><img src="captura3.webp" alt="" data-a="c_wfc" loading="lazy" width="540" height="1072"></a><figcaption data-i="c_wfc">Multijugador por Internet</figcaption></figure>
+<figure><a href="captura4.webp"><img src="captura4.webp" alt="" data-a="c_menu" loading="lazy" width="540" height="1157"></a><figcaption data-i="c_menu">Menú de Nintendo DS</figcaption></figure>
+<figure><a href="captura5.webp"><img src="captura5.webp" alt="" data-a="c_carrera" loading="lazy" width="540" height="1156"></a><figcaption data-i="c_carrera">Carrera multijugador en Mario Kart DS</figcaption></figure>
+<figure><a href="captura6.webp"><img src="captura6.webp" alt="" data-a="c_multi" loading="lazy" width="540" height="1155"></a><figcaption data-i="c_multi">Carrera en la pista de lava</figcaption></figure>
+<figure><a href="captura7.webp"><img src="captura7.webp" alt="" data-a="c_inter" loading="lazy" width="540" height="1097"></a><figcaption data-i="c_inter">Intercambio entre dos instancias</figcaption></figure>
+<figure><a href="captura8.webp"><img src="captura8.webp" alt="" data-a="c_gts" loading="lazy" width="540" height="1145"></a><figcaption data-i="c_gts">Sala de la GTS en Pokémon</figcaption></figure>
+<figure><a href="captura9.webp"><img src="captura9.webp" alt="" data-a="c_config" loading="lazy" width="540" height="1156"></a><figcaption data-i="c_config">Configuración Wi-Fi de Nintendo</figcaption></figure>
+<figure><a href="captura10.webp"><img src="captura10.webp" alt="" data-a="c_union" loading="lazy" width="540" height="1086"></a><figcaption data-i="c_union">Sala Unión en Pokémon</figcaption></figure>
+<figure><a href="captura11.webp"><img src="captura11.webp" alt="" data-a="c_grupo" loading="lazy" width="540" height="1089"></a><figcaption data-i="c_grupo">Crear un grupo en Mario Kart DS</figcaption></figure>
+<figure><a href="captura12.webp"><img src="captura12.webp" alt="" data-a="c_combate" loading="lazy" width="540" height="1086"></a><figcaption data-i="c_combate">Combate Pokémon entre dos instancias</figcaption></figure>
+<figure><a href="captura13.webp"><img src="captura13.webp" alt="" data-a="c_juego" loading="lazy" width="540" height="1089"></a><figcaption data-i="c_juego">Opciones de juego y partidas guardadas</figcaption></figure>
+<figure><a href="captura14.webp"><img src="captura14.webp" alt="" data-a="c_bios" loading="lazy" width="540" height="1089"></a><figcaption data-i="c_bios">Firmware y BIOS del DS</figcaption></figure>
+<figure><a href="captura15.webp"><img src="captura15.webp" alt="" data-a="c_dns" loading="lazy" width="540" height="1200"></a><figcaption data-i="c_dns">Configuración de DNS para jugar en línea</figcaption></figure>
+<figure><a href="captura16.webp"><img src="captura16.webp" alt="" data-a="c_idioma" loading="lazy" width="540" height="1080"></a><figcaption data-i="c_idioma">Selector de idioma</figcaption></figure>
+<figure><a href="captura17.webp"><img src="captura17.webp" alt="" data-a="c_transfer" loading="lazy" width="540" height="1100"></a><figcaption data-i="c_transfer">Poké Transfer entre dos instancias</figcaption></figure>
+</div>
+</section>
+<section id="s_nuevo" hidden>
+<h2 data-i="s_nuevo" tabindex="-1">Qué hay de nuevo</h2>
+<div lang="es" data-l="nuevo">
+<h2>Versión 2.7 (64 Bits) (unofficial)</h2>
+<h3>Apariencia, idiomas y controles</h3>
+<ul>
+<li>Se agregó la selección de 6 idiomas: español, inglés, japonés, alemán, francés y portugués (Brasil).</li>
+<li>Se agregó un modo oscuro y claro.</li>
+<li>Se añadió una opción para importar directamente skins (fondos y controles).</li>
+<li>Se cambió la interfaz general del emulador.</li>
+<li>Ahora se mantendrá visible la barra de estado del sistema.</li>
+<li>Se mejoró la personalización de los joysticks, permitiendo cambiar su tamaño, posición en pantalla y visibilidad.</li>
+<li>Se añadieron botones de Auto-Run, que permiten simular la pulsación continua de un botón táctil en pantalla. Esta función resulta útil en juegos como New Super Mario Bros. DS y Super Mario 64 DS.</li>
+<li>Se añadió en Opciones &gt; Audio una opción para silenciar la música del juego mientras se usa el Modo Rápido.</li>
+<li>El registro de cambios ahora se muestra en tu idioma.</li>
+<li>La Ayuda tiene un icono en cada fila, una fila nueva de «Licencias y créditos», tres secciones nuevas en Instrucciones (9, 10 y 11) y explicaciones sobre las opciones de DNS y qué hacer si el juego no tiene ninguna conexión configurada.</li>
+</ul>
+<h3>Juegos y partidas guardadas</h3>
+<ul>
+<li>Se pueden importar y exportar partidas guardadas en los formatos .sav / .dsv, y elegir el formato a la hora de guardar.</li>
+<li>Se pueden importar y exportar Save States, con un administrador para gestionarlos junto a las partidas guardadas.</li>
+<li>Se añadió la posibilidad de descargar carátulas para los juegos, utilizar iconos personalizados y restaurar los iconos originales.</li>
+<li>Se incorporó la opción de añadir un cartucho de GBA y una partida guardada en formato (.sav) dentro de un juego. Esta función es compatible con títulos como Pokémon Platino, Diamante y Perla.</li>
+<li>Se agregó la posibilidad de utilizar configuraciones individuales para cada juego o mantener la configuración general del emulador.</li>
+<li>Se arregló el problema de guardado de partida de Pokémon Blanco/Negro 1 y 2.</li>
+<li>Nuevo «Más opciones» en la lista de juegos (los 3 puntos): juegos con configuración propia, descargar todas las carátulas, restaurar los iconos originales y Usar Firmware y Bios: SÍ / NO.</li>
+</ul>
+<h3>Multijugador (Wi-Fi local e Internet)</h3>
+<ul>
+<li>Ahora puedes jugar con tus amigos en la misma red Wi-Fi (Ajustes &gt; Multijugador/wifi): crea una sala, busca salas o entra con la IP del anfitrión. También funciona con ZeroTier.</li>
+<li>También puedes jugar por Internet con Nintendo WFC. Eliges un DNS por conexión (1, 2 y 3), lo pruebas y lo revisas o lo borras cuando quieras.</li>
+<li>La app busca salas sola en tu red (tarda unos 12 segundos) y te avisa cuando alguien crea una cerca. En Estado ves quién está conectado, tu IP y datos para resolver problemas. Para esto pide los permisos de Wi-Fi que necesita.</li>
+<li>Dentro de una sala hay un icono de chat para hablar con los demás mientras juegan.</li>
+<li>El anfitrión decide si se pueden usar trucos en la sala. Con WFC activado, los trucos y el avance rápido se apagan.</li>
+<li>Mientras estás en una sala o usas WFC no se pueden usar los estados guardados (tampoco desde la rueda de botones), y la app te explica por qué.</li>
+<li>«Sala activa» sale en una tarjeta azul arriba de la ventana Local (encima de «Crear sala») y dentro de la tarjeta «Local» del menú Multijugador. El botón flotante 1/2 se recoloca solo si cambia el tamaño de la ventana (pantalla dividida o girar el teléfono).</li>
+<li>Nuevas opciones de MAC: la generada, generar una nueva o la del firmware.</li>
+<li>Los cambios en «Servidor DNS» (también «Vacío» y «Ninguno») se aplican al guardar y reiniciar por completo el juego o el emulador.</li>
+<li>DNS personalizado: puedes ponerle un nombre (opcional) a cada conexión. Los campos solo aceptan números y puntos, y los avisos dicen si falla el DNS 1 o el DNS 2 (cada número va de 0 a 255).</li>
+<li>«Vacío (sin datos)» deja la conexión solo con el nombre Drastic; la X junto a cada conexión hace lo mismo. «Ninguno (usa la conexión dentro del juego)» requiere poner el DNS dentro del juego, y borra el que la app hubiera puesto. Un servidor ya elegido en una conexión se desactiva en las otras.</li>
+<li>Wi-Fi local y ZeroTier: los dos jugadores deben tener la misma versión de la app (se ve en Local y en Estado). Las salas de otra versión no aparecen en la búsqueda; si te unes por IP, el aviso «Versión distinta» muestra la versión del anfitrión, y el anfitrión también recibe un aviso.</li>
+</ul>
+<h3>Dos juegos a la vez (2da instancia)</h3>
+<ul>
+<li>Ahora puedes abrir una 2da instancia y tener dos juegos a la vez en pantalla dividida. Tiene sus propios ajustes, guardados, usuario («instancia2») y MAC, y si cierras un juego ahí, la instancia 1 sigue abierta.</li>
+<li>En la lista de usuarios, toca «instancia2» para configurarla o borrarla, y mantén pulsado otro usuario para borrarlo.</li>
+<li>Si tocas «2da Instancia» sin estar en pantalla dividida, ahora sale un aviso que explica cómo ponerla; puedes cancelar o abrir igual.</li>
+<li>Con las 2 instancias activas, «Detener multijugador», «Cerrar sala» y «Salir de la sala» quedan desactivados para no romper la conexión entre ellas.</li>
+</ul>
+<h3>Firmware, BIOS y transferencia de Pokémon</h3>
+<ul>
+<li>Antes no se podía cargar el firmware del DS. Ahora sí: en Ajustes &gt; Firmware y BIOS eliges la carpeta con tus archivos y la app los copia sola, sin tocar los originales.</li>
+<li>Los juegos ya pueden arrancar desde el firmware y la BIOS del DS, algo necesario para el modo Descarga DS. Tu nombre, cumpleaños, idioma y color favorito de DraStic pasan al firmware, y lo que cambies en el menú del DS se guarda aparte. Necesitas 3 archivos de tu propia consola: nds_bios_arm7.bin, nds_bios_arm9.bin y nds_firmware.bin (también acepta bios7.bin, bios9.bin y firmware.bin).</li>
+<li>Ya se pueden pasar Pokémon entre generaciones: de GBA a 4ª gen con Pal Park, y de 4ª a 5ª gen con Poké Transfer (es experimental).</li>
+<li>Antes de pasar Pokémon, haz una copia de tus guardados («Exportar guardado» en la pantalla del juego): los Pokémon que pasas salen del juego de origen y no se pueden devolver.</li>
+</ul>
+<h3>Motor y funciones en prueba</h3>
+<ul>
+<li>La app ahora funciona con un motor de 64 bits que se elige solo, y por eso se llama DraStic (64Bits).</li>
+<li>Todavía están en prueba el arranque desde firmware, Pal Park, Poké Transfer y el juego por WFC (que depende de servidores de la comunidad y a veces fallan). Pueden fallar según el juego.</li>
+</ul>
+<p>por: ぐ manuel ゞ<br>Última modificación: <time datetime="2026-12-24">24/12/2026</time></p>
+</div>
+</section>
+<section id="s_ayuda" hidden>
+<h2 data-i="s_ayuda" tabindex="-1">¿Algo falló?</h2>
+<div lang="es" data-l="ayuda">
+<p>Si algo falla, cuéntalo en la <a href="https://github.com/manu5429/NucleoDual64-Android/issues">pestaña Issues</a>: di qué teléfono usas, tu versión de Android, el juego y qué estabas haciendo. Con eso es mucho más fácil encontrar el problema.</p>
+</div>
+</section>
+<section id="s_verificar" hidden>
+<h2 data-i="s_verificar" tabindex="-1">Verificar archivos (SHA-256)</h2>
+<p><span data-i="sha_apk">SHA-256 del DraStic que necesitas (r2.6.0.4a):</span><br><code style="overflow-wrap:anywhere;user-select:all">be180f0b6d31c9528e2df6441d995e26cbdcaf817931b79da98ae6860e37e6c5</code></p>
+<p id="motor"><span data-i="motor">SHA-256 del motor de 64 bits de esta versión</span> (libdrastic_arm64.so):<br><code style="overflow-wrap:anywhere;user-select:all">405760c9428b5895bf5be30a92a98bd228d62982d5514c03baf63ceff69bde06</code></p>
+</section>
+<section id="s_gracias" hidden>
+<h2 data-i="s_gracias" tabindex="-1">Créditos y licencias</h2>
+<p data-i="creditos">DraStic es obra de su autor original, Exophase. La conectividad inalámbrica usa código de melonDS.</p>
+<div lang="es" data-l="gracias">
+<p>Este proyecto se apoya en el trabajo de otras personas: DraStic es obra de Exophase y sus autores; el núcleo viene de SeedlessDS-Core; y la parte inalámbrica, de melonDS y WatermelonDS. El motor de 64 bits (SeedlessDS-Core) es GPL-3.0 o posterior, y el Wi-Fi local y el WFC usan también ENet. Los créditos y licencias están en LICENCIAS.md.</p>
+</div>
+<p><a data-i="fuente" href="https://github.com/manu5429/NucleoDual64-Android">Código fuente y licencias (GPL-3.0)</a></p>
+</section>
+</main>
+<script src="apk.js"></script>
+<script>
+const TEXTOS={
+"es": {"menu": "Menú",
+"inicio": "Crear el APK",
+"ajustes": "Ajustes",
+"volver": "Volver a crear el APK",
+
+"paso1": "Elige la versión",
+"paso2": "Selecciona tu APK original",
+"paso3": "Descarga e instala",
+"mas": "Más información",
+"s_ayuda": "¿Algo falló?",
+"s_verificar": "Verificar archivos (SHA-256)",
+"dsi": "Aún no tiene soporte para juegos DSi.",
+"s_req": "Qué necesitas",
+"s_nuevo": "Qué hay de nuevo",
+"s_gracias": "Créditos y licencias",
+"version": "Versión actual: 2.7.0 BETA, para 64 y 32 bits. Pronto se seguirá actualizando.",
+"aviso": "Esta es una modificación no oficial de DraStic. No tiene nada que ver con el autor original: no le hagas reclamos ni le reportes errores. La versión de 64 bits usa SeedlessDS-Core, una reconstrucción hecha a partir de DraStic.",
+"privado": "Tu APK se procesa en este dispositivo y no se sube a ningún servidor.",
+"elige": "Elige la versión",
+"v64": "64 bits (teléfonos recientes)",
+"v32": "32 bits",
+"apk": "Elige tu APK r2.6.0.4a original",
+"sha_apk": "SHA-256 del DraStic que necesitas (r2.6.0.4a):",
+"espera": "Esperando tu APK.",
+"comprobando": "Comprobando tu APK…",
+"preparando": "Preparando: {i} de {n}",
+"descargar": "Descargar APK de {v} bits",
+"tu_sha": "SHA-256 de tu archivo:",
+"coincide": "(coincide con el original)",
+"nocoincide": "(no coincide)",
+"malo": "Este APK no es el DraStic r2.6.0.4a original. No se modificó nada. Elige el original.",
+"sinparche": "No se pudo cargar el parche. Recarga la página.",
+"fallo": "No se pudo preparar el APK.",
+"antes": "Antes de instalar: respalda tus partidas. Si ya tienes DraStic, habrá que desinstalarlo.",
+"req64": "La de 64 bits necesita Android 8.0 o superior de 64 bits.",
+"req32": "La de 32 bits necesita un teléfono que admita apps de 32 bits.",
+"generado": "SHA-256 del APK que acabas de generar:",
+"motor": "SHA-256 del motor de 64 bits de esta versión",
+"fuente": "Código fuente y licencias (GPL-3.0)",
+"idioma": "Idioma",
+"tema": "Tema",
+"auto": "Automático",
+"claro": "Claro",
+"oscuro": "Oscuro",
+"creditos": "DraStic es obra de su autor original, Exophase. La conectividad inalámbrica usa código de melonDS.",
+"nota32": "La versión de 32 bits no tiene segunda instancia, multijugador ni otras funciones de la de 64 bits.",
+"oficial": "NO es una versión oficial de DraStic. No está hecha, revisada ni respaldada por Exophase.",
+"s_capturas": "Capturas",
+"c_inicio": "Menú principal",
+"c_opciones": "Opciones",
+"c_wfc": "Multijugador por Internet",
+"c_menu": "Menú de Nintendo DS",
+"c_carrera": "Carrera multijugador en Mario Kart DS",
+"c_multi": "Carrera en la pista de lava",
+"c_inter": "Intercambio entre dos instancias",
+"c_gts": "Sala de la GTS en Pokémon",
+"c_config": "Configuración Wi-Fi de Nintendo",
+"c_union": "Sala Unión en Pokémon",
+"c_grupo": "Crear un grupo en Mario Kart DS",
+"c_combate": "Combate Pokémon entre dos instancias",
+"c_juego": "Opciones de juego y partidas guardadas",
+"c_bios": "Firmware y BIOS del DS",
+"c_dns": "Configuración de DNS para jugar en línea",
+"c_idioma": "Selector de idioma",
+"c_transfer": "Poké Transfer entre dos instancias"
+},
+"en": {"menu": "Menu",
+"inicio": "Create the APK",
+"ajustes": "Settings",
+"volver": "Back to creating the APK",
+
+"paso1": "Choose the version",
+"paso2": "Select your original APK",
+"paso3": "Download and install",
+"mas": "More information",
+"s_ayuda": "Something went wrong?",
+"s_verificar": "Verify files (SHA-256)",
+"dsi": "DSi games are not supported yet.",
+"s_req": "What you need",
+"s_nuevo": "What’s new",
+"s_gracias": "Credits and licenses",
+"version": "Current version: 2.7.0 BETA, for 64-bit and 32-bit. More updates coming soon.",
+"aviso": "This is an unofficial modification of DraStic. It has nothing to do with the original author: do not send them complaints or bug reports. The 64-bit version uses SeedlessDS-Core, a core rebuilt from DraStic.",
+"privado": "Your APK is processed on this device and is not uploaded to any server.",
+"elige": "Choose the version",
+"v64": "64-bit (recent phones)",
+"v32": "32-bit",
+"apk": "Choose your original r2.6.0.4a APK",
+"sha_apk": "SHA-256 of the DraStic you need (r2.6.0.4a):",
+"espera": "Waiting for your APK.",
+"comprobando": "Checking your APK…",
+"preparando": "Preparing: {i} of {n}",
+"descargar": "Download {v}-bit APK",
+"tu_sha": "SHA-256 of your file:",
+"coincide": "(matches the original)",
+"nocoincide": "(does not match)",
+"malo": "This APK is not the original DraStic r2.6.0.4a. Nothing was modified. Choose the original.",
+"sinparche": "Could not load the patch. Reload the page.",
+"fallo": "Could not prepare the APK.",
+"antes": "Before installing: back up your saves. If you already have DraStic, you will need to uninstall it.",
+"req64": "The 64-bit version needs 64-bit Android 8.0 or later.",
+"req32": "The 32-bit version needs a phone that supports 32-bit apps.",
+"generado": "SHA-256 of the APK you just built:",
+"motor": "SHA-256 of this version’s 64-bit engine",
+"fuente": "Source code and licenses (GPL-3.0)",
+"idioma": "Language",
+"tema": "Theme",
+"auto": "Automatic",
+"claro": "Light",
+"oscuro": "Dark",
+"creditos": "DraStic was created by its original author, Exophase. Wireless connectivity uses code from melonDS.",
+"nota32": "The 32-bit version has no second instance, no multiplayer and lacks other features of the 64-bit version.",
+"oficial": "This is NOT an official version of DraStic. It is not made, reviewed or endorsed by Exophase.",
+"s_capturas": "Screenshots",
+"c_inicio": "Main menu",
+"c_opciones": "Options",
+"c_wfc": "Internet multiplayer",
+"c_menu": "Nintendo DS menu",
+"c_carrera": "Multiplayer race in Mario Kart DS",
+"c_multi": "Race on the lava track",
+"c_inter": "Trade between two instances",
+"c_gts": "GTS room in Pokémon",
+"c_config": "Nintendo Wi-Fi setup",
+"c_union": "Union Room in Pokémon",
+"c_grupo": "Creating a group in Mario Kart DS",
+"c_combate": "Pokémon battle between two instances",
+"c_juego": "Game and save file options",
+"c_bios": "DS firmware and BIOS",
+"c_dns": "DNS setup for online play",
+"c_idioma": "Language selector",
+"c_transfer": "Poké Transfer between two instances"
+},
+"pt": {"menu": "Menu",
+"inicio": "Criar o APK",
+"ajustes": "Configurações",
+"volver": "Voltar para criar o APK",
+
+"paso1": "Escolha a versão",
+"paso2": "Selecione seu APK original",
+"paso3": "Baixe e instale",
+"mas": "Mais informações",
+"s_ayuda": "Algo deu errado?",
+"s_verificar": "Verificar arquivos (SHA-256)",
+"dsi": "Ainda não há suporte a jogos de DSi.",
+"s_req": "O que você precisa",
+"s_nuevo": "Novidades",
+"s_gracias": "Créditos e licenças",
+"version": "Versão atual: 2.7.0 BETA, para 64 e 32 bits. Em breve haverá mais atualizações.",
+"aviso": "Esta é uma modificação não oficial do DraStic. Não tem nada a ver com o autor original: não envie reclamações nem relatos de erros a ele. A versão de 64 bits usa o SeedlessDS-Core, uma reconstrução feita a partir do DraStic.",
+"privado": "Seu APK é processado neste aparelho e não é enviado a nenhum servidor.",
+"elige": "Escolha a versão",
+"v64": "64 bits (celulares recentes)",
+"v32": "32 bits",
+"apk": "Escolha seu APK r2.6.0.4a original",
+"sha_apk": "SHA-256 do DraStic necessário (r2.6.0.4a):",
+"espera": "Aguardando seu APK.",
+"comprobando": "Verificando seu APK…",
+"preparando": "Preparando: {i} de {n}",
+"descargar": "Baixar APK de {v} bits",
+"tu_sha": "SHA-256 do seu arquivo:",
+"coincide": "(igual ao original)",
+"nocoincide": "(não corresponde)",
+"malo": "Este APK não é o DraStic r2.6.0.4a original. Nada foi modificado. Escolha o original.",
+"sinparche": "Não foi possível carregar o patch. Recarregue a página.",
+"fallo": "Não foi possível preparar o APK.",
+"antes": "Antes de instalar: faça backup dos seus saves. Se você já tem o DraStic, será preciso desinstalá-lo.",
+"req64": "A versão de 64 bits precisa de Android 8.0 ou superior de 64 bits.",
+"req32": "A versão de 32 bits precisa de um celular compatível com apps de 32 bits.",
+"generado": "SHA-256 do APK que você acabou de gerar:",
+"motor": "SHA-256 do motor de 64 bits desta versão",
+"fuente": "Código-fonte e licenças (GPL-3.0)",
+"idioma": "Idioma",
+"tema": "Tema",
+"auto": "Automático",
+"claro": "Claro",
+"oscuro": "Escuro",
+"creditos": "O DraStic é obra do seu autor original, Exophase. A conectividade sem fio usa código do melonDS.",
+"nota32": "A versão de 32 bits não tem segunda instância, multijogador nem outras funções da versão de 64 bits.",
+"oficial": "NÃO é uma versão oficial do DraStic. Não foi feita, revisada nem apoiada por Exophase.",
+"s_capturas": "Capturas de tela",
+"c_inicio": "Menu principal",
+"c_opciones": "Opções",
+"c_wfc": "Multijogador pela Internet",
+"c_menu": "Menu do Nintendo DS",
+"c_carrera": "Corrida multijogador em Mario Kart DS",
+"c_multi": "Corrida na pista de lava",
+"c_inter": "Troca entre duas instâncias",
+"c_gts": "Sala da GTS em Pokémon",
+"c_config": "Configuração Wi-Fi da Nintendo",
+"c_union": "Sala União em Pokémon",
+"c_grupo": "Criação de grupo em Mario Kart DS",
+"c_combate": "Batalha Pokémon entre duas instâncias",
+"c_juego": "Opções do jogo e dos saves",
+"c_bios": "Firmware e BIOS do DS",
+"c_dns": "Configuração de DNS para jogar online",
+"c_idioma": "Seletor de idioma",
+"c_transfer": "Poké Transfer entre duas instâncias"
+},
+"fr": {"menu": "Menu",
+"inicio": "Créer l’APK",
+"ajustes": "Réglages",
+"volver": "Revenir à la création de l’APK",
+
+"paso1": "Choisissez la version",
+"paso2": "Sélectionnez votre APK original",
+"paso3": "Téléchargez et installez",
+"mas": "Plus d’informations",
+"s_ayuda": "Un problème ?",
+"s_verificar": "Vérifier les fichiers (SHA-256)",
+"dsi": "Les jeux DSi ne sont pas encore pris en charge.",
+"s_req": "Ce qu’il vous faut",
+"s_nuevo": "Nouveautés",
+"s_gracias": "Crédits et licences",
+"version": "Version actuelle : 2.7.0 BÊTA, en 64 et 32 bits. D’autres mises à jour suivront.",
+"aviso": "Ceci est une modification non officielle de DraStic. Elle n’a aucun lien avec l’auteur original : ne lui envoyez ni réclamations ni signalements de bugs. La version 64 bits utilise SeedlessDS-Core, une reconstruction réalisée à partir de DraStic.",
+"privado": "Votre APK est traité sur cet appareil et n’est envoyé à aucun serveur.",
+"elige": "Choisissez la version",
+"v64": "64 bits (téléphones récents)",
+"v32": "32 bits",
+"apk": "Choisissez votre APK r2.6.0.4a original",
+"sha_apk": "SHA-256 du DraStic requis (r2.6.0.4a) :",
+"espera": "En attente de votre APK.",
+"comprobando": "Vérification de votre APK…",
+"preparando": "Préparation : {i} sur {n}",
+"descargar": "Télécharger l’APK {v} bits",
+"tu_sha": "SHA-256 de votre fichier :",
+"coincide": "(identique à l’original)",
+"nocoincide": "(ne correspond pas)",
+"malo": "Cet APK n’est pas le DraStic r2.6.0.4a original. Rien n’a été modifié. Choisissez l’original.",
+"sinparche": "Impossible de charger le patch. Rechargez la page.",
+"fallo": "Impossible de préparer l’APK.",
+"antes": "Avant d’installer : sauvegardez vos parties. Si DraStic est déjà installé, il faudra le désinstaller.",
+"req64": "La version 64 bits nécessite Android 8.0 ou plus en 64 bits.",
+"req32": "La version 32 bits nécessite un téléphone compatible avec les applis 32 bits.",
+"generado": "SHA-256 de l’APK que vous venez de créer :",
+"motor": "SHA-256 du moteur 64 bits de cette version",
+"fuente": "Code source et licences (GPL-3.0)",
+"idioma": "Langue",
+"tema": "Thème",
+"auto": "Automatique",
+"claro": "Clair",
+"oscuro": "Sombre",
+"creditos": "DraStic est l’œuvre de son auteur original, Exophase. La connectivité sans fil utilise du code de melonDS.",
+"nota32": "La version 32 bits n’a ni seconde instance, ni multijoueur, ni les autres fonctions de la version 64 bits.",
+"oficial": "Ceci n’est PAS une version officielle de DraStic. Elle n’est ni créée, ni vérifiée, ni approuvée par Exophase.",
+"s_capturas": "Captures d’écran",
+"c_inicio": "Menu principal",
+"c_opciones": "Options",
+"c_wfc": "Multijoueur par Internet",
+"c_menu": "Menu de la Nintendo DS",
+"c_carrera": "Course multijoueur dans Mario Kart DS",
+"c_multi": "Course sur le circuit de lave",
+"c_inter": "Échange entre deux instances",
+"c_gts": "Salle de la GTS dans Pokémon",
+"c_config": "Configuration Wi-Fi Nintendo",
+"c_union": "Salle Union dans Pokémon",
+"c_grupo": "Création d’un groupe dans Mario Kart DS",
+"c_combate": "Combat Pokémon entre deux instances",
+"c_juego": "Options du jeu et des sauvegardes",
+"c_bios": "Firmware et BIOS de la DS",
+"c_dns": "Configuration DNS pour jouer en ligne",
+"c_idioma": "Choix de la langue",
+"c_transfer": "Poké Transfer entre deux instances"
+},
+"de": {"menu": "Menü",
+"inicio": "APK erstellen",
+"ajustes": "Einstellungen",
+"volver": "Zurück zur APK-Erstellung",
+
+"paso1": "Version wählen",
+"paso2": "Original-APK auswählen",
+"paso3": "Herunterladen und installieren",
+"mas": "Weitere Informationen",
+"s_ayuda": "Etwas schiefgelaufen?",
+"s_verificar": "Dateien prüfen (SHA-256)",
+"dsi": "DSi-Spiele werden noch nicht unterstützt.",
+"s_req": "Was du brauchst",
+"s_nuevo": "Was ist neu",
+"s_gracias": "Mitwirkende und Lizenzen",
+"version": "Aktuelle Version: 2.7.0 BETA, für 64 und 32 Bit. Weitere Updates folgen bald.",
+"aviso": "Dies ist eine inoffizielle Modifikation von DraStic. Sie hat nichts mit dem ursprünglichen Autor zu tun: Richte keine Beschwerden oder Fehlermeldungen an ihn. Die 64-Bit-Version nutzt SeedlessDS-Core, eine aus DraStic erstellte Rekonstruktion.",
+"privado": "Deine APK wird auf diesem Gerät verarbeitet und auf keinen Server hochgeladen.",
+"elige": "Wähle die Version",
+"v64": "64 Bit (neuere Telefone)",
+"v32": "32 Bit",
+"apk": "Wähle deine originale r2.6.0.4a-APK",
+"sha_apk": "SHA-256 des benötigten DraStic (r2.6.0.4a):",
+"espera": "Warte auf deine APK.",
+"comprobando": "Deine APK wird geprüft…",
+"preparando": "Wird vorbereitet: {i} von {n}",
+"descargar": "{v}-Bit-APK herunterladen",
+"tu_sha": "SHA-256 deiner Datei:",
+"coincide": "(stimmt mit dem Original überein)",
+"nocoincide": "(stimmt nicht überein)",
+"malo": "Diese APK ist nicht das originale DraStic r2.6.0.4a. Es wurde nichts geändert. Wähle das Original.",
+"sinparche": "Der Patch konnte nicht geladen werden. Lade die Seite neu.",
+"fallo": "Die APK konnte nicht vorbereitet werden.",
+"antes": "Vor der Installation: Sichere deine Spielstände. Falls du DraStic schon hast, muss es deinstalliert werden.",
+"req64": "Die 64-Bit-Version benötigt Android 8.0 oder höher mit 64 Bit.",
+"req32": "Die 32-Bit-Version benötigt ein Telefon, das 32-Bit-Apps unterstützt.",
+"generado": "SHA-256 der soeben erzeugten APK:",
+"motor": "SHA-256 der 64-Bit-Engine dieser Version",
+"fuente": "Quellcode und Lizenzen (GPL-3.0)",
+"idioma": "Sprache",
+"tema": "Design",
+"auto": "Automatisch",
+"claro": "Hell",
+"oscuro": "Dunkel",
+"creditos": "DraStic ist das Werk seines ursprünglichen Autors Exophase. Die drahtlose Verbindung nutzt Code von melonDS.",
+"nota32": "Die 32-Bit-Version hat keine zweite Instanz, keinen Mehrspielermodus und keine anderen Funktionen der 64-Bit-Version.",
+"oficial": "Dies ist KEINE offizielle Version von DraStic. Sie wurde von Exophase weder erstellt noch geprüft oder unterstützt.",
+"s_capturas": "Screenshots",
+"c_inicio": "Hauptmenü",
+"c_opciones": "Optionen",
+"c_wfc": "Mehrspieler über das Internet",
+"c_menu": "Nintendo-DS-Menü",
+"c_carrera": "Mehrspielerrennen in Mario Kart DS",
+"c_multi": "Rennen auf der Lavastrecke",
+"c_inter": "Tausch zwischen zwei Instanzen",
+"c_gts": "GTS-Raum in Pokémon",
+"c_config": "Nintendo-Wi-Fi-Einrichtung",
+"c_union": "Kontaktraum in Pokémon",
+"c_grupo": "Gruppe erstellen in Mario Kart DS",
+"c_combate": "Pokémon-Kampf zwischen zwei Instanzen",
+"c_juego": "Spiel- und Speicherstandoptionen",
+"c_bios": "DS-Firmware und BIOS",
+"c_dns": "DNS-Einstellungen für das Online-Spiel",
+"c_idioma": "Sprachauswahl",
+"c_transfer": "Poké Transfer zwischen zwei Instanzen"
+},
+"zh": {"menu": "菜单",
+"inicio": "生成 APK",
+"ajustes": "设置",
+"volver": "返回生成 APK",
+
+"paso1": "选择版本",
+"paso2": "选择原版 APK",
+"paso3": "下载并安装",
+"mas": "更多信息",
+"s_ayuda": "遇到问题？",
+"s_verificar": "校验文件（SHA-256）",
+"dsi": "暂不支持 DSi 游戏。",
+"s_req": "使用要求",
+"s_nuevo": "更新内容",
+"s_gracias": "致谢与许可证",
+"version": "当前版本：2.7.0 BETA，支持 64 位和 32 位。后续会继续更新。",
+"aviso": "这是 DraStic 的非官方修改版，与原作者无关：请勿向原作者投诉或反馈错误。64 位版本使用 SeedlessDS-Core，这是基于 DraStic 重建的核心。",
+"privado": "你的 APK 仅在本设备上处理，不会上传到任何服务器。",
+"elige": "选择版本",
+"v64": "64 位（较新的手机）",
+"v32": "32 位",
+"apk": "选择原版 r2.6.0.4a APK",
+"sha_apk": "所需 DraStic（r2.6.0.4a）的 SHA-256：",
+"espera": "等待你的 APK。",
+"comprobando": "正在检查 APK…",
+"preparando": "正在处理：{i} / {n}",
+"descargar": "下载 {v} 位 APK",
+"tu_sha": "你的文件的 SHA-256：",
+"coincide": "（与原版一致）",
+"nocoincide": "（不一致）",
+"malo": "此 APK 不是原版 DraStic r2.6.0.4a。未做任何修改。请选择原版。",
+"sinparche": "无法加载补丁。请刷新页面。",
+"fallo": "无法生成 APK。",
+"antes": "安装前请备份存档。如果已安装 DraStic，需要先卸载。",
+"req64": "64 位版本需要 Android 8.0 或更高版本的 64 位系统。",
+"req32": "32 位版本需要支持 32 位应用的手机。",
+"generado": "刚生成的 APK 的 SHA-256：",
+"motor": "本版本 64 位引擎的 SHA-256",
+"fuente": "源代码与许可证（GPL-3.0）",
+"idioma": "语言",
+"tema": "主题",
+"auto": "自动",
+"claro": "浅色",
+"oscuro": "深色",
+"creditos": "DraStic 是原作者 Exophase 的作品。无线连接功能使用了 melonDS 的代码。",
+"nota32": "32 位版本没有第二实例、多人游戏及 64 位版本的其他功能。",
+"oficial": "这不是 DraStic 官方版本。Exophase 未参与制作、审核或认可。",
+"s_capturas": "游戏截图",
+"c_inicio": "主菜单",
+"c_opciones": "选项",
+"c_wfc": "互联网多人游戏",
+"c_menu": "Nintendo DS 菜单",
+"c_carrera": "《马力欧卡丁车 DS》多人比赛",
+"c_multi": "熔岩赛道比赛",
+"c_inter": "两个实例之间交换",
+"c_gts": "《宝可梦》GTS 房间",
+"c_config": "任天堂 Wi-Fi 设置",
+"c_union": "《宝可梦》联合房间",
+"c_grupo": "在《马力欧卡丁车 DS》中创建小组",
+"c_combate": "两个实例之间的宝可梦对战",
+"c_juego": "游戏与存档选项",
+"c_bios": "DS 固件与 BIOS",
+"c_dns": "联机游戏的 DNS 设置",
+"c_idioma": "语言选择",
+"c_transfer": "两个实例之间的宝可梦传送"
+},
+"ja": {"menu": "メニュー",
+"inicio": "APK を作成",
+"ajustes": "設定",
+"volver": "APK の作成に戻る",
+
+"paso1": "バージョンを選ぶ",
+"paso2": "オリジナルの APK を選択",
+"paso3": "ダウンロードしてインストール",
+"mas": "詳しい情報",
+"s_ayuda": "うまくいかない場合",
+"s_verificar": "ファイルの確認（SHA-256）",
+"dsi": "DSi用ゲームにはまだ対応していません。",
+"s_req": "必要なもの",
+"s_nuevo": "新着情報",
+"s_gracias": "クレジットとライセンス",
+"version": "現在のバージョン：2.7.0 BETA（64ビット・32ビット）。今後も更新予定です。",
+"aviso": "これは DraStic の非公式な改造版です。原作者とは一切関係がありません。原作者への苦情やバグ報告はしないでください。64ビット版は、DraStic をもとに再構築した SeedlessDS-Core を使用しています。",
+"privado": "APK はこの端末内で処理され、サーバーには送信されません。",
+"elige": "バージョンを選択",
+"v64": "64ビット（最近のスマートフォン）",
+"v32": "32ビット",
+"apk": "オリジナルの r2.6.0.4a APK を選択",
+"sha_apk": "必要な DraStic（r2.6.0.4a）の SHA-256：",
+"espera": "APK を待っています。",
+"comprobando": "APK を確認しています…",
+"preparando": "準備中：{i} / {n}",
+"descargar": "{v}ビット版 APK をダウンロード",
+"tu_sha": "ファイルの SHA-256：",
+"coincide": "（オリジナルと一致）",
+"nocoincide": "（不一致）",
+"malo": "この APK はオリジナルの DraStic r2.6.0.4a ではありません。何も変更していません。オリジナルを選択してください。",
+"sinparche": "パッチを読み込めませんでした。ページを再読み込みしてください。",
+"fallo": "APK を作成できませんでした。",
+"antes": "インストール前にセーブデータをバックアップしてください。DraStic がある場合はアンインストールが必要です。",
+"req64": "64ビット版には 64ビットの Android 8.0 以降が必要です。",
+"req32": "32ビット版には 32ビットアプリに対応した端末が必要です。",
+"generado": "生成した APK の SHA-256：",
+"motor": "このバージョンの 64ビットエンジンの SHA-256",
+"fuente": "ソースコードとライセンス（GPL-3.0）",
+"idioma": "言語",
+"tema": "テーマ",
+"auto": "自動",
+"claro": "ライト",
+"oscuro": "ダーク",
+"creditos": "DraStic は原作者 Exophase の作品です。ワイヤレス通信には melonDS のコードを使用しています。",
+"nota32": "32ビット版には、第2インスタンス、マルチプレイなど64ビット版の機能はありません。",
+"oficial": "これは DraStic の公式版ではありません。Exophase が作成・確認・承認したものではありません。",
+"s_capturas": "スクリーンショット",
+"c_inicio": "メインメニュー",
+"c_opciones": "オプション",
+"c_wfc": "インターネット対戦",
+"c_menu": "ニンテンドーDSのメニュー",
+"c_carrera": "マリオカートDSの対戦レース",
+"c_multi": "溶岩コースのレース",
+"c_inter": "2つのインスタンス間の交換",
+"c_gts": "ポケモンのGTSルーム",
+"c_config": "ニンテンドーWi-Fiの設定",
+"c_union": "ポケモンのユニオンルーム",
+"c_grupo": "マリオカートDSでグループ作成",
+"c_combate": "2つのインスタンス間のポケモンバトル",
+"c_juego": "ゲームとセーブデータの設定",
+"c_bios": "DSのファームウェアとBIOS",
+"c_dns": "オンラインプレイ用のDNS設定",
+"c_idioma": "言語の選択",
+"c_transfer": "2つのインスタンス間のポケシフター"
+}
+};
+
+const LARGO={
+"en": {
+"req": "<ul>\n<li>Android 8.0 or later for the 64-bit version.<\/li>\n<li>For the 64-bit version: an arm64-v8a processor and system. It uses the SeedlessDS-Core engine, rebuilt from DraStic.<\/li>\n<li>For the 32-bit version: a phone that supports 32-bit apps. It uses the engine from your own APK. <strong>The 32-bit version does not include the features of the 64-bit version.<\/strong><\/li>\n<li>Your own copy of DraStic r2.6.0.4a.<\/li>\n<\/ul>",
+"nuevo": "<h2>Version 2.7 (64-bit) (unofficial)<\/h2>\n<h3>Appearance, languages and controls<\/h3>\n<ul>\n<li>You can now choose from 6 languages: Spanish, English, Japanese, German, French and Portuguese (Brazil).<\/li>\n<li>Added dark and light modes.<\/li>\n<li>Added an option to import skins (backgrounds and controls) directly.<\/li>\n<li>The emulator’s overall interface has been redesigned.<\/li>\n<li>The system status bar now stays visible.<\/li>\n<li>Better joystick customization: you can change their size, on-screen position and visibility.<\/li>\n<li>Added Auto-Run buttons, which simulate holding down an on-screen touch button. This is useful in games such as New Super Mario Bros. DS and Super Mario 64 DS.<\/li>\n<li>Added an option under Options &gt; Audio to mute the game music while Fast Mode is on.<\/li>\n<li>The changelog is now shown in your language.<\/li>\n<li>Help now has an icon on every row, a new “Licenses and credits” row, three new sections in Instructions (9, 10 and 11), and explanations of the DNS options and what to do if a game has no connection set up.<\/li>\n<\/ul>\n<h3>Games and saves<\/h3>\n<ul>\n<li>You can import and export save files in .sav / .dsv format, and choose the format when saving.<\/li>\n<li>You can import and export save states, with a manager to handle them alongside your save files.<\/li>\n<li>You can download cover art for your games, use custom icons and restore the original ones.<\/li>\n<li>You can add a GBA cartridge and its save file (.sav) to a game. This works with titles such as Pokémon Platinum, Diamond and Pearl.<\/li>\n<li>You can use separate settings for each game or keep the emulator’s general settings.<\/li>\n<li>Fixed the saving problem in Pokémon Black/White 1 and 2.<\/li>\n<li>New “More options” in the game list (the 3 dots): games with their own settings, download all covers, restore original icons, and Use Firmware and BIOS: YES / NO.<\/li>\n<\/ul>\n<h3>Multiplayer (local Wi-Fi and Internet)<\/h3>\n<ul>\n<li>You can now play with friends on the same Wi-Fi network (Settings &gt; Multiplayer/Wi-Fi): create a room, search for rooms or join with the host’s IP. It also works with ZeroTier.<\/li>\n<li>You can also play over the Internet with Nintendo WFC. Choose a DNS for each connection (1, 2 and 3), test it, and check or delete it whenever you like.<\/li>\n<li>The app searches your network for rooms on its own (it takes about 12 seconds) and lets you know when someone creates one nearby. Status shows who is connected, your IP and troubleshooting details. The app asks for the Wi-Fi permissions it needs for this.<\/li>\n<li>Inside a room there is a chat icon so you can talk while you play.<\/li>\n<li>The host decides whether cheats are allowed in the room. With WFC on, cheats and fast forward are turned off.<\/li>\n<li>Save states can’t be used while you are in a room or using WFC (not even from the button wheel), and the app explains why.<\/li>\n<li>“Active room” appears on a blue card at the top of the Local window (above “Create room”) and inside the “Local” card of the Multiplayer menu. The floating 1/2 button repositions itself if the window size changes (split screen or rotating the phone).<\/li>\n<li>New MAC options: the generated one, generate a new one, or the one from the firmware.<\/li>\n<li>Changes to “DNS server” (including “Empty” and “None”) take effect after you save and fully restart the game or the emulator.<\/li>\n<li>Custom DNS: you can give each connection a name (optional). The fields only accept numbers and dots, and the warnings tell you whether DNS 1 or DNS 2 is wrong (each number goes from 0 to 255).<\/li>\n<li>“Empty (no data)” leaves the connection with only the name Drastic; the X next to each connection does the same. “None (use the in-game connection)” requires you to enter the DNS inside the game, and removes any DNS the app had set. A server already chosen for one connection is disabled in the others.<\/li>\n<li>Local Wi-Fi and ZeroTier: both players need the same app version (shown in Local and in Status). Rooms from a different version don’t appear in searches; if you join by IP, a “Different version” warning shows the host’s version, and the host is warned too.<\/li>\n<\/ul>\n<h3>Two games at once (2nd instance)<\/h3>\n<ul>\n<li>You can now open a 2nd instance and have two games on screen in split-screen mode. It has its own settings, saves, user (“instancia2”) and MAC, and if you close a game there, instance 1 stays open.<\/li>\n<li>In the user list, tap “instancia2” to set it up or delete it, and press and hold any other user to delete it.<\/li>\n<li>If you tap “2nd Instance” without being in split screen, a message now explains how to turn it on; you can cancel or open it anyway.<\/li>\n<li>While both instances are active, “Stop multiplayer”, “Close room” and “Leave room” are disabled so the connection between them isn’t broken.<\/li>\n<\/ul>\n<h3>Firmware, BIOS and Pokémon transfer<\/h3>\n<ul>\n<li>Loading the DS firmware wasn’t possible before. Now it is: in Settings &gt; Firmware and BIOS, choose the folder with your files and the app copies them for you, leaving the originals untouched.<\/li>\n<li>Games can now boot from the DS firmware and BIOS, which DS Download Play requires. Your DraStic name, birthday, language and favorite color are passed to the firmware, and changes made in the DS menu are saved separately. You need 3 files from your own console: nds_bios_arm7.bin, nds_bios_arm9.bin and nds_firmware.bin (bios7.bin, bios9.bin and firmware.bin also work).<\/li>\n<li>You can now move Pokémon between generations: from GBA to Gen 4 with Pal Park, and from Gen 4 to Gen 5 with Poké Transfer (experimental).<\/li>\n<li>Before transferring Pokémon, back up your saves (“Export save” on the game screen): transferred Pokémon leave the original game and can’t be sent back.<\/li>\n<\/ul>\n<h3>Engine and features in testing<\/h3>\n<ul>\n<li>The app now runs on a 64-bit engine that is selected automatically, which is why it is called DraStic (64Bits).<\/li>\n<li>Booting from firmware, Pal Park, Poké Transfer and WFC play (which relies on community servers that sometimes fail) are still being tested. They may not work with some games.<\/li>\n<\/ul>\n<p>by: ぐ manuel ゞ<br>Last updated: <time datetime=\"2026-12-24\">December 24, 2026<\/time><\/p>",
+"ayuda": "<p>If something goes wrong, report it in the <a href=\"https://github.com/manu5429/NucleoDual64-Android/issues\">Issues tab<\/a>: say which phone you use, your Android version, the game and what you were doing. That makes the problem much easier to find.<\/p>",
+"gracias": "<p>This project builds on other people’s work: DraStic was made by Exophase and its authors; the core comes from SeedlessDS-Core; and the wireless part comes from melonDS and WatermelonDS. The 64-bit engine (SeedlessDS-Core) is GPL-3.0 or later, and local Wi-Fi and WFC also use ENet. Credits and licenses are in LICENCIAS.md.<\/p>"
+},
+"pt": {
+"req": "<ul>\n<li>Android 8.0 ou superior para a versão de 64 bits.<\/li>\n<li>Para a versão de 64 bits: processador e sistema arm64-v8a. Usa o motor SeedlessDS-Core, reconstruído a partir do DraStic.<\/li>\n<li>Para a versão de 32 bits: um celular compatível com apps de 32 bits. Usa o motor do seu próprio APK. <strong>A versão de 32 bits não traz as funções da versão de 64 bits.<\/strong><\/li>\n<li>Sua própria cópia do DraStic r2.6.0.4a.<\/li>\n<\/ul>",
+"nuevo": "<h2>Versão 2.7 (64 bits) (unofficial)<\/h2>\n<h3>Aparência, idiomas e controles<\/h3>\n<ul>\n<li>Agora há 6 idiomas para escolher: espanhol, inglês, japonês, alemão, francês e português (Brasil).<\/li>\n<li>Adicionados os modos escuro e claro.<\/li>\n<li>Adicionada uma opção para importar skins (fundos e controles) diretamente.<\/li>\n<li>A interface geral do emulador foi reformulada.<\/li>\n<li>A barra de status do sistema agora fica visível.<\/li>\n<li>Personalização dos joysticks aprimorada: é possível mudar o tamanho, a posição na tela e a visibilidade.<\/li>\n<li>Adicionados botões de Auto-Run, que simulam um botão de toque na tela pressionado continuamente. São úteis em jogos como New Super Mario Bros. DS e Super Mario 64 DS.<\/li>\n<li>Adicionada em Opções &gt; Áudio uma opção para silenciar a música do jogo durante o Modo Rápido.<\/li>\n<li>O registro de alterações agora aparece no seu idioma.<\/li>\n<li>A Ajuda agora tem um ícone em cada linha, uma nova linha “Licenças e créditos”, três novas seções em Instruções (9, 10 e 11) e explicações sobre as opções de DNS e o que fazer se o jogo não tiver nenhuma conexão configurada.<\/li>\n<\/ul>\n<h3>Jogos e saves<\/h3>\n<ul>\n<li>É possível importar e exportar saves nos formatos .sav / .dsv e escolher o formato na hora de salvar.<\/li>\n<li>É possível importar e exportar save states, com um gerenciador para administrá-los junto com os saves.<\/li>\n<li>É possível baixar capas para os jogos, usar ícones personalizados e restaurar os ícones originais.<\/li>\n<li>Agora dá para adicionar um cartucho de GBA e um save (.sav) dentro de um jogo. Funciona com títulos como Pokémon Platinum, Diamond e Pearl.<\/li>\n<li>É possível usar configurações individuais para cada jogo ou manter a configuração geral do emulador.<\/li>\n<li>Corrigido o problema ao salvar em Pokémon Black/White 1 e 2.<\/li>\n<li>Novo “Mais opções” na lista de jogos (os 3 pontos): jogos com configuração própria, baixar todas as capas, restaurar os ícones originais e Usar Firmware e BIOS: SIM / NÃO.<\/li>\n<\/ul>\n<h3>Multijogador (Wi-Fi local e Internet)<\/h3>\n<ul>\n<li>Agora você pode jogar com amigos na mesma rede Wi-Fi (Configurações &gt; Multijogador/Wi-Fi): crie uma sala, procure salas ou entre com o IP do anfitrião. Também funciona com ZeroTier.<\/li>\n<li>Também é possível jogar pela Internet com o Nintendo WFC. Escolha um DNS para cada conexão (1, 2 e 3), teste, revise ou apague quando quiser.<\/li>\n<li>O app procura salas sozinho na sua rede (leva cerca de 12 segundos) e avisa quando alguém cria uma por perto. Em Status você vê quem está conectado, seu IP e dados para resolver problemas. Para isso, ele pede as permissões de Wi-Fi necessárias.<\/li>\n<li>Dentro de uma sala há um ícone de chat para conversar durante o jogo.<\/li>\n<li>O anfitrião decide se a sala permite trapaças. Com o WFC ativado, as trapaças e o avanço rápido são desligados.<\/li>\n<li>Os save states não podem ser usados enquanto você está em uma sala ou usando o WFC (nem pela roda de botões), e o app explica o motivo.<\/li>\n<li>“Sala ativa” aparece em um cartão azul no topo da janela Local (acima de “Criar sala”) e dentro do cartão “Local” do menu Multijogador. O botão flutuante 1/2 se reposiciona sozinho se o tamanho da janela mudar (tela dividida ou ao girar o celular).<\/li>\n<li>Novas opções de MAC: o gerado, gerar um novo ou o do firmware.<\/li>\n<li>As mudanças em “Servidor DNS” (inclusive “Vazio” e “Nenhum”) valem depois de salvar e reiniciar completamente o jogo ou o emulador.<\/li>\n<li>DNS personalizado: você pode dar um nome (opcional) a cada conexão. Os campos só aceitam números e pontos, e os avisos indicam se o erro está no DNS 1 ou no DNS 2 (cada número vai de 0 a 255).<\/li>\n<li>“Vazio (sem dados)” deixa a conexão apenas com o nome Drastic; o X ao lado de cada conexão faz o mesmo. “Nenhum (usa a conexão dentro do jogo)” exige configurar o DNS dentro do jogo e apaga o que o app tiver colocado. Um servidor já escolhido em uma conexão fica desativado nas outras.<\/li>\n<li>Wi-Fi local e ZeroTier: os dois jogadores precisam da mesma versão do app (veja em Local e em Status). Salas de outra versão não aparecem na busca; se você entrar por IP, o aviso “Versão diferente” mostra a versão do anfitrião, e ele também é avisado.<\/li>\n<\/ul>\n<h3>Dois jogos ao mesmo tempo (2ª instância)<\/h3>\n<ul>\n<li>Agora você pode abrir uma 2ª instância e ter dois jogos em tela dividida. Ela tem configurações, saves, usuário (“instancia2”) e MAC próprios, e se você fechar um jogo nela, a instância 1 continua aberta.<\/li>\n<li>Na lista de usuários, toque em “instancia2” para configurá-la ou apagá-la, e mantenha pressionado outro usuário para apagá-lo.<\/li>\n<li>Se você tocar em “2ª Instância” fora da tela dividida, um aviso explica como ativá-la; você pode cancelar ou abrir mesmo assim.<\/li>\n<li>Com as 2 instâncias ativas, “Parar multijogador”, “Fechar sala” e “Sair da sala” ficam desativados para não interromper a conexão entre elas.<\/li>\n<\/ul>\n<h3>Firmware, BIOS e transferência de Pokémon<\/h3>\n<ul>\n<li>Antes não era possível carregar o firmware do DS. Agora é: em Configurações &gt; Firmware e BIOS, escolha a pasta com seus arquivos e o app os copia sozinho, sem alterar os originais.<\/li>\n<li>Os jogos já podem iniciar pelo firmware e pela BIOS do DS, algo necessário para o DS Download Play. Seu nome, aniversário, idioma e cor favorita do DraStic passam para o firmware, e o que você mudar no menu do DS é salvo à parte. São necessários 3 arquivos do seu próprio console: nds_bios_arm7.bin, nds_bios_arm9.bin e nds_firmware.bin (bios7.bin, bios9.bin e firmware.bin também são aceitos).<\/li>\n<li>Já é possível passar Pokémon entre gerações: do GBA para a 4ª geração com o Pal Park, e da 4ª para a 5ª com o Poké Transfer (experimental).<\/li>\n<li>Antes de transferir Pokémon, faça uma cópia dos seus saves (“Exportar save” na tela do jogo): os Pokémon transferidos saem do jogo de origem e não podem voltar.<\/li>\n<\/ul>\n<h3>Motor e funções em teste<\/h3>\n<ul>\n<li>O app agora usa um motor de 64 bits escolhido automaticamente, e por isso se chama DraStic (64Bits).<\/li>\n<li>Ainda estão em teste a inicialização pelo firmware, o Pal Park, o Poké Transfer e o jogo via WFC (que depende de servidores da comunidade e às vezes falha). Podem não funcionar em alguns jogos.<\/li>\n<\/ul>\n<p>por: ぐ manuel ゞ<br>Última modificação: <time datetime=\"2026-12-24\">24/12/2026<\/time><\/p>",
+"ayuda": "<p>Se algo der errado, conte na <a href=\"https://github.com/manu5429/NucleoDual64-Android/issues\">aba Issues<\/a>: diga qual celular você usa, sua versão do Android, o jogo e o que estava fazendo. Assim fica muito mais fácil achar o problema.<\/p>",
+"gracias": "<p>Este projeto se apoia no trabalho de outras pessoas: o DraStic é obra de Exophase e seus autores; o núcleo vem do SeedlessDS-Core; e a parte sem fio, do melonDS e do WatermelonDS. O motor de 64 bits (SeedlessDS-Core) é GPL-3.0 ou posterior, e o Wi-Fi local e o WFC também usam ENet. Os créditos e licenças estão em LICENCIAS.md.<\/p>"
+},
+"fr": {
+"req": "<ul>\n<li>Android 8.0 ou plus pour la version 64 bits.<\/li>\n<li>Pour la version 64 bits : processeur et système arm64-v8a. Elle utilise le moteur SeedlessDS-Core, reconstruit à partir de DraStic.<\/li>\n<li>Pour la version 32 bits : un téléphone compatible avec les applis 32 bits. Elle utilise le moteur de votre propre APK. <strong>La version 32 bits n’inclut pas les fonctions de la version 64 bits.<\/strong><\/li>\n<li>Votre propre copie de DraStic r2.6.0.4a.<\/li>\n<\/ul>",
+"nuevo": "<h2>Version 2.7 (64 bits) (unofficial)<\/h2>\n<h3>Apparence, langues et commandes<\/h3>\n<ul>\n<li>6 langues au choix : espagnol, anglais, japonais, allemand, français et portugais (Brésil).<\/li>\n<li>Ajout d’un mode sombre et d’un mode clair.<\/li>\n<li>Ajout d’une option pour importer directement des skins (fonds et commandes).<\/li>\n<li>L’interface générale de l’émulateur a été revue.<\/li>\n<li>La barre d’état du système reste désormais visible.<\/li>\n<li>Personnalisation des joysticks améliorée : taille, position à l’écran et visibilité sont réglables.<\/li>\n<li>Ajout de boutons Auto-Run, qui simulent l’appui continu sur un bouton tactile. Pratique dans des jeux comme New Super Mario Bros. DS et Super Mario 64 DS.<\/li>\n<li>Ajout dans Options &gt; Audio d’une option pour couper la musique du jeu pendant le mode rapide.<\/li>\n<li>Le journal des modifications s’affiche désormais dans votre langue.<\/li>\n<li>L’Aide a maintenant une icône sur chaque ligne, une nouvelle ligne « Licences et crédits », trois nouvelles sections dans Instructions (9, 10 et 11) et des explications sur les options DNS et la marche à suivre si le jeu n’a aucune connexion configurée.<\/li>\n<\/ul>\n<h3>Jeux et sauvegardes<\/h3>\n<ul>\n<li>Import et export des sauvegardes aux formats .sav / .dsv, avec choix du format au moment de sauvegarder.<\/li>\n<li>Import et export des save states, avec un gestionnaire pour les gérer à côté des sauvegardes.<\/li>\n<li>Vous pouvez télécharger les jaquettes des jeux, utiliser des icônes personnalisées et restaurer les icônes d’origine.<\/li>\n<li>Vous pouvez ajouter une cartouche GBA et sa sauvegarde (.sav) dans un jeu. Compatible avec des titres comme Pokémon Platine, Diamant et Perle.<\/li>\n<li>Vous pouvez avoir des réglages propres à chaque jeu ou garder les réglages généraux de l’émulateur.<\/li>\n<li>Correction du problème de sauvegarde dans Pokémon Noir/Blanc 1 et 2.<\/li>\n<li>Nouveau menu « Plus d’options » dans la liste des jeux (les 3 points) : jeux avec réglages propres, télécharger toutes les jaquettes, restaurer les icônes d’origine et Utiliser le firmware et le BIOS : OUI / NON.<\/li>\n<\/ul>\n<h3>Multijoueur (Wi-Fi local et Internet)<\/h3>\n<ul>\n<li>Jouez avec vos amis sur le même réseau Wi-Fi (Réglages &gt; Multijoueur/Wi-Fi) : créez une salle, recherchez des salles ou rejoignez avec l’IP de l’hôte. Fonctionne aussi avec ZeroTier.<\/li>\n<li>Vous pouvez aussi jouer par Internet avec le Nintendo WFC. Choisissez un DNS par connexion (1, 2 et 3), testez-le, puis consultez-le ou supprimez-le quand vous voulez.<\/li>\n<li>L’appli recherche seule les salles sur votre réseau (environ 12 secondes) et vous prévient quand quelqu’un en crée une à proximité. L’écran État indique qui est connecté, votre IP et des informations de dépannage. Pour cela, elle demande les autorisations Wi-Fi nécessaires.<\/li>\n<li>Dans une salle, une icône de discussion permet de parler pendant la partie.<\/li>\n<li>L’hôte décide si les codes de triche sont autorisés. Avec le WFC activé, les codes et l’avance rapide sont désactivés.<\/li>\n<li>Les save states sont indisponibles quand vous êtes dans une salle ou que vous utilisez le WFC (même depuis la roue des boutons), et l’appli explique pourquoi.<\/li>\n<li>« Salle active » apparaît sur une carte bleue en haut de la fenêtre Local (au-dessus de « Créer une salle ») et dans la carte « Local » du menu Multijoueur. Le bouton flottant 1/2 se replace tout seul si la fenêtre change de taille (écran partagé ou rotation du téléphone).<\/li>\n<li>Nouvelles options d’adresse MAC : celle générée, une nouvelle ou celle du firmware.<\/li>\n<li>Les changements de « Serveur DNS » (y compris « Vide » et « Aucun ») s’appliquent après avoir enregistré et redémarré complètement le jeu ou l’émulateur.<\/li>\n<li>DNS personnalisé : vous pouvez nommer chaque connexion (facultatif). Les champs n’acceptent que des chiffres et des points, et les messages indiquent si l’erreur vient du DNS 1 ou du DNS 2 (chaque nombre va de 0 à 255).<\/li>\n<li>« Vide (sans données) » ne laisse à la connexion que le nom Drastic ; la croix à côté de chaque connexion fait de même. « Aucun (utiliser la connexion du jeu) » oblige à saisir le DNS dans le jeu et efface celui que l’appli avait mis. Un serveur déjà choisi pour une connexion est désactivé dans les autres.<\/li>\n<li>Wi-Fi local et ZeroTier : les deux joueurs doivent avoir la même version de l’appli (visible dans Local et État). Les salles d’une autre version n’apparaissent pas dans la recherche ; si vous rejoignez par IP, l’avertissement « Version différente » affiche celle de l’hôte, qui est aussi averti.<\/li>\n<\/ul>\n<h3>Deux jeux à la fois (2e instance)<\/h3>\n<ul>\n<li>Vous pouvez ouvrir une 2e instance et afficher deux jeux en écran partagé. Elle a ses propres réglages, sauvegardes, utilisateur (« instancia2 ») et adresse MAC ; si vous y fermez un jeu, l’instance 1 reste ouverte.<\/li>\n<li>Dans la liste des utilisateurs, touchez « instancia2 » pour la configurer ou la supprimer, et maintenez le doigt sur un autre utilisateur pour le supprimer.<\/li>\n<li>Si vous touchez « 2e instance » sans être en écran partagé, un message explique comment l’activer ; vous pouvez annuler ou ouvrir quand même.<\/li>\n<li>Quand les 2 instances sont actives, « Arrêter le multijoueur », « Fermer la salle » et « Quitter la salle » sont désactivés pour ne pas couper la connexion entre elles.<\/li>\n<\/ul>\n<h3>Firmware, BIOS et transfert de Pokémon<\/h3>\n<ul>\n<li>Il était impossible de charger le firmware de la DS. C’est désormais possible : dans Réglages &gt; Firmware et BIOS, choisissez le dossier contenant vos fichiers et l’appli les copie sans toucher aux originaux.<\/li>\n<li>Les jeux peuvent démarrer depuis le firmware et le BIOS de la DS, nécessaire pour le mode Téléchargement DS. Votre nom, anniversaire, langue et couleur préférée de DraStic sont transmis au firmware, et vos changements dans le menu de la DS sont enregistrés à part. Il faut 3 fichiers de votre propre console : nds_bios_arm7.bin, nds_bios_arm9.bin et nds_firmware.bin (bios7.bin, bios9.bin et firmware.bin sont aussi acceptés).<\/li>\n<li>Vous pouvez transférer des Pokémon entre générations : de la GBA vers la 4e génération avec Pal Park, et de la 4e vers la 5e avec Poké Transfer (expérimental).<\/li>\n<li>Avant de transférer des Pokémon, copiez vos sauvegardes (« Exporter la sauvegarde » sur l’écran du jeu) : les Pokémon transférés quittent le jeu d’origine et ne peuvent pas y retourner.<\/li>\n<\/ul>\n<h3>Moteur et fonctions en test<\/h3>\n<ul>\n<li>L’appli fonctionne maintenant avec un moteur 64 bits choisi automatiquement, d’où son nom DraStic (64Bits).<\/li>\n<li>Le démarrage depuis le firmware, Pal Park, Poké Transfer et le jeu via WFC (qui dépend de serveurs communautaires parfois en panne) sont encore en test. Ils peuvent échouer selon le jeu.<\/li>\n<\/ul>\n<p>par : ぐ manuel ゞ<br>Dernière modification : <time datetime=\"2026-12-24\">24/12/2026<\/time><\/p>",
+"ayuda": "<p>En cas de problème, signalez-le dans l’<a href=\"https://github.com/manu5429/NucleoDual64-Android/issues\">onglet Issues<\/a> : indiquez votre téléphone, votre version d’Android, le jeu et ce que vous faisiez. Le problème sera bien plus facile à trouver.<\/p>",
+"gracias": "<p>Ce projet s’appuie sur le travail d’autres personnes : DraStic est l’œuvre d’Exophase et de ses auteurs ; le cœur vient de SeedlessDS-Core ; la partie sans fil, de melonDS et WatermelonDS. Le moteur 64 bits (SeedlessDS-Core) est sous GPL-3.0 ou ultérieure, et le Wi-Fi local et le WFC utilisent aussi ENet. Les crédits et licences sont dans LICENCIAS.md.<\/p>"
+},
+"de": {
+"req": "<ul>\n<li>Android 8.0 oder höher für die 64-Bit-Version.<\/li>\n<li>Für die 64-Bit-Version: Prozessor und System mit arm64-v8a. Sie nutzt die Engine SeedlessDS-Core, die aus DraStic rekonstruiert wurde.<\/li>\n<li>Für die 32-Bit-Version: ein Telefon, das 32-Bit-Apps unterstützt. Sie nutzt die Engine aus deiner eigenen APK. <strong>Die 32-Bit-Version enthält die Funktionen der 64-Bit-Version nicht.<\/strong><\/li>\n<li>Deine eigene Kopie von DraStic r2.6.0.4a.<\/li>\n<\/ul>",
+"nuevo": "<h2>Version 2.7 (64 Bit) (unofficial)<\/h2>\n<h3>Aussehen, Sprachen und Steuerung<\/h3>\n<ul>\n<li>6 Sprachen zur Auswahl: Spanisch, Englisch, Japanisch, Deutsch, Französisch und Portugiesisch (Brasilien).<\/li>\n<li>Dunkler und heller Modus hinzugefügt.<\/li>\n<li>Skins (Hintergründe und Steuerelemente) lassen sich jetzt direkt importieren.<\/li>\n<li>Die gesamte Oberfläche des Emulators wurde überarbeitet.<\/li>\n<li>Die Statusleiste des Systems bleibt jetzt sichtbar.<\/li>\n<li>Joysticks besser anpassbar: Größe, Position auf dem Bildschirm und Sichtbarkeit sind einstellbar.<\/li>\n<li>Neue Auto-Run-Tasten simulieren das dauerhafte Drücken einer Touch-Taste. Nützlich in Spielen wie New Super Mario Bros. DS und Super Mario 64 DS.<\/li>\n<li>Neu unter Optionen &gt; Audio: Spielmusik während des Schnellmodus stummschalten.<\/li>\n<li>Das Änderungsprotokoll wird jetzt in deiner Sprache angezeigt.<\/li>\n<li>Die Hilfe hat nun in jeder Zeile ein Symbol, eine neue Zeile „Lizenzen und Mitwirkende“, drei neue Abschnitte in der Anleitung (9, 10 und 11) und Erklärungen zu den DNS-Optionen und dazu, was zu tun ist, wenn im Spiel keine Verbindung eingerichtet ist.<\/li>\n<\/ul>\n<h3>Spiele und Spielstände<\/h3>\n<ul>\n<li>Spielstände lassen sich als .sav / .dsv importieren und exportieren; beim Speichern wählst du das Format.<\/li>\n<li>Save States lassen sich importieren und exportieren und zusammen mit den Spielständen verwalten.<\/li>\n<li>Du kannst Cover für Spiele herunterladen, eigene Symbole verwenden und die Originalsymbole wiederherstellen.<\/li>\n<li>Du kannst einem Spiel ein GBA-Modul samt Spielstand (.sav) hinzufügen. Das funktioniert etwa mit Pokémon Platin, Diamant und Perl.<\/li>\n<li>Du kannst jedem Spiel eigene Einstellungen geben oder die allgemeinen Einstellungen des Emulators verwenden.<\/li>\n<li>Speicherproblem in Pokémon Schwarz/Weiß 1 und 2 behoben.<\/li>\n<li>Neu in der Spieleliste unter „Mehr Optionen“ (die 3 Punkte): Spiele mit eigenen Einstellungen, alle Cover herunterladen, Originalsymbole wiederherstellen und Firmware und BIOS verwenden: JA / NEIN.<\/li>\n<\/ul>\n<h3>Mehrspieler (lokales WLAN und Internet)<\/h3>\n<ul>\n<li>Spiele mit Freunden im selben WLAN (Einstellungen &gt; Mehrspieler/WLAN): Raum erstellen, Räume suchen oder mit der IP des Hosts beitreten. Funktioniert auch mit ZeroTier.<\/li>\n<li>Mit der Nintendo WFC kannst du auch über das Internet spielen. Wähle pro Verbindung (1, 2 und 3) einen DNS, teste ihn und prüfe oder lösche ihn jederzeit.<\/li>\n<li>Die App sucht selbst nach Räumen in deinem Netzwerk (dauert etwa 12 Sekunden) und meldet, wenn jemand in der Nähe einen erstellt. Unter Status siehst du, wer verbunden ist, deine IP und Daten zur Fehlersuche. Dafür fragt sie die nötigen WLAN-Berechtigungen ab.<\/li>\n<li>In jedem Raum gibt es ein Chat-Symbol, um beim Spielen miteinander zu schreiben.<\/li>\n<li>Der Host entscheidet, ob Cheats im Raum erlaubt sind. Bei aktiver WFC sind Cheats und Vorspulen abgeschaltet.<\/li>\n<li>In einem Raum oder mit WFC sind Save States nicht verfügbar (auch nicht über das Tastenrad), und die App erklärt dir warum.<\/li>\n<li>„Aktiver Raum“ erscheint als blaue Karte oben im Fenster Lokal (über „Raum erstellen“) und in der Karte „Lokal“ des Mehrspielermenüs. Die schwebende Taste 1/2 rückt selbst neu, wenn sich die Fenstergröße ändert (geteilter Bildschirm oder Drehen des Telefons).<\/li>\n<li>Neue MAC-Optionen: die erzeugte, eine neu erzeugte oder die aus der Firmware.<\/li>\n<li>Änderungen am „DNS-Server“ (auch „Leer“ und „Keiner“) gelten, nachdem du gespeichert und das Spiel oder den Emulator vollständig neu gestartet hast.<\/li>\n<li>Eigener DNS: Du kannst jeder Verbindung optional einen Namen geben. Die Felder akzeptieren nur Zahlen und Punkte, und Hinweise zeigen, ob DNS 1 oder DNS 2 fehlerhaft ist (jede Zahl von 0 bis 255).<\/li>\n<li>„Leer (ohne Daten)“ lässt der Verbindung nur den Namen Drastic; das X neben jeder Verbindung bewirkt dasselbe. Bei „Keiner (Verbindung im Spiel verwenden)“ musst du den DNS im Spiel eintragen; ein von der App gesetzter DNS wird gelöscht. Ein bereits gewählter Server ist in den anderen Verbindungen deaktiviert.<\/li>\n<li>Lokales WLAN und ZeroTier: Beide Spieler brauchen dieselbe App-Version (zu sehen unter Lokal und Status). Räume anderer Versionen erscheinen nicht in der Suche; trittst du per IP bei, zeigt der Hinweis „Andere Version“ die Version des Hosts, und auch der Host wird gewarnt.<\/li>\n<\/ul>\n<h3>Zwei Spiele gleichzeitig (2. Instanz)<\/h3>\n<ul>\n<li>Du kannst eine 2. Instanz öffnen und zwei Spiele im geteilten Bildschirm nutzen. Sie hat eigene Einstellungen, Spielstände, Benutzer („instancia2“) und MAC; schließt du dort ein Spiel, bleibt Instanz 1 offen.<\/li>\n<li>Tippe in der Benutzerliste auf „instancia2“, um sie einzurichten oder zu löschen; andere Benutzer löschst du durch langes Drücken.<\/li>\n<li>Tippst du ohne geteilten Bildschirm auf „2. Instanz“, erklärt ein Hinweis, wie du ihn aktivierst; du kannst abbrechen oder trotzdem öffnen.<\/li>\n<li>Solange beide Instanzen aktiv sind, sind „Mehrspieler beenden“, „Raum schließen“ und „Raum verlassen“ deaktiviert, damit ihre Verbindung nicht abbricht.<\/li>\n<\/ul>\n<h3>Firmware, BIOS und Pokémon-Übertragung<\/h3>\n<ul>\n<li>Früher ließ sich die DS-Firmware nicht laden. Jetzt geht es: Wähle unter Einstellungen &gt; Firmware und BIOS den Ordner mit deinen Dateien; die App kopiert sie selbst, ohne die Originale zu verändern.<\/li>\n<li>Spiele können jetzt über Firmware und BIOS des DS starten, was für das DS-Download-Spiel nötig ist. Name, Geburtstag, Sprache und Lieblingsfarbe aus DraStic werden an die Firmware übergeben; Änderungen im DS-Menü werden separat gespeichert. Du brauchst 3 Dateien von deiner eigenen Konsole: nds_bios_arm7.bin, nds_bios_arm9.bin und nds_firmware.bin (auch bios7.bin, bios9.bin und firmware.bin).<\/li>\n<li>Pokémon lassen sich jetzt zwischen Generationen übertragen: vom GBA in die 4. Generation mit Pal Park und von der 4. in die 5. mit Poké Transfer (experimentell).<\/li>\n<li>Sichere vor dem Übertragen deine Spielstände („Spielstand exportieren“ auf dem Spielbildschirm): Übertragene Pokémon verlassen das Ursprungsspiel und können nicht zurück.<\/li>\n<\/ul>\n<h3>Engine und Funktionen im Test<\/h3>\n<ul>\n<li>Die App läuft jetzt mit einer automatisch gewählten 64-Bit-Engine und heißt deshalb DraStic (64Bits).<\/li>\n<li>Der Start über die Firmware, Pal Park, Poké Transfer und das Spielen über WFC (abhängig von Community-Servern, die manchmal ausfallen) werden noch getestet. Je nach Spiel können Fehler auftreten.<\/li>\n<\/ul>\n<p>von: ぐ manuel ゞ<br>Zuletzt geändert: <time datetime=\"2026-12-24\">24.12.2026<\/time><\/p>",
+"ayuda": "<p>Wenn etwas nicht klappt, melde es im <a href=\"https://github.com/manu5429/NucleoDual64-Android/issues\">Tab „Issues“<\/a>: Nenne dein Telefon, deine Android-Version, das Spiel und was du gerade getan hast. So lässt sich das Problem viel leichter finden.<\/p>",
+"gracias": "<p>Dieses Projekt baut auf der Arbeit anderer auf: DraStic stammt von Exophase und seinen Autoren, der Kern von SeedlessDS-Core und der Drahtlosteil von melonDS und WatermelonDS. Die 64-Bit-Engine (SeedlessDS-Core) steht unter GPL-3.0 oder später; lokales WLAN und WFC nutzen außerdem ENet. Mitwirkende und Lizenzen stehen in LICENCIAS.md.<\/p>"
+},
+"zh": {
+"req": "<ul>\n<li>64 位版本需要 Android 8.0 或更高版本。<\/li>\n<li>64 位版本要求处理器和系统均为 arm64-v8a。它使用基于 DraStic 重建的 SeedlessDS-Core 引擎。<\/li>\n<li>32 位版本要求手机支持 32 位应用。它使用你自己 APK 中的引擎。<strong>32 位版本不包含 64 位版本的功能。<\/strong><\/li>\n<li>你自己的 DraStic r2.6.0.4a 副本。<\/li>\n<\/ul>",
+"nuevo": "<h2>版本 2.7（64 位）(unofficial)<\/h2>\n<h3>外观、语言与操控<\/h3>\n<ul>\n<li>新增 6 种语言可选：西班牙语、英语、日语、德语、法语和葡萄牙语（巴西）。<\/li>\n<li>新增深色和浅色模式。<\/li>\n<li>新增直接导入皮肤（背景和按键）的选项。<\/li>\n<li>模拟器整体界面已更新。<\/li>\n<li>系统状态栏现在会保持显示。<\/li>\n<li>摇杆自定义功能增强：可调整大小、屏幕位置和是否显示。<\/li>\n<li>新增 Auto-Run 按键，可模拟持续按住某个触屏按键，适用于《New Super Mario Bros. DS》和《Super Mario 64 DS》等游戏。<\/li>\n<li>在“选项 &gt; 音频”中新增快速模式下静音游戏音乐的选项。<\/li>\n<li>更新日志现在以你的语言显示。<\/li>\n<li>帮助页面每一行都有图标，新增“许可证与致谢”一项，“使用说明”新增三节（9、10、11），并说明了 DNS 选项，以及游戏内未配置任何连接时该怎么办。<\/li>\n<\/ul>\n<h3>游戏与存档<\/h3>\n<ul>\n<li>支持导入和导出 .sav / .dsv 格式的存档，保存时可选择格式。<\/li>\n<li>支持导入和导出即时存档，并可在管理器中与普通存档一起管理。<\/li>\n<li>可以下载游戏封面、使用自定义图标，也可以恢复原始图标。<\/li>\n<li>可以在游戏中插入 GBA 卡带及其存档（.sav），兼容《宝可梦 白金／钻石／珍珠》等游戏。<\/li>\n<li>可以为每个游戏单独设置，或沿用模拟器的通用设置。<\/li>\n<li>修复了《宝可梦 黑／白》1 和 2 的存档问题。<\/li>\n<li>游戏列表新增“更多选项”（三个点）：有独立设置的游戏、下载全部封面、恢复原始图标，以及“使用固件和 BIOS：是／否”。<\/li>\n<\/ul>\n<h3>多人游戏（本地 Wi-Fi 与互联网）<\/h3>\n<ul>\n<li>现在可以和同一 Wi-Fi 网络中的朋友一起玩（设置 &gt; 多人游戏/Wi-Fi）：创建房间、搜索房间，或通过房主 IP 加入。也支持 ZeroTier。<\/li>\n<li>还可以通过 Nintendo WFC 联机。为每个连接（1、2、3）选择 DNS，可随时测试、查看或删除。<\/li>\n<li>应用会自动在你的网络中搜索房间（约需 12 秒），附近有人创建房间时会提醒你。“状态”中可查看已连接的玩家、你的 IP 和排查问题用的信息。为此应用会申请所需的 Wi-Fi 权限。<\/li>\n<li>房间内有聊天图标，可以边玩边交流。<\/li>\n<li>由房主决定房间内能否使用金手指。启用 WFC 时，金手指和快进会关闭。<\/li>\n<li>在房间中或使用 WFC 时无法使用即时存档（按键轮盘中也不行），应用会说明原因。<\/li>\n<li>“当前房间”以蓝色卡片显示在“本地”窗口顶部（“创建房间”上方），以及多人游戏菜单的“本地”卡片内。窗口大小改变时（分屏或旋转手机），悬浮的 1/2 按钮会自动调整位置。<\/li>\n<li>新增 MAC 选项：使用已生成的、生成新的，或使用固件中的。<\/li>\n<li>“DNS 服务器”的更改（包括“空”和“无”）需保存并完全重启游戏或模拟器后生效。<\/li>\n<li>自定义 DNS：可为每个连接命名（可选）。输入框只接受数字和点，提示会指出是 DNS 1 还是 DNS 2 有误（每段数字为 0 到 255）。<\/li>\n<li>“空（无数据）”使该连接只保留 Drastic 名称；连接旁的 X 作用相同。“无（使用游戏内连接）”需要在游戏内填写 DNS，并会清除应用之前填入的内容。某个连接已选用的服务器在其他连接中不可选。<\/li>\n<li>本地 Wi-Fi 与 ZeroTier：两位玩家必须使用相同版本的应用（可在“本地”和“状态”中查看）。其他版本的房间不会出现在搜索结果中；若通过 IP 加入，“版本不同”提示会显示房主的版本，房主也会收到提醒。<\/li>\n<\/ul>\n<h3>同时玩两个游戏（第二实例）<\/h3>\n<ul>\n<li>现在可以打开第二实例，在分屏中同时运行两个游戏。它有独立的设置、存档、用户（“instancia2”）和 MAC；在其中关闭游戏时，实例 1 仍保持打开。<\/li>\n<li>在用户列表中点按“instancia2”可进行设置或删除；长按其他用户可将其删除。<\/li>\n<li>未处于分屏时点按“第二实例”，会提示如何开启分屏；你可以取消，也可以直接打开。<\/li>\n<li>两个实例同时运行时，“停止多人游戏”“关闭房间”和“退出房间”会被禁用，以免中断两者的连接。<\/li>\n<\/ul>\n<h3>固件、BIOS 与宝可梦传送<\/h3>\n<ul>\n<li>以前无法加载 DS 固件，现在可以了：在“设置 &gt; 固件与 BIOS”中选择存放文件的文件夹，应用会自动复制，不会改动原文件。<\/li>\n<li>游戏现在可以从 DS 固件和 BIOS 启动，这是 DS 下载游戏模式所必需的。DraStic 中的名字、生日、语言和喜欢的颜色会传给固件，你在 DS 菜单中的修改会单独保存。需要来自你自己主机的 3 个文件：nds_bios_arm7.bin、nds_bios_arm9.bin 和 nds_firmware.bin（也支持 bios7.bin、bios9.bin 和 firmware.bin）。<\/li>\n<li>现在可以跨世代传送宝可梦：通过 Pal Park 从 GBA 传到第 4 世代，通过 Poké Transfer 从第 4 世代传到第 5 世代（实验性功能）。<\/li>\n<li>传送宝可梦前请先备份存档（游戏界面中的“导出存档”）：传走的宝可梦会离开原游戏，且无法传回。<\/li>\n<\/ul>\n<h3>引擎与测试中的功能<\/h3>\n<ul>\n<li>应用现在使用自动选择的 64 位引擎，因此名为 DraStic (64Bits)。<\/li>\n<li>固件启动、Pal Park、Poké Transfer 和 WFC 联机（依赖社区服务器，有时会故障）仍在测试中，部分游戏可能无法正常使用。<\/li>\n<\/ul>\n<p>作者：ぐ manuel ゞ<br>最后更新：<time datetime=\"2026-12-24\">2026年12月24日<\/time><\/p>",
+"ayuda": "<p>如果遇到问题，请在 <a href=\"https://github.com/manu5429/NucleoDual64-Android/issues\">Issues 页面<\/a>反馈：写明手机型号、Android 版本、游戏名称以及当时的操作，这样更容易找到问题。<\/p>",
+"gracias": "<p>本项目建立在他人的工作之上：DraStic 是 Exophase 及其作者的作品；核心来自 SeedlessDS-Core；无线部分来自 melonDS 和 WatermelonDS。64 位引擎（SeedlessDS-Core）采用 GPL-3.0 或更高版本许可，本地 Wi-Fi 和 WFC 还使用了 ENet。致谢与许可证见 LICENCIAS.md。<\/p>"
+},
+"ja": {
+"req": "<ul>\n<li>64ビット版には Android 8.0 以降が必要です。<\/li>\n<li>64ビット版：arm64-v8a のプロセッサーとシステムが必要です。DraStic をもとに再構築した SeedlessDS-Core エンジンを使用します。<\/li>\n<li>32ビット版：32ビットアプリに対応した端末が必要です。お手持ちの APK のエンジンを使用します。<strong>32ビット版には64ビット版の機能はありません。<\/strong><\/li>\n<li>ご自身の DraStic r2.6.0.4a。<\/li>\n<\/ul>",
+"nuevo": "<h2>バージョン 2.7（64ビット）(unofficial)<\/h2>\n<h3>外観・言語・操作<\/h3>\n<ul>\n<li>6言語から選べるようになりました：スペイン語、英語、日本語、ドイツ語、フランス語、ポルトガル語（ブラジル）。<\/li>\n<li>ダークモードとライトモードを追加しました。<\/li>\n<li>スキン（背景と操作ボタン）を直接インポートできるようになりました。<\/li>\n<li>エミュレーター全体の画面デザインを変更しました。<\/li>\n<li>システムのステータスバーが常に表示されるようになりました。<\/li>\n<li>ジョイスティックの大きさ、画面上の位置、表示・非表示を変更できるようになりました。<\/li>\n<li>タッチボタンを押し続ける操作を再現する Auto-Run ボタンを追加しました。New Super Mario Bros. DS や Super Mario 64 DS などで便利です。<\/li>\n<li>「オプション &gt; オーディオ」に、高速モード中はゲームの音楽を消す設定を追加しました。<\/li>\n<li>更新履歴がお使いの言語で表示されるようになりました。<\/li>\n<li>ヘルプの各行にアイコンが付き、「ライセンスとクレジット」の行と、説明書の3つの新しい章（9、10、11）を追加しました。DNS の設定項目や、ゲームに接続設定がない場合の対処も説明しています。<\/li>\n<\/ul>\n<h3>ゲームとセーブデータ<\/h3>\n<ul>\n<li>セーブデータを .sav / .dsv 形式でインポート・エクスポートでき、保存時に形式を選べます。<\/li>\n<li>ステートセーブもインポート・エクスポートでき、管理画面でセーブデータと一緒に管理できます。<\/li>\n<li>ゲームのカバー画像をダウンロードしたり、独自のアイコンを使ったり、元のアイコンに戻したりできます。<\/li>\n<li>ゲームに GBA カートリッジとそのセーブデータ（.sav）を追加できます。ポケモン プラチナ・ダイヤモンド・パールなどに対応しています。<\/li>\n<li>ゲームごとの個別設定と、エミュレーター共通の設定を選べます。<\/li>\n<li>ポケモン ブラック・ホワイト 1・2 のセーブの不具合を修正しました。<\/li>\n<li>ゲーム一覧の「その他のオプション」（3つの点）を追加：個別設定のあるゲーム、すべてのカバーをダウンロード、元のアイコンに戻す、ファームウェアと BIOS を使う：はい／いいえ。<\/li>\n<\/ul>\n<h3>マルチプレイ（ローカル Wi-Fi とインターネット）<\/h3>\n<ul>\n<li>同じ Wi-Fi ネットワークの友達と遊べるようになりました（設定 &gt; マルチプレイ/Wi-Fi）：ルームの作成、検索、またはホストの IP で参加できます。ZeroTier にも対応しています。<\/li>\n<li>ニンテンドーWFC を使ったインターネットプレイもできます。接続先（1、2、3）ごとに DNS を選び、テスト・確認・削除がいつでもできます。<\/li>\n<li>アプリがネットワーク内のルームを自動で検索し（約12秒）、近くでルームが作られると通知します。「ステータス」では接続中の相手、自分の IP、トラブル解決用の情報を確認できます。そのために必要な Wi-Fi の権限を求めます。<\/li>\n<li>ルーム内にはチャットのアイコンがあり、遊びながら会話できます。<\/li>\n<li>ルームでチートを使えるかはホストが決めます。WFC が有効なときは、チートと早送りはオフになります。<\/li>\n<li>ルーム参加中や WFC 使用中は、ステートセーブは使えません（ボタンホイールからも不可）。理由はアプリに表示されます。<\/li>\n<li>「参加中のルーム」は「ローカル」画面の上部（「ルームを作成」の上）と、マルチプレイメニューの「ローカル」カード内に青いカードで表示されます。画面サイズが変わると（分割画面や端末の回転）、フローティングの 1/2 ボタンは自動で移動します。<\/li>\n<li>MAC アドレスの新しい選択肢：生成済みのもの、新しく生成、ファームウェアのもの。<\/li>\n<li>「DNS サーバー」の変更（「空」「なし」を含む）は、保存してゲームかエミュレーターを完全に再起動すると反映されます。<\/li>\n<li>カスタム DNS：接続ごとに名前を付けられます（任意）。入力できるのは数字とドットだけで、DNS 1 と DNS 2 のどちらに誤りがあるか表示されます（各数値は0～255）。<\/li>\n<li>「空（データなし）」は接続に Drastic という名前だけを残します。各接続の横の X も同じ動作です。「なし（ゲーム内の接続を使う）」ではゲーム内で DNS を設定する必要があり、アプリが設定した DNS は消去されます。ある接続で選んだサーバーは、他の接続では選べません。<\/li>\n<li>ローカル Wi-Fi と ZeroTier：2人とも同じバージョンのアプリが必要です（「ローカル」と「ステータス」で確認できます）。異なるバージョンのルームは検索に表示されません。IP で参加すると「バージョンが違います」という警告にホストのバージョンが表示され、ホストにも通知されます。<\/li>\n<\/ul>\n<h3>2つのゲームを同時に（第2インスタンス）<\/h3>\n<ul>\n<li>第2インスタンスを開き、分割画面で2つのゲームを同時に遊べます。設定、セーブ、ユーザー（「instancia2」）、MAC は独立しており、そこでゲームを閉じてもインスタンス1は開いたままです。<\/li>\n<li>ユーザー一覧で「instancia2」をタップすると設定や削除ができます。他のユーザーは長押しで削除できます。<\/li>\n<li>分割画面でない状態で「第2インスタンス」をタップすると、分割画面にする方法が表示されます。キャンセルすることも、そのまま開くこともできます。<\/li>\n<li>2つのインスタンスが動作中は、接続が切れないように「マルチプレイを停止」「ルームを閉じる」「ルームを退出」が無効になります。<\/li>\n<\/ul>\n<h3>ファームウェア・BIOS・ポケモンの転送<\/h3>\n<ul>\n<li>これまで読み込めなかった DS のファームウェアに対応しました。「設定 &gt; ファームウェアと BIOS」でファイルのあるフォルダーを選ぶと、元のファイルを変更せずにアプリがコピーします。<\/li>\n<li>DS のファームウェアと BIOS からゲームを起動できるようになりました。DSダウンロードプレイに必要です。DraStic の名前、誕生日、言語、好きな色はファームウェアに引き継がれ、DS メニューで変更した内容は別に保存されます。ご自身の本体から取り出した3つのファイルが必要です：nds_bios_arm7.bin、nds_bios_arm9.bin、nds_firmware.bin（bios7.bin、bios9.bin、firmware.bin も使えます）。<\/li>\n<li>世代を超えてポケモンを送れるようになりました：GBA から第4世代へはパルパーク、第4世代から第5世代へはポケシフター（試験的機能）。<\/li>\n<li>ポケモンを送る前にセーブデータをバックアップしてください（ゲーム画面の「セーブをエクスポート」）。送ったポケモンは元のゲームからいなくなり、戻せません。<\/li>\n<\/ul>\n<h3>エンジンとテスト中の機能<\/h3>\n<ul>\n<li>アプリは自動で選ばれる64ビットエンジンで動作するため、DraStic (64Bits) という名前になっています。<\/li>\n<li>ファームウェアからの起動、パルパーク、ポケシフター、WFC プレイ（コミュニティのサーバーに依存し、時々不調になります）はまだテスト中です。ゲームによっては動作しない場合があります。<\/li>\n<\/ul>\n<p>作者：ぐ manuel ゞ<br>最終更新：<time datetime=\"2026-12-24\">2026年12月24日<\/time><\/p>",
+"ayuda": "<p>問題があれば <a href=\"https://github.com/manu5429/NucleoDual64-Android/issues\">Issues タブ<\/a>で教えてください。お使いの端末、Android のバージョン、ゲーム名、何をしていたかを書いていただくと、原因を見つけやすくなります。<\/p>",
+"gracias": "<p>このプロジェクトは多くの方の成果に支えられています。DraStic は Exophase とその作者の作品、コアは SeedlessDS-Core、ワイヤレス部分は melonDS と WatermelonDS によるものです。64ビットエンジン（SeedlessDS-Core）は GPL-3.0 以降で、ローカル Wi-Fi と WFC には ENet も使用しています。クレジットとライセンスは LICENCIAS.md にあります。<\/p>"
+}
+};
+// El español está en el HTML; se guarda para poder volver a él.
+LARGO.es={};
+document.querySelectorAll('[data-l]').forEach(e=>LARGO.es[e.dataset.l]=e.innerHTML);
+
+const $=id=>document.getElementById(id);
+const guardado=k=>{try{return localStorage.getItem(k)}catch{return null}};
+const guardar=(k,v)=>{try{localStorage.setItem(k,v)}catch{}};
+let lang='es';
+const tx=(k,d={})=>TEXTOS[lang][k].replace(/\{(\w+)\}/g,(_,n)=>d[n]);
+// Textos que cambian mientras se usa la página: se recuerdan para poder retraducirlos.
+let estado=['espera'],huella=null,enlace=null;
+function pintar(){
+  if(enlace){enlace.textContent=tx('descargar',{v:enlace.dataset.v});$('estado').replaceChildren(enlace)}
+  else $('estado').textContent=tx(...estado);
+  $('huella').textContent=!huella?'':huella.generado?tx('generado')+' '+huella.sha:tx('tu_sha')+' '+huella.sha+' '+tx(huella.ok?'coincide':'nocoincide');
+}
+const version=()=>document.querySelector('input[name=v]:checked').value;
+function mostrar(){
+  const es64=version()==='64';
+  $('requisito').textContent=tx(es64?'req64':'req32');
+  $('motor').hidden=!es64;
+}
+function idioma(){
+  let l=$('idioma').value;
+  if(l==='auto')l=(navigator.languages||[navigator.language]).map(x=>x.slice(0,2).toLowerCase()).find(x=>TEXTOS[x])||'en';
+  lang=l;document.documentElement.lang=l;
+  document.querySelectorAll('[data-i]').forEach(e=>e.textContent=tx(e.dataset.i));
+  document.querySelectorAll('[data-a]').forEach(e=>e.alt=tx(e.dataset.a));
+  document.querySelectorAll('[data-l]').forEach(e=>{e.innerHTML=LARGO[l][e.dataset.l];e.lang=l});
+  mostrar();pintar();
+}
+function tema(){
+  const t=$('tema').value;
+  if(t==='auto')delete document.documentElement.dataset.tema;else document.documentElement.dataset.tema=t;
+}
+for(const[id,f]of[['idioma',idioma],['tema',tema]]){
+  const s=$(id),v=guardado(id);
+  if([...s.options].some(o=>o.value===v))s.value=v;
+  s.onchange=()=>{guardar(id,s.value);f()};
+}
+tema();idioma();
+
+// Menú: cada apartado se muestra solo, y «atrás» del teléfono vuelve al anterior.
+const abrir=si=>{$('menu').hidden=!si;$('boton').setAttribute('aria-expanded',si)};
+function vista(){
+  const id=document.getElementById(location.hash.slice(1))?.matches('section')?location.hash.slice(1):'inicio';
+  $('inicio').hidden=id!=='inicio';$('volver').hidden=id==='inicio';
+  document.querySelectorAll('section').forEach(e=>e.hidden=e.id!==id);
+  document.querySelectorAll('#menu>a').forEach(a=>a.hash==='#'+id?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+  abrir(false);scrollTo(0,0);
+}
+$('boton').onclick=()=>abrir($('menu').hidden);
+$('menu').onclick=e=>{if(e.target.matches('a'))abrir(false)};
+document.addEventListener('click',e=>{if(!e.target.closest('.barra'))abrir(false)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')abrir(false)});
+addEventListener('hashchange',vista);vista();
+
+$('version').onchange=()=>{$('apk').value='';huella=enlace=null;estado=['espera'];mostrar();pintar()};
+$('apk').onchange=async e=>{
+  const f=e.target.files[0];if(!f)return;e.target.disabled=true;
+  const v=version();$('version').disabled=true;huella=enlace=null;
+  const decir=(...a)=>{estado=a;pintar()};
+  try{
+    decir('comprobando');
+    const bytes=new Uint8Array(await f.arrayBuffer());
+    const sha2=hex(await sha(bytes));
+    const ok=sha2==='be180f0b6d31c9528e2df6441d995e26cbdcaf817931b79da98ae6860e37e6c5';
+    huella={sha:sha2,ok};
+    if(!ok){decir('malo')}else{
+      const parche=await fetch(v==='64'?'parche.bin':'parche32.bin').catch(()=>null);
+      if(!parche||!parche.ok){decir('sinparche')}else{
+        let clave;try{clave=JSON.parse(guardado('clave'))}catch{}
+        if(!clave){clave=await crearClave();guardar('clave',JSON.stringify(clave))}
+        const out=await aplicar(bytes,new Uint8Array(await parche.arrayBuffer()),clave,(i,n)=>{if(i%50==0)decir('preparando',{i,n})});
+        huella={sha:hex(await sha(out)),generado:true};
+        enlace=document.createElement('a');enlace.href=URL.createObjectURL(new Blob([out],{type:'application/vnd.android.package-archive'}));
+        enlace.download=`DraStic_2.7.0-${v}bits - BETA (unofficial) - by ぐ manuel ゞ.apk`;enlace.dataset.v=v;pintar();
+      }
+    }
+  }catch(err){console.error(err);decir('fallo')}
+  e.target.disabled=false;$('version').disabled=false;
+};
+</script>
