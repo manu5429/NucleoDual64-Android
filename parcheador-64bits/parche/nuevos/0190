@@ -27,7 +27,13 @@
 # direct methods
 .method constructor <init>(Ljava/lang/String;Ljava/io/File;Landroid/app/Activity;)V
     .locals 0
+    .annotation system Ldalvik/annotation/Signature;
+        value = {
+            "()V"
+        }
+    .end annotation
 
+    .prologue
     iput-object p1, p0, Lcom/dsemu/drastic/Multiplayer$107;->val$host:Ljava/lang/String;
 
     iput-object p2, p0, Lcom/dsemu/drastic/Multiplayer$107;->val$f:Ljava/io/File;
@@ -44,13 +50,16 @@
 .method public run()V
     .locals 5
 
+    .prologue
+    const/4 v4, 0x0
+
     const/4 v0, 0x1
 
     invoke-static {v0}, Lcom/dsemu/drastic/Multiplayer;->nativeSelfLink(Z)V
 
-    const/4 v0, 0x0
+    invoke-static {v4}, Lcom/dsemu/drastic/Multiplayer;->nativeCancelConnect(Z)V
 
-    invoke-static {v0}, Lcom/dsemu/drastic/Multiplayer;->nativeCancelConnect(Z)V
+    const/4 v0, 0x2
 
     invoke-static {}, Lcom/dsemu/drastic/Multiplayer;->access$14300()Ljava/lang/String;
 
@@ -60,26 +69,24 @@
 
     const/16 v3, 0x8
 
-    const/4 v4, 0x2
+    invoke-static {v0, v1, v2, v3}, Lcom/dsemu/drastic/Multiplayer;->nativeStart(ILjava/lang/String;Ljava/lang/String;I)I
 
-    invoke-static {v4, v1, v2, v3}, Lcom/dsemu/drastic/Multiplayer;->nativeStart(ILjava/lang/String;Ljava/lang/String;I)I
+    move-result v0
 
-    move-result v1
+    if-eqz v0, :cond_0
 
-    if-eqz v1, :cond_0
-
-    invoke-static {v0}, Lcom/dsemu/drastic/Multiplayer;->nativeSelfLink(Z)V
+    invoke-static {v4}, Lcom/dsemu/drastic/Multiplayer;->nativeSelfLink(Z)V
 
     :cond_0
     invoke-static {}, Lcom/dsemu/drastic/Multiplayer;->access$2100()Landroid/os/Handler;
 
-    move-result-object v0
+    move-result-object v1
 
     new-instance v2, Lcom/dsemu/drastic/Multiplayer$107$1;
 
-    invoke-direct {v2, p0, v1}, Lcom/dsemu/drastic/Multiplayer$107$1;-><init>(Lcom/dsemu/drastic/Multiplayer$107;I)V
+    invoke-direct {v2, p0, v0}, Lcom/dsemu/drastic/Multiplayer$107$1;-><init>(Lcom/dsemu/drastic/Multiplayer$107;I)V
 
-    invoke-virtual {v0, v2}, Landroid/os/Handler;->post(Ljava/lang/Runnable;)Z
+    invoke-virtual {v1, v2}, Landroid/os/Handler;->post(Ljava/lang/Runnable;)Z
 
     return-void
 .end method

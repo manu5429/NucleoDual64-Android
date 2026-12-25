@@ -23,7 +23,13 @@
 # direct methods
 .method constructor <init>(Landroid/app/Activity;)V
     .locals 0
+    .annotation system Ldalvik/annotation/Signature;
+        value = {
+            "()V"
+        }
+    .end annotation
 
+    .prologue
     iput-object p1, p0, Lcom/dsemu/drastic/Multiplayer$46;->val$a:Landroid/app/Activity;
 
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
@@ -36,11 +42,12 @@
 .method public run()V
     .locals 5
 
+    .prologue
+    const/4 v4, 0x1
+
     iget-object v0, p0, Lcom/dsemu/drastic/Multiplayer$46;->val$a:Landroid/app/Activity;
 
-    const/4 v1, 0x1
-
-    invoke-static {v0, v1}, Lcom/dsemu/drastic/Multiplayer;->access$4700(Landroid/content/Context;Z)V
+    invoke-static {v0, v4}, Lcom/dsemu/drastic/Multiplayer;->access$4700(Landroid/content/Context;Z)V
 
     iget-object v0, p0, Lcom/dsemu/drastic/Multiplayer$46;->val$a:Landroid/app/Activity;
 
@@ -58,9 +65,9 @@
 
     invoke-static {}, Lcom/dsemu/drastic/Multiplayer;->access$4500()[B
 
-    move-result-object v2
+    move-result-object v1
 
-    invoke-static {v0, v2}, Lcom/dsemu/drastic/Multiplayer;->access$5000(Landroid/content/Context;[B)Z
+    invoke-static {v0, v1}, Lcom/dsemu/drastic/Multiplayer;->access$5000(Landroid/content/Context;[B)Z
 
     :cond_0
     iget-object v0, p0, Lcom/dsemu/drastic/Multiplayer$46;->val$a:Landroid/app/Activity;
@@ -73,33 +80,44 @@
 
     move-result-object v0
 
-    iget-object v2, p0, Lcom/dsemu/drastic/Multiplayer$46;->val$a:Landroid/app/Activity;
+    iget-object v1, p0, Lcom/dsemu/drastic/Multiplayer$46;->val$a:Landroid/app/Activity;
 
     if-eqz v0, :cond_1
 
-    new-instance v3, Ljava/lang/StringBuilder;
+    new-instance v2, Ljava/lang/StringBuilder;
 
-    invoke-direct {v3}, Ljava/lang/StringBuilder;-><init>()V
+    invoke-direct {v2}, Ljava/lang/StringBuilder;-><init>()V
 
-    const-string v4, "MAC generada: "
+    const-string v3, "MAC generada: "
 
-    invoke-static {v4}, Lcom/dsemu/drastic/Multiplayer;->tr(Ljava/lang/String;)Ljava/lang/String;
+    invoke-static {v3}, Lcom/dsemu/drastic/Multiplayer;->tr(Ljava/lang/String;)Ljava/lang/String;
 
-    move-result-object v4
+    move-result-object v3
 
-    invoke-virtual {v3, v4}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-virtual {v2, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v2
 
     invoke-static {v0}, Lcom/dsemu/drastic/Multiplayer;->access$4400([B)Ljava/lang/String;
 
     move-result-object v0
 
-    invoke-virtual {v3, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
-
-    invoke-virtual {v3}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+    invoke-virtual {v2, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
     move-result-object v0
 
-    goto :goto_0
+    invoke-virtual {v0}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+
+    move-result-object v0
+
+    :goto_0
+    invoke-static {v1, v0, v4}, Landroid/widget/Toast;->makeText(Landroid/content/Context;Ljava/lang/CharSequence;I)Landroid/widget/Toast;
+
+    move-result-object v0
+
+    invoke-virtual {v0}, Landroid/widget/Toast;->show()V
+
+    return-void
 
     :cond_1
     const-string v0, "No se pudo guardar la MAC"
@@ -108,12 +126,5 @@
 
     move-result-object v0
 
-    :goto_0
-    invoke-static {v2, v0, v1}, Landroid/widget/Toast;->makeText(Landroid/content/Context;Ljava/lang/CharSequence;I)Landroid/widget/Toast;
-
-    move-result-object v0
-
-    invoke-virtual {v0}, Landroid/widget/Toast;->show()V
-
-    return-void
+    goto :goto_0
 .end method

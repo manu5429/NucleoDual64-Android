@@ -24,6 +24,7 @@
 .method constructor <init>(Lcom/dsemu/drastic/Multiplayer$136;)V
     .locals 0
 
+    .prologue
     iput-object p1, p0, Lcom/dsemu/drastic/Multiplayer$136$1;->this$0:Lcom/dsemu/drastic/Multiplayer$136;
 
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
@@ -36,6 +37,7 @@
 .method public run()V
     .locals 1
 
+    .prologue
     invoke-static {}, Lcom/dsemu/drastic/Multiplayer;->access$19700()Ljava/lang/Runnable;
 
     move-result-object v0

@@ -58,7 +58,7 @@
      1,
      2,
      [
-      "apkFileName: DraStic_Personalizacion_64bit__2_.apk"
+      "apkFileName: web64n.apk"
      ]
     ],
     [
@@ -2618,7 +2618,7 @@
       "",
       "Auf 64-Bit-Geräten übernimmt SeedlessDS-Core (GPL-3.0 oder neuer), ein Kern von Drittanbietern, die Emulation. Lokales WLAN und WFC verwenden Code von melonDS (GPL-3.0 oder neuer), und das Netzwerk nutzt ENet (MIT). Die oben genannten Entwickler haben das originale DraStic geschaffen, nicht diese Version.",
       "",
-      "Weitere Einzelheiten unter Hilfe > Lizenzen und Danksagungen. Den Quellcode der GPL-Teile kann man beim Autor dieser Version anfordern.",
+      "Weitere Einzelheiten unter Hilfe > Lizenzen und Danksagungen. Den Quellcode der GPL-Teile gibt es hier: https://github.com/manu5429/NucleoDual64-Android",
       ""
      ]
     ]
@@ -2910,7 +2910,7 @@
       "",
       "En teléfonos de 64 bits, la emulación la hace SeedlessDS-Core (GPL-3.0 o posterior), un núcleo de terceros. El Wi-Fi local y el WFC usan código de melonDS (GPL-3.0 o posterior), y la red usa ENet (MIT). Los desarrolladores de arriba hicieron el DraStic original, no esta versión.",
       "",
-      "Más detalles en Ayuda > Licencias y créditos. El código fuente de las partes GPL se puede pedir al autor de esta versión.",
+      "Más detalles en Ayuda > Licencias y créditos. El código fuente de las partes GPL está en: https://github.com/manu5429/NucleoDual64-Android",
       ""
      ]
     ]
@@ -2963,7 +2963,7 @@
       "",
       "Sui telefoni a 64 bit l'emulazione è svolta da SeedlessDS-Core (GPL-3.0 o successiva), un core di terze parti. Il Wi-Fi locale e il WFC usano codice di melonDS (GPL-3.0 o successiva), e la rete usa ENet (MIT). Gli sviluppatori elencati sopra hanno creato il DraStic originale, non questa versione.",
       "",
-      "Altri dettagli in Aiuto > Licenze e crediti. Il codice sorgente delle parti GPL può essere richiesto all'autore di questa versione.",
+      "Altri dettagli in Aiuto > Licenze e crediti. Il codice sorgente delle parti GPL è disponibile qui: https://github.com/manu5429/NucleoDual64-Android",
       ""
      ]
     ]
@@ -3256,7 +3256,7 @@
       "",
       "在 64 位手机上，模拟由 SeedlessDS-Core（GPL-3.0 或更高版本）完成，这是一个第三方内核。本地 Wi-Fi 和 WFC 使用了 melonDS（GPL-3.0 或更高版本）的代码，网络部分使用 ENet（MIT）。上面列出的开发者制作的是原版 DraStic，而不是这个版本。",
       "",
-      "更多详情见 帮助 > 许可证和致谢。GPL 部分的源代码可以向本版本的作者索取。",
+      "更多详情见 帮助 > 许可证和致谢。GPL 部分的源代码： https://github.com/manu5429/NucleoDual64-Android",
       ""
      ]
     ]
@@ -3615,7 +3615,7 @@
       "",
       "On 64-bit phones the emulation is done by SeedlessDS-Core (GPL-3.0 or later), a third-party core. Local Wi-Fi and WFC use code from melonDS (GPL-3.0 or later), and networking uses ENet (MIT). The developers listed above made the original DraStic, not this version.",
       "",
-      "More details in Help > Licenses and credits. The source code of the GPL parts can be requested from the author of this version.",
+      "More details in Help > Licenses and credits. The source code of the GPL parts is at: https://github.com/manu5429/NucleoDual64-Android",
       ""
      ]
     ]
@@ -46929,7 +46929,7 @@
       "",
       "Sur les téléphones 64 bits, l'émulation est assurée par SeedlessDS-Core (GPL-3.0 ou ultérieure), un noyau tiers. Le Wi-Fi local et le WFC utilisent du code de melonDS (GPL-3.0 ou ultérieure), et le réseau utilise ENet (MIT). Les développeurs cités plus haut ont créé le DraStic d'origine, pas cette version.",
       "",
-      "Plus de détails dans Aide > Licences et crédits. Le code source des parties GPL peut être demandé à l'auteur de cette version.",
+      "Plus de détails dans Aide > Licences et crédits. Le code source des parties GPL est disponible ici : https://github.com/manu5429/NucleoDual64-Android",
       ""
      ]
     ]
@@ -47597,7 +47597,7 @@
       "",
       "64ビットの端末では、SeedlessDS-Core(GPL-3.0 以降)というサードパーティ製のコアがエミュレーションを行います。ローカル Wi-Fi と WFC は melonDS(GPL-3.0 以降)のコードを使い、通信には ENet(MIT)を使っています。上に挙げた開発者が作ったのは元の DraStic で、この改変版ではありません。",
       "",
-      "詳しくはヘルプの「ライセンスとクレジット」をご覧ください。GPL の部分のソースコードは、この版の作者に請求できます。",
+      "詳しくはヘルプの「ライセンスとクレジット」をご覧ください。GPL の部分のソースコード： https://github.com/manu5429/NucleoDual64-Android",
       ""
      ]
     ]
@@ -47959,7 +47959,7 @@
       "",
       "Em celulares de 64 bits, a emulação é feita pelo SeedlessDS-Core (GPL-3.0 ou posterior), um núcleo de terceiros. O Wi-Fi local e o WFC usam código do melonDS (GPL-3.0 ou posterior), e a rede usa o ENet (MIT). Os desenvolvedores listados acima fizeram o DraStic original, não esta versão.",
       "",
-      "Mais detalhes em Ajuda > Licenças e créditos. O código-fonte das partes GPL pode ser solicitado ao autor desta versão.",
+      "Mais detalhes em Ajuda > Licenças e créditos. O código-fonte das partes GPL está em: https://github.com/manu5429/NucleoDual64-Android",
       ""
      ]
     ]

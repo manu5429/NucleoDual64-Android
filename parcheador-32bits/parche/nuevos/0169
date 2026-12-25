@@ -1,0 +1,170 @@
+.class public Lcom/dsemu/drastic/LicRow;
+.super Landroid/widget/TextView;
+.implements Landroid/view/View$OnClickListener;
+
+.method public constructor <init>(Landroid/content/Context;Landroid/util/AttributeSet;)V
+    .locals 1
+    invoke-direct {p0, p1, p2}, Landroid/widget/TextView;-><init>(Landroid/content/Context;Landroid/util/AttributeSet;)V
+    invoke-direct {p0}, Lcom/dsemu/drastic/LicRow;->titulo()Ljava/lang/String;
+    move-result-object v0
+    invoke-virtual {p0, v0}, Landroid/widget/TextView;->setText(Ljava/lang/CharSequence;)V
+    invoke-virtual {p0, p0}, Landroid/view/View;->setOnClickListener(Landroid/view/View$OnClickListener;)V
+    return-void
+.end method
+
+.method private titulo()Ljava/lang/String;
+    .locals 2
+    invoke-virtual {p0}, Landroid/view/View;->getResources()Landroid/content/res/Resources;
+    move-result-object v0
+    invoke-virtual {v0}, Landroid/content/res/Resources;->getConfiguration()Landroid/content/res/Configuration;
+    move-result-object v0
+    iget-object v0, v0, Landroid/content/res/Configuration;->locale:Ljava/util/Locale;
+    invoke-virtual {v0}, Ljava/util/Locale;->getLanguage()Ljava/lang/String;
+    move-result-object v0
+    const-string v1, "es"
+    invoke-virtual {v0, v1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+    move-result v1
+    if-eqz v1, :no_es
+    const-string v0, "Licencias y cr\u00e9ditos"
+    return-object v0
+    :no_es
+    const-string v1, "de"
+    invoke-virtual {v0, v1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+    move-result v1
+    if-eqz v1, :no_de
+    const-string v0, "Lizenzen und Danksagungen"
+    return-object v0
+    :no_de
+    const-string v1, "fr"
+    invoke-virtual {v0, v1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+    move-result v1
+    if-eqz v1, :no_fr
+    const-string v0, "Licences et cr\u00e9dits"
+    return-object v0
+    :no_fr
+    const-string v1, "it"
+    invoke-virtual {v0, v1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+    move-result v1
+    if-eqz v1, :no_it
+    const-string v0, "Licenze e crediti"
+    return-object v0
+    :no_it
+    const-string v1, "ja"
+    invoke-virtual {v0, v1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+    move-result v1
+    if-eqz v1, :no_ja
+    const-string v0, "\u30e9\u30a4\u30bb\u30f3\u30b9\u3068\u30af\u30ec\u30b8\u30c3\u30c8"
+    return-object v0
+    :no_ja
+    const-string v1, "pt"
+    invoke-virtual {v0, v1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+    move-result v1
+    if-eqz v1, :no_pt
+    const-string v0, "Licen\u00e7as e cr\u00e9ditos"
+    return-object v0
+    :no_pt
+    const-string v1, "zh"
+    invoke-virtual {v0, v1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+    move-result v1
+    if-eqz v1, :no_zh
+    const-string v0, "\u8bb8\u53ef\u4e0e\u9e23\u8c22"
+    return-object v0
+    :no_zh
+    const-string v0, "Licenses and credits"
+    return-object v0
+.end method
+
+.method private texto()Ljava/lang/String;
+    .locals 2
+    invoke-virtual {p0}, Landroid/view/View;->getResources()Landroid/content/res/Resources;
+    move-result-object v0
+    invoke-virtual {v0}, Landroid/content/res/Resources;->getConfiguration()Landroid/content/res/Configuration;
+    move-result-object v0
+    iget-object v0, v0, Landroid/content/res/Configuration;->locale:Ljava/util/Locale;
+    invoke-virtual {v0}, Ljava/util/Locale;->getLanguage()Ljava/lang/String;
+    move-result-object v0
+    const-string v1, "es"
+    invoke-virtual {v0, v1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+    move-result v1
+    if-eqz v1, :no_es
+    const-string v0, "\u2022 Esta es una versi\u00f3n no oficial y modificada de DraStic, sin relaci\u00f3n con sus desarrolladores originales.\n\n\u2022 Para obtener esta APK, cada persona debe tener su propia copia original de DraStic, adquirida leg\u00edtimamente.\n\n\u2022 Este software se ofrece sin garant\u00eda de ning\u00fan tipo.\n\nC\u00f3digo fuente del proyecto:\nhttps://github.com/manu5429/NucleoDual64-Android"
+    return-object v0
+    :no_es
+    const-string v1, "de"
+    invoke-virtual {v0, v1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+    move-result v1
+    if-eqz v1, :no_de
+    const-string v0, "\u2022 Dies ist eine inoffizielle, ver\u00e4nderte Version von DraStic ohne Verbindung zu den urspr\u00fcnglichen Entwicklern.\n\n\u2022 Um diese APK zu erhalten, muss jede Person eine eigene, rechtm\u00e4\u00dfig erworbene Originalkopie von DraStic besitzen.\n\n\u2022 Diese Software wird ohne jegliche Gew\u00e4hrleistung bereitgestellt.\n\nQuellcode des Projekts:\nhttps://github.com/manu5429/NucleoDual64-Android"
+    return-object v0
+    :no_de
+    const-string v1, "fr"
+    invoke-virtual {v0, v1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+    move-result v1
+    if-eqz v1, :no_fr
+    const-string v0, "\u2022 Ceci est une version non officielle et modifi\u00e9e de DraStic, sans lien avec ses d\u00e9veloppeurs d\u2019origine.\n\n\u2022 Pour obtenir cet APK, chaque personne doit poss\u00e9der sa propre copie originale de DraStic, acquise l\u00e9gitimement.\n\n\u2022 Ce logiciel est fourni sans aucune garantie.\n\nCode source du projet :\nhttps://github.com/manu5429/NucleoDual64-Android"
+    return-object v0
+    :no_fr
+    const-string v1, "it"
+    invoke-virtual {v0, v1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+    move-result v1
+    if-eqz v1, :no_it
+    const-string v0, "\u2022 Questa \u00e8 una versione non ufficiale e modificata di DraStic, senza alcun legame con gli sviluppatori originali.\n\n\u2022 Per ottenere questo APK, ogni persona deve avere la propria copia originale di DraStic, acquisita legittimamente.\n\n\u2022 Questo software \u00e8 fornito senza alcuna garanzia.\n\nCodice sorgente del progetto:\nhttps://github.com/manu5429/NucleoDual64-Android"
+    return-object v0
+    :no_it
+    const-string v1, "ja"
+    invoke-virtual {v0, v1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+    move-result v1
+    if-eqz v1, :no_ja
+    const-string v0, "\u2022 \u3053\u308c\u306f DraStic \u306e\u975e\u516c\u5f0f\u306a\u6539\u9020\u7248\u3067\u3001\u5143\u306e\u958b\u767a\u8005\u3068\u306f\u95a2\u4fc2\u3042\u308a\u307e\u305b\u3093\u3002\n\n\u2022 \u3053\u306eAPK\u3092\u5165\u624b\u3059\u308b\u306b\u306f\u3001\u5404\u81ea\u304c\u6b63\u898f\u306b\u5165\u624b\u3057\u305f\u30aa\u30ea\u30b8\u30ca\u30eb\u306eDraStic\u3092\u6240\u6709\u3057\u3066\u3044\u308b\u5fc5\u8981\u304c\u3042\u308a\u307e\u3059\u3002\n\n\u2022 \u672c\u30bd\u30d5\u30c8\u30a6\u30a7\u30a2\u306f\u7121\u4fdd\u8a3c\u3067\u63d0\u4f9b\u3055\u308c\u307e\u3059\u3002\n\n\u30d7\u30ed\u30b8\u30a7\u30af\u30c8\u306e\u30bd\u30fc\u30b9\u30b3\u30fc\u30c9\uff1a\nhttps://github.com/manu5429/NucleoDual64-Android"
+    return-object v0
+    :no_ja
+    const-string v1, "pt"
+    invoke-virtual {v0, v1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+    move-result v1
+    if-eqz v1, :no_pt
+    const-string v0, "\u2022 Esta \u00e9 uma vers\u00e3o n\u00e3o oficial e modificada do DraStic, sem rela\u00e7\u00e3o com os desenvolvedores originais.\n\n\u2022 Para obter este APK, cada pessoa deve ter sua pr\u00f3pria c\u00f3pia original do DraStic, adquirida legitimamente.\n\n\u2022 Este software \u00e9 fornecido sem qualquer garantia.\n\nC\u00f3digo-fonte do projeto:\nhttps://github.com/manu5429/NucleoDual64-Android"
+    return-object v0
+    :no_pt
+    const-string v1, "zh"
+    invoke-virtual {v0, v1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+    move-result v1
+    if-eqz v1, :no_zh
+    const-string v0, "\u2022 \u8fd9\u662f DraStic \u7684\u975e\u5b98\u65b9\u4fee\u6539\u7248\uff0c\u4e0e\u539f\u5f00\u53d1\u8005\u65e0\u5173\u3002\n\n\u2022 \u8981\u83b7\u53d6\u6b64 APK\uff0c\u6bcf\u4e2a\u4eba\u90fd\u5fc5\u987b\u62e5\u6709\u81ea\u5df1\u901a\u8fc7\u6b63\u5f53\u9014\u5f84\u83b7\u5f97\u7684 DraStic \u539f\u7248\u3002\n\n\u2022 \u672c\u8f6f\u4ef6\u4e0d\u63d0\u4f9b\u4efb\u4f55\u62c5\u4fdd\u3002\n\n\u9879\u76ee\u6e90\u4ee3\u7801\uff1a\nhttps://github.com/manu5429/NucleoDual64-Android"
+    return-object v0
+    :no_zh
+    const-string v0, "\u2022 This is an unofficial, modified version of DraStic, not related to its original developers.\n\n\u2022 To get this APK, each person must have their own original copy of DraStic, legitimately acquired.\n\n\u2022 This software is provided without warranty of any kind.\n\nProject source code:\nhttps://github.com/manu5429/NucleoDual64-Android"
+    return-object v0
+.end method
+
+.method public onClick(Landroid/view/View;)V
+    .locals 4
+    new-instance v0, Landroid/text/SpannableString;
+    invoke-direct {p0}, Lcom/dsemu/drastic/LicRow;->texto()Ljava/lang/String;
+    move-result-object v1
+    invoke-direct {v0, v1}, Landroid/text/SpannableString;-><init>(Ljava/lang/CharSequence;)V
+    const/4 v1, 0x1
+    invoke-static {v0, v1}, Landroid/text/util/Linkify;->addLinks(Landroid/text/Spannable;I)Z
+    new-instance v1, Landroid/app/AlertDialog$Builder;
+    invoke-virtual {p0}, Landroid/view/View;->getContext()Landroid/content/Context;
+    move-result-object v2
+    invoke-direct {v1, v2}, Landroid/app/AlertDialog$Builder;-><init>(Landroid/content/Context;)V
+    invoke-direct {p0}, Lcom/dsemu/drastic/LicRow;->titulo()Ljava/lang/String;
+    move-result-object v2
+    invoke-virtual {v1, v2}, Landroid/app/AlertDialog$Builder;->setTitle(Ljava/lang/CharSequence;)Landroid/app/AlertDialog$Builder;
+    invoke-virtual {v1, v0}, Landroid/app/AlertDialog$Builder;->setMessage(Ljava/lang/CharSequence;)Landroid/app/AlertDialog$Builder;
+    const v2, 0x104000a
+    const/4 v3, 0x0
+    invoke-virtual {v1, v2, v3}, Landroid/app/AlertDialog$Builder;->setPositiveButton(ILandroid/content/DialogInterface$OnClickListener;)Landroid/app/AlertDialog$Builder;
+    invoke-virtual {v1}, Landroid/app/AlertDialog$Builder;->show()Landroid/app/AlertDialog;
+    move-result-object v1
+    const v2, 0x102000b
+    invoke-virtual {v1, v2}, Landroid/app/Dialog;->findViewById(I)Landroid/view/View;
+    move-result-object v1
+    check-cast v1, Landroid/widget/TextView;
+    if-eqz v1, :fin
+    invoke-static {}, Landroid/text/method/LinkMovementMethod;->getInstance()Landroid/text/method/MovementMethod;
+    move-result-object v2
+    invoke-virtual {v1, v2}, Landroid/widget/TextView;->setMovementMethod(Landroid/text/method/MovementMethod;)V
+    :fin
+    return-void
+.end method

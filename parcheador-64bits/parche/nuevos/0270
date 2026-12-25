@@ -25,7 +25,13 @@
 # direct methods
 .method constructor <init>(Lcom/dsemu/drastic/Multiplayer$38;Ljava/lang/String;)V
     .locals 0
+    .annotation system Ldalvik/annotation/Signature;
+        value = {
+            "()V"
+        }
+    .end annotation
 
+    .prologue
     iput-object p1, p0, Lcom/dsemu/drastic/Multiplayer$38$1;->this$0:Lcom/dsemu/drastic/Multiplayer$38;
 
     iput-object p2, p0, Lcom/dsemu/drastic/Multiplayer$38$1;->val$report:Ljava/lang/String;
@@ -40,6 +46,7 @@
 .method public run()V
     .locals 5
 
+    .prologue
     const-string v0, ""
 
     :try_start_0
@@ -64,13 +71,13 @@
     const-string v1, "\n\nPara usarlo, activa \"Usar Firmware y Bios: S\u00cd\" en los 3 puntos de Nueva partida."
 
     invoke-static {v1}, Lcom/dsemu/drastic/Multiplayer;->tr(Ljava/lang/String;)Ljava/lang/String;
+    :try_end_0
+    .catch Ljava/lang/Throwable; {:try_start_0 .. :try_end_0} :catch_0
 
     move-result-object v0
-    :try_end_0
-    .catchall {:try_start_0 .. :try_end_0} :catchall_0
 
-    :catchall_0
     :cond_0
+    :goto_0
     iget-object v1, p0, Lcom/dsemu/drastic/Multiplayer$38$1;->this$0:Lcom/dsemu/drastic/Multiplayer$38;
 
     iget-object v1, v1, Lcom/dsemu/drastic/Multiplayer$38;->val$a:Landroid/app/Activity;
@@ -89,13 +96,22 @@
 
     invoke-virtual {v3, v4}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
+    move-result-object v3
+
     invoke-virtual {v3, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
-    invoke-virtual {v3}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+    move-result-object v0
+
+    invoke-virtual {v0}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
 
     move-result-object v0
 
     invoke-static {v1, v2, v0}, Lcom/dsemu/drastic/Multiplayer;->access$2000(Landroid/app/Activity;Ljava/lang/String;Ljava/lang/String;)V
 
     return-void
+
+    :catch_0
+    move-exception v1
+
+    goto :goto_0
 .end method

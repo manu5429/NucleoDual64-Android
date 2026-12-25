@@ -27,7 +27,13 @@
 # direct methods
 .method constructor <init>(Landroid/content/Context;ZLjava/lang/String;)V
     .locals 0
+    .annotation system Ldalvik/annotation/Signature;
+        value = {
+            "()V"
+        }
+    .end annotation
 
+    .prologue
     iput-object p1, p0, Lcom/dsemu/drastic/Multiplayer$88;->val$c:Landroid/content/Context;
 
     iput-boolean p2, p0, Lcom/dsemu/drastic/Multiplayer$88;->val$second:Z
@@ -44,157 +50,126 @@
 .method public run()V
     .locals 7
 
-    const-string v0, "users/"
+    .prologue
+    const/4 v0, 0x1
 
-    const-string v1, "_DraStic_I2_Prefs_"
-
-    const-string v2, "_DraStic_Prefs_"
-
-    const/4 v3, 0x0
+    const/4 v1, 0x0
 
     :try_start_0
-    new-instance v4, Ljava/io/File;
+    new-instance v2, Ljava/io/File;
 
-    iget-object v5, p0, Lcom/dsemu/drastic/Multiplayer$88;->val$c:Landroid/content/Context;
+    iget-object v3, p0, Lcom/dsemu/drastic/Multiplayer$88;->val$c:Landroid/content/Context;
 
-    invoke-virtual {v5}, Landroid/content/Context;->getApplicationInfo()Landroid/content/pm/ApplicationInfo;
+    invoke-virtual {v3}, Landroid/content/Context;->getApplicationInfo()Landroid/content/pm/ApplicationInfo;
 
-    move-result-object v5
+    move-result-object v3
 
-    iget-object v5, v5, Landroid/content/pm/ApplicationInfo;->dataDir:Ljava/lang/String;
+    iget-object v3, v3, Landroid/content/pm/ApplicationInfo;->dataDir:Ljava/lang/String;
 
-    const-string v6, "shared_prefs"
+    const-string v4, "shared_prefs"
 
-    invoke-direct {v4, v5, v6}, Ljava/io/File;-><init>(Ljava/lang/String;Ljava/lang/String;)V
+    invoke-direct {v2, v3, v4}, Ljava/io/File;-><init>(Ljava/lang/String;Ljava/lang/String;)V
 
-    iget-boolean v5, p0, Lcom/dsemu/drastic/Multiplayer$88;->val$second:Z
+    iget-boolean v3, p0, Lcom/dsemu/drastic/Multiplayer$88;->val$second:Z
 
-    if-eqz v5, :cond_0
+    if-eqz v3, :cond_1
 
-    iget-object v1, p0, Lcom/dsemu/drastic/Multiplayer$88;->val$c:Landroid/content/Context;
+    iget-object v3, p0, Lcom/dsemu/drastic/Multiplayer$88;->val$c:Landroid/content/Context;
 
-    invoke-static {v1}, Lcom/dsemu/drastic/Multiplayer;->access$12400(Landroid/content/Context;)V
+    invoke-static {v3}, Lcom/dsemu/drastic/Multiplayer;->access$12400(Landroid/content/Context;)V
     :try_end_0
-    .catchall {:try_start_0 .. :try_end_0} :catchall_0
+    .catch Ljava/lang/Throwable; {:try_start_0 .. :try_end_0} :catch_0
 
-    const-wide/16 v1, 0x1f4
+    const-wide/16 v4, 0x1f4
 
     :try_start_1
-    invoke-static {v1, v2}, Ljava/lang/Thread;->sleep(J)V
+    invoke-static {v4, v5}, Ljava/lang/Thread;->sleep(J)V
     :try_end_1
-    .catch Ljava/lang/InterruptedException; {:try_start_1 .. :try_end_1} :catch_0
-    .catchall {:try_start_1 .. :try_end_1} :catchall_0
+    .catch Ljava/lang/InterruptedException; {:try_start_1 .. :try_end_1} :catch_1
+    .catch Ljava/lang/Throwable; {:try_start_1 .. :try_end_1} :catch_0
 
-    :catch_0
+    :goto_0
     :try_start_2
-    const-string v1, "_Dra$t1c_I2_Pref$_"
+    const-string v3, "_Dra$t1c_I2_Pref$_"
 
-    invoke-static {v4, v1}, Lcom/dsemu/drastic/Multiplayer;->access$12500(Ljava/io/File;Ljava/lang/String;)V
+    invoke-static {v2, v3}, Lcom/dsemu/drastic/Multiplayer;->access$12500(Ljava/io/File;Ljava/lang/String;)V
 
-    invoke-static {v4}, Lcom/dsemu/drastic/Multiplayer;->access$12600(Ljava/io/File;)V
+    invoke-static {v2}, Lcom/dsemu/drastic/Multiplayer;->access$12600(Ljava/io/File;)V
 
-    goto :goto_0
+    :goto_1
+    const-string v2, "com.dsemu.drastic.filesystem.d"
 
-    :cond_0
-    new-instance v5, Ljava/lang/StringBuilder;
-
-    invoke-direct {v5, v2}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
-
-    iget-object v2, p0, Lcom/dsemu/drastic/Multiplayer$88;->val$name:Ljava/lang/String;
-
-    invoke-virtual {v5, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
-
-    invoke-virtual {v5}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+    invoke-static {v2}, Ljava/lang/Class;->forName(Ljava/lang/String;)Ljava/lang/Class;
 
     move-result-object v2
 
-    invoke-static {v4, v2}, Lcom/dsemu/drastic/Multiplayer;->access$12500(Ljava/io/File;Ljava/lang/String;)V
-
-    new-instance v2, Ljava/lang/StringBuilder;
-
-    invoke-direct {v2, v1}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
-
-    iget-object v1, p0, Lcom/dsemu/drastic/Multiplayer$88;->val$name:Ljava/lang/String;
-
-    invoke-virtual {v2, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
-
-    invoke-virtual {v2}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
-
-    move-result-object v1
-
-    invoke-static {v4, v1}, Lcom/dsemu/drastic/Multiplayer;->access$12500(Ljava/io/File;Ljava/lang/String;)V
-
-    :goto_0
-    const-string v1, "com.dsemu.drastic.filesystem.d"
-
-    invoke-static {v1}, Ljava/lang/Class;->forName(Ljava/lang/String;)Ljava/lang/Class;
-
-    move-result-object v1
-
-    const-string v2, "i"
-
-    new-array v4, v3, [Ljava/lang/Class;
-
-    invoke-virtual {v1, v2, v4}, Ljava/lang/Class;->getMethod(Ljava/lang/String;[Ljava/lang/Class;)Ljava/lang/reflect/Method;
-
-    move-result-object v1
-
-    new-array v2, v3, [Ljava/lang/Object;
+    const-string v3, "i"
 
     const/4 v4, 0x0
 
-    invoke-virtual {v1, v4, v2}, Ljava/lang/reflect/Method;->invoke(Ljava/lang/Object;[Ljava/lang/Object;)Ljava/lang/Object;
+    new-array v4, v4, [Ljava/lang/Class;
 
-    move-result-object v1
+    invoke-virtual {v2, v3, v4}, Ljava/lang/Class;->getMethod(Ljava/lang/String;[Ljava/lang/Class;)Ljava/lang/reflect/Method;
 
-    const/4 v2, 0x1
+    move-result-object v2
 
-    if-eqz v1, :cond_1
+    const/4 v3, 0x0
 
-    const-string v4, "u"
+    const/4 v4, 0x0
 
-    new-array v2, v2, [Ljava/lang/Object;
+    new-array v4, v4, [Ljava/lang/Object;
+
+    invoke-virtual {v2, v3, v4}, Ljava/lang/reflect/Method;->invoke(Ljava/lang/Object;[Ljava/lang/Object;)Ljava/lang/Object;
+
+    move-result-object v2
+
+    if-eqz v2, :cond_0
+
+    const-string v0, "u"
+
+    const/4 v3, 0x1
+
+    new-array v3, v3, [Ljava/lang/Object;
+
+    const/4 v4, 0x0
 
     new-instance v5, Ljava/lang/StringBuilder;
 
-    invoke-direct {v5, v0}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+    invoke-direct {v5}, Ljava/lang/StringBuilder;-><init>()V
 
-    iget-object v0, p0, Lcom/dsemu/drastic/Multiplayer$88;->val$name:Ljava/lang/String;
+    const-string v6, "users/"
 
-    invoke-virtual {v5, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-virtual {v5, v6}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v5
+
+    iget-object v6, p0, Lcom/dsemu/drastic/Multiplayer$88;->val$name:Ljava/lang/String;
+
+    invoke-virtual {v5, v6}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v5
 
     invoke-virtual {v5}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
 
+    move-result-object v5
+
+    aput-object v5, v3, v4
+
+    invoke-static {v2, v0, v3}, Lcom/dsemu/drastic/Multiplayer;->access$11500(Ljava/lang/Object;Ljava/lang/String;[Ljava/lang/Object;)Ljava/lang/Object;
+
     move-result-object v0
 
-    aput-object v0, v2, v3
+    iget-object v2, p0, Lcom/dsemu/drastic/Multiplayer$88;->val$c:Landroid/content/Context;
 
-    invoke-static {v1, v4, v2}, Lcom/dsemu/drastic/Multiplayer;->access$11500(Ljava/lang/Object;Ljava/lang/String;[Ljava/lang/Object;)Ljava/lang/Object;
-
-    move-result-object v0
-
-    iget-object v1, p0, Lcom/dsemu/drastic/Multiplayer$88;->val$c:Landroid/content/Context;
-
-    invoke-static {v0, v1}, Lcom/dsemu/drastic/Multiplayer;->access$12700(Ljava/lang/Object;Landroid/content/Context;)Z
+    invoke-static {v0, v2}, Lcom/dsemu/drastic/Multiplayer;->access$12700(Ljava/lang/Object;Landroid/content/Context;)Z
+    :try_end_2
+    .catch Ljava/lang/Throwable; {:try_start_2 .. :try_end_2} :catch_0
 
     move-result v0
-    :try_end_2
-    .catchall {:try_start_2 .. :try_end_2} :catchall_0
 
-    move v3, v0
-
-    goto :goto_1
-
-    :cond_1
-    const/4 v3, 0x1
-
-    goto :goto_1
-
-    :catchall_0
-    nop
-
-    :goto_1
-    if-eqz v3, :cond_3
+    :cond_0
+    :goto_2
+    if-eqz v0, :cond_3
 
     iget-boolean v0, p0, Lcom/dsemu/drastic/Multiplayer$88;->val$second:Z
 
@@ -205,6 +180,74 @@
     invoke-static {v0}, Lcom/dsemu/drastic/Multiplayer;->tr(Ljava/lang/String;)Ljava/lang/String;
 
     move-result-object v0
+
+    :goto_3
+    invoke-static {}, Lcom/dsemu/drastic/Multiplayer;->access$2100()Landroid/os/Handler;
+
+    move-result-object v1
+
+    new-instance v2, Lcom/dsemu/drastic/Multiplayer$88$1;
+
+    invoke-direct {v2, p0, v0}, Lcom/dsemu/drastic/Multiplayer$88$1;-><init>(Lcom/dsemu/drastic/Multiplayer$88;Ljava/lang/String;)V
+
+    invoke-virtual {v1, v2}, Landroid/os/Handler;->post(Ljava/lang/Runnable;)Z
+
+    return-void
+
+    :cond_1
+    :try_start_3
+    new-instance v3, Ljava/lang/StringBuilder;
+
+    invoke-direct {v3}, Ljava/lang/StringBuilder;-><init>()V
+
+    const-string v4, "_DraStic_Prefs_"
+
+    invoke-virtual {v3, v4}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v3
+
+    iget-object v4, p0, Lcom/dsemu/drastic/Multiplayer$88;->val$name:Ljava/lang/String;
+
+    invoke-virtual {v3, v4}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v3
+
+    invoke-virtual {v3}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+
+    move-result-object v3
+
+    invoke-static {v2, v3}, Lcom/dsemu/drastic/Multiplayer;->access$12500(Ljava/io/File;Ljava/lang/String;)V
+
+    new-instance v3, Ljava/lang/StringBuilder;
+
+    invoke-direct {v3}, Ljava/lang/StringBuilder;-><init>()V
+
+    const-string v4, "_DraStic_I2_Prefs_"
+
+    invoke-virtual {v3, v4}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v3
+
+    iget-object v4, p0, Lcom/dsemu/drastic/Multiplayer$88;->val$name:Ljava/lang/String;
+
+    invoke-virtual {v3, v4}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v3
+
+    invoke-virtual {v3}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+
+    move-result-object v3
+
+    invoke-static {v2, v3}, Lcom/dsemu/drastic/Multiplayer;->access$12500(Ljava/io/File;Ljava/lang/String;)V
+    :try_end_3
+    .catch Ljava/lang/Throwable; {:try_start_3 .. :try_end_3} :catch_0
+
+    goto/16 :goto_1
+
+    :catch_0
+    move-exception v0
+
+    move v0, v1
 
     goto :goto_2
 
@@ -221,9 +264,13 @@
 
     invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
+    move-result-object v0
+
     iget-object v1, p0, Lcom/dsemu/drastic/Multiplayer$88;->val$name:Ljava/lang/String;
 
     invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v0
 
     const-string v1, "\" borrado."
 
@@ -233,11 +280,13 @@
 
     invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
+    move-result-object v0
+
     invoke-virtual {v0}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
 
     move-result-object v0
 
-    goto :goto_2
+    goto :goto_3
 
     :cond_3
     new-instance v0, Ljava/lang/StringBuilder;
@@ -252,28 +301,28 @@
 
     invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
+    move-result-object v0
+
     iget-object v1, p0, Lcom/dsemu/drastic/Multiplayer$88;->val$name:Ljava/lang/String;
 
     invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v0
 
     const-string v1, "."
 
     invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
+    move-result-object v0
+
     invoke-virtual {v0}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
 
     move-result-object v0
 
-    :goto_2
-    invoke-static {}, Lcom/dsemu/drastic/Multiplayer;->access$2100()Landroid/os/Handler;
+    goto/16 :goto_3
 
-    move-result-object v1
+    :catch_1
+    move-exception v3
 
-    new-instance v2, Lcom/dsemu/drastic/Multiplayer$88$1;
-
-    invoke-direct {v2, p0, v0}, Lcom/dsemu/drastic/Multiplayer$88$1;-><init>(Lcom/dsemu/drastic/Multiplayer$88;Ljava/lang/String;)V
-
-    invoke-virtual {v1, v2}, Landroid/os/Handler;->post(Ljava/lang/Runnable;)Z
-
-    return-void
+    goto/16 :goto_0
 .end method

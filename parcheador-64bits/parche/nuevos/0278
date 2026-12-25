@@ -23,7 +23,13 @@
 # direct methods
 .method constructor <init>(Landroid/app/Activity;)V
     .locals 0
+    .annotation system Ldalvik/annotation/Signature;
+        value = {
+            "()V"
+        }
+    .end annotation
 
+    .prologue
     iput-object p1, p0, Lcom/dsemu/drastic/Multiplayer$43;->val$a:Landroid/app/Activity;
 
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
@@ -36,6 +42,7 @@
 .method public run()V
     .locals 4
 
+    .prologue
     iget-object v0, p0, Lcom/dsemu/drastic/Multiplayer$43;->val$a:Landroid/app/Activity;
 
     const-string v1, "gen"
@@ -74,22 +81,17 @@
 
     invoke-virtual {v2, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
+    move-result-object v2
+
     invoke-static {v0}, Lcom/dsemu/drastic/Multiplayer;->access$4400([B)Ljava/lang/String;
 
     move-result-object v0
 
     invoke-virtual {v2, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
-    invoke-virtual {v2}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
-
     move-result-object v0
 
-    goto :goto_0
-
-    :cond_0
-    const-string v0, "No se pudo guardar la MAC"
-
-    invoke-static {v0}, Lcom/dsemu/drastic/Multiplayer;->tr(Ljava/lang/String;)Ljava/lang/String;
+    invoke-virtual {v0}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
 
     move-result-object v0
 
@@ -103,4 +105,13 @@
     invoke-virtual {v0}, Landroid/widget/Toast;->show()V
 
     return-void
+
+    :cond_0
+    const-string v0, "No se pudo guardar la MAC"
+
+    invoke-static {v0}, Lcom/dsemu/drastic/Multiplayer;->tr(Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v0
+
+    goto :goto_0
 .end method

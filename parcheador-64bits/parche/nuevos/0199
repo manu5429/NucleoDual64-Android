@@ -25,7 +25,13 @@
 # direct methods
 .method constructor <init>(Lcom/dsemu/drastic/Multiplayer;Z)V
     .locals 0
+    .annotation system Ldalvik/annotation/Signature;
+        value = {
+            "()V"
+        }
+    .end annotation
 
+    .prologue
     iput-object p1, p0, Lcom/dsemu/drastic/Multiplayer$114;->this$0:Lcom/dsemu/drastic/Multiplayer;
 
     iput-boolean p2, p0, Lcom/dsemu/drastic/Multiplayer$114;->val$joined:Z
@@ -38,13 +44,14 @@
 
 # virtual methods
 .method public onClick(Landroid/content/DialogInterface;I)V
-    .locals 0
+    .locals 2
 
-    iget-object p1, p0, Lcom/dsemu/drastic/Multiplayer$114;->this$0:Lcom/dsemu/drastic/Multiplayer;
+    .prologue
+    iget-object v0, p0, Lcom/dsemu/drastic/Multiplayer$114;->this$0:Lcom/dsemu/drastic/Multiplayer;
 
-    iget-boolean p2, p0, Lcom/dsemu/drastic/Multiplayer$114;->val$joined:Z
+    iget-boolean v1, p0, Lcom/dsemu/drastic/Multiplayer$114;->val$joined:Z
 
-    invoke-static {p1, p2}, Lcom/dsemu/drastic/Multiplayer;->access$15700(Lcom/dsemu/drastic/Multiplayer;Z)V
+    invoke-static {v0, v1}, Lcom/dsemu/drastic/Multiplayer;->access$15700(Lcom/dsemu/drastic/Multiplayer;Z)V
 
     return-void
 .end method

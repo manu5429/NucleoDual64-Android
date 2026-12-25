@@ -25,7 +25,13 @@
 # direct methods
 .method constructor <init>(Landroid/app/AlertDialog;Landroid/content/Context;)V
     .locals 0
+    .annotation system Ldalvik/annotation/Signature;
+        value = {
+            "()V"
+        }
+    .end annotation
 
+    .prologue
     iput-object p1, p0, Lcom/dsemu/drastic/Multiplayer$84;->val$list:Landroid/app/AlertDialog;
 
     iput-object p2, p0, Lcom/dsemu/drastic/Multiplayer$84;->val$c:Landroid/content/Context;
@@ -38,27 +44,28 @@
 
 # virtual methods
 .method public onClick(Landroid/content/DialogInterface;I)V
-    .locals 0
+    .locals 2
 
+    .prologue
     if-nez p2, :cond_0
 
-    iget-object p1, p0, Lcom/dsemu/drastic/Multiplayer$84;->val$list:Landroid/app/AlertDialog;
+    iget-object v0, p0, Lcom/dsemu/drastic/Multiplayer$84;->val$list:Landroid/app/AlertDialog;
 
-    invoke-static {p1}, Lcom/dsemu/drastic/Multiplayer;->access$11900(Landroid/app/AlertDialog;)V
+    invoke-static {v0}, Lcom/dsemu/drastic/Multiplayer;->access$11900(Landroid/app/AlertDialog;)V
 
-    iget-object p1, p0, Lcom/dsemu/drastic/Multiplayer$84;->val$c:Landroid/content/Context;
+    iget-object v0, p0, Lcom/dsemu/drastic/Multiplayer$84;->val$c:Landroid/content/Context;
 
-    invoke-static {p1}, Lcom/dsemu/drastic/Multiplayer;->access$12000(Landroid/content/Context;)V
-
-    goto :goto_0
-
-    :cond_0
-    iget-object p1, p0, Lcom/dsemu/drastic/Multiplayer$84;->val$c:Landroid/content/Context;
-
-    iget-object p2, p0, Lcom/dsemu/drastic/Multiplayer$84;->val$list:Landroid/app/AlertDialog;
-
-    invoke-static {p1, p2}, Lcom/dsemu/drastic/Multiplayer;->access$12100(Landroid/content/Context;Landroid/app/AlertDialog;)V
+    invoke-static {v0}, Lcom/dsemu/drastic/Multiplayer;->access$12000(Landroid/content/Context;)V
 
     :goto_0
     return-void
+
+    :cond_0
+    iget-object v0, p0, Lcom/dsemu/drastic/Multiplayer$84;->val$c:Landroid/content/Context;
+
+    iget-object v1, p0, Lcom/dsemu/drastic/Multiplayer$84;->val$list:Landroid/app/AlertDialog;
+
+    invoke-static {v0, v1}, Lcom/dsemu/drastic/Multiplayer;->access$12100(Landroid/content/Context;Landroid/app/AlertDialog;)V
+
+    goto :goto_0
 .end method

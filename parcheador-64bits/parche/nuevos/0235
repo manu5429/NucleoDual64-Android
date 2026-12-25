@@ -25,7 +25,13 @@
 # direct methods
 .method constructor <init>(Landroid/widget/EditText;Ljava/lang/Runnable;)V
     .locals 0
+    .annotation system Ldalvik/annotation/Signature;
+        value = {
+            "()V"
+        }
+    .end annotation
 
+    .prologue
     iput-object p1, p0, Lcom/dsemu/drastic/Multiplayer$143;->val$input:Landroid/widget/EditText;
 
     iput-object p2, p0, Lcom/dsemu/drastic/Multiplayer$143;->val$refresh:Ljava/lang/Runnable;
@@ -40,13 +46,16 @@
 .method public run()V
     .locals 3
 
+    .prologue
+    const/16 v2, 0xc8
+
     iget-object v0, p0, Lcom/dsemu/drastic/Multiplayer$143;->val$input:Landroid/widget/EditText;
 
     invoke-virtual {v0}, Landroid/widget/EditText;->getText()Landroid/text/Editable;
 
     move-result-object v0
 
-    invoke-virtual {v0}, Ljava/lang/Object;->toString()Ljava/lang/String;
+    invoke-interface {v0}, Landroid/text/Editable;->toString()Ljava/lang/String;
 
     move-result-object v0
 
@@ -60,14 +69,13 @@
 
     if-nez v1, :cond_0
 
+    :goto_0
     return-void
 
     :cond_0
     invoke-virtual {v0}, Ljava/lang/String;->length()I
 
     move-result v1
-
-    const/16 v2, 0xc8
 
     if-le v1, v2, :cond_1
 
@@ -98,5 +106,5 @@
 
     invoke-interface {v0}, Ljava/lang/Runnable;->run()V
 
-    return-void
+    goto :goto_0
 .end method

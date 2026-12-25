@@ -25,7 +25,13 @@
 # direct methods
 .method constructor <init>(Lcom/dsemu/drastic/Multiplayer;Ljava/lang/String;)V
     .locals 0
+    .annotation system Ldalvik/annotation/Signature;
+        value = {
+            "()V"
+        }
+    .end annotation
 
+    .prologue
     iput-object p1, p0, Lcom/dsemu/drastic/Multiplayer$109;->this$0:Lcom/dsemu/drastic/Multiplayer;
 
     iput-object p2, p0, Lcom/dsemu/drastic/Multiplayer$109;->val$own:Ljava/lang/String;
@@ -38,25 +44,26 @@
 
 # virtual methods
 .method public onClick(Landroid/content/DialogInterface;I)V
-    .locals 0
+    .locals 2
 
+    .prologue
     if-nez p2, :cond_0
 
-    iget-object p1, p0, Lcom/dsemu/drastic/Multiplayer$109;->this$0:Lcom/dsemu/drastic/Multiplayer;
+    iget-object v0, p0, Lcom/dsemu/drastic/Multiplayer$109;->this$0:Lcom/dsemu/drastic/Multiplayer;
 
-    iget-object p2, p0, Lcom/dsemu/drastic/Multiplayer$109;->val$own:Ljava/lang/String;
+    iget-object v1, p0, Lcom/dsemu/drastic/Multiplayer$109;->val$own:Ljava/lang/String;
 
-    invoke-static {p1, p2}, Lcom/dsemu/drastic/Multiplayer;->access$15100(Lcom/dsemu/drastic/Multiplayer;Ljava/lang/String;)V
-
-    goto :goto_0
-
-    :cond_0
-    iget-object p1, p0, Lcom/dsemu/drastic/Multiplayer$109;->this$0:Lcom/dsemu/drastic/Multiplayer;
-
-    iget-object p2, p0, Lcom/dsemu/drastic/Multiplayer$109;->val$own:Ljava/lang/String;
-
-    invoke-static {p1, p2}, Lcom/dsemu/drastic/Multiplayer;->access$15200(Lcom/dsemu/drastic/Multiplayer;Ljava/lang/String;)V
+    invoke-static {v0, v1}, Lcom/dsemu/drastic/Multiplayer;->access$15100(Lcom/dsemu/drastic/Multiplayer;Ljava/lang/String;)V
 
     :goto_0
     return-void
+
+    :cond_0
+    iget-object v0, p0, Lcom/dsemu/drastic/Multiplayer$109;->this$0:Lcom/dsemu/drastic/Multiplayer;
+
+    iget-object v1, p0, Lcom/dsemu/drastic/Multiplayer$109;->val$own:Ljava/lang/String;
+
+    invoke-static {v0, v1}, Lcom/dsemu/drastic/Multiplayer;->access$15200(Lcom/dsemu/drastic/Multiplayer;Ljava/lang/String;)V
+
+    goto :goto_0
 .end method

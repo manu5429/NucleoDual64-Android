@@ -23,7 +23,13 @@
 # direct methods
 .method constructor <init>(Ljava/lang/Runnable;)V
     .locals 0
+    .annotation system Ldalvik/annotation/Signature;
+        value = {
+            "()V"
+        }
+    .end annotation
 
+    .prologue
     iput-object p1, p0, Lcom/dsemu/drastic/Multiplayer$128;->val$closed:Ljava/lang/Runnable;
 
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
@@ -34,13 +40,14 @@
 
 # virtual methods
 .method public onClick(Landroid/content/DialogInterface;I)V
-    .locals 0
+    .locals 1
 
+    .prologue
     invoke-static {}, Lcom/dsemu/drastic/Multiplayer;->access$18100()V
 
-    iget-object p1, p0, Lcom/dsemu/drastic/Multiplayer$128;->val$closed:Ljava/lang/Runnable;
+    iget-object v0, p0, Lcom/dsemu/drastic/Multiplayer$128;->val$closed:Ljava/lang/Runnable;
 
-    invoke-interface {p1}, Ljava/lang/Runnable;->run()V
+    invoke-interface {v0}, Ljava/lang/Runnable;->run()V
 
     return-void
 .end method

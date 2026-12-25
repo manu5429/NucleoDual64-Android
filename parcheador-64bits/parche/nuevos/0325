@@ -27,7 +27,13 @@
 # direct methods
 .method constructor <init>(Landroid/content/Context;Landroid/app/AlertDialog;Ljava/lang/String;)V
     .locals 0
+    .annotation system Ldalvik/annotation/Signature;
+        value = {
+            "()V"
+        }
+    .end annotation
 
+    .prologue
     iput-object p1, p0, Lcom/dsemu/drastic/Multiplayer$85;->val$c:Landroid/content/Context;
 
     iput-object p2, p0, Lcom/dsemu/drastic/Multiplayer$85;->val$list:Landroid/app/AlertDialog;
@@ -42,15 +48,16 @@
 
 # virtual methods
 .method public onClick(Landroid/content/DialogInterface;I)V
-    .locals 1
+    .locals 3
 
-    iget-object p1, p0, Lcom/dsemu/drastic/Multiplayer$85;->val$c:Landroid/content/Context;
+    .prologue
+    iget-object v0, p0, Lcom/dsemu/drastic/Multiplayer$85;->val$c:Landroid/content/Context;
 
-    iget-object p2, p0, Lcom/dsemu/drastic/Multiplayer$85;->val$list:Landroid/app/AlertDialog;
+    iget-object v1, p0, Lcom/dsemu/drastic/Multiplayer$85;->val$list:Landroid/app/AlertDialog;
 
-    iget-object v0, p0, Lcom/dsemu/drastic/Multiplayer$85;->val$name:Ljava/lang/String;
+    iget-object v2, p0, Lcom/dsemu/drastic/Multiplayer$85;->val$name:Ljava/lang/String;
 
-    invoke-static {p1, p2, v0}, Lcom/dsemu/drastic/Multiplayer;->access$12200(Landroid/content/Context;Landroid/app/AlertDialog;Ljava/lang/String;)V
+    invoke-static {v0, v1, v2}, Lcom/dsemu/drastic/Multiplayer;->access$12200(Landroid/content/Context;Landroid/app/AlertDialog;Ljava/lang/String;)V
 
     return-void
 .end method

@@ -25,7 +25,13 @@
 # direct methods
 .method constructor <init>(Lcom/dsemu/drastic/Multiplayer$113;I)V
     .locals 0
+    .annotation system Ldalvik/annotation/Signature;
+        value = {
+            "()V"
+        }
+    .end annotation
 
+    .prologue
     iput-object p1, p0, Lcom/dsemu/drastic/Multiplayer$113$1;->this$1:Lcom/dsemu/drastic/Multiplayer$113;
 
     iput p2, p0, Lcom/dsemu/drastic/Multiplayer$113$1;->val$result:I
@@ -40,6 +46,9 @@
 .method public run()V
     .locals 3
 
+    .prologue
+    const/4 v2, 0x0
+
     :try_start_0
     iget-object v0, p0, Lcom/dsemu/drastic/Multiplayer$113$1;->this$1:Lcom/dsemu/drastic/Multiplayer$113;
 
@@ -47,42 +56,70 @@
 
     invoke-virtual {v0}, Landroid/app/AlertDialog;->dismiss()V
     :try_end_0
-    .catchall {:try_start_0 .. :try_end_0} :catchall_0
-
-    goto :goto_0
-
-    :catchall_0
-    nop
+    .catch Ljava/lang/Throwable; {:try_start_0 .. :try_end_0} :catch_0
 
     :goto_0
     iget-object v0, p0, Lcom/dsemu/drastic/Multiplayer$113$1;->this$1:Lcom/dsemu/drastic/Multiplayer$113;
 
     iget-object v0, v0, Lcom/dsemu/drastic/Multiplayer$113;->val$cancelled:[Z
 
-    const/4 v1, 0x0
+    aget-boolean v0, v0, v2
 
-    aget-boolean v0, v0, v1
-
-    if-nez v0, :cond_2
+    if-nez v0, :cond_0
 
     iget v0, p0, Lcom/dsemu/drastic/Multiplayer$113$1;->val$result:I
 
-    const/4 v2, -0x4
+    const/4 v1, -0x4
 
-    if-ne v0, v2, :cond_0
-
-    goto :goto_2
+    if-ne v0, v1, :cond_2
 
     :cond_0
+    iget v0, p0, Lcom/dsemu/drastic/Multiplayer$113$1;->val$result:I
+
+    if-nez v0, :cond_1
+
+    const-string v0, "conexion cancelada"
+
+    invoke-static {v0}, Lcom/dsemu/drastic/Multiplayer;->access$13700(Ljava/lang/String;)I
+
+    :cond_1
+    invoke-static {v2}, Lcom/dsemu/drastic/Multiplayer;->nativeCancelConnect(Z)V
+
+    invoke-static {}, Lcom/dsemu/drastic/Multiplayer;->access$14700()V
+
+    iget-object v0, p0, Lcom/dsemu/drastic/Multiplayer$113$1;->this$1:Lcom/dsemu/drastic/Multiplayer$113;
+
+    iget-object v0, v0, Lcom/dsemu/drastic/Multiplayer$113;->this$0:Lcom/dsemu/drastic/Multiplayer;
+
+    invoke-static {v0}, Lcom/dsemu/drastic/Multiplayer;->access$1100(Lcom/dsemu/drastic/Multiplayer;)Landroid/app/Activity;
+
+    move-result-object v0
+
+    const-string v1, "Conexi\u00f3n cancelada"
+
+    invoke-static {v1}, Lcom/dsemu/drastic/Multiplayer;->tr(Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v1
+
+    invoke-static {v0, v1, v2}, Landroid/widget/Toast;->makeText(Landroid/content/Context;Ljava/lang/CharSequence;I)Landroid/widget/Toast;
+
+    move-result-object v0
+
+    invoke-virtual {v0}, Landroid/widget/Toast;->show()V
+
+    :goto_1
+    return-void
+
+    :cond_2
     iget-object v0, p0, Lcom/dsemu/drastic/Multiplayer$113$1;->this$1:Lcom/dsemu/drastic/Multiplayer$113;
 
     iget v0, v0, Lcom/dsemu/drastic/Multiplayer$113;->val$via:I
 
-    if-eqz v0, :cond_1
+    if-eqz v0, :cond_3
 
     iget v0, p0, Lcom/dsemu/drastic/Multiplayer$113$1;->val$result:I
 
-    if-eqz v0, :cond_1
+    if-eqz v0, :cond_3
 
     invoke-static {}, Lcom/dsemu/drastic/Multiplayer;->access$14700()V
 
@@ -96,7 +133,7 @@
 
     goto :goto_1
 
-    :cond_1
+    :cond_3
     iget-object v0, p0, Lcom/dsemu/drastic/Multiplayer$113$1;->this$1:Lcom/dsemu/drastic/Multiplayer$113;
 
     iget-object v0, v0, Lcom/dsemu/drastic/Multiplayer$113;->this$0:Lcom/dsemu/drastic/Multiplayer;
@@ -109,43 +146,10 @@
 
     invoke-static {v0, v1, v2}, Lcom/dsemu/drastic/Multiplayer;->access$15600(Lcom/dsemu/drastic/Multiplayer;Ljava/lang/String;I)V
 
-    :goto_1
-    return-void
+    goto :goto_1
 
-    :cond_2
-    :goto_2
-    iget v0, p0, Lcom/dsemu/drastic/Multiplayer$113$1;->val$result:I
+    :catch_0
+    move-exception v0
 
-    if-nez v0, :cond_3
-
-    const-string v0, "conexion cancelada"
-
-    invoke-static {v0}, Lcom/dsemu/drastic/Multiplayer;->access$13700(Ljava/lang/String;)I
-
-    :cond_3
-    invoke-static {v1}, Lcom/dsemu/drastic/Multiplayer;->nativeCancelConnect(Z)V
-
-    invoke-static {}, Lcom/dsemu/drastic/Multiplayer;->access$14700()V
-
-    iget-object v0, p0, Lcom/dsemu/drastic/Multiplayer$113$1;->this$1:Lcom/dsemu/drastic/Multiplayer$113;
-
-    iget-object v0, v0, Lcom/dsemu/drastic/Multiplayer$113;->this$0:Lcom/dsemu/drastic/Multiplayer;
-
-    invoke-static {v0}, Lcom/dsemu/drastic/Multiplayer;->access$1100(Lcom/dsemu/drastic/Multiplayer;)Landroid/app/Activity;
-
-    move-result-object v0
-
-    const-string v2, "Conexi\u00f3n cancelada"
-
-    invoke-static {v2}, Lcom/dsemu/drastic/Multiplayer;->tr(Ljava/lang/String;)Ljava/lang/String;
-
-    move-result-object v2
-
-    invoke-static {v0, v2, v1}, Landroid/widget/Toast;->makeText(Landroid/content/Context;Ljava/lang/CharSequence;I)Landroid/widget/Toast;
-
-    move-result-object v0
-
-    invoke-virtual {v0}, Landroid/widget/Toast;->show()V
-
-    return-void
+    goto :goto_0
 .end method

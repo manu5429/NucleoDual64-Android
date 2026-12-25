@@ -25,7 +25,13 @@
 # direct methods
 .method constructor <init>(Lcom/dsemu/drastic/Multiplayer;Ljava/lang/Runnable;)V
     .locals 0
+    .annotation system Ldalvik/annotation/Signature;
+        value = {
+            "()V"
+        }
+    .end annotation
 
+    .prologue
     iput-object p1, p0, Lcom/dsemu/drastic/Multiplayer$4;->this$0:Lcom/dsemu/drastic/Multiplayer;
 
     iput-object p2, p0, Lcom/dsemu/drastic/Multiplayer$4;->val$back:Ljava/lang/Runnable;
@@ -38,11 +44,12 @@
 
 # virtual methods
 .method public onCancel(Landroid/content/DialogInterface;)V
-    .locals 0
+    .locals 1
 
-    iget-object p1, p0, Lcom/dsemu/drastic/Multiplayer$4;->val$back:Ljava/lang/Runnable;
+    .prologue
+    iget-object v0, p0, Lcom/dsemu/drastic/Multiplayer$4;->val$back:Ljava/lang/Runnable;
 
-    invoke-interface {p1}, Ljava/lang/Runnable;->run()V
+    invoke-interface {v0}, Ljava/lang/Runnable;->run()V
 
     return-void
 .end method

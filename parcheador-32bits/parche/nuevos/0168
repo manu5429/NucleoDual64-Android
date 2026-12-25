@@ -1,0 +1,3 @@
+<?xml version="1.0" encoding="utf-8"?>
+<bitmap android:src="@drawable/help_row_about_img" android:tint="@color/item_big"
+  xmlns:android="http://schemas.android.com/apk/res/android" />

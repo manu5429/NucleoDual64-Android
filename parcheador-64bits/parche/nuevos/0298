@@ -27,7 +27,13 @@
 # direct methods
 .method constructor <init>(Lcom/dsemu/drastic/Multiplayer;Landroid/widget/LinearLayout;I)V
     .locals 0
+    .annotation system Ldalvik/annotation/Signature;
+        value = {
+            "()V"
+        }
+    .end annotation
 
+    .prologue
     iput-object p1, p0, Lcom/dsemu/drastic/Multiplayer$61;->this$0:Lcom/dsemu/drastic/Multiplayer;
 
     iput-object p2, p0, Lcom/dsemu/drastic/Multiplayer$61;->val$col:Landroid/widget/LinearLayout;
@@ -42,36 +48,37 @@
 
 # virtual methods
 .method public onItemSelected(Landroid/widget/AdapterView;Landroid/view/View;IJ)V
-    .locals 0
+    .locals 2
     .annotation system Ldalvik/annotation/Signature;
         value = {
             "(",
-            "Landroid/widget/AdapterView<",
-            "*>;",
+            "Landroid/widget/AdapterView",
+            "<*>;",
             "Landroid/view/View;",
             "IJ)V"
         }
     .end annotation
 
-    iget-object p1, p0, Lcom/dsemu/drastic/Multiplayer$61;->val$col:Landroid/widget/LinearLayout;
+    .prologue
+    iget-object v1, p0, Lcom/dsemu/drastic/Multiplayer$61;->val$col:Landroid/widget/LinearLayout;
 
-    iget p2, p0, Lcom/dsemu/drastic/Multiplayer$61;->val$n:I
+    iget v0, p0, Lcom/dsemu/drastic/Multiplayer$61;->val$n:I
 
-    add-int/lit8 p2, p2, 0x2
+    add-int/lit8 v0, v0, 0x2
 
-    if-ne p3, p2, :cond_0
+    if-ne p3, v0, :cond_0
 
-    const/4 p2, 0x0
-
-    goto :goto_0
-
-    :cond_0
-    const/16 p2, 0x8
+    const/4 v0, 0x0
 
     :goto_0
-    invoke-virtual {p1, p2}, Landroid/widget/LinearLayout;->setVisibility(I)V
+    invoke-virtual {v1, v0}, Landroid/widget/LinearLayout;->setVisibility(I)V
 
     return-void
+
+    :cond_0
+    const/16 v0, 0x8
+
+    goto :goto_0
 .end method
 
 .method public onNothingSelected(Landroid/widget/AdapterView;)V
@@ -79,10 +86,11 @@
     .annotation system Ldalvik/annotation/Signature;
         value = {
             "(",
-            "Landroid/widget/AdapterView<",
-            "*>;)V"
+            "Landroid/widget/AdapterView",
+            "<*>;)V"
         }
     .end annotation
 
+    .prologue
     return-void
 .end method

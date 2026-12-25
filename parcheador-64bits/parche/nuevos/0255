@@ -25,7 +25,13 @@
 # direct methods
 .method constructor <init>(Lcom/dsemu/drastic/Multiplayer$27$1;Ljava/lang/String;)V
     .locals 0
+    .annotation system Ldalvik/annotation/Signature;
+        value = {
+            "()V"
+        }
+    .end annotation
 
+    .prologue
     iput-object p1, p0, Lcom/dsemu/drastic/Multiplayer$27$1$1;->this$1:Lcom/dsemu/drastic/Multiplayer$27$1;
 
     iput-object p2, p0, Lcom/dsemu/drastic/Multiplayer$27$1$1;->val$report:Ljava/lang/String;
@@ -40,6 +46,7 @@
 .method public run()V
     .locals 3
 
+    .prologue
     iget-object v0, p0, Lcom/dsemu/drastic/Multiplayer$27$1$1;->this$1:Lcom/dsemu/drastic/Multiplayer$27$1;
 
     iget-object v0, v0, Lcom/dsemu/drastic/Multiplayer$27$1;->this$0:Lcom/dsemu/drastic/Multiplayer$27;
@@ -50,7 +57,7 @@
 
     move-result v0
 
-    if-eqz v0, :cond_0
+    if-eqz v0, :cond_1
 
     iget-object v0, p0, Lcom/dsemu/drastic/Multiplayer$27$1$1;->this$1:Lcom/dsemu/drastic/Multiplayer$27$1;
 
@@ -72,9 +79,27 @@
 
     invoke-virtual {v0}, Landroid/widget/Toast;->show()V
 
-    goto :goto_0
+    :goto_0
+    iget-object v0, p0, Lcom/dsemu/drastic/Multiplayer$27$1$1;->this$1:Lcom/dsemu/drastic/Multiplayer$27$1;
+
+    iget-object v0, v0, Lcom/dsemu/drastic/Multiplayer$27$1;->this$0:Lcom/dsemu/drastic/Multiplayer$27;
+
+    iget-object v0, v0, Lcom/dsemu/drastic/Multiplayer$27;->val$after:Ljava/lang/Runnable;
+
+    if-eqz v0, :cond_0
+
+    iget-object v0, p0, Lcom/dsemu/drastic/Multiplayer$27$1$1;->this$1:Lcom/dsemu/drastic/Multiplayer$27$1;
+
+    iget-object v0, v0, Lcom/dsemu/drastic/Multiplayer$27$1;->this$0:Lcom/dsemu/drastic/Multiplayer$27;
+
+    iget-object v0, v0, Lcom/dsemu/drastic/Multiplayer$27;->val$after:Ljava/lang/Runnable;
+
+    invoke-interface {v0}, Ljava/lang/Runnable;->run()V
 
     :cond_0
+    return-void
+
+    :cond_1
     iget-object v0, p0, Lcom/dsemu/drastic/Multiplayer$27$1$1;->this$1:Lcom/dsemu/drastic/Multiplayer$27$1;
 
     iget-object v0, v0, Lcom/dsemu/drastic/Multiplayer$27$1;->this$0:Lcom/dsemu/drastic/Multiplayer$27;
@@ -91,23 +116,5 @@
 
     invoke-static {v0, v1, v2}, Lcom/dsemu/drastic/Multiplayer;->access$2000(Landroid/app/Activity;Ljava/lang/String;Ljava/lang/String;)V
 
-    :goto_0
-    iget-object v0, p0, Lcom/dsemu/drastic/Multiplayer$27$1$1;->this$1:Lcom/dsemu/drastic/Multiplayer$27$1;
-
-    iget-object v0, v0, Lcom/dsemu/drastic/Multiplayer$27$1;->this$0:Lcom/dsemu/drastic/Multiplayer$27;
-
-    iget-object v0, v0, Lcom/dsemu/drastic/Multiplayer$27;->val$after:Ljava/lang/Runnable;
-
-    if-eqz v0, :cond_1
-
-    iget-object v0, p0, Lcom/dsemu/drastic/Multiplayer$27$1$1;->this$1:Lcom/dsemu/drastic/Multiplayer$27$1;
-
-    iget-object v0, v0, Lcom/dsemu/drastic/Multiplayer$27$1;->this$0:Lcom/dsemu/drastic/Multiplayer$27;
-
-    iget-object v0, v0, Lcom/dsemu/drastic/Multiplayer$27;->val$after:Ljava/lang/Runnable;
-
-    invoke-interface {v0}, Ljava/lang/Runnable;->run()V
-
-    :cond_1
-    return-void
+    goto :goto_0
 .end method

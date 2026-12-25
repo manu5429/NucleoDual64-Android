@@ -25,7 +25,13 @@
 # direct methods
 .method constructor <init>(Lcom/dsemu/drastic/Multiplayer;Ljava/util/ArrayList;)V
     .locals 0
+    .annotation system Ldalvik/annotation/Signature;
+        value = {
+            "()V"
+        }
+    .end annotation
 
+    .prologue
     iput-object p1, p0, Lcom/dsemu/drastic/Multiplayer$126;->this$0:Lcom/dsemu/drastic/Multiplayer;
 
     iput-object p2, p0, Lcom/dsemu/drastic/Multiplayer$126;->val$ips:Ljava/util/ArrayList;
@@ -38,19 +44,20 @@
 
 # virtual methods
 .method public onClick(Landroid/content/DialogInterface;I)V
-    .locals 1
+    .locals 2
 
-    iget-object p1, p0, Lcom/dsemu/drastic/Multiplayer$126;->this$0:Lcom/dsemu/drastic/Multiplayer;
+    .prologue
+    iget-object v1, p0, Lcom/dsemu/drastic/Multiplayer$126;->this$0:Lcom/dsemu/drastic/Multiplayer;
 
     iget-object v0, p0, Lcom/dsemu/drastic/Multiplayer$126;->val$ips:Ljava/util/ArrayList;
 
     invoke-virtual {v0, p2}, Ljava/util/ArrayList;->get(I)Ljava/lang/Object;
 
-    move-result-object p2
+    move-result-object v0
 
-    check-cast p2, Ljava/lang/String;
+    check-cast v0, Ljava/lang/String;
 
-    invoke-static {p1, p2}, Lcom/dsemu/drastic/Multiplayer;->access$15000(Lcom/dsemu/drastic/Multiplayer;Ljava/lang/String;)V
+    invoke-static {v1, v0}, Lcom/dsemu/drastic/Multiplayer;->access$15000(Lcom/dsemu/drastic/Multiplayer;Ljava/lang/String;)V
 
     return-void
 .end method

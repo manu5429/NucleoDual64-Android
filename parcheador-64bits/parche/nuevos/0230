@@ -24,6 +24,7 @@
 .method constructor <init>(Lcom/dsemu/drastic/Multiplayer$140;)V
     .locals 0
 
+    .prologue
     iput-object p1, p0, Lcom/dsemu/drastic/Multiplayer$140$1;->this$0:Lcom/dsemu/drastic/Multiplayer$140;
 
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
@@ -36,11 +37,12 @@
 .method public run()V
     .locals 2
 
+    .prologue
+    const/16 v1, 0x8
+
     iget-object v0, p0, Lcom/dsemu/drastic/Multiplayer$140$1;->this$0:Lcom/dsemu/drastic/Multiplayer$140;
 
     iget-object v0, v0, Lcom/dsemu/drastic/Multiplayer$140;->val$panel:Landroid/widget/LinearLayout;
-
-    const/16 v1, 0x8
 
     invoke-virtual {v0, v1}, Landroid/widget/LinearLayout;->setVisibility(I)V
 

@@ -25,7 +25,13 @@
 # direct methods
 .method constructor <init>(Lcom/dsemu/drastic/Multiplayer;Landroid/content/DialogInterface$OnClickListener;)V
     .locals 0
+    .annotation system Ldalvik/annotation/Signature;
+        value = {
+            "()V"
+        }
+    .end annotation
 
+    .prologue
     iput-object p1, p0, Lcom/dsemu/drastic/Multiplayer$112;->this$0:Lcom/dsemu/drastic/Multiplayer;
 
     iput-object p2, p0, Lcom/dsemu/drastic/Multiplayer$112;->val$onCancel:Landroid/content/DialogInterface$OnClickListener;
@@ -40,6 +46,7 @@
 .method public onCancel(Landroid/content/DialogInterface;)V
     .locals 2
 
+    .prologue
     iget-object v0, p0, Lcom/dsemu/drastic/Multiplayer$112;->val$onCancel:Landroid/content/DialogInterface$OnClickListener;
 
     const/4 v1, 0x0

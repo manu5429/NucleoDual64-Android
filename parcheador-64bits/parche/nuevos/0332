@@ -25,7 +25,13 @@
 # direct methods
 .method constructor <init>(Landroid/content/Context;Ljava/lang/String;)V
     .locals 0
+    .annotation system Ldalvik/annotation/Signature;
+        value = {
+            "()V"
+        }
+    .end annotation
 
+    .prologue
     iput-object p1, p0, Lcom/dsemu/drastic/Multiplayer$90;->val$ctx:Landroid/content/Context;
 
     iput-object p2, p0, Lcom/dsemu/drastic/Multiplayer$90;->val$why:Ljava/lang/String;
@@ -40,6 +46,7 @@
 .method public run()V
     .locals 3
 
+    .prologue
     iget-object v0, p0, Lcom/dsemu/drastic/Multiplayer$90;->val$ctx:Landroid/content/Context;
 
     iget-object v1, p0, Lcom/dsemu/drastic/Multiplayer$90;->val$why:Ljava/lang/String;

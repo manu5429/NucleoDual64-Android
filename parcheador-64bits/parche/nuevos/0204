@@ -25,7 +25,13 @@
 # direct methods
 .method constructor <init>(Landroid/app/Activity;Ljava/util/Map$Entry;)V
     .locals 0
+    .annotation system Ldalvik/annotation/Signature;
+        value = {
+            "()V"
+        }
+    .end annotation
 
+    .prologue
     iput-object p1, p0, Lcom/dsemu/drastic/Multiplayer$119;->val$a:Landroid/app/Activity;
 
     iput-object p2, p0, Lcom/dsemu/drastic/Multiplayer$119;->val$room:Ljava/util/Map$Entry;
@@ -38,25 +44,26 @@
 
 # virtual methods
 .method public onClick(Landroid/content/DialogInterface;I)V
-    .locals 1
+    .locals 3
 
-    new-instance p1, Lcom/dsemu/drastic/Multiplayer;
+    .prologue
+    new-instance v1, Lcom/dsemu/drastic/Multiplayer;
 
-    iget-object p2, p0, Lcom/dsemu/drastic/Multiplayer$119;->val$a:Landroid/app/Activity;
+    iget-object v0, p0, Lcom/dsemu/drastic/Multiplayer$119;->val$a:Landroid/app/Activity;
 
-    const/4 v0, 0x0
+    const/4 v2, 0x0
 
-    invoke-direct {p1, p2, v0}, Lcom/dsemu/drastic/Multiplayer;-><init>(Landroid/app/Activity;Lcom/dsemu/drastic/Multiplayer$1;)V
+    invoke-direct {v1, v0, v2}, Lcom/dsemu/drastic/Multiplayer;-><init>(Landroid/app/Activity;Lcom/dsemu/drastic/Multiplayer$1;)V
 
-    iget-object p2, p0, Lcom/dsemu/drastic/Multiplayer$119;->val$room:Ljava/util/Map$Entry;
+    iget-object v0, p0, Lcom/dsemu/drastic/Multiplayer$119;->val$room:Ljava/util/Map$Entry;
 
-    invoke-interface {p2}, Ljava/util/Map$Entry;->getKey()Ljava/lang/Object;
+    invoke-interface {v0}, Ljava/util/Map$Entry;->getKey()Ljava/lang/Object;
 
-    move-result-object p2
+    move-result-object v0
 
-    check-cast p2, Ljava/lang/String;
+    check-cast v0, Ljava/lang/String;
 
-    invoke-static {p1, p2}, Lcom/dsemu/drastic/Multiplayer;->access$15000(Lcom/dsemu/drastic/Multiplayer;Ljava/lang/String;)V
+    invoke-static {v1, v0}, Lcom/dsemu/drastic/Multiplayer;->access$15000(Lcom/dsemu/drastic/Multiplayer;Ljava/lang/String;)V
 
     return-void
 .end method

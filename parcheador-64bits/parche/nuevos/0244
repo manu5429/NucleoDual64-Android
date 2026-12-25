@@ -25,7 +25,13 @@
 # direct methods
 .method constructor <init>(Lcom/dsemu/drastic/Multiplayer;Z)V
     .locals 0
+    .annotation system Ldalvik/annotation/Signature;
+        value = {
+            "()V"
+        }
+    .end annotation
 
+    .prologue
     iput-object p1, p0, Lcom/dsemu/drastic/Multiplayer$17;->this$0:Lcom/dsemu/drastic/Multiplayer;
 
     iput-boolean p2, p0, Lcom/dsemu/drastic/Multiplayer$17;->val$noticeOff:Z
@@ -40,47 +46,42 @@
 .method public run()V
     .locals 3
 
-    iget-object v0, p0, Lcom/dsemu/drastic/Multiplayer$17;->this$0:Lcom/dsemu/drastic/Multiplayer;
-
-    invoke-static {v0}, Lcom/dsemu/drastic/Multiplayer;->access$1100(Lcom/dsemu/drastic/Multiplayer;)Landroid/app/Activity;
-
-    move-result-object v0
-
-    iget-boolean v1, p0, Lcom/dsemu/drastic/Multiplayer$17;->val$noticeOff:Z
-
-    xor-int/lit8 v1, v1, 0x1
-
-    invoke-static {v0, v1}, Lcom/dsemu/drastic/Multiplayer;->access$1200(Landroid/content/Context;Z)V
+    .prologue
+    const/4 v1, 0x0
 
     iget-object v0, p0, Lcom/dsemu/drastic/Multiplayer$17;->this$0:Lcom/dsemu/drastic/Multiplayer;
 
     invoke-static {v0}, Lcom/dsemu/drastic/Multiplayer;->access$1100(Lcom/dsemu/drastic/Multiplayer;)Landroid/app/Activity;
 
-    move-result-object v0
+    move-result-object v2
 
-    iget-boolean v1, p0, Lcom/dsemu/drastic/Multiplayer$17;->val$noticeOff:Z
+    iget-boolean v0, p0, Lcom/dsemu/drastic/Multiplayer$17;->val$noticeOff:Z
 
-    if-eqz v1, :cond_0
+    if-nez v0, :cond_0
 
-    const-string v1, "Avisos de Salas Cercanas: S\u00cd"
-
-    invoke-static {v1}, Lcom/dsemu/drastic/Multiplayer;->tr(Ljava/lang/String;)Ljava/lang/String;
-
-    move-result-object v1
-
-    goto :goto_0
-
-    :cond_0
-    const-string v1, "Avisos de Salas Cercanas: NO"
-
-    invoke-static {v1}, Lcom/dsemu/drastic/Multiplayer;->tr(Ljava/lang/String;)Ljava/lang/String;
-
-    move-result-object v1
+    const/4 v0, 0x1
 
     :goto_0
-    const/4 v2, 0x0
+    invoke-static {v2, v0}, Lcom/dsemu/drastic/Multiplayer;->access$1200(Landroid/content/Context;Z)V
 
-    invoke-static {v0, v1, v2}, Landroid/widget/Toast;->makeText(Landroid/content/Context;Ljava/lang/CharSequence;I)Landroid/widget/Toast;
+    iget-object v0, p0, Lcom/dsemu/drastic/Multiplayer$17;->this$0:Lcom/dsemu/drastic/Multiplayer;
+
+    invoke-static {v0}, Lcom/dsemu/drastic/Multiplayer;->access$1100(Lcom/dsemu/drastic/Multiplayer;)Landroid/app/Activity;
+
+    move-result-object v2
+
+    iget-boolean v0, p0, Lcom/dsemu/drastic/Multiplayer$17;->val$noticeOff:Z
+
+    if-eqz v0, :cond_1
+
+    const-string v0, "Avisos de Salas Cercanas: S\u00cd"
+
+    invoke-static {v0}, Lcom/dsemu/drastic/Multiplayer;->tr(Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v0
+
+    :goto_1
+    invoke-static {v2, v0, v1}, Landroid/widget/Toast;->makeText(Landroid/content/Context;Ljava/lang/CharSequence;I)Landroid/widget/Toast;
 
     move-result-object v0
 
@@ -91,4 +92,18 @@
     invoke-static {v0}, Lcom/dsemu/drastic/Multiplayer;->access$400(Lcom/dsemu/drastic/Multiplayer;)V
 
     return-void
+
+    :cond_0
+    move v0, v1
+
+    goto :goto_0
+
+    :cond_1
+    const-string v0, "Avisos de Salas Cercanas: NO"
+
+    invoke-static {v0}, Lcom/dsemu/drastic/Multiplayer;->tr(Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v0
+
+    goto :goto_1
 .end method

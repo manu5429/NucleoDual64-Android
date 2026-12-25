@@ -25,7 +25,13 @@
 # direct methods
 .method constructor <init>(Lcom/dsemu/drastic/Multiplayer;[Landroid/app/AlertDialog;)V
     .locals 0
+    .annotation system Ldalvik/annotation/Signature;
+        value = {
+            "()V"
+        }
+    .end annotation
 
+    .prologue
     iput-object p1, p0, Lcom/dsemu/drastic/Multiplayer$115;->this$0:Lcom/dsemu/drastic/Multiplayer;
 
     iput-object p2, p0, Lcom/dsemu/drastic/Multiplayer$115;->val$self:[Landroid/app/AlertDialog;
@@ -38,22 +44,27 @@
 
 # virtual methods
 .method public onClick(Landroid/view/View;)V
-    .locals 1
+    .locals 2
 
-    iget-object p1, p0, Lcom/dsemu/drastic/Multiplayer$115;->val$self:[Landroid/app/AlertDialog;
+    .prologue
+    const/4 v1, 0x0
 
-    const/4 v0, 0x0
+    iget-object v0, p0, Lcom/dsemu/drastic/Multiplayer$115;->val$self:[Landroid/app/AlertDialog;
 
-    aget-object p1, p1, v0
+    aget-object v0, v0, v1
 
-    if-eqz p1, :cond_0
+    if-eqz v0, :cond_0
 
-    invoke-virtual {p1}, Landroid/app/AlertDialog;->dismiss()V
+    iget-object v0, p0, Lcom/dsemu/drastic/Multiplayer$115;->val$self:[Landroid/app/AlertDialog;
+
+    aget-object v0, v0, v1
+
+    invoke-virtual {v0}, Landroid/app/AlertDialog;->dismiss()V
 
     :cond_0
-    iget-object p1, p0, Lcom/dsemu/drastic/Multiplayer$115;->this$0:Lcom/dsemu/drastic/Multiplayer;
+    iget-object v0, p0, Lcom/dsemu/drastic/Multiplayer$115;->this$0:Lcom/dsemu/drastic/Multiplayer;
 
-    invoke-static {p1}, Lcom/dsemu/drastic/Multiplayer;->access$15800(Lcom/dsemu/drastic/Multiplayer;)V
+    invoke-static {v0}, Lcom/dsemu/drastic/Multiplayer;->access$15800(Lcom/dsemu/drastic/Multiplayer;)V
 
     return-void
 .end method

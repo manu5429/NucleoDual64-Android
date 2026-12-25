@@ -27,7 +27,13 @@
 # direct methods
 .method constructor <init>(Landroid/app/Activity;Landroid/widget/LinearLayout;Landroid/widget/TextView;)V
     .locals 0
+    .annotation system Ldalvik/annotation/Signature;
+        value = {
+            "()V"
+        }
+    .end annotation
 
+    .prologue
     iput-object p1, p0, Lcom/dsemu/drastic/Multiplayer$140;->val$a:Landroid/app/Activity;
 
     iput-object p2, p0, Lcom/dsemu/drastic/Multiplayer$140;->val$panel:Landroid/widget/LinearLayout;
@@ -42,15 +48,16 @@
 
 # virtual methods
 .method public onClick(Landroid/view/View;)V
-    .locals 1
+    .locals 2
 
-    iget-object p1, p0, Lcom/dsemu/drastic/Multiplayer$140;->val$a:Landroid/app/Activity;
+    .prologue
+    iget-object v0, p0, Lcom/dsemu/drastic/Multiplayer$140;->val$a:Landroid/app/Activity;
 
-    new-instance v0, Lcom/dsemu/drastic/Multiplayer$140$1;
+    new-instance v1, Lcom/dsemu/drastic/Multiplayer$140$1;
 
-    invoke-direct {v0, p0}, Lcom/dsemu/drastic/Multiplayer$140$1;-><init>(Lcom/dsemu/drastic/Multiplayer$140;)V
+    invoke-direct {v1, p0}, Lcom/dsemu/drastic/Multiplayer$140$1;-><init>(Lcom/dsemu/drastic/Multiplayer$140;)V
 
-    invoke-static {p1, v0}, Lcom/dsemu/drastic/Multiplayer;->access$20000(Landroid/app/Activity;Ljava/lang/Runnable;)V
+    invoke-static {v0, v1}, Lcom/dsemu/drastic/Multiplayer;->access$20000(Landroid/app/Activity;Ljava/lang/Runnable;)V
 
     return-void
 .end method

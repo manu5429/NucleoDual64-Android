@@ -27,7 +27,13 @@
 # direct methods
 .method constructor <init>(Lcom/dsemu/drastic/Multiplayer;[Landroid/app/AlertDialog;Ljava/lang/Runnable;)V
     .locals 0
+    .annotation system Ldalvik/annotation/Signature;
+        value = {
+            "()V"
+        }
+    .end annotation
 
+    .prologue
     iput-object p1, p0, Lcom/dsemu/drastic/Multiplayer$1;->this$0:Lcom/dsemu/drastic/Multiplayer;
 
     iput-object p2, p0, Lcom/dsemu/drastic/Multiplayer$1;->val$d:[Landroid/app/AlertDialog;
@@ -42,19 +48,20 @@
 
 # virtual methods
 .method public onClick(Landroid/view/View;)V
-    .locals 1
+    .locals 2
 
-    iget-object p1, p0, Lcom/dsemu/drastic/Multiplayer$1;->val$d:[Landroid/app/AlertDialog;
+    .prologue
+    iget-object v0, p0, Lcom/dsemu/drastic/Multiplayer$1;->val$d:[Landroid/app/AlertDialog;
 
-    const/4 v0, 0x0
+    const/4 v1, 0x0
 
-    aget-object p1, p1, v0
+    aget-object v0, v0, v1
 
-    invoke-virtual {p1}, Landroid/app/AlertDialog;->dismiss()V
+    invoke-virtual {v0}, Landroid/app/AlertDialog;->dismiss()V
 
-    iget-object p1, p0, Lcom/dsemu/drastic/Multiplayer$1;->val$action:Ljava/lang/Runnable;
+    iget-object v0, p0, Lcom/dsemu/drastic/Multiplayer$1;->val$action:Ljava/lang/Runnable;
 
-    invoke-interface {p1}, Ljava/lang/Runnable;->run()V
+    invoke-interface {v0}, Ljava/lang/Runnable;->run()V
 
     return-void
 .end method

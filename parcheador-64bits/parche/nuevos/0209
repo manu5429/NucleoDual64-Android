@@ -24,6 +24,7 @@
 .method constructor <init>(Lcom/dsemu/drastic/Multiplayer;)V
     .locals 0
 
+    .prologue
     iput-object p1, p0, Lcom/dsemu/drastic/Multiplayer$123;->this$0:Lcom/dsemu/drastic/Multiplayer;
 
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
@@ -34,15 +35,16 @@
 
 # virtual methods
 .method public onCancel(Landroid/content/DialogInterface;)V
-    .locals 0
+    .locals 1
 
-    const/4 p1, 0x0
+    .prologue
+    const/4 v0, 0x0
 
-    invoke-static {p1}, Lcom/dsemu/drastic/Multiplayer;->access$17002(Z)Z
+    invoke-static {v0}, Lcom/dsemu/drastic/Multiplayer;->access$17002(Z)Z
 
-    iget-object p1, p0, Lcom/dsemu/drastic/Multiplayer$123;->this$0:Lcom/dsemu/drastic/Multiplayer;
+    iget-object v0, p0, Lcom/dsemu/drastic/Multiplayer$123;->this$0:Lcom/dsemu/drastic/Multiplayer;
 
-    invoke-static {p1}, Lcom/dsemu/drastic/Multiplayer;->access$000(Lcom/dsemu/drastic/Multiplayer;)V
+    invoke-static {v0}, Lcom/dsemu/drastic/Multiplayer;->access$000(Lcom/dsemu/drastic/Multiplayer;)V
 
     return-void
 .end method

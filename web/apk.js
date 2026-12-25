@@ -92,6 +92,66 @@ async function pngConCambios(png,cambios){
   const trozo=(t,c)=>{const d=cat(te.encode(t),c);return cat(be(c.length),d,be(crc(d)))};
   return cat(new Uint8Array([137,80,78,71,13,10,26,10]),trozo('IHDR',cat(be(w),be(h),new Uint8Array([8,6,0,0,0]))),trozo('IDAT',cat(...z)),trozo('IEND',new Uint8Array(0)));
 }
+// Iconos de Ayuda (32 bits): los apunta en la tabla de recursos de tu APK, sin traer la tabla en el parche.
+function agregarRecursos(a,res){
+  const g=(b,o)=>new DataView(b.buffer,b.byteOffset,b.length).getUint32(o,true);
+  const s=(b,o,v)=>new DataView(b.buffer,b.byteOffset,b.length).setUint32(o,v,true);
+  const trozos=(b,o,fin)=>{const r=[];while(o<fin){const n=g(b,o+4);r.push(b.slice(o,o+n));o+=n}return r};
+  const cadenas=(p,nuevas)=>{ // agrega textos al final de un grupo de cadenas UTF-8 sin estilos
+    const n=g(p,8),ini=g(p,20),fl=g(p,16);
+    if(g(p,12)||!(fl&256))throw new Error('Tabla de recursos no esperada.');
+    const datos=p.subarray(ini),mas=nuevas.map(t=>{const e=te.encode(t);return cat(new Uint8Array([t.length,e.length]),e,new Uint8Array(1))});
+    const off=new Uint8Array(4*nuevas.length);let q=datos.length;
+    mas.forEach((m,i)=>{s(off,4*i,q);q+=m.length});
+    const o=cat(p.subarray(0,28+4*n),off,datos,...mas,new Uint8Array((4-q%4)%4));
+    s(o,4,o.length);s(o,8,n+nuevas.length);s(o,16,fl&~1);s(o,20,ini+off.length);
+    return{o,n};
+  };
+  const tabla=trozos(a,12,a.length),iGlobal=tabla.findIndex(c=>c[0]===1),iPaq=tabla.findIndex(c=>c[0]===0&&c[1]===2);
+  const rutas=cadenas(tabla[iGlobal],res.lista.map(x=>x[1]));tabla[iGlobal]=rutas.o;
+  const paq=tabla[iPaq],hs=paq[2]|paq[3]<<8,partes=trozos(paq,hs,paq.length),posClaves=g(paq,276);
+  let p=hs,iClaves=-1;partes.forEach((c,i)=>{if(p===posClaves)iClaves=i;p+=c.length});
+  const claves=cadenas(partes[iClaves],res.lista.map(x=>x[0]));partes[iClaves]=claves.o;
+  const n=res.lista.length,puestos=new Set();
+  for(let i=0;i<partes.length;i++){
+    const c=partes[i];
+    if(c[1]!==2||(c[0]!==1&&c[0]!==2)||c[8]!==res.tipo)continue;
+    if(c[0]===2){ // typeSpec
+      if(g(c,12)!==res.base)throw new Error('Tabla de recursos no esperada.');
+      const o=cat(c,new Uint8Array(4*n));s(o,4,o.length);s(o,12,res.base+n);partes[i]=o;continue;
+    }
+    const cab=c[2]|c[3]<<8,num=g(c,12),ini=g(c,16),cfg=c.subarray(20,cab);
+    if(c[9]||num!==res.base)throw new Error('Tabla de recursos no esperada.');
+    // densidad en los bytes 14-15 de la configuracion; el resto (salvo tamano y version SDK) en cero
+    const dens=cfg[14]|cfg[15]<<8,simple=cfg.every((v,j)=>j<4||j===14||j===15||j===24||j===25||!v);
+    const off=new Uint8Array(4*n),ent=[];let q=c.length-ini;
+    res.lista.forEach(([,,d],j)=>{
+      if(!simple||d!==dens||puestos.has(j)){s(off,4*j,0xffffffff);return}
+      puestos.add(j);s(off,4*j,q);q+=16;
+      const e=new Uint8Array(16);e[0]=8;s(e,4,claves.n+j);e[8]=8;e[11]=3;s(e,12,rutas.n+j);ent.push(e);
+    });
+    const o=cat(c.subarray(0,cab+4*num),off,c.subarray(cab+4*num),...ent);
+    s(o,4,o.length);s(o,12,num+n);s(o,16,ini+4*n);partes[i]=o;
+  }
+  if(puestos.size!==n)throw new Error('No se pudieron agregar los iconos.');
+  const np=cat(paq.subarray(0,hs),...partes);s(np,4,np.length);tabla[iPaq]=np;
+  const fin=cat(a.subarray(0,12),...tabla);s(fin,4,fin.length);return fin;
+}
+// Nombre de version dentro del codigo: mismo largo, y se recalculan la firma SHA-1 y la suma del dex.
+async function cambiarTextos(d,cambios){
+  const o=d.slice();
+  for(const[a,b]of cambios){
+    const x=te.encode(a),y=te.encode(b);let veces=0;
+    if(x.length!==y.length)throw new Error('Texto de otro largo.');
+    for(let i=o.indexOf(x[0]);i>=0;i=o.indexOf(x[0],i+1))
+      if(o[i-1]===x.length&&o[i+x.length]===0&&x.every((c,j)=>o[i+j]===c)){o.set(y,i);veces++}
+    if(veces!==1)throw new Error('No se pudo cambiar la version.');
+  }
+  o.set(new Uint8Array(await crypto.subtle.digest('SHA-1',o.subarray(32))),12);
+  let p=1,q=0;for(let i=12;i<o.length;i++){p=(p+o[i])%65521;q=(q+p)%65521}
+  new DataView(o.buffer).setUint32(8,((q<<16)|p)>>>0,true);
+  return o;
+}
 async function aplicar(original,parche,clave,avance=()=>{}){
   const blob=await pipe(parche,new DecompressionStream('deflate'));
   const hl=new DataView(blob.buffer).getUint32(0,true);
@@ -115,8 +175,11 @@ async function aplicar(original,parche,clave,avance=()=>{}){
       else if(s===-2)partes.push(await pngConCambios(src.subarray(bo,bo+bl),blob.subarray(dp,dp+=l)));
       else partes.push(s<0?blob.subarray(dp,dp+=l):src.subarray(s,s+l));
     }
-    const d=unir(partes);
+    let d=unir(partes);
     if(hex(await sha(d))!==f.h)throw new Error('El parche está dañado: '+f.n);
+    if(h.res&&f.n==='resources.arsc')d=agregarRecursos(d,h.res);
+    if(h.dex&&f.n==='classes.dex')d=await cambiarTextos(d,h.dex);
+    if(h.agregar&&h.agregar[f.n])d=cat(d,te.encode(h.agregar[f.n]));
     const c=f.s?d:await pipe(d,new CompressionStream('deflate-raw'));
     const name=te.encode(f.n),al=f.s?(f.n.endsWith('.so')?16384:4):1;
     const pad=(al-(off+30+name.length)%al)%al;

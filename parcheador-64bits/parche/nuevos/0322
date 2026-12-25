@@ -29,7 +29,13 @@
 # direct methods
 .method constructor <init>([Ljava/lang/Object;Landroid/widget/ListView;Landroid/app/AlertDialog;Landroid/widget/AdapterView$OnItemClickListener;)V
     .locals 0
+    .annotation system Ldalvik/annotation/Signature;
+        value = {
+            "()V"
+        }
+    .end annotation
 
+    .prologue
     iput-object p1, p0, Lcom/dsemu/drastic/Multiplayer$82;->val$users:[Ljava/lang/Object;
 
     iput-object p2, p0, Lcom/dsemu/drastic/Multiplayer$82;->val$lv:Landroid/widget/ListView;
@@ -50,43 +56,48 @@
     .annotation system Ldalvik/annotation/Signature;
         value = {
             "(",
-            "Landroid/widget/AdapterView<",
-            "*>;",
+            "Landroid/widget/AdapterView",
+            "<*>;",
             "Landroid/view/View;",
             "IJ)V"
         }
     .end annotation
 
-    iget-object v0, p0, Lcom/dsemu/drastic/Multiplayer$82;->val$users:[Ljava/lang/Object;
+    .prologue
+    const-string v0, "instancia2"
 
-    invoke-static {v0, p3}, Lcom/dsemu/drastic/Multiplayer;->access$11600([Ljava/lang/Object;I)Ljava/lang/String;
+    iget-object v1, p0, Lcom/dsemu/drastic/Multiplayer$82;->val$users:[Ljava/lang/Object;
 
-    move-result-object v0
+    invoke-static {v1, p3}, Lcom/dsemu/drastic/Multiplayer;->access$11600([Ljava/lang/Object;I)Ljava/lang/String;
 
-    const-string v1, "instancia2"
+    move-result-object v1
 
-    invoke-virtual {v1, v0}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+    invoke-virtual {v0, v1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
 
     move-result v0
 
-    if-eqz v0, :cond_0
+    if-eqz v0, :cond_1
 
-    iget-object p1, p0, Lcom/dsemu/drastic/Multiplayer$82;->val$lv:Landroid/widget/ListView;
+    iget-object v0, p0, Lcom/dsemu/drastic/Multiplayer$82;->val$lv:Landroid/widget/ListView;
 
-    invoke-virtual {p1}, Landroid/widget/ListView;->getContext()Landroid/content/Context;
+    invoke-virtual {v0}, Landroid/widget/ListView;->getContext()Landroid/content/Context;
 
-    move-result-object p1
+    move-result-object v0
 
-    iget-object p2, p0, Lcom/dsemu/drastic/Multiplayer$82;->val$list:Landroid/app/AlertDialog;
+    iget-object v1, p0, Lcom/dsemu/drastic/Multiplayer$82;->val$list:Landroid/app/AlertDialog;
 
-    invoke-static {p1, p2}, Lcom/dsemu/drastic/Multiplayer;->access$11700(Landroid/content/Context;Landroid/app/AlertDialog;)V
-
-    goto :goto_0
+    invoke-static {v0, v1}, Lcom/dsemu/drastic/Multiplayer;->access$11700(Landroid/content/Context;Landroid/app/AlertDialog;)V
 
     :cond_0
+    :goto_0
+    return-void
+
+    :cond_1
     iget-object v0, p0, Lcom/dsemu/drastic/Multiplayer$82;->val$orig:Landroid/widget/AdapterView$OnItemClickListener;
 
-    if-eqz v0, :cond_1
+    if-eqz v0, :cond_0
+
+    iget-object v0, p0, Lcom/dsemu/drastic/Multiplayer$82;->val$orig:Landroid/widget/AdapterView$OnItemClickListener;
 
     move-object v1, p1
 
@@ -98,7 +109,5 @@
 
     invoke-interface/range {v0 .. v5}, Landroid/widget/AdapterView$OnItemClickListener;->onItemClick(Landroid/widget/AdapterView;Landroid/view/View;IJ)V
 
-    :cond_1
-    :goto_0
-    return-void
+    goto :goto_0
 .end method

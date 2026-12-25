@@ -25,7 +25,13 @@
 # direct methods
 .method constructor <init>(Landroid/app/Activity;Ljava/lang/Runnable;)V
     .locals 0
+    .annotation system Ldalvik/annotation/Signature;
+        value = {
+            "()V"
+        }
+    .end annotation
 
+    .prologue
     iput-object p1, p0, Lcom/dsemu/drastic/Multiplayer$27;->val$a:Landroid/app/Activity;
 
     iput-object p2, p0, Lcom/dsemu/drastic/Multiplayer$27;->val$after:Ljava/lang/Runnable;
@@ -38,35 +44,36 @@
 
 # virtual methods
 .method public onClick(Landroid/content/DialogInterface;I)V
-    .locals 1
+    .locals 3
 
-    iget-object p1, p0, Lcom/dsemu/drastic/Multiplayer$27;->val$a:Landroid/app/Activity;
+    .prologue
+    iget-object v0, p0, Lcom/dsemu/drastic/Multiplayer$27;->val$a:Landroid/app/Activity;
 
-    const-string p2, "Copiando BIOS y firmware..."
+    const-string v1, "Copiando BIOS y firmware..."
 
-    invoke-static {p2}, Lcom/dsemu/drastic/Multiplayer;->tr(Ljava/lang/String;)Ljava/lang/String;
+    invoke-static {v1}, Lcom/dsemu/drastic/Multiplayer;->tr(Ljava/lang/String;)Ljava/lang/String;
 
-    move-result-object p2
+    move-result-object v1
 
-    const/4 v0, 0x0
+    const/4 v2, 0x0
 
-    invoke-static {p1, p2, v0}, Landroid/widget/Toast;->makeText(Landroid/content/Context;Ljava/lang/CharSequence;I)Landroid/widget/Toast;
+    invoke-static {v0, v1, v2}, Landroid/widget/Toast;->makeText(Landroid/content/Context;Ljava/lang/CharSequence;I)Landroid/widget/Toast;
 
-    move-result-object p1
+    move-result-object v0
 
-    invoke-virtual {p1}, Landroid/widget/Toast;->show()V
+    invoke-virtual {v0}, Landroid/widget/Toast;->show()V
 
-    new-instance p1, Ljava/lang/Thread;
+    new-instance v0, Ljava/lang/Thread;
 
-    new-instance p2, Lcom/dsemu/drastic/Multiplayer$27$1;
+    new-instance v1, Lcom/dsemu/drastic/Multiplayer$27$1;
 
-    invoke-direct {p2, p0}, Lcom/dsemu/drastic/Multiplayer$27$1;-><init>(Lcom/dsemu/drastic/Multiplayer$27;)V
+    invoke-direct {v1, p0}, Lcom/dsemu/drastic/Multiplayer$27$1;-><init>(Lcom/dsemu/drastic/Multiplayer$27;)V
 
-    const-string v0, "fw-autocopy"
+    const-string v2, "fw-autocopy"
 
-    invoke-direct {p1, p2, v0}, Ljava/lang/Thread;-><init>(Ljava/lang/Runnable;Ljava/lang/String;)V
+    invoke-direct {v0, v1, v2}, Ljava/lang/Thread;-><init>(Ljava/lang/Runnable;Ljava/lang/String;)V
 
-    invoke-virtual {p1}, Ljava/lang/Thread;->start()V
+    invoke-virtual {v0}, Ljava/lang/Thread;->start()V
 
     return-void
 .end method

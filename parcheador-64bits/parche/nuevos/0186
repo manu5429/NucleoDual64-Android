@@ -31,7 +31,13 @@
 # direct methods
 .method constructor <init>(Landroid/widget/Button;Landroid/content/SharedPreferences;Ljava/lang/String;Ljava/lang/String;Landroid/app/Activity;)V
     .locals 0
+    .annotation system Ldalvik/annotation/Signature;
+        value = {
+            "()V"
+        }
+    .end annotation
 
+    .prologue
     iput-object p1, p0, Lcom/dsemu/drastic/Multiplayer$104;->val$b:Landroid/widget/Button;
 
     iput-object p2, p0, Lcom/dsemu/drastic/Multiplayer$104;->val$prefs:Landroid/content/SharedPreferences;
@@ -52,6 +58,9 @@
 .method public run()V
     .locals 7
 
+    .prologue
+    const/4 v6, 0x0
+
     :try_start_0
     iget-object v0, p0, Lcom/dsemu/drastic/Multiplayer$104;->val$b:Landroid/widget/Button;
 
@@ -65,111 +74,119 @@
 
     move-result v1
 
-    int-to-float v1, v1
+    int-to-float v2, v1
 
     invoke-virtual {v0}, Landroid/view/View;->getHeight()I
 
     move-result v0
 
-    int-to-float v0, v0
+    int-to-float v3, v0
 
-    iget-object v2, p0, Lcom/dsemu/drastic/Multiplayer$104;->val$prefs:Landroid/content/SharedPreferences;
+    iget-object v0, p0, Lcom/dsemu/drastic/Multiplayer$104;->val$prefs:Landroid/content/SharedPreferences;
 
-    iget-object v3, p0, Lcom/dsemu/drastic/Multiplayer$104;->val$kx:Ljava/lang/String;
+    iget-object v1, p0, Lcom/dsemu/drastic/Multiplayer$104;->val$kx:Ljava/lang/String;
 
     const/high16 v4, -0x40800000    # -1.0f
 
-    invoke-interface {v2, v3, v4}, Landroid/content/SharedPreferences;->getFloat(Ljava/lang/String;F)F
+    invoke-interface {v0, v1, v4}, Landroid/content/SharedPreferences;->getFloat(Ljava/lang/String;F)F
 
-    move-result v2
+    move-result v1
 
-    iget-object v3, p0, Lcom/dsemu/drastic/Multiplayer$104;->val$prefs:Landroid/content/SharedPreferences;
+    iget-object v0, p0, Lcom/dsemu/drastic/Multiplayer$104;->val$prefs:Landroid/content/SharedPreferences;
 
-    iget-object v5, p0, Lcom/dsemu/drastic/Multiplayer$104;->val$ky:Ljava/lang/String;
+    iget-object v4, p0, Lcom/dsemu/drastic/Multiplayer$104;->val$ky:Ljava/lang/String;
 
-    invoke-interface {v3, v5, v4}, Landroid/content/SharedPreferences;->getFloat(Ljava/lang/String;F)F
+    const/high16 v5, -0x40800000    # -1.0f
 
-    move-result v3
+    invoke-interface {v0, v4, v5}, Landroid/content/SharedPreferences;->getFloat(Ljava/lang/String;F)F
 
-    const/4 v4, 0x0
+    move-result v0
 
-    cmpg-float v5, v2, v4
+    cmpg-float v4, v1, v6
 
-    if-ltz v5, :cond_0
+    if-ltz v4, :cond_0
 
-    cmpg-float v5, v3, v4
+    cmpg-float v4, v0, v6
 
-    if-gez v5, :cond_1
+    if-gez v4, :cond_1
 
     :cond_0
-    iget-object v2, p0, Lcom/dsemu/drastic/Multiplayer$104;->val$b:Landroid/widget/Button;
+    iget-object v0, p0, Lcom/dsemu/drastic/Multiplayer$104;->val$b:Landroid/widget/Button;
 
-    invoke-virtual {v2}, Landroid/widget/Button;->getWidth()I
+    invoke-virtual {v0}, Landroid/widget/Button;->getWidth()I
 
-    move-result v2
+    move-result v0
 
-    int-to-float v2, v2
+    int-to-float v0, v0
 
-    sub-float v2, v1, v2
+    sub-float v0, v2, v0
 
-    iget-object v3, p0, Lcom/dsemu/drastic/Multiplayer$104;->val$a:Landroid/app/Activity;
+    iget-object v1, p0, Lcom/dsemu/drastic/Multiplayer$104;->val$a:Landroid/app/Activity;
 
-    const/4 v5, 0x6
+    const/4 v4, 0x6
 
-    invoke-static {v3, v5}, Lcom/dsemu/drastic/Multiplayer;->access$14000(Landroid/content/Context;I)I
+    invoke-static {v1, v4}, Lcom/dsemu/drastic/Multiplayer;->access$14000(Landroid/content/Context;I)I
 
-    move-result v3
+    move-result v1
 
-    int-to-float v3, v3
+    int-to-float v1, v1
 
-    sub-float/2addr v2, v3
+    sub-float v1, v0, v1
 
-    iget-object v3, p0, Lcom/dsemu/drastic/Multiplayer$104;->val$a:Landroid/app/Activity;
+    iget-object v0, p0, Lcom/dsemu/drastic/Multiplayer$104;->val$a:Landroid/app/Activity;
 
-    const/16 v5, 0x48
+    const/16 v4, 0x48
 
-    invoke-static {v3, v5}, Lcom/dsemu/drastic/Multiplayer;->access$14000(Landroid/content/Context;I)I
+    invoke-static {v0, v4}, Lcom/dsemu/drastic/Multiplayer;->access$14000(Landroid/content/Context;I)I
 
-    move-result v3
+    move-result v0
 
-    int-to-float v3, v3
+    int-to-float v0, v0
 
     :cond_1
-    iget-object v5, p0, Lcom/dsemu/drastic/Multiplayer$104;->val$b:Landroid/widget/Button;
+    iget-object v4, p0, Lcom/dsemu/drastic/Multiplayer$104;->val$b:Landroid/widget/Button;
 
-    invoke-virtual {v5}, Landroid/widget/Button;->getWidth()I
+    const/4 v5, 0x0
+
+    iget-object v6, p0, Lcom/dsemu/drastic/Multiplayer$104;->val$b:Landroid/widget/Button;
+
+    invoke-virtual {v6}, Landroid/widget/Button;->getWidth()I
 
     move-result v6
 
     int-to-float v6, v6
 
-    sub-float/2addr v1, v6
+    sub-float/2addr v2, v6
 
-    invoke-static {v2, v1}, Ljava/lang/Math;->min(FF)F
-
-    move-result v1
-
-    invoke-static {v4, v1}, Ljava/lang/Math;->max(FF)F
+    invoke-static {v1, v2}, Ljava/lang/Math;->min(FF)F
 
     move-result v1
 
-    invoke-virtual {v5, v1}, Landroid/widget/Button;->setX(F)V
+    invoke-static {v5, v1}, Ljava/lang/Math;->max(FF)F
+
+    move-result v1
+
+    invoke-virtual {v4, v1}, Landroid/widget/Button;->setX(F)V
 
     iget-object v1, p0, Lcom/dsemu/drastic/Multiplayer$104;->val$b:Landroid/widget/Button;
 
-    invoke-virtual {v1}, Landroid/widget/Button;->getHeight()I
+    const/4 v2, 0x0
 
-    move-result v2
+    iget-object v4, p0, Lcom/dsemu/drastic/Multiplayer$104;->val$b:Landroid/widget/Button;
 
-    int-to-float v2, v2
+    invoke-virtual {v4}, Landroid/widget/Button;->getHeight()I
 
-    sub-float/2addr v0, v2
+    move-result v4
 
-    invoke-static {v3, v0}, Ljava/lang/Math;->min(FF)F
+    int-to-float v4, v4
+
+    sub-float/2addr v3, v4
+
+    invoke-static {v0, v3}, Ljava/lang/Math;->min(FF)F
 
     move-result v0
 
-    invoke-static {v4, v0}, Ljava/lang/Math;->max(FF)F
+    invoke-static {v2, v0}, Ljava/lang/Math;->max(FF)F
 
     move-result v0
 
@@ -179,8 +196,13 @@
 
     invoke-static {v0}, Lcom/dsemu/drastic/Multiplayer;->access$14100(Landroid/view/View;)V
     :try_end_0
-    .catchall {:try_start_0 .. :try_end_0} :catchall_0
+    .catch Ljava/lang/Throwable; {:try_start_0 .. :try_end_0} :catch_0
 
-    :catchall_0
+    :goto_0
     return-void
+
+    :catch_0
+    move-exception v0
+
+    goto :goto_0
 .end method

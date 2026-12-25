@@ -25,7 +25,13 @@
 # direct methods
 .method constructor <init>(Landroid/widget/LinearLayout;Landroid/app/Activity;)V
     .locals 0
+    .annotation system Ldalvik/annotation/Signature;
+        value = {
+            "()V"
+        }
+    .end annotation
 
+    .prologue
     iput-object p1, p0, Lcom/dsemu/drastic/Multiplayer$138;->val$panel:Landroid/widget/LinearLayout;
 
     iput-object p2, p0, Lcom/dsemu/drastic/Multiplayer$138;->val$a:Landroid/app/Activity;
@@ -38,37 +44,43 @@
 
 # virtual methods
 .method public onClick(Landroid/view/View;)V
-    .locals 2
+    .locals 3
 
-    iget-object p1, p0, Lcom/dsemu/drastic/Multiplayer$138;->val$panel:Landroid/widget/LinearLayout;
-
-    const/16 v0, 0x8
-
-    invoke-virtual {p1, v0}, Landroid/widget/LinearLayout;->setVisibility(I)V
-
-    :try_start_0
-    iget-object p1, p0, Lcom/dsemu/drastic/Multiplayer$138;->val$a:Landroid/app/Activity;
-
-    const-string v0, "input_method"
-
-    invoke-virtual {p1, v0}, Landroid/app/Activity;->getSystemService(Ljava/lang/String;)Ljava/lang/Object;
-
-    move-result-object p1
-
-    check-cast p1, Landroid/view/inputmethod/InputMethodManager;
-
+    .prologue
     iget-object v0, p0, Lcom/dsemu/drastic/Multiplayer$138;->val$panel:Landroid/widget/LinearLayout;
 
-    invoke-virtual {v0}, Landroid/widget/LinearLayout;->getWindowToken()Landroid/os/IBinder;
+    const/16 v1, 0x8
+
+    invoke-virtual {v0, v1}, Landroid/widget/LinearLayout;->setVisibility(I)V
+
+    :try_start_0
+    iget-object v0, p0, Lcom/dsemu/drastic/Multiplayer$138;->val$a:Landroid/app/Activity;
+
+    const-string v1, "input_method"
+
+    invoke-virtual {v0, v1}, Landroid/app/Activity;->getSystemService(Ljava/lang/String;)Ljava/lang/Object;
 
     move-result-object v0
 
-    const/4 v1, 0x0
+    check-cast v0, Landroid/view/inputmethod/InputMethodManager;
 
-    invoke-virtual {p1, v0, v1}, Landroid/view/inputmethod/InputMethodManager;->hideSoftInputFromWindow(Landroid/os/IBinder;I)Z
+    iget-object v1, p0, Lcom/dsemu/drastic/Multiplayer$138;->val$panel:Landroid/widget/LinearLayout;
+
+    invoke-virtual {v1}, Landroid/widget/LinearLayout;->getWindowToken()Landroid/os/IBinder;
+
+    move-result-object v1
+
+    const/4 v2, 0x0
+
+    invoke-virtual {v0, v1, v2}, Landroid/view/inputmethod/InputMethodManager;->hideSoftInputFromWindow(Landroid/os/IBinder;I)Z
     :try_end_0
-    .catchall {:try_start_0 .. :try_end_0} :catchall_0
+    .catch Ljava/lang/Throwable; {:try_start_0 .. :try_end_0} :catch_0
 
-    :catchall_0
+    :goto_0
     return-void
+
+    :catch_0
+    move-exception v0
+
+    goto :goto_0
 .end method

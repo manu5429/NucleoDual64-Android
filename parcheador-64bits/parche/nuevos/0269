@@ -25,7 +25,13 @@
 # direct methods
 .method constructor <init>(Landroid/app/Activity;Ljava/lang/String;)V
     .locals 0
+    .annotation system Ldalvik/annotation/Signature;
+        value = {
+            "()V"
+        }
+    .end annotation
 
+    .prologue
     iput-object p1, p0, Lcom/dsemu/drastic/Multiplayer$37;->val$a:Landroid/app/Activity;
 
     iput-object p2, p0, Lcom/dsemu/drastic/Multiplayer$37;->val$text:Ljava/lang/String;
@@ -38,47 +44,53 @@
 
 # virtual methods
 .method public onClick(Landroid/content/DialogInterface;I)V
-    .locals 1
+    .locals 3
 
+    .prologue
     :try_start_0
-    iget-object p1, p0, Lcom/dsemu/drastic/Multiplayer$37;->val$a:Landroid/app/Activity;
+    iget-object v0, p0, Lcom/dsemu/drastic/Multiplayer$37;->val$a:Landroid/app/Activity;
 
-    const-string p2, "clipboard"
+    const-string v1, "clipboard"
 
-    invoke-virtual {p1, p2}, Landroid/app/Activity;->getSystemService(Ljava/lang/String;)Ljava/lang/Object;
+    invoke-virtual {v0, v1}, Landroid/app/Activity;->getSystemService(Ljava/lang/String;)Ljava/lang/Object;
 
-    move-result-object p1
+    move-result-object v0
 
-    check-cast p1, Landroid/content/ClipboardManager;
+    check-cast v0, Landroid/content/ClipboardManager;
 
-    const-string p2, "log"
+    const-string v1, "log"
 
-    iget-object v0, p0, Lcom/dsemu/drastic/Multiplayer$37;->val$text:Ljava/lang/String;
+    iget-object v2, p0, Lcom/dsemu/drastic/Multiplayer$37;->val$text:Ljava/lang/String;
 
-    invoke-static {p2, v0}, Landroid/content/ClipData;->newPlainText(Ljava/lang/CharSequence;Ljava/lang/CharSequence;)Landroid/content/ClipData;
+    invoke-static {v1, v2}, Landroid/content/ClipData;->newPlainText(Ljava/lang/CharSequence;Ljava/lang/CharSequence;)Landroid/content/ClipData;
 
-    move-result-object p2
+    move-result-object v1
 
-    invoke-virtual {p1, p2}, Landroid/content/ClipboardManager;->setPrimaryClip(Landroid/content/ClipData;)V
+    invoke-virtual {v0, v1}, Landroid/content/ClipboardManager;->setPrimaryClip(Landroid/content/ClipData;)V
 
-    iget-object p1, p0, Lcom/dsemu/drastic/Multiplayer$37;->val$a:Landroid/app/Activity;
+    iget-object v0, p0, Lcom/dsemu/drastic/Multiplayer$37;->val$a:Landroid/app/Activity;
 
-    const-string p2, "Copiado"
+    const-string v1, "Copiado"
 
-    invoke-static {p2}, Lcom/dsemu/drastic/Multiplayer;->tr(Ljava/lang/String;)Ljava/lang/String;
+    invoke-static {v1}, Lcom/dsemu/drastic/Multiplayer;->tr(Ljava/lang/String;)Ljava/lang/String;
 
-    move-result-object p2
+    move-result-object v1
 
-    const/4 v0, 0x0
+    const/4 v2, 0x0
 
-    invoke-static {p1, p2, v0}, Landroid/widget/Toast;->makeText(Landroid/content/Context;Ljava/lang/CharSequence;I)Landroid/widget/Toast;
+    invoke-static {v0, v1, v2}, Landroid/widget/Toast;->makeText(Landroid/content/Context;Ljava/lang/CharSequence;I)Landroid/widget/Toast;
 
-    move-result-object p1
+    move-result-object v0
 
-    invoke-virtual {p1}, Landroid/widget/Toast;->show()V
+    invoke-virtual {v0}, Landroid/widget/Toast;->show()V
     :try_end_0
-    .catchall {:try_start_0 .. :try_end_0} :catchall_0
+    .catch Ljava/lang/Throwable; {:try_start_0 .. :try_end_0} :catch_0
 
-    :catchall_0
+    :goto_0
     return-void
+
+    :catch_0
+    move-exception v0
+
+    goto :goto_0
 .end method
