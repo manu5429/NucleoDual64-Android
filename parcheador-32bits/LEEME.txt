@@ -10,5 +10,8 @@ Necesitas una computadora con Java y Python 3, y tu APK DraStic r2.6.0.4a origin
    https://github.com/patrickfav/uber-apk-signer/releases/tag/v1.3.0
 3. Ejecuta: python parchear.py TuDrastic.apk
 
-Se firma con la clave de depuración pública del firmador: cualquiera puede firmar con ella.
+Se firma con una clave propia, que se crea la primera vez en tu carpeta de usuario:
+.nucleodual64/mi-clave.jks. Guarda una copia y no la compartas ni la subas a internet.
+Si la pierdes, o si instalaste un APK hecho con una versión anterior de este parcheador,
+tendrás que desinstalarlo antes de instalar el nuevo.
 Respalda tus partidas antes de instalar; hay que desinstalar el DraStic original.

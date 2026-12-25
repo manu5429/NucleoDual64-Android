@@ -4,3 +4,4 @@
 build/
 __pycache__/
 core/third_party/lua/
+*.jks

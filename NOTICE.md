@@ -16,4 +16,4 @@ Los textos completos estan en `core/LICENSE`, `core/third_party/melonds_wifi/LIC
 - Conservar los avisos de copyright y los textos de licencia (Ayuda > "Licencias y creditos" muestra un resumen).
 - Ofrecer el codigo fuente correspondiente de las partes GPL: este proyecto, las dependencias fijadas y los parches aplicados.
 - Indicar aqui la direccion donde se publica ese codigo fuente: **https://github.com/manu5429/NucleoDual64-Android**.
-- La base de DraStic (APK en `base/`) es software de terceros con sus propios terminos; no se cubre con las licencias de arriba.
+- El APK de DraStic no se incluye en este repositorio: cada persona usa su propia copia. DraStic es software de terceros con sus propios terminos y no se cubre con las licencias de arriba.

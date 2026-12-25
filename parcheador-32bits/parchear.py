@@ -4,6 +4,27 @@ Necesita Java y, en esta carpeta, apktool.jar (2.9.3) y uber-apk-signer.jar (1.3
 import sys, os, json, zlib, shutil, subprocess, tempfile, glob
 from comun import *
 
+def clave_propia():
+    """Crea (una sola vez) la clave de firma de esta computadora y devuelve las opciones para firmar."""
+    carpeta = os.path.join(os.path.expanduser('~'), '.nucleodual64')
+    ruta = os.path.join(carpeta, 'mi-clave.jks')
+    # La contrasena no protege nada por si sola: lo que no se debe compartir es el archivo.
+    alias, contra = 'nucleodual64', 'nucleodual64'
+    if not os.path.exists(ruta):
+        keytool = shutil.which('keytool')
+        if not keytool:
+            info = subprocess.run(['java', '-XshowSettings:properties', '-version'],
+                                  capture_output=True, text=True, check=True).stderr
+            casa = next(x.split('=', 1)[1].strip() for x in info.splitlines() if 'java.home =' in x)
+            keytool = os.path.join(casa, 'bin', 'keytool')
+        os.makedirs(carpeta, exist_ok=True)
+        subprocess.run([keytool, '-genkeypair', '-keystore', ruta, '-storetype', 'JKS', '-alias', alias,
+                        '-storepass', contra, '-keypass', contra, '-keyalg', 'RSA', '-keysize', '2048',
+                        '-validity', '10000', '-dname', 'CN=Mi copia'], check=True)
+        print('Se creo tu clave de firma en', ruta)
+        print('Guarda una copia y no la compartas: la necesitas para actualizar sin desinstalar.')
+    return ['--ks', ruta, '--ksAlias', alias, '--ksPass', contra, '--ksKeyPass', contra]
+
 def main():
     if len(sys.argv) != 2:
         sys.exit(__doc__)
@@ -57,7 +78,7 @@ def main():
                 escribir(r, f.read())
         sin_firma = tmp + '/DraStic-mod.apk'
         subprocess.run(['java', '-jar', jar, 'b', '-o', sin_firma, d], check=True)
-        subprocess.run(['java', '-jar', firmador, '-a', sin_firma, '-o', tmp + '/firmado'], check=True)
+        subprocess.run(['java', '-jar', firmador, '-a', sin_firma, '-o', tmp + '/firmado'] + clave_propia(), check=True)
         salida = 'DraStic-mod-32bits (unofficial).apk'
         shutil.copy(glob.glob(tmp + '/firmado/*.apk')[0], salida)
         print('Listo:', salida)

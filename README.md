@@ -8,7 +8,7 @@ Antes de seguir, algo importante: **no es una versión oficial de DraStic**. No 
 
 - Android 8.0 o superior para la versión de 64 bits.
 - Para la versión de 64 bits: procesador y sistema arm64-v8a. Usa el motor SeedlessDS-Core, reconstruido a partir de DraStic.
-- Para la versión de 32 bits: un teléfono que admita apps de 32 bits. Usa el motor de tu propio APK.
+- Para la versión de 32 bits: Android 4.0 o superior y un teléfono que admita apps de 32 bits.
 - Tu propia copia de DraStic r2.6.0.4a.
 
 Si algo falla, cuéntalo en la pestaña *Issues*: di qué teléfono usas, tu versión de Android, el juego y qué estabas haciendo. Con eso es mucho más fácil encontrar el problema.
