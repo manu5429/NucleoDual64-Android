@@ -69,7 +69,7 @@ Si algo falla, cuéntalo en la pestaña *Issues*: di qué teléfono usas, tu ver
 - Versión distinta: el aviso ahora muestra también la versión del anfitrión, y el anfitrión recibe un aviso corto cuando alguien con otra versión intenta entrar a su sala.
 
 por: ぐ manuel ゞ
-Última modificación: 20/12/2026
+Última modificación: 24/12/2026
 
 ## Gracias
 
