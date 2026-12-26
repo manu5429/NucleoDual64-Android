@@ -46,12 +46,18 @@ section{scroll-margin-top:100vh}
 .barra{position:fixed;top:.8rem;right:max(1rem,calc(50% - 15.8rem));z-index:2}
 main{padding-top:4.5rem}
 #boton{border-radius:999px;padding:.55rem 1rem;box-shadow:0 4px 14px #0005}
+#boton{display:block;list-style:none;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+#boton::-webkit-details-marker{display:none}
+#error_apk{color:#d32f2f;font-weight:700;border:2px solid;border-radius:8px;padding:.5rem .7rem}
+@media(prefers-color-scheme:dark){:root:not([data-tema=claro]) #error_apk{color:#ff8a80}}
+:root[data-tema=oscuro] #error_apk{color:#ff8a80}
 #menu{width:min(20rem,calc(100vw - 2rem));max-height:calc(100vh - 6rem);max-height:calc(100dvh - 6rem);overflow-y:auto}
 </style>
 <main>
 <header class="barra">
-<button type="button" id="boton" aria-expanded="false" aria-controls="menu"><span aria-hidden="true">☰</span> <span data-i="menu">Menú</span></button>
-<nav id="menu" hidden>
+<details id="caja">
+<summary id="boton"><span aria-hidden="true">☰</span> <span data-i="menu">Menú</span></summary>
+<nav id="menu">
 <a href="#inicio" data-i="inicio">Crear el APK</a>
 <p class="grupo" data-i="mas">Más información</p>
 <a href="#s_req" data-i="s_req">Qué necesitas</a>
@@ -65,6 +71,7 @@ main{padding-top:4.5rem}
 <div class="ajustes"><label><span data-i="idioma">Idioma</span> <select id="idioma"><option value="auto" data-i="auto">Automático</option><option value="es">Español</option><option value="en">English</option><option value="pt">Português</option><option value="fr">Français</option><option value="de">Deutsch</option><option value="zh">中文</option><option value="ja">日本語</option></select></label>
 <label><span data-i="tema">Tema</span> <select id="tema"><option value="auto" data-i="auto">Automático</option><option value="claro" data-i="claro">Claro</option><option value="oscuro" data-i="oscuro">Oscuro</option></select></label></div>
 </nav>
+</details>
 </header>
 <div id="inicio">
 <h1>NúcleoDual64 (unofficial)</h1>
@@ -84,6 +91,7 @@ main{padding-top:4.5rem}
 
 <h2><span class="num">2</span> <span data-i="paso2">Selecciona tu APK original</span></h2>
 <div class="pantalla"><label><span data-i="apk">Elige tu APK r2.6.0.4a original</span><br><input type="file" id="apk" accept=".apk"></label>
+<p id="error_apk" role="alert" hidden></p>
 <p data-i="privado">Tu APK se procesa en este dispositivo y no se sube a ningún servidor.</p></div>
 
 <h2><span class="num">3</span> <span data-i="paso3">Descarga e instala</span></h2>
@@ -264,7 +272,7 @@ const TEXTOS={
 "tu_sha": "SHA-256 de tu archivo:",
 "coincide": "(coincide con el original)",
 "nocoincide": "(no coincide)",
-"malo": "Este APK no es el DraStic r2.6.0.4a original. No se modificó nada. Elige el original.",
+"malo": "Archivo incorrecto o inválido. Solo se acepta el APK original de DraStic r2.6.0.4a. No se modificó nada.",
 "sinparche": "No se pudo cargar el parche. Recarga la página.",
 "fallo": "No se pudo preparar el APK.",
 "antes": "Antes de instalar: respalda tus partidas. Si ya tienes DraStic, habrá que desinstalarlo.",
@@ -332,7 +340,7 @@ const TEXTOS={
 "tu_sha": "SHA-256 of your file:",
 "coincide": "(matches the original)",
 "nocoincide": "(does not match)",
-"malo": "This APK is not the original DraStic r2.6.0.4a. Nothing was modified. Choose the original.",
+"malo": "Wrong or invalid file. Only the original DraStic r2.6.0.4a APK is accepted. Nothing was modified.",
 "sinparche": "Could not load the patch. Reload the page.",
 "fallo": "Could not prepare the APK.",
 "antes": "Before installing: back up your saves. If you already have DraStic, you will need to uninstall it.",
@@ -401,7 +409,7 @@ const TEXTOS={
 "tu_sha": "SHA-256 do seu arquivo:",
 "coincide": "(igual ao original)",
 "nocoincide": "(não corresponde)",
-"malo": "Este APK não é o DraStic r2.6.0.4a original. Nada foi modificado. Escolha o original.",
+"malo": "Arquivo incorreto ou inválido. Só é aceito o APK original do DraStic r2.6.0.4a. Nada foi modificado.",
 "sinparche": "Não foi possível carregar o patch. Recarregue a página.",
 "fallo": "Não foi possível preparar o APK.",
 "antes": "Antes de instalar: faça backup dos seus saves. Se você já tem o DraStic, será preciso desinstalá-lo.",
@@ -470,7 +478,7 @@ const TEXTOS={
 "tu_sha": "SHA-256 de votre fichier :",
 "coincide": "(identique à l’original)",
 "nocoincide": "(ne correspond pas)",
-"malo": "Cet APK n’est pas le DraStic r2.6.0.4a original. Rien n’a été modifié. Choisissez l’original.",
+"malo": "Fichier incorrect ou non valide. Seul l’APK original de DraStic r2.6.0.4a est accepté. Rien n’a été modifié.",
 "sinparche": "Impossible de charger le patch. Rechargez la page.",
 "fallo": "Impossible de préparer l’APK.",
 "antes": "Avant d’installer : sauvegardez vos parties. Si DraStic est déjà installé, il faudra le désinstaller.",
@@ -539,7 +547,7 @@ const TEXTOS={
 "tu_sha": "SHA-256 deiner Datei:",
 "coincide": "(stimmt mit dem Original überein)",
 "nocoincide": "(stimmt nicht überein)",
-"malo": "Diese APK ist nicht das originale DraStic r2.6.0.4a. Es wurde nichts geändert. Wähle das Original.",
+"malo": "Falsche oder ungültige Datei. Nur die originale APK von DraStic r2.6.0.4a wird akzeptiert. Es wurde nichts geändert.",
 "sinparche": "Der Patch konnte nicht geladen werden. Lade die Seite neu.",
 "fallo": "Die APK konnte nicht vorbereitet werden.",
 "antes": "Vor der Installation: Sichere deine Spielstände. Falls du DraStic schon hast, muss es deinstalliert werden.",
@@ -608,7 +616,7 @@ const TEXTOS={
 "tu_sha": "你的文件的 SHA-256：",
 "coincide": "（与原版一致）",
 "nocoincide": "（不一致）",
-"malo": "此 APK 不是原版 DraStic r2.6.0.4a。未做任何修改。请选择原版。",
+"malo": "文件错误或无效。仅接受原版 DraStic r2.6.0.4a APK。未做任何修改。",
 "sinparche": "无法加载补丁。请刷新页面。",
 "fallo": "无法生成 APK。",
 "antes": "安装前请备份存档。如果已安装 DraStic，需要先卸载。",
@@ -677,7 +685,7 @@ const TEXTOS={
 "tu_sha": "ファイルの SHA-256：",
 "coincide": "（オリジナルと一致）",
 "nocoincide": "（不一致）",
-"malo": "この APK はオリジナルの DraStic r2.6.0.4a ではありません。何も変更していません。オリジナルを選択してください。",
+"malo": "ファイルが正しくないか、無効です。使用できるのはオリジナルの DraStic r2.6.0.4a の APK だけです。何も変更していません。",
 "sinparche": "パッチを読み込めませんでした。ページを再読み込みしてください。",
 "fallo": "APK を作成できませんでした。",
 "antes": "インストール前にセーブデータをバックアップしてください。DraStic がある場合はアンインストールが必要です。",
@@ -778,6 +786,8 @@ async function validarClave(c){
   return{jwk:c.jwk,spki:c.spki,cert:c.cert};
 }
 function pintar(){
+  $('error_apk').hidden=estado[0]!=='malo';
+  $('error_apk').textContent=estado[0]==='malo'?tx('malo'):'';
   $('clave_estado').textContent=avisoClave?tx(avisoClave):'';
   if(enlace){enlace.textContent=tx('descargar',{v:enlace.dataset.v});$('estado').replaceChildren(enlace)}
   else $('estado').textContent=tx(...estado);
@@ -810,7 +820,7 @@ for(const[id,f]of[['idioma',idioma],['tema',tema]]){
 tema();idioma();
 
 // Menú: cada apartado se muestra solo, y «atrás» del teléfono vuelve al anterior.
-const abrir=si=>{$('menu').hidden=!si;$('boton').setAttribute('aria-expanded',si)};
+const abrir=si=>{$('caja').open=si};
 function vista(){
   const id=document.getElementById(location.hash.slice(1))?.matches('section')?location.hash.slice(1):'inicio';
   $('inicio').hidden=id!=='inicio';$('volver').hidden=id==='inicio';
@@ -818,7 +828,6 @@ function vista(){
   document.querySelectorAll('#menu>a').forEach(a=>a.hash==='#'+id?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
   abrir(false);scrollTo(0,0);
 }
-$('boton').onclick=()=>abrir($('menu').hidden);
 $('menu').onclick=e=>{if(e.target.matches('a'))abrir(false)};
 document.addEventListener('click',e=>{if(!e.target.closest('.barra'))abrir(false)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')abrir(false)});
@@ -850,11 +859,16 @@ $('apk').onchange=async e=>{
   const decir=(...a)=>{estado=a;pintar()};
   try{
     decir('comprobando');
-    const bytes=new Uint8Array(await f.arrayBuffer());
-    const sha2=hex(await sha(bytes));
-    const ok=sha2==='be180f0b6d31c9528e2df6441d995e26cbdcaf817931b79da98ae6860e37e6c5';
-    huella={sha:sha2,ok};
-    if(!ok){decir('malo')}else{
+    // El original pesa exactamente esto: otro tamaño se rechaza sin leer el archivo (puede ser un juego enorme).
+    let bytes=null,ok=false;
+    if(f.size===12615719){
+      bytes=new Uint8Array(await f.arrayBuffer());
+      const sha2=hex(await sha(bytes));
+      ok=sha2==='be180f0b6d31c9528e2df6441d995e26cbdcaf817931b79da98ae6860e37e6c5';
+      huella={sha:sha2,ok};
+    }
+    // Se vacia el campo para poder volver a elegir, incluso el mismo archivo.
+    if(!ok){e.target.value='';decir('malo')}else{
       const parche=await fetch(v==='64'?'parche.bin':'parche32.bin').catch(()=>null);
       if(!parche||!parche.ok){decir('sinparche')}else{
         const clave=await obtenerClave();
