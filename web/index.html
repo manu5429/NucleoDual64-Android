@@ -220,6 +220,15 @@ main{padding-top:4.5rem}
 <div lang="es" data-l="ayuda">
 <p>Si algo falla, cuéntalo en la <a href="https://github.com/manu5429/NucleoDual64-Android/issues">pestaña Issues</a>: di qué teléfono usas, tu versión de Android, el juego y qué estabas haciendo. Con eso es mucho más fácil encontrar el problema.</p>
 </div>
+<h3 data-i="pp_t">Play Protect bloqueó la app</h3>
+<img src="playprotect.webp" data-a="pp_alt" alt="Aviso de Play Protect al instalar DraStic (64Bits)" loading="lazy" width="540" height="658" style="display:block;width:100%;max-width:18rem;height:auto;margin:.5rem auto;border-radius:16px">
+<p data-i="pp_0">El aviso puede salir porque la página firma el APK con una clave creada para ti, y Google no conoce esa firma. Hazlo solo con el APK que creaste tú en esta página.</p>
+<ol>
+<li data-i="pp_1">Toca «Más detalles» y, si aparece, «Instalar de todas formas».</li>
+<li data-i="pp_2">Si no aparece, toca «Entendido», abre Play Store → tu foto → Play Protect → engranaje y apaga «Analizar apps con Play Protect».</li>
+<li data-i="pp_3">Instala el APK desde tus descargas.</li>
+<li data-i="pp_4">Vuelve a activar Play Protect en cuanto termines.</li>
+</ol>
 </section>
 <section id="s_verificar" hidden>
 <h2 data-i="s_verificar" tabindex="-1">Verificar archivos (SHA-256)</h2>
@@ -308,6 +317,13 @@ const TEXTOS={
 "c_union": "Sala Unión en Pokémon",
 "c_grupo": "Crear un grupo en Mario Kart DS",
 "c_lista": "Lista de juegos con carátulas",
+"pp_t": "Play Protect bloqueó la app",
+"pp_0": "El aviso puede salir porque la página firma el APK con una clave creada para ti, y Google no conoce esa firma. Hazlo solo con el APK que creaste tú en esta página.",
+"pp_1": "Toca «Más detalles» y, si aparece, «Instalar de todas formas».",
+"pp_2": "Si no aparece, toca «Entendido», abre Play Store → tu foto → Play Protect → engranaje y apaga «Analizar apps con Play Protect».",
+"pp_3": "Instala el APK desde tus descargas.",
+"pp_4": "Vuelve a activar Play Protect en cuanto termines.",
+"pp_alt": "Aviso de Play Protect al instalar DraStic (64Bits)",
 "c_combate": "Combate Pokémon entre dos instancias",
 "c_juego": "Opciones de juego y partidas guardadas",
 "c_bios": "Firmware y BIOS del DS",
@@ -382,7 +398,14 @@ const TEXTOS={
 "c_dns": "DNS setup for online play",
 "c_idioma": "Language selector",
 "c_transfer": "Poké Transfer between two instances",
-"c_lista": "Game list with cover art"
+"c_lista": "Game list with cover art",
+"pp_t": "Play Protect blocked the app",
+"pp_0": "This warning can appear because the page signs the APK with a key created for you, and Google does not know that signature. Do this only with an APK you made yourself on this page.",
+"pp_1": "Tap “More details” and then “Install anyway”, if it appears.",
+"pp_2": "If it does not appear, tap “Got it”, open Play Store → your photo → Play Protect → gear icon and turn off “Scan apps with Play Protect”.",
+"pp_3": "Install the APK from your downloads.",
+"pp_4": "Turn Play Protect back on as soon as you finish.",
+"pp_alt": "Play Protect warning while installing DraStic (64Bits), in Spanish"
 },
 "pt": {"s_clave": "Minha chave de assinatura", "clave_info": "Guarde este arquivo para atualizar o APK se apagar os dados ou trocar de telefone. Ele é privado: não compartilhe nem envie para a internet. Restaure-o antes de criar o APK.", "clave_guardar": "Salvar minha chave", "clave_restaurar": "Restaurar minha chave", "clave_guardada": "Chave baixada. Guarde-a em um lugar seguro.", "clave_ok": "Chave restaurada. Agora você pode criar o APK.", "clave_mala": "Esse arquivo não é uma chave válida. Nada foi alterado.", "clave_cambiar": "Este navegador já tem outra chave. Substituir? Se não a salvou, ela será perdida.", "clave_error": "O navegador não permitiu salvar a chave. Verifique se não está no modo anônimo.", "noincluye": "Não inclui o APK do DraStic, jogos nem BIOS: você precisa da sua própria cópia.",
 "menu": "Menu",
@@ -451,7 +474,14 @@ const TEXTOS={
 "c_dns": "Configuração de DNS para jogar online",
 "c_idioma": "Seletor de idioma",
 "c_transfer": "Poké Transfer entre duas instâncias",
-"c_lista": "Lista de jogos com capas"
+"c_lista": "Lista de jogos com capas",
+"pp_t": "O Play Protect bloqueou o app",
+"pp_0": "O aviso pode aparecer porque a página assina o APK com uma chave criada para você, e o Google não conhece essa assinatura. Faça isto somente com o APK que você mesmo criou nesta página.",
+"pp_1": "Toque em “Mais detalhes” e, se aparecer, em “Instalar mesmo assim”.",
+"pp_2": "Se não aparecer, toque em “Entendi”, abra a Play Store → sua foto → Play Protect → engrenagem e desative “Verificar apps com o Play Protect”.",
+"pp_3": "Instale o APK a partir dos seus downloads.",
+"pp_4": "Ative o Play Protect novamente assim que terminar.",
+"pp_alt": "Aviso do Play Protect ao instalar o DraStic (64Bits), em espanhol"
 },
 "fr": {"s_clave": "Ma clé de signature", "clave_info": "Conservez ce fichier pour pouvoir mettre à jour l’APK si vous effacez vos données ou changez de téléphone. Il est privé : ne le partagez pas et ne le mettez pas en ligne. Restaurez-le avant de créer l’APK.", "clave_guardar": "Enregistrer ma clé", "clave_restaurar": "Restaurer ma clé", "clave_guardada": "Clé téléchargée. Gardez-la en lieu sûr.", "clave_ok": "Clé restaurée. Vous pouvez créer l’APK.", "clave_mala": "Ce fichier n’est pas une clé valide. Rien n’a été modifié.", "clave_cambiar": "Ce navigateur contient déjà une autre clé. La remplacer ? Si vous ne l’avez pas enregistrée, elle sera perdue.", "clave_error": "Le navigateur n’a pas permis d’enregistrer la clé. Vérifiez que vous n’êtes pas en navigation privée.", "noincluye": "L’APK de DraStic, les jeux et le BIOS ne sont pas fournis : il vous faut votre propre copie.",
 "menu": "Menu",
@@ -520,7 +550,14 @@ const TEXTOS={
 "c_dns": "Configuration DNS pour jouer en ligne",
 "c_idioma": "Choix de la langue",
 "c_transfer": "Poké Transfer entre deux instances",
-"c_lista": "Liste des jeux avec jaquettes"
+"c_lista": "Liste des jeux avec jaquettes",
+"pp_t": "Play Protect a bloqué l’application",
+"pp_0": "Cet avertissement peut apparaître parce que la page signe l’APK avec une clé créée pour vous, que Google ne connaît pas. Ne faites ceci qu’avec un APK que vous avez créé vous-même sur cette page.",
+"pp_1": "Touchez « Plus de détails » puis, s’il apparaît, « Installer quand même ».",
+"pp_2": "Sinon, touchez « OK », ouvrez Play Store → votre photo → Play Protect → roue dentée et désactivez « Analyser les applications avec Play Protect ».",
+"pp_3": "Installez l’APK depuis vos téléchargements.",
+"pp_4": "Réactivez Play Protect dès que vous avez terminé.",
+"pp_alt": "Avertissement Play Protect à l’installation de DraStic (64Bits), en espagnol"
 },
 "de": {"s_clave": "Mein Signaturschlüssel", "clave_info": "Bewahre diese Datei auf, um die APK auch nach dem Löschen der Daten oder einem Handywechsel aktualisieren zu können. Sie ist privat: nicht teilen und nicht hochladen. Stelle sie wieder her, bevor du die APK erstellst.", "clave_guardar": "Schlüssel speichern", "clave_restaurar": "Schlüssel wiederherstellen", "clave_guardada": "Schlüssel heruntergeladen. Bewahre ihn sicher auf.", "clave_ok": "Schlüssel wiederhergestellt. Du kannst jetzt die APK erstellen.", "clave_mala": "Diese Datei ist kein gültiger Schlüssel. Nichts wurde geändert.", "clave_cambiar": "In diesem Browser gibt es schon einen anderen Schlüssel. Ersetzen? Wenn du ihn nicht gespeichert hast, geht er verloren.", "clave_error": "Der Browser hat das Speichern des Schlüssels nicht erlaubt. Prüfe, ob du im privaten Modus bist.", "noincluye": "DraStic-APK, Spiele und BIOS sind nicht enthalten: Du brauchst deine eigene Kopie.",
 "menu": "Menü",
@@ -589,7 +626,14 @@ const TEXTOS={
 "c_dns": "DNS-Einstellungen für das Online-Spiel",
 "c_idioma": "Sprachauswahl",
 "c_transfer": "Poké Transfer zwischen zwei Instanzen",
-"c_lista": "Spieleliste mit Covern"
+"c_lista": "Spieleliste mit Covern",
+"pp_t": "Play Protect hat die App blockiert",
+"pp_0": "Die Warnung kann erscheinen, weil die Seite die APK mit einem für dich erstellten Schlüssel signiert, den Google nicht kennt. Mach das nur mit einer APK, die du selbst auf dieser Seite erstellt hast.",
+"pp_1": "Tippe auf „Weitere Details“ und dann auf „Trotzdem installieren“, falls es angezeigt wird.",
+"pp_2": "Falls nicht, tippe auf „OK“, öffne Play Store → dein Foto → Play Protect → Zahnrad und deaktiviere „Apps mit Play Protect scannen“.",
+"pp_3": "Installiere die APK aus deinen Downloads.",
+"pp_4": "Aktiviere Play Protect danach sofort wieder.",
+"pp_alt": "Play-Protect-Warnung beim Installieren von DraStic (64Bits), auf Spanisch"
 },
 "zh": {"s_clave": "我的签名密钥", "clave_info": "请保存此文件，以便在清除数据或更换手机后仍能更新 APK。它是私密文件：不要分享或上传。生成 APK 之前先恢复它。", "clave_guardar": "保存我的密钥", "clave_restaurar": "恢复我的密钥", "clave_guardada": "密钥已下载，请妥善保管。", "clave_ok": "密钥已恢复，现在可以生成 APK。", "clave_mala": "该文件不是有效的密钥，未做任何更改。", "clave_cambiar": "此浏览器中已有另一个密钥。要替换吗？如果尚未保存，它将丢失。", "clave_error": "浏览器不允许保存密钥。请确认未处于无痕模式。", "noincluye": "不包含 DraStic APK、游戏或 BIOS：你需要使用自己的副本。",
 "menu": "菜单",
@@ -658,7 +702,14 @@ const TEXTOS={
 "c_dns": "联机游戏的 DNS 设置",
 "c_idioma": "语言选择",
 "c_transfer": "两个实例之间的宝可梦传送",
-"c_lista": "带封面的游戏列表"
+"c_lista": "带封面的游戏列表",
+"pp_t": "Play Protect 阻止了应用",
+"pp_0": "出现此提示，可能是因为本页面用为你生成的密钥给 APK 签名，而 Google 不认识该签名。仅对你自己在本页面生成的 APK 执行以下操作。",
+"pp_1": "点按“更多详情”，如果出现“仍然安装”，请点按它。",
+"pp_2": "如果没有出现，请点按“知道了”，打开 Play 商店 → 你的头像 → Play Protect → 齿轮图标，关闭“使用 Play Protect 扫描应用”。",
+"pp_3": "从下载内容中安装 APK。",
+"pp_4": "安装完成后立即重新开启 Play Protect。",
+"pp_alt": "安装 DraStic (64Bits) 时的 Play Protect 提示（西班牙语）"
 },
 "ja": {"s_clave": "自分の署名キー", "clave_info": "データを消去したり端末を変えたりしても APK を更新できるように、このファイルを保存してください。非公開のファイルです。共有やアップロードはしないでください。APK を作成する前に復元してください。", "clave_guardar": "キーを保存", "clave_restaurar": "キーを復元", "clave_guardada": "キーをダウンロードしました。安全な場所に保管してください。", "clave_ok": "キーを復元しました。APK を作成できます。", "clave_mala": "このファイルは有効なキーではありません。何も変更していません。", "clave_cambiar": "このブラウザには別のキーがあります。置き換えますか？保存していない場合は失われます。", "clave_error": "ブラウザがキーの保存を許可しませんでした。プライベートモードでないか確認してください。", "noincluye": "DraStic の APK、ゲーム、BIOS は含まれていません。ご自身で用意したものが必要です。",
 "menu": "メニュー",
@@ -727,7 +778,14 @@ const TEXTOS={
 "c_dns": "オンラインプレイ用のDNS設定",
 "c_idioma": "言語の選択",
 "c_transfer": "2つのインスタンス間のポケシフター",
-"c_lista": "カバー画像付きのゲーム一覧"
+"c_lista": "カバー画像付きのゲーム一覧",
+"pp_t": "Play Protect がアプリをブロックした場合",
+"pp_0": "このページは、あなた専用に作成した鍵で APK に署名します。Google がその署名を知らないため、この警告が出ることがあります。以下の操作は、このページで自分で作成した APK にだけ行ってください。",
+"pp_1": "「詳細」をタップし、「インストールする」系のボタンが表示されたらタップします。",
+"pp_2": "表示されない場合は「OK」をタップし、Play ストア → プロフィール写真 → Play プロテクト → 歯車アイコンを開いて、アプリのスキャンをオフにします。",
+"pp_3": "ダウンロードから APK をインストールします。",
+"pp_4": "終わったら、すぐに Play プロテクトをオンに戻してください。",
+"pp_alt": "DraStic (64Bits) インストール時の Play プロテクトの警告（スペイン語）"
 }
 };
 
