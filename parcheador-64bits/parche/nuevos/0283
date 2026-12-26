@@ -1,4 +1,4 @@
-.class Lcom/dsemu/drastic/Multiplayer$48;
+.class Lcom/dsemu/drastic/Multiplayer$29$1;
 .super Ljava/lang/Object;
 
 # interfaces
@@ -7,7 +7,7 @@
 
 # annotations
 .annotation system Ldalvik/annotation/EnclosingMethod;
-    value = Lcom/dsemu/drastic/Multiplayer;->macDialog(Landroid/app/Activity;)V
+    value = Lcom/dsemu/drastic/Multiplayer$29;->run()V
 .end annotation
 
 .annotation system Ldalvik/annotation/InnerClass;
@@ -17,20 +17,15 @@
 
 
 # instance fields
-.field final synthetic val$a:Landroid/app/Activity;
+.field final synthetic this$0:Lcom/dsemu/drastic/Multiplayer$29;
 
 
 # direct methods
-.method constructor <init>(Landroid/app/Activity;)V
+.method constructor <init>(Lcom/dsemu/drastic/Multiplayer$29;)V
     .locals 0
-    .annotation system Ldalvik/annotation/Signature;
-        value = {
-            "()V"
-        }
-    .end annotation
 
     .prologue
-    iput-object p1, p0, Lcom/dsemu/drastic/Multiplayer$48;->val$a:Landroid/app/Activity;
+    iput-object p1, p0, Lcom/dsemu/drastic/Multiplayer$29$1;->this$0:Lcom/dsemu/drastic/Multiplayer$29;
 
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
@@ -40,62 +35,25 @@
 
 # virtual methods
 .method public run()V
-    .locals 3
+    .locals 2
 
     .prologue
-    iget-object v0, p0, Lcom/dsemu/drastic/Multiplayer$48;->val$a:Landroid/app/Activity;
-
-    invoke-static {v0}, Lcom/dsemu/drastic/Multiplayer;->access$5100(Landroid/content/Context;)Z
-
-    move-result v0
-
-    if-eqz v0, :cond_0
-
-    iget-object v0, p0, Lcom/dsemu/drastic/Multiplayer$48;->val$a:Landroid/app/Activity;
-
-    const/4 v1, 0x0
-
-    invoke-static {v0, v1}, Lcom/dsemu/drastic/Multiplayer;->access$4700(Landroid/content/Context;Z)V
-
-    iget-object v0, p0, Lcom/dsemu/drastic/Multiplayer$48;->val$a:Landroid/app/Activity;
-
-    invoke-static {v0}, Lcom/dsemu/drastic/Multiplayer;->access$4200(Landroid/app/Activity;)V
-
-    iget-object v0, p0, Lcom/dsemu/drastic/Multiplayer$48;->val$a:Landroid/app/Activity;
-
-    const-string v1, "Se usar\u00e1 la MAC del firmware"
-
-    invoke-static {v1}, Lcom/dsemu/drastic/Multiplayer;->tr(Ljava/lang/String;)Ljava/lang/String;
-
-    move-result-object v1
-
-    const/4 v2, 0x1
-
-    invoke-static {v0, v1, v2}, Landroid/widget/Toast;->makeText(Landroid/content/Context;Ljava/lang/CharSequence;I)Landroid/widget/Toast;
+    invoke-static {}, Lcom/dsemu/drastic/Multiplayer;->access$2400()Landroid/app/Activity;
 
     move-result-object v0
 
-    invoke-virtual {v0}, Landroid/widget/Toast;->show()V
+    if-eqz v0, :cond_0
 
-    :goto_0
-    return-void
+    invoke-static {v0}, Lcom/dsemu/drastic/Multiplayer;->access$2300(Landroid/content/Context;)Z
+
+    move-result v1
+
+    if-eqz v1, :cond_0
+
+    const/4 v1, 0x0
+
+    invoke-static {v0, v1}, Lcom/dsemu/drastic/Multiplayer;->access$2500(Landroid/app/Activity;Ljava/lang/Runnable;)V
 
     :cond_0
-    iget-object v0, p0, Lcom/dsemu/drastic/Multiplayer$48;->val$a:Landroid/app/Activity;
-
-    const-string v1, "MAC de la consola"
-
-    invoke-static {v1}, Lcom/dsemu/drastic/Multiplayer;->tr(Ljava/lang/String;)Ljava/lang/String;
-
-    move-result-object v1
-
-    const-string v2, "No se pudo quitar la MAC generada."
-
-    invoke-static {v2}, Lcom/dsemu/drastic/Multiplayer;->tr(Ljava/lang/String;)Ljava/lang/String;
-
-    move-result-object v2
-
-    invoke-static {v0, v1, v2}, Lcom/dsemu/drastic/Multiplayer;->access$2000(Landroid/app/Activity;Ljava/lang/String;Ljava/lang/String;)V
-
-    goto :goto_0
+    return-void
 .end method

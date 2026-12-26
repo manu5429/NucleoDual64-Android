@@ -1,5 +1,8 @@
-.class final Lcom/dsemu/drastic/Multiplayer$Entry;
+.class Lcom/dsemu/drastic/Multiplayer$8;
 .super Ljava/lang/Object;
+
+# interfaces
+.implements Ljava/lang/Runnable;
 
 
 # annotations
@@ -8,31 +11,36 @@
 .end annotation
 
 .annotation system Ldalvik/annotation/InnerClass;
-    accessFlags = 0x1a
-    name = "Entry"
+    accessFlags = 0x0
+    name = null
 .end annotation
 
 
 # instance fields
-.field final id:Ljava/lang/String;
-
-.field final name:Ljava/lang/String;
-
-.field final size:J
+.field final synthetic this$0:Lcom/dsemu/drastic/Multiplayer;
 
 
 # direct methods
-.method constructor <init>(Ljava/lang/String;Ljava/lang/String;J)V
+.method constructor <init>(Lcom/dsemu/drastic/Multiplayer;)V
+    .locals 0
+
+    .prologue
+    iput-object p1, p0, Lcom/dsemu/drastic/Multiplayer$8;->this$0:Lcom/dsemu/drastic/Multiplayer;
+
+    invoke-direct {p0}, Ljava/lang/Object;-><init>()V
+
+    return-void
+.end method
+
+
+# virtual methods
+.method public run()V
     .locals 1
 
     .prologue
-    invoke-direct {p0}, Ljava/lang/Object;-><init>()V
+    iget-object v0, p0, Lcom/dsemu/drastic/Multiplayer$8;->this$0:Lcom/dsemu/drastic/Multiplayer;
 
-    iput-object p1, p0, Lcom/dsemu/drastic/Multiplayer$Entry;->id:Ljava/lang/String;
-
-    iput-object p2, p0, Lcom/dsemu/drastic/Multiplayer$Entry;->name:Ljava/lang/String;
-
-    iput-wide p3, p0, Lcom/dsemu/drastic/Multiplayer$Entry;->size:J
+    invoke-static {v0}, Lcom/dsemu/drastic/Multiplayer;->access$400(Lcom/dsemu/drastic/Multiplayer;)V
 
     return-void
 .end method

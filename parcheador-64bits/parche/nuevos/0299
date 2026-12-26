@@ -1,13 +1,13 @@
-.class Lcom/dsemu/drastic/Multiplayer$62;
+.class Lcom/dsemu/drastic/Multiplayer$40;
 .super Ljava/lang/Object;
 
 # interfaces
-.implements Ljava/lang/Runnable;
+.implements Landroid/content/DialogInterface$OnClickListener;
 
 
 # annotations
 .annotation system Ldalvik/annotation/EnclosingMethod;
-    value = Lcom/dsemu/drastic/Multiplayer;->wfcDnsDialog()V
+    value = Lcom/dsemu/drastic/Multiplayer;->firmwareMenuClick(Landroid/app/Activity;)V
 .end annotation
 
 .annotation system Ldalvik/annotation/InnerClass;
@@ -17,15 +17,20 @@
 
 
 # instance fields
-.field final synthetic this$0:Lcom/dsemu/drastic/Multiplayer;
+.field final synthetic val$a:Landroid/app/Activity;
 
 
 # direct methods
-.method constructor <init>(Lcom/dsemu/drastic/Multiplayer;)V
+.method constructor <init>(Landroid/app/Activity;)V
     .locals 0
+    .annotation system Ldalvik/annotation/Signature;
+        value = {
+            "()V"
+        }
+    .end annotation
 
     .prologue
-    iput-object p1, p0, Lcom/dsemu/drastic/Multiplayer$62;->this$0:Lcom/dsemu/drastic/Multiplayer;
+    iput-object p1, p0, Lcom/dsemu/drastic/Multiplayer$40;->val$a:Landroid/app/Activity;
 
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
@@ -34,13 +39,147 @@
 
 
 # virtual methods
-.method public run()V
-    .locals 1
+.method public onClick(Landroid/content/DialogInterface;I)V
+    .locals 3
 
     .prologue
-    iget-object v0, p0, Lcom/dsemu/drastic/Multiplayer$62;->this$0:Lcom/dsemu/drastic/Multiplayer;
+    const/4 v2, 0x0
 
-    invoke-static {v0}, Lcom/dsemu/drastic/Multiplayer;->access$6100(Lcom/dsemu/drastic/Multiplayer;)V
+    iget-object v0, p0, Lcom/dsemu/drastic/Multiplayer$40;->val$a:Landroid/app/Activity;
 
+    invoke-static {v0}, Lcom/dsemu/drastic/Multiplayer;->access$1900(Landroid/content/Context;)Z
+
+    move-result v0
+
+    if-eqz v0, :cond_0
+
+    iget-object v0, p0, Lcom/dsemu/drastic/Multiplayer$40;->val$a:Landroid/app/Activity;
+
+    const/4 v1, 0x1
+
+    invoke-static {v0, v1}, Lcom/dsemu/drastic/Multiplayer;->access$2700(Landroid/content/Context;Z)V
+
+    iget-object v0, p0, Lcom/dsemu/drastic/Multiplayer$40;->val$a:Landroid/app/Activity;
+
+    const-string v1, "Usar Firmware y Bios: S\u00cd"
+
+    invoke-static {v1}, Lcom/dsemu/drastic/Multiplayer;->tr(Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v1
+
+    invoke-static {v0, v1, v2}, Landroid/widget/Toast;->makeText(Landroid/content/Context;Ljava/lang/CharSequence;I)Landroid/widget/Toast;
+
+    move-result-object v0
+
+    invoke-virtual {v0}, Landroid/widget/Toast;->show()V
+
+    :goto_0
     return-void
+
+    :cond_0
+    iget-object v0, p0, Lcom/dsemu/drastic/Multiplayer$40;->val$a:Landroid/app/Activity;
+
+    invoke-static {v0, v2}, Lcom/dsemu/drastic/Multiplayer;->access$2700(Landroid/content/Context;Z)V
+
+    iget-object v0, p0, Lcom/dsemu/drastic/Multiplayer$40;->val$a:Landroid/app/Activity;
+
+    invoke-static {v0}, Lcom/dsemu/drastic/Multiplayer;->access$3700(Landroid/content/Context;)Landroid/app/AlertDialog$Builder;
+
+    move-result-object v0
+
+    const-string v1, "Faltan archivos"
+
+    invoke-static {v1}, Lcom/dsemu/drastic/Multiplayer;->tr(Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v1
+
+    invoke-virtual {v0, v1}, Landroid/app/AlertDialog$Builder;->setTitle(Ljava/lang/CharSequence;)Landroid/app/AlertDialog$Builder;
+
+    move-result-object v0
+
+    new-instance v1, Ljava/lang/StringBuilder;
+
+    invoke-direct {v1}, Ljava/lang/StringBuilder;-><init>()V
+
+    const-string v2, "No est\u00e1n completos el BIOS y el firmware:\n\n"
+
+    invoke-static {v2}, Lcom/dsemu/drastic/Multiplayer;->tr(Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v2
+
+    invoke-virtual {v1, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v1
+
+    iget-object v2, p0, Lcom/dsemu/drastic/Multiplayer$40;->val$a:Landroid/app/Activity;
+
+    invoke-static {v2}, Lcom/dsemu/drastic/Multiplayer;->access$2800(Landroid/content/Context;)Ljava/lang/String;
+
+    move-result-object v2
+
+    invoke-virtual {v1, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v1
+
+    const-string v2, "\nElige la carpeta donde los tienes.\n\n"
+
+    invoke-static {v2}, Lcom/dsemu/drastic/Multiplayer;->tr(Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v2
+
+    invoke-virtual {v1, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v1
+
+    const-string v2, "Los BIOS y el firmware se guardan en una carpeta propia de la app: Android/data/com.dsemu.drastic/files/firmware/\nAl elegir una carpeta se COPIAN ah\u00ed (tus archivos originales no se tocan), as\u00ed no se pierden ni se desajustan si mueves la carpeta de datos de DraStic. Puedes borrarlos cuando quieras con \"Quitar BIOS\"."
+
+    invoke-static {v2}, Lcom/dsemu/drastic/Multiplayer;->tr(Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v2
+
+    invoke-virtual {v1, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v1
+
+    invoke-virtual {v1}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+
+    move-result-object v1
+
+    invoke-virtual {v0, v1}, Landroid/app/AlertDialog$Builder;->setMessage(Ljava/lang/CharSequence;)Landroid/app/AlertDialog$Builder;
+
+    move-result-object v0
+
+    const-string v1, "Elegir carpeta"
+
+    invoke-static {v1}, Lcom/dsemu/drastic/Multiplayer;->tr(Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v1
+
+    new-instance v2, Lcom/dsemu/drastic/Multiplayer$40$1;
+
+    invoke-direct {v2, p0}, Lcom/dsemu/drastic/Multiplayer$40$1;-><init>(Lcom/dsemu/drastic/Multiplayer$40;)V
+
+    invoke-virtual {v0, v1, v2}, Landroid/app/AlertDialog$Builder;->setPositiveButton(Ljava/lang/CharSequence;Landroid/content/DialogInterface$OnClickListener;)Landroid/app/AlertDialog$Builder;
+
+    move-result-object v0
+
+    const-string v1, "Cerrar"
+
+    invoke-static {v1}, Lcom/dsemu/drastic/Multiplayer;->tr(Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v1
+
+    const/4 v2, 0x0
+
+    invoke-virtual {v0, v1, v2}, Landroid/app/AlertDialog$Builder;->setNegativeButton(Ljava/lang/CharSequence;Landroid/content/DialogInterface$OnClickListener;)Landroid/app/AlertDialog$Builder;
+
+    move-result-object v0
+
+    invoke-virtual {v0}, Landroid/app/AlertDialog$Builder;->create()Landroid/app/AlertDialog;
+
+    move-result-object v0
+
+    invoke-static {v0}, Lcom/dsemu/drastic/Multiplayer;->access$3800(Landroid/app/AlertDialog;)Landroid/app/AlertDialog;
+
+    goto :goto_0
 .end method

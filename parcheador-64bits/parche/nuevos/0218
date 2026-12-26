@@ -1,13 +1,13 @@
-.class Lcom/dsemu/drastic/Multiplayer$130;
+.class Lcom/dsemu/drastic/Multiplayer$115;
 .super Ljava/lang/Object;
 
 # interfaces
-.implements Ljava/lang/Runnable;
+.implements Landroid/content/DialogInterface$OnClickListener;
 
 
 # annotations
 .annotation system Ldalvik/annotation/EnclosingMethod;
-    value = Lcom/dsemu/drastic/Multiplayer;->startLogFlusher()V
+    value = Lcom/dsemu/drastic/Multiplayer;->showRoom(Ljava/lang/String;Ljava/lang/String;ZZ)V
 .end annotation
 
 .annotation system Ldalvik/annotation/InnerClass;
@@ -16,11 +16,26 @@
 .end annotation
 
 
+# instance fields
+.field final synthetic this$0:Lcom/dsemu/drastic/Multiplayer;
+
+.field final synthetic val$joined:Z
+
+
 # direct methods
-.method constructor <init>()V
+.method constructor <init>(Lcom/dsemu/drastic/Multiplayer;Z)V
     .locals 0
+    .annotation system Ldalvik/annotation/Signature;
+        value = {
+            "()V"
+        }
+    .end annotation
 
     .prologue
+    iput-object p1, p0, Lcom/dsemu/drastic/Multiplayer$115;->this$0:Lcom/dsemu/drastic/Multiplayer;
+
+    iput-boolean p2, p0, Lcom/dsemu/drastic/Multiplayer$115;->val$joined:Z
+
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
     return-void
@@ -28,42 +43,15 @@
 
 
 # virtual methods
-.method public run()V
+.method public onClick(Landroid/content/DialogInterface;I)V
     .locals 2
 
     .prologue
-    :goto_0
-    const-wide/16 v0, 0x7d0
+    iget-object v0, p0, Lcom/dsemu/drastic/Multiplayer$115;->this$0:Lcom/dsemu/drastic/Multiplayer;
 
-    :try_start_0
-    invoke-static {v0, v1}, Ljava/lang/Thread;->sleep(J)V
-    :try_end_0
-    .catch Ljava/lang/InterruptedException; {:try_start_0 .. :try_end_0} :catch_0
+    iget-boolean v1, p0, Lcom/dsemu/drastic/Multiplayer$115;->val$joined:Z
 
-    invoke-static {}, Lcom/dsemu/drastic/Multiplayer;->access$18200()Ljava/util/HashMap;
-
-    move-result-object v1
-
-    monitor-enter v1
-
-    :try_start_1
-    invoke-static {}, Lcom/dsemu/drastic/Multiplayer;->access$18300()V
-
-    monitor-exit v1
-
-    goto :goto_0
-
-    :catchall_0
-    move-exception v0
-
-    monitor-exit v1
-    :try_end_1
-    .catchall {:try_start_1 .. :try_end_1} :catchall_0
-
-    throw v0
-
-    :catch_0
-    move-exception v0
+    invoke-static {v0, v1}, Lcom/dsemu/drastic/Multiplayer;->access$15900(Lcom/dsemu/drastic/Multiplayer;Z)V
 
     return-void
 .end method

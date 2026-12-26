@@ -1,0 +1,489 @@
+<t1>1. Impostazioni
+
+Premi «Configura Opzioni» nel menu principale, oppure «Opzioni» nel menu di gioco, per accedere alle impostazioni.
+
+Nota:
+Non tutte le impostazioni sono disponibili in tutte le configurazioni hardware, per esempio su Android TV.
+
+Le opzioni sono le seguenti:
+
+<t2>1.1 Video
+
+<b>Salto fotogrammi
+Con «Manuale» o «Auto» è possibile saltare dei fotogrammi. Quando un fotogramma viene saltato non si disegna né il 2D né il 3D (il motore geometrico resta comunque emulato), il che permette di andare più veloci. La quantità si regola con un valore di salto «N»: in manuale vengono saltati N fotogrammi ogni (N + 1). Per esempio, con il valore 2 viene disegnato solo 1/3 dei fotogrammi. In automatico l'emulatore cerca di saltare fotogrammi solo quando l'emulazione scende sotto la velocità normale, ma mai più di N di seguito.
+
+Nota che il salto dei fotogrammi può rovinare la grafica di alcuni giochi, oltre a renderli più scattosi: se vedi difetti, controlla se disattivandolo si risolve.
+
+<b>Valore del Frameskip
+Il valore usato per il salto fotogrammi «manuale» o «automatico» descritto sopra. Va da 0 a 9.
+
+<b>Avanti-Veloce Massima Velocità
+La velocità massima del gioco quando premi il pulsante di avanzamento veloce nel menu di gioco o su un controller esterno.
+Nota: il gioco va veloce solo quanto il tuo dispositivo riesce a gestire. Se scegli 300% e il limite del dispositivo è 200%, andrà al 200%.
+
+<b>Mostra indicatore Avanti-Veloce
+Attiva o disattiva l'indicatore «>>» durante l'avanzamento veloce.
+
+<b>Filtro
+Scegli il filtro di ridimensionamento. I filtri sono realizzati con shader della GPU, quindi l'impatto sulle prestazioni è minimo.
+
+<b>Rendering 3D ad Alta-Risoluzione
+La grafica 3D viene disegnata al doppio della risoluzione normale. Migliora la grafica e rende le animazioni più fluide, ma serve un hardware veloce (preferibilmente una CPU quad-core) per mantenere una buona velocità.
+
+<b>Rendering a 16-Bit
+Attiva il formato texture a 16 bit. La qualità dell'immagine è inferiore, ma su alcuni dispositivi le prestazioni possono migliorare.
+
+<b>Disabilita Marcatura Bordi
+Disattiva la funzione di marcatura dei bordi (edge-marking).
+
+<b>Mantieni lo schermo principale sullo schermo superiore
+Il Nintendo DS ha due motori grafici: uno mostra contenuti 2D e 3D, l'altro solo 2D. Di norma i giochi possono scambiare quale dei due va sullo schermo superiore e quale su quello inferiore. Questa opzione ignora lo scambio e mostra sempre il motore principale (2D + 3D) sullo schermo superiore emulato e quello secondario (solo 2D) su quello inferiore. È utile per giochi come i Sonic (Rush, Chronicles), quasi tutti in 2D, perché lo schermo superiore segue quello in cui si trova il giocatore durante le fasi principali.
+
+<b>Rendering 3D multi-thread
+Se hai più core, DraStic è più veloce perché affida l'aggiornamento dello schermo a un altro thread. Con il renderer multi-thread il vantaggio è ancora maggiore, ma può causare difetti grafici e instabilità. Disattivalo prima di segnalare un problema.
+
+<b>Modalità Display Esterno (solo Android 4.2.2 e superiore)
+Imposta la modalità di un display collegato (HDMI). Quella standard è «Clona Dispositivo» e mostra la stessa immagine sul dispositivo e sul display esterno. «Correggi Proporzioni Aspetto» e «Schermo Intero» mostrano solo lo schermo scelto nell'opzione seguente.
+
+<b>Schermo Display Esterno (solo Android 4.2.2 e superiore)
+Scegli lo schermo da mostrare sul display collegato (HDMI) in modalità a schermo singolo.
+
+<b>Bordo Display Esterno (solo Android 4.2.2 e superiore)
+Modifica il bordo del display collegato (HDMI) in modalità a schermo singolo.
+
+
+<t2>1.2 Audio
+
+<b>Suono abilitato
+Attiva o disattiva l'audio per tutti i giochi.
+
+<b>Latenza Audio
+Regola la latenza dell'emulazione audio. Per risultati migliori scegli «Bassa». Se noti rallentamenti nei giochi, prova «Media» o «Alta».
+
+<b>Microfono del dispositivo abilitato
+Attiva o disattiva il microfono del dispositivo. Disattivarlo può far risparmiare batteria.
+
+<b>Livello Microfono
+Regola la sensibilità del microfono del dispositivo.
+
+
+<t2>1.3 Gamepad Virtuale (non disponibile in modalità TV)
+
+<b>Mostra sempre i bottoni Start e Select
+Durante il gioco c'è un pulsante speciale al centro in basso che fa comparire altri pulsanti, tra cui Start e Select. Con questa opzione restano sempre visibili.
+
+<b>Posizione del Bottone Menu
+Imposta la posizione del pulsante menu ^.
+<i>Nota: se lo imposti su «Nascosto» e non è mappato a nessun tasto del dispositivo o di un controller esterno, non potrai aprire il menu di accesso rapido.
+
+<b>Bottone Speciale I, II, III
+Assegna funzioni come avanzamento veloce, salvataggio/caricamento rapido, scambio degli schermi, scambio tra layout a 1 e 2 schermi, mostra/nascondi pulsanti virtuali, microfono simulato e attivazione del fuoco automatico. Quest'ultima attiva o disattiva il fuoco automatico per il prossimo pulsante premuto. Il fuoco automatico si applica solo a A, B, X, Y, L, R.
+
+<b>Skin
+Scegli la skin del controller virtuale. La skin «Default» è integrata; per capire come crearne di tue, guarda la skin «Simple» in /sdcard/DraStic/virtual_controller. Ogni <skin>.zip aggiunto lì deve contenere PNG con gli stessi nomi e sarà selezionabile automaticamente in questa impostazione.
+
+<b>I tocchi sui Controlli agiscono anche sul touchscreen del DS
+Con questa opzione, ogni pressione sul controller a schermo tocca anche il touchscreen del DS che sta sotto.
+
+<b>Feedback aptico
+Se il dispositivo lo supporta, vibra ogni volta che premi un pulsante del controller a schermo.
+
+<b>Nessuna diagonale sulla croce su schermo
+Sulla croce a schermo sono disponibili solo destra, sinistra, giù e su. Utile soprattutto nei giochi che non richiedono le diagonali.
+
+<b>Modificatore area touch della croce (1.0-2.0)
+Imposta di quanto si estende l'area di tocco intorno alla croce.
+
+<b>Modificatore area touch dei pulsanti azione (1.0-2.0)
+Imposta di quanto si estende l'area di tocco intorno ai pulsanti A/B/X/Y.
+
+<b>Opacità del Controller
+Scegli l'opacità del controller a schermo. A «0%» è invisibile, a «100%» è completamente opaco.
+
+
+<t2>1.4 Controller Esterno
+
+<b>Seleziona una Mappatura
+Puoi salvare fino a 3 mappature diverse per i controller esterni (p. es. gamepad Bluetooth) o per i tasti del dispositivo (Nvidia Shield, Xperia Play). Seleziona qui la mappatura da modificare, poi premi uno dei pulsanti descritti sotto.
+
+<b>Mappa Controlli / Mappa C. Speciali
+Apre la finestra di mappatura, dove associare pulsanti e croce al controller. Puoi anche mappare un pulsante allo scambio degli schermi, molto utile con i layout a 1 schermo.
+
+<b>Rinomina
+Su alcuni dispositivi il nome del controller non viene riconosciuto. Se nell'elenco vedi un nome generico, o vuoi salvare 2 mappature per lo stesso controller, con questo pulsante puoi cambiare il nome mostrato.
+
+<b>Disabilita i bottoni mappati nell'overlay
+I pulsanti mappati a un tasto fisico non vengono più mostrati nel controller a schermo.
+
+<b>Avanzamento veloce a interruttore
+In questa modalità il pulsante mappato attiva e disattiva l'avanzamento veloce. Altrimenti resta attivo finché tieni premuto.
+
+<b>Attiva grilletti analogici
+Permette di usare i grilletti analogici L+R dei gamepad esterni.
+
+<b>Modalità levetta destra
+Permette di usare la levetta analogica destra del controller (o eventualmente un trackpad) come input touch in alcuni giochi, soprattutto gli FPS. Prova «Modalità FPS» e «Modalità Stick» per vedere quale va meglio. In «Modalità Puntatore» la levetta muove direttamente il puntatore dello stilo, che si preme con un pulsante assegnato.
+
+<b>Zona morta levetta destra
+Imposta la zona morta della levetta destra quando è usata come input touch.
+
+
+<t2>1.5 Generale
+
+<b>Mostra FPS
+Mostra un indicatore della velocità dell'emulatore.
+
+<b>Rendi Trasparenti gli FPS
+
+<b>Rotazione Layout Orizzontale
+Auto: attiva la rotazione automatica tra i layout orizzontali e quello verticale. Se è selezionato il layout verticale, il dispositivo non ruota mai da solo, per via dei giochi da tenere «a libro».
+Orizzontale: fissa in orizzontale l'orientamento di tutti i layout orizzontali.
+Orizzontale invertito: fissa in orizzontale invertito l'orientamento di tutti i layout orizzontali.
+
+<b>Auto-Salvataggio
+Salva automaticamente i progressi quando esci da DraStic. Questo salvataggio non usa nessuno dei normali slot e si può riprendere solo premendo «Continua» nel menu principale al successivo avvio.
+
+<b>Continua l'ultimo salvataggio quando si avvia da collegamento
+Avviando un gioco da un collegamento, l'ultimo salvataggio di stato viene ripreso automaticamente.
+<i>Nota: per creare un collegamento, tieni premuto su un gioco nell'elenco dei giochi.
+
+<b>Sovrascrivere un Salv. di Stato richiede una Conferma
+Chiede conferma ogni volta che vuoi sovrascrivere un salvataggio di stato, per non sovrascriverlo per sbaglio.
+
+<b>Caricare un Salv. di Stato richiede una Conferma
+Chiede conferma ogni volta che vuoi caricare un salvataggio di stato.
+
+<b>Abilita Trucchi
+Attiva i trucchi a livello globale. Disattivali se un trucco abilitato non funziona e non riesci più a caricare il gioco: disattivali qui, entra nel gioco, disabilita il trucco che dà problemi e poi riattiva i trucchi.
+
+<b>Abilita Lua
+Attiva a livello globale l'esecuzione degli script Lua. Trovi altre informazioni nella sezione 8. Interfaccia Lua.
+
+<b>Disabilita Bottone Back
+Disattiva la normale funzione del tasto Indietro del dispositivo. Consigliato per non tornare per sbaglio al menu di gioco mentre giochi.
+
+<b>Disabilita Bottone Menu
+
+<b>Layout Predefinito
+Imposta il layout usato quando avvii un gioco che non ha un layout personalizzato.
+
+<b>Velocità Fuoco-Rapido
+Imposta la frequenza del fuoco automatico.
+
+
+<t2>1.6 Google Drive
+
+<b>Aggiorna la disponibilità dei salvataggi su Google Drive
+Nel menu salva/carica puoi aggiornare manualmente la disponibilità dei salvataggi con il pulsante «Disponibile su Google Drive». Un indicatore su ogni slot mostra se per quello slot c'è un salvataggio di stato sul tuo Google Drive. Se attivi questa impostazione, l'aggiornamento avviene automaticamente ogni volta che entri nel menu.
+Nota: serve la connessione a Internet quando apri il menu. Se non vuoi che DraStic acceda a Internet da solo, disattiva l'opzione.
+
+<b>Reimposta account Google Drive
+Cancella i dati dell'account usato per Google Drive, così la prossima volta potrai sceglierne un altro.
+
+
+<t2>1.7 Impostazioni di Sistema
+
+Qui puoi modificare i tuoi dati personali come nel firmware di un Nintendo DS. Vari giochi li usano, per esempio per mostrare il tuo soprannome.
+
+<b>Data di Sistema Personalizzata (data e ora)
+Il funzionamento dell'orologio (RTC) è cambiato: l'ora di Android viene usata solo all'avvio del DS emulato, poi segue il tempo emulato. Con l'avanzamento veloce il tempo di gioco scorre più in fretta, rallentando scorre più piano, e caricando un salvataggio di stato riparte dal momento del salvataggio e non dall'ora attuale. Per risincronizzarti con l'ora reale, resetta il gioco e carica un salvataggio del gioco. Con questa impostazione puoi scegliere l'ora iniziale dell'orologio invece di usare quella di sistema.
+
+
+<t2>1.8 Avanzate
+Modifica queste impostazioni solo se sai cosa stai facendo: possono rompere i giochi o causare instabilità.
+
+<b>Archivia Salv. di Gioco nei Salv. di Stato
+Salva una copia del salvataggio di gioco dentro il file di stato, per tenerli sincronizzati. In alcuni giochi (specialmente Pokémon) se non sono sincronizzati il salvataggio di gioco può corrompersi.
+
+<b>Abilita la decompressione in file
+I giochi compressi vengono estratti e conservati nella memoria interna. Il caricamento è più lungo, ma si risparmia RAM.
+
+<b>Ignora Limite della Cartuccia
+Puoi provarla se un gioco patchato non si carica.
+
+<b>Taglio Automatico della ROM
+Carica i dati della ROM solo fino alla lunghezza indicata nell'intestazione. Può permettere di giocare a titoli grandi su dispositivi che altrimenti hanno problemi.
+
+<b>Usa Texture a Bassa-Risoluzione per la UI
+Si attiva automaticamente sui dispositivi di fascia bassa, dove le texture ad alta risoluzione potrebbero causare instabilità.
+
+<b>Pausa nel thread di rendering
+Può migliorare le prestazioni su alcuni dispositivi (specialmente GPU Adreno con Lollipop o superiore). Prova con e senza per vedere come va meglio sul tuo.
+
+<b>Aggancio e ridimensionamento automatici nell'editor
+Nell'editor del layout degli schermi, gli schermi adattano automaticamente posizione e dimensione all'altro schermo. Nell'editor del controller, gli elementi si agganciano a una griglia.
+
+<b>Carico CPU aggiuntivo
+Se diverso da zero, DraStic genera un carico CPU aggiuntivo per tentare di tenere il dispositivo ad alte prestazioni. Può velocizzare i giochi su dispositivi che dovrebbero essere più che sufficienti per la piena velocità senza salto fotogrammi, a scapito della batteria. Su un dispositivo interessato, aumenta il valore poco alla volta finché il gioco va a piena velocità.
+
+<b>Info di Debug
+Mostra alcune informazioni interne che possono aiutare a capire eventuali problemi sul tuo dispositivo.
+
+
+<t1>2. Menu di accesso rapido
+
+Puoi aprirlo con la freccia ^ durante il gioco, oppure con il tasto/pulsante mappato su «Apri Menu». Si controlla con il tocco o con un dispositivo esterno (gamepad).
+
+Con un gamepad, la levetta sinistra o la croce digitale seleziona il segmento e il pulsante mappato sul tasto B del DS conferma. Il pulsante mappato sul tasto A del DS annulla.
+Per esempio, per un caricamento rapido premi sinistra sulla croce e poi B.
+Per attivare l'avanzamento veloce, premi solo B dopo aver aperto il menu.
+
+I 4 cerchietti attorno al cerchio centrale sono collegati direttamente ai pulsanti:
+Grilletto L: audio on/off
+Grilletto R: microfono simulato (imita un soffio nel gioco)
+Pulsante Y: pulsante Start del DS
+Pulsante X: pulsante Select del DS
+
+Funzioni del menu centrale (in senso orario partendo dall'alto):
+- Chiudi il coperchio del DS
+- Disattiva/attiva il tocco
+- Salva-Rapido
+- Scambia gli schermi del DS
+- Apri il menu di gioco completo
+- Scambia tra layout a 1 e 2 schermi
+- Carica-Rapido
+- Disattiva/attiva i pulsanti virtuali a schermo
+
+Il pulsante centrale «>>» attiva o disattiva l'avanzamento veloce.
+
+
+<t1>3. Menu di gioco
+
+<b>Cambia Gioco
+Carica un altro gioco.
+
+<b>Carica Salv. di Stato
+Carica uno degli slot di salvataggio. È disponibile solo se hai già creato un salvataggio di stato.
+
+<b>Salva Salv. di Stato
+Salva i progressi in uno slot.
+
+<b>Gestisci Salv. di Stato
+Elimina o copia i salvataggi di stato, e caricali su Google Drive o scaricali.
+
+<b>Database dei Trucchi
+Attiva o disattiva i trucchi del gioco in corso. I trucchi disponibili vengono da un database e le scelte sono salvate per ogni gioco.
+
+<b>Trucchi Personalizzati
+Aggiungi e attiva/disattiva trucchi personalizzati per il gioco caricato.
+
+<b>Resetta il Gioco
+Riavvia il gioco in corso dall'inizio.
+
+<b>Opzioni
+Apre il menu delle opzioni.
+
+<b>Seleziona Layout dello Schermo
+Premi un layout per cambiare la posizione dei 2 schermi. Vale solo se tieni il dispositivo in orizzontale. In verticale viene usato automaticamente il layout verticale. Scegliere il layout verticale in orizzontale serve per alcuni giochi che richiedono di tenere il DS di lato, come un libro.
+
+<b>Modifica Schermi e Pad Virtuale
+Apre l'editor del layout degli schermi e del controller.
+
+<b>Aiuto
+Apre il testo che stai leggendo ora.
+
+<b>Esci
+Chiude l'applicazione.
+
+
+<t1>4. Personalizzazione di schermi e controller
+
+Nell'editor vedi i due schermi nella posizione attuale. Toccane uno per selezionarlo, poi spostalo dove vuoi.
+
+
+<t2>Pannello Menu (in basso)
+
+<b>Menu
+Salva il layout modificato come globale (per tutti i giochi) o solo per il gioco in corso. Se per il gioco c'è un layout salvato, puoi eliminarlo con «Elimina Layout Specifico per Gioco»; il gioco userà di nuovo quello globale.
+Il layout del controller a schermo si modifica come quello degli schermi, con «Modifica Layout del Controller».
+«Imposta sfondo» aggiunge o rimuove un'immagine di sfondo, mostrata a tutto schermo dietro i 2 schermi e il controller virtuale. Uno sfondo può ridurre le prestazioni!
+I formati accettati sono .png, .jpg e .bmp; puoi anche rinominarli in .dbg se non vuoi che le immagini compaiano nella galleria del dispositivo. I file devono stare nella cartella /DraStic/backgrounds della memoria interna per comparire nel menu di scelta.
+
+<b>Predefinito
+Riporta il layout in modifica alle impostazioni predefinite. Viene usato solo se poi lo salvi da «Menu».
+
+<b>Modifica Globale / Modifica per il Gioco
+Se hai salvato sia un layout globale sia uno specifico del gioco, qui scegli quale modificare. Quello in modifica è indicato in alto a sinistra.
+
+<b>Apri Strumenti
+Apre una serie di strumenti per sistemare il layout. Sono (da sinistra a destra, dall'alto in basso):
+- Ridimensiona lo schermo al 50% dell'altezza del dispositivo
+- Sposta lo schermo al bordo superiore
+- Ridimensiona lo schermo al 50% della larghezza del dispositivo
+- Ridimensiona lo schermo al 100% dell'altezza
+- Sposta lo schermo al bordo sinistro
+- Centra lo schermo
+- Sposta lo schermo al bordo destro
+- Ridimensiona lo schermo al 100% della larghezza
+- Porta lo schermo alla dimensione fisica originale di uno schermo del Nintendo DS
+- Sposta lo schermo al bordo inferiore
+- Disponi gli schermi nel layout verticale originale con lo spazio corretto
+
+A destra trovi i pulsanti di scala intera 1x-8x (a seconda della scala massima possibile sul dispositivo).
+
+<b>Ridimensiona Schermo
+Mostra i pulsanti di scala per ridimensionare liberamente lo schermo selezionato. Disattiva «keep aspect» per scalare senza mantenere le proporzioni. Normalmente un doppio tocco sullo schermo lo alterna tra dimensione massima e minima. Se lo sfondo scelto ha un'area mascherata con un colore dove vuoi lo schermo, un doppio tocco sopra quell'area lo adatta automaticamente.
+
+
+<b>Note:
+Per spostare uno schermo in alto al centro, al centro a sinistra ecc., premi prima il pulsante di centratura e poi la direzione voluta.
+
+Il pulsante «layout originale con spazio» si comporta diversamente in orizzontale e in verticale. In orizzontale cerca di ingrandire il più possibile gli schermi, con uno spazio proporzionato. In verticale centra i due schermi in orizzontale e in verticale alla dimensione attuale, regolando lo spazio di conseguenza. Quindi, se lo schermo del dispositivo è abbastanza grande e vuoi il layout più fedele, seleziona ogni schermo, premi «dimensione originale» e poi «layout originale con spazio».
+
+
+<t1>5. Profili utente
+
+Il pulsante di scelta dell'utente è in alto a destra nel menu iniziale. Ogni utente ha la propria cartella dati per i salvataggi di stato e di gioco. Anche i trucchi selezionati e tutte le impostazioni sono specifici dell'utente. Quando aggiungi un utente puoi scegliere la cartella in cui creare la sua, per esempio per tenerne i dati sulla scheda SD esterna.
+
+
+<t1>6. Cartucce Slot 2
+
+La funzione Slot 2 permette di inserire una cartuccia virtuale nello Slot 2 emulato, presente sui Nintendo DS e DS Lite originali. Di solito si usa per caricare giochi Game Boy Advance, che in alcuni titoli sbloccano bonus o il trasferimento dei salvataggi.
+
+I file delle cartucce Slot 2 vanno nella cartella sdcard/DraStic/slot2.
+Se viene trovato un file <ROM file>.gba, viene caricato insieme a <ROM file>.nds (o .zip, .rar, .7z).
+Se viene trovato un salvataggio <ROM file>.sav, viene caricato nella memoria di salvataggio della cartuccia.
+Il formato del salvataggio è grezzo, senza intestazione, compatibile con i file .sav di VBA o gpSP. Sono supportati i tipi SRAM, FRAM e flash.
+
+Se <ROM file>.gba non c'è, vengono caricati di default slot2_gamepak.gba (se presente) e slot2_gamepak.sav.
+
+
+<t1>7. DLDI
+
+Quando si carica un gioco homebrew, DraStic emula una flashcard R4 e reindirizza letture e scritture della scheda SD emulata su un file chiamato drastic_dldi.img. Il file va messo in sdcard/DraStic.
+
+Su un computer Linux puoi creare l'immagine così:
+dd if=/dev/zero of=drastic_dldi.img bs=1M count=<size in MB> of=drastic_dldi.img
+mkdosfs drastic_dldi.img
+
+Poi montala così:
+
+mkdir <mount directory>
+sudo mount -t vfat drastic_dldi.img -o loop <mount directory>
+
+Puoi copiarci file da un normale terminale. Poi smonta con:
+
+sudo umount <mount directory>
+
+Non viene applicata (per ora) nessuna patch DLDI automatica, quindi assicurati che l'homebrew funzioni già con R4: usa un homebrew che funziona con R4 così com'è oppure un patcher offline. Per esempio dlditool, che si può scaricare qui:
+
+http://chishm.drunkencoders.com/DLDI/
+
+Scarica dlditool e r4ts.dldi, ed esegui il comando seguente per adattare a R4 una ROM homebrew compatibile con DLDI:
+
+dlditool r4ts.dldi <homebrew.nds>
+
+
+<t1>8. Interfaccia Lua
+
+Gli script Lua si mettono in DraStic/scripts e vengono caricati se:
+- al caricamento di un gioco si trova uno script chiamato <ROM file>.lua;
+- è presente uno script chiamato «default.lua», che viene caricato per tutti i giochi.
+
+<t2>8.1 Callback Lua
+
+Definisci queste 3 callback nel tuo script Lua:
+
+// Chiamata ogni volta che si carica un nuovo gioco.
+// «game» contiene il nome del file ROM senza estensione.
+// Usala per aprire file, per esempio se vuoi registrare qualcosa.
+<i>function on_load(game)
+<i>end
+
+// Chiamata quando un gioco viene scaricato (prima di caricarne un altro o quando si esce da DraStic).
+// Usala per esempio per chiudere i file aperti.
+<i>function on_unload()
+<i>end
+
+// Chiamata a ogni fotogramma.
+// Puoi usarla per modificare lo stato dei pulsanti o la memoria.
+<i>function on_frame_update()
+<i>end
+
+<t2>8.2 Costanti Lua
+
+Dallo script puoi usare queste costanti per leggere o impostare lo stato dei pulsanti:
+- drastic.C.BUTTON_UP
+- drastic.C.BUTTON_DOWN
+- drastic.C.BUTTON_LEFT
+- drastic.C.BUTTON_RIGHT
+- drastic.C.BUTTON_A
+- drastic.C.BUTTON_B
+- drastic.C.BUTTON_X
+- drastic.C.BUTTON_Y
+- drastic.C.BUTTON_L
+- drastic.C.BUTTON_R
+- drastic.C.BUTTON_START
+- drastic.C.BUTTON_SELECT
+- drastic.C.BUTTON_FAST_FORWARD
+- drastic.C.BUTTON_TOUCH
+
+Per verificare se un pulsante è premuto:
+<i>  if ((buttons & drastic.C.BUTTON_A) ~= 0) then
+<i>    ...
+<i>  end
+
+Per premere un pulsante:
+<i>  buttons = buttons | drastic.C.BUTTON_A
+
+<t2>8.3 Funzioni Lua principali
+
+<b>drastic.get_path()
+Restituisce una stringa con il percorso della cartella «DraStic».
+
+<b>drastic.get_buttons()
+Restituisce un intero con lo stato dei pulsanti. I singoli pulsanti si verificano con le costanti drastic.C.<constant>.
+
+<b>drastic.set_buttons(buttons)
+Imposta lo stato dei pulsanti di DraStic con l'intero passato come parametro.
+
+<b>drastic.get_touch()
+Restituisce un intero con la coordinata X del tocco nei 16 bit alti e la coordinata Y nei 16 bit bassi.
+
+<b>drastic.set_touch(touch_x, touch_y)
+Imposta le coordinate di tocco di DraStic. Imposta solo le coordinate: per premere o rilasciare il touchscreen, imposta o azzera drastic.C.BUTTON_TOUCH con drastic.set_buttons().
+
+<b>Funzioni di accesso alla memoria
+Per leggere o scrivere la memoria del DS emulato usa funzioni di questa forma:
+drastic.get_ds_memory_<cpu>_<size>(address)
+drastic.set_ds_memory_<cpu>_<size>(address, value)
+
+Ecco tutte le combinazioni possibili:
+- drastic.get_ds_memory_arm9_8(address)
+- drastic.get_ds_memory_arm9_16(address)
+- drastic.get_ds_memory_arm9_32(address)
+- drastic.get_ds_memory_arm7_8(address)
+- drastic.get_ds_memory_arm7_16(address)
+- drastic.get_ds_memory_arm7_32(address)
+- drastic.set_ds_memory_arm9_8(address, value)
+- drastic.set_ds_memory_arm9_16(address, value)
+- drastic.set_ds_memory_arm9_32(address, value)
+- drastic.set_ds_memory_arm7_8(address, value)
+- drastic.set_ds_memory_arm7_16(address, value)
+- drastic.set_ds_memory_arm7_32(address, value)
+
+<t2>8.4 Funzioni Lua per Android
+
+<b>android.get_axis_lx()
+Restituisce un float con il valore dell'asse X della levetta sinistra, se si usa un controller esterno.
+
+<b>android.get_axis_ly()
+Restituisce un float con il valore dell'asse Y della levetta sinistra, se si usa un controller esterno.
+
+<b>android.get_axis_rx()
+Restituisce un float con il valore dell'asse X della levetta destra, se si usa un controller esterno.
+
+<b>android.get_axis_ry()
+Restituisce un float con il valore dell'asse Y della levetta destra, se si usa un controller esterno.
+
+<b>android.get_rotation()
+Restituisce un intero con la rotazione attuale del dispositivo in gradi. L'intervallo è [0,-180[ in senso antiorario e [0,180] in senso orario.
+
+<b>android.set_layout(layout)
+Imposta il layout dello schermo attuale (intervallo [0,4], nell'ordine in cui i layout compaiono nei menu dell'app).
+
+<b>android.show_overlay(show)
+Mostra (1) o nasconde (0) il gamepad virtuale.
+
+<b>android.set_screen_swap(swap)
+Attiva (1) o disattiva (0) lo scambio degli schermi.

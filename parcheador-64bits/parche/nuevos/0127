@@ -1,91 +1,327 @@
-.class public Lcom/dsemu/drastic/IconIo$U;
+.class public Lcom/dsemu/drastic/AutoIcon;
 .super Ljava/lang/Object;
 
 # interfaces
-.implements Ljava/lang/Runnable;
+.implements Landroid/view/View$OnClickListener;
 
 
 # instance fields
 .field private final a:Landroid/app/Activity;
 
-.field private final b:I
-
 
 # direct methods
-.method public constructor <init>(Landroid/app/Activity;I)V
+.method private constructor <init>(Landroid/app/Activity;)V
     .locals 0
 
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
-    iput-object p1, p0, Lcom/dsemu/drastic/IconIo$U;->a:Landroid/app/Activity;
+    iput-object p1, p0, Lcom/dsemu/drastic/AutoIcon;->a:Landroid/app/Activity;
 
-    iput p2, p0, Lcom/dsemu/drastic/IconIo$U;->b:I
+    return-void
+.end method
 
+.method public static addClose(Landroid/app/Activity;Landroid/widget/TextView;)V
+    .locals 8
+
+    invoke-virtual {p1}, Landroid/view/View;->getParent()Landroid/view/ViewParent;
+
+    move-result-object v0
+
+    instance-of v1, v0, Landroid/widget/LinearLayout;
+
+    if-eqz v1, :cond_2
+
+    check-cast v0, Landroid/widget/LinearLayout;
+
+    invoke-virtual {v0, p1}, Landroid/view/ViewGroup;->indexOfChild(Landroid/view/View;)I
+
+    move-result v1
+
+    add-int/lit8 v1, v1, 0x1
+
+    invoke-virtual {p0}, Landroid/content/Context;->getResources()Landroid/content/res/Resources;
+
+    move-result-object v2
+
+    invoke-virtual {v2}, Landroid/content/res/Resources;->getDisplayMetrics()Landroid/util/DisplayMetrics;
+
+    move-result-object v2
+
+    iget v2, v2, Landroid/util/DisplayMetrics;->density:F
+
+    const/high16 v3, 0x41800000    # 16.0f
+
+    mul-float/2addr v3, v2
+
+    float-to-int v3, v3
+
+    float-to-int v2, v2
+
+    const/4 v4, 0x1
+
+    invoke-static {v2, v4}, Ljava/lang/Math;->max(II)I
+
+    move-result v2
+
+    new-instance v4, Landroid/view/View;
+
+    invoke-direct {v4, p0}, Landroid/view/View;-><init>(Landroid/content/Context;)V
+
+    const v5, -0x99999a
+
+    invoke-virtual {v4, v5}, Landroid/view/View;->setBackgroundColor(I)V
+
+    new-instance v5, Landroid/widget/TableLayout$LayoutParams;
+
+    const/4 v6, -0x1
+
+    invoke-direct {v5, v6, v2}, Landroid/widget/TableLayout$LayoutParams;-><init>(II)V
+
+    iput v3, v5, Landroid/view/ViewGroup$MarginLayoutParams;->leftMargin:I
+
+    iput v3, v5, Landroid/view/ViewGroup$MarginLayoutParams;->rightMargin:I
+
+    invoke-virtual {v0, v4, v1, v5}, Landroid/view/ViewGroup;->addView(Landroid/view/View;ILandroid/view/ViewGroup$LayoutParams;)V
+
+    add-int/lit8 v1, v1, 0x1
+
+    new-instance v4, Landroid/widget/TextView;
+
+    invoke-direct {v4, p0}, Landroid/widget/TextView;-><init>(Landroid/content/Context;)V
+
+    const-string v5, "Cerrar juego y volver al men\u00fa principal"
+
+    const-string v6, "Close game and return to main menu"
+
+    invoke-static/range {v6 .. v6}, Lcom/dsemu/drastic/Lang;->t(Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v6
+
+    invoke-static {v5, v6}, Lcom/dsemu/drastic/SaveIo;->tr(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v5
+
+    invoke-virtual {v4, v5}, Landroid/widget/TextView;->setText(Ljava/lang/CharSequence;)V
+
+    const/high16 v5, 0x41800000    # 16.0f
+
+    invoke-virtual {v4, v5}, Landroid/widget/TextView;->setTextSize(F)V
+
+    invoke-virtual {p1}, Landroid/widget/TextView;->getTextColors()Landroid/content/res/ColorStateList;
+
+    move-result-object v5
+
+    invoke-virtual {v4, v5}, Landroid/widget/TextView;->setTextColor(Landroid/content/res/ColorStateList;)V
+
+    invoke-virtual {p1}, Landroid/widget/TextView;->getTypeface()Landroid/graphics/Typeface;
+
+    move-result-object v5
+
+    invoke-virtual {v4, v5}, Landroid/widget/TextView;->setTypeface(Landroid/graphics/Typeface;)V
+
+    const/16 v5, 0x10
+
+    invoke-virtual {v4, v5}, Landroid/widget/TextView;->setGravity(I)V
+
+    invoke-virtual {p1}, Landroid/view/View;->getBackground()Landroid/graphics/drawable/Drawable;
+
+    move-result-object v5
+
+    if-eqz v5, :cond_0
+
+    invoke-virtual {v5}, Landroid/graphics/drawable/Drawable;->getConstantState()Landroid/graphics/drawable/Drawable$ConstantState;
+
+    move-result-object v5
+
+    if-eqz v5, :cond_0
+
+    invoke-virtual {v5}, Landroid/graphics/drawable/Drawable$ConstantState;->newDrawable()Landroid/graphics/drawable/Drawable;
+
+    move-result-object v5
+
+    invoke-virtual {v4, v5}, Landroid/view/View;->setBackgroundDrawable(Landroid/graphics/drawable/Drawable;)V
+
+    :cond_0
+    invoke-virtual {p1}, Landroid/view/View;->getPaddingLeft()I
+
+    move-result v5
+
+    invoke-virtual {p1}, Landroid/view/View;->getPaddingTop()I
+
+    move-result v6
+
+    invoke-virtual {p1}, Landroid/view/View;->getPaddingRight()I
+
+    move-result v7
+
+    invoke-virtual {p1}, Landroid/view/View;->getPaddingBottom()I
+
+    move-result v2
+
+    invoke-virtual {v4, v5, v6, v7, v2}, Landroid/view/View;->setPadding(IIII)V
+
+    const-string v5, "ic_closegame.png"
+
+    invoke-static {v4, v5}, Lcom/dsemu/drastic/AutoIcon;->set(Landroid/widget/TextView;Ljava/lang/String;)V
+
+    sget v5, Landroid/os/Build$VERSION;->SDK_INT:I
+
+    const/16 v6, 0x17
+
+    if-lt v5, v6, :cond_1
+
+    invoke-virtual {p1}, Landroid/widget/TextView;->getCompoundDrawableTintList()Landroid/content/res/ColorStateList;
+
+    move-result-object v5
+
+    invoke-virtual {v4, v5}, Landroid/widget/TextView;->setCompoundDrawableTintList(Landroid/content/res/ColorStateList;)V
+
+    :cond_1
+    const/4 v5, 0x1
+
+    invoke-virtual {v4, v5}, Landroid/view/View;->setFocusable(Z)V
+
+    new-instance v5, Lcom/dsemu/drastic/AutoIcon;
+
+    invoke-direct {v5, p0}, Lcom/dsemu/drastic/AutoIcon;-><init>(Landroid/app/Activity;)V
+
+    invoke-virtual {v4, v5}, Landroid/view/View;->setOnClickListener(Landroid/view/View$OnClickListener;)V
+
+    new-instance v5, Landroid/widget/TableLayout$LayoutParams;
+
+    const/4 v6, -0x1
+
+    const/4 v7, -0x2
+
+    invoke-direct {v5, v6, v7}, Landroid/widget/TableLayout$LayoutParams;-><init>(II)V
+
+    iput v3, v5, Landroid/view/ViewGroup$MarginLayoutParams;->leftMargin:I
+
+    iput v3, v5, Landroid/view/ViewGroup$MarginLayoutParams;->rightMargin:I
+
+    invoke-virtual {v0, v4, v1, v5}, Landroid/view/ViewGroup;->addView(Landroid/view/View;ILandroid/view/ViewGroup$LayoutParams;)V
+
+    :cond_2
+    return-void
+.end method
+
+.method public static set(Landroid/widget/TextView;Ljava/lang/String;)V
+    .locals 7
+
+    :try_start_0
+    invoke-virtual {p0}, Landroid/view/View;->getContext()Landroid/content/Context;
+
+    move-result-object v0
+
+    invoke-virtual {v0}, Landroid/content/Context;->getAssets()Landroid/content/res/AssetManager;
+
+    move-result-object v1
+
+    invoke-virtual {v1, p1}, Landroid/content/res/AssetManager;->open(Ljava/lang/String;)Ljava/io/InputStream;
+
+    move-result-object v1
+
+    invoke-static {v1}, Landroid/graphics/BitmapFactory;->decodeStream(Ljava/io/InputStream;)Landroid/graphics/Bitmap;
+
+    move-result-object v2
+
+    invoke-virtual {v1}, Ljava/io/InputStream;->close()V
+
+    invoke-virtual {v0}, Landroid/content/Context;->getResources()Landroid/content/res/Resources;
+
+    move-result-object v0
+
+    new-instance v1, Landroid/graphics/drawable/BitmapDrawable;
+
+    invoke-direct {v1, v0, v2}, Landroid/graphics/drawable/BitmapDrawable;-><init>(Landroid/content/res/Resources;Landroid/graphics/Bitmap;)V
+
+    invoke-virtual {v0}, Landroid/content/res/Resources;->getDisplayMetrics()Landroid/util/DisplayMetrics;
+
+    move-result-object v0
+
+    iget v0, v0, Landroid/util/DisplayMetrics;->density:F
+
+    const/high16 v2, 0x41c00000    # 24.0f
+
+    mul-float/2addr v0, v2
+
+    invoke-static {v0}, Ljava/lang/Math;->round(F)I
+
+    move-result v0
+
+    mul-int/lit8 v3, v0, 0x2
+
+    const/4 v2, 0x0
+
+    invoke-virtual {v1, v2, v2, v3, v0}, Landroid/graphics/drawable/Drawable;->setBounds(IIII)V
+
+    invoke-virtual {p0}, Landroid/widget/TextView;->getCurrentTextColor()I
+
+    move-result v3
+
+    sget v4, Landroid/os/Build$VERSION;->SDK_INT:I
+
+    const/16 v5, 0x15
+
+    if-lt v4, v5, :cond_0
+
+    invoke-virtual {v1, v3}, Landroid/graphics/drawable/Drawable;->setTint(I)V
+
+    goto :goto_0
+
+    :cond_0
+    sget-object v4, Landroid/graphics/PorterDuff$Mode;->SRC_IN:Landroid/graphics/PorterDuff$Mode;
+
+    invoke-virtual {v1, v3, v4}, Landroid/graphics/drawable/Drawable;->setColorFilter(ILandroid/graphics/PorterDuff$Mode;)V
+
+    :goto_0
+    const/4 v2, 0x0
+
+    invoke-virtual {p0, v1, v2, v2, v2}, Landroid/widget/TextView;->setCompoundDrawables(Landroid/graphics/drawable/Drawable;Landroid/graphics/drawable/Drawable;Landroid/graphics/drawable/Drawable;Landroid/graphics/drawable/Drawable;)V
+    :try_end_0
+    .catch Ljava/lang/Exception; {:try_start_0 .. :try_end_0} :catch_0
+
+    :catch_0
     return-void
 .end method
 
 
 # virtual methods
-.method public run()V
-    .locals 5
+.method public onClick(Landroid/view/View;)V
+    .locals 4
 
-    iget-object v0, p0, Lcom/dsemu/drastic/IconIo$U;->a:Landroid/app/Activity;
+    iget-object v0, p0, Lcom/dsemu/drastic/AutoIcon;->a:Landroid/app/Activity;
 
-    iget v1, p0, Lcom/dsemu/drastic/IconIo$U;->b:I
+    invoke-static {}, Lcom/dsemu/drastic/DraSticJNI;->isSaving()Z
 
-    if-nez v1, :cond_0
+    move-result v1
 
-    const-string v2, "Car\u00e1tula guardada. Sal y vuelve a entrar a la lista para verla"
+    if-eqz v1, :cond_0
 
-    const-string v3, "Cover art saved. Leave and reopen the game list to see it"
+    const-string v2, "Guardando la partida, int\u00e9ntalo de nuevo en un momento"
+
+    const-string v3, "Saving the game, try again in a moment"
 
     invoke-static/range {v3 .. v3}, Lcom/dsemu/drastic/Lang;->t(Ljava/lang/String;)Ljava/lang/String;
 
     move-result-object v3
 
-    goto :goto_0
+    invoke-static {v0, v2, v3}, Lcom/dsemu/drastic/SaveIo;->toast(Landroid/content/Context;Ljava/lang/String;Ljava/lang/String;)V
+
+    return-void
 
     :cond_0
-    const/4 v4, 0x1
+    invoke-virtual {v0}, Landroid/content/Context;->getApplicationContext()Landroid/content/Context;
 
-    if-ne v1, v4, :cond_1
+    move-result-object v1
 
-    const-string v2, "No pude leer el c\u00f3digo del juego (ROM comprimido en un formato no compatible?)"
+    invoke-static {v1}, Lf0/h;->B(Landroid/content/Context;)V
 
-    const-string v3, "Could not read the game code (ROM in an unsupported compressed format?)"
+    const/16 v1, 0x1008
 
-    invoke-static/range {v3 .. v3}, Lcom/dsemu/drastic/Lang;->t(Ljava/lang/String;)Ljava/lang/String;
+    invoke-virtual {v0, v1}, Landroid/app/Activity;->setResult(I)V
 
-    move-result-object v3
-
-    goto :goto_0
-
-    :cond_1
-    const/4 v4, 0x2
-
-    if-ne v1, v4, :cond_2
-
-    const-string v2, "No encontr\u00e9 car\u00e1tula para este juego, o no hay conexi\u00f3n a internet"
-
-    const-string v3, "No cover art found for this game, or no internet connection"
-
-    invoke-static/range {v3 .. v3}, Lcom/dsemu/drastic/Lang;->t(Ljava/lang/String;)Ljava/lang/String;
-
-    move-result-object v3
-
-    goto :goto_0
-
-    :cond_2
-    const-string v2, "No se pudo guardar la car\u00e1tula"
-
-    const-string v3, "Could not save the cover art"
-
-    invoke-static/range {v3 .. v3}, Lcom/dsemu/drastic/Lang;->t(Ljava/lang/String;)Ljava/lang/String;
-
-    move-result-object v3
-
-    :goto_0
-    invoke-static {v0, v2, v3}, Lcom/dsemu/drastic/SaveIo;->toast(Landroid/content/Context;Ljava/lang/String;Ljava/lang/String;)V
+    invoke-virtual {v0}, Landroid/app/Activity;->finish()V
 
     return-void
 .end method

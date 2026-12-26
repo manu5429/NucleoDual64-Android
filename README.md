@@ -2,6 +2,8 @@
 
 Este es un proyecto hecho para seguir disfrutando los juegos de Nintendo DS en teléfonos Android de 64 y 32 bits, con multijugador y varias mejoras.
 
+**Importante:** el multijugador, el WFC, la 2da instancia y las demás funciones nuevas son solo de la versión de 64 bits (2.7.1 Beta). La de 32 bits (2.7.0 Beta) no las tiene.
+
 Antes de seguir, algo importante: **no es una versión oficial de DraStic**. No tengo relación con sus creadores y ellos no dan soporte a este proyecto. Aquí tampoco encontrarás juegos, BIOS ni el APK de DraStic: cada persona usa su propia copia.
 
 ## Qué necesitas
@@ -14,6 +16,16 @@ Antes de seguir, algo importante: **no es una versión oficial de DraStic**. No 
 Si algo falla, cuéntalo en la pestaña *Issues*: di qué teléfono usas, tu versión de Android, el juego y qué estabas haciendo. Con eso es mucho más fácil encontrar el problema.
 
 ## Qué hay de nuevo
+
+### Versión 2.7.1 Beta (64 Bits) (unofficial)
+- Se agregó el sistema de actualizaciones.
+- Se arreglaron algunos fallos gráficos (HeartGold, SoulSilver y Platino).
+- Se añadieron más textos traducidos.
+- Ahora el apagado del firmware DS cierra el emulador y regresa a la lista de juegos.
+- Los iconos de Ayuda se ven en todos los idiomas.
+- La Ayuda, el historial de cambios y «Licencias y créditos» salen en el idioma elegido.
+- Los botones del menú principal también están en francés y portugués, y cambian al momento.
+- Las filas de trucos y estados guardados se bloquean correctamente en cualquier idioma.
 
 ### Versión 2.7 (64 Bits) (unofficial)
 - IMPORTANTE: esta NO es una versión oficial de DraStic. Es una versión no oficial y modificada, sin relación ni soporte de sus desarrolladores originales.
@@ -69,7 +81,7 @@ Si algo falla, cuéntalo en la pestaña *Issues*: di qué teléfono usas, tu ver
 - Versión distinta: el aviso ahora muestra también la versión del anfitrión, y el anfitrión recibe un aviso corto cuando alguien con otra versión intenta entrar a su sala.
 
 por: ぐ manuel ゞ
-Última modificación: 24/12/2026
+Última modificación: 26/12/2026
 
 ## Gracias
 

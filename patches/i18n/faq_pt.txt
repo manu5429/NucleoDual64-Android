@@ -1,0 +1,63 @@
+<b>Q: Por que os cheats continuam fazendo efeito depois de desativados? É um bug?
+A: Os cheats modificam o jogo enquanto ele roda. Ao desativar um cheat ele deixa de ser executado, mas em muitos casos a alteração já feita continua valendo. O emulador não consegue revertê-la, pois isso vai contra o funcionamento dos cheats (são códigos do Action Replay, não foram inventados por nós). O melhor é salvar dentro do jogo e reiniciar com os cheats desativados: o efeito some se não tiver mexido em algo que faz parte do save. Com save state não funciona, precisa ser o save do próprio jogo.
+
+<b>Q: Por que meus save states ou saves são apagados toda hora?
+A: O DraStic não deveria conseguir fazer isso. Em todos os casos que vimos, outro aplicativo instalado era o responsável. Se você usa um limpador de memória ou antivírus, configure-o para não apagar arquivos da pasta "DraStic".
+
+<b>Q: Por que a tela de toque está na tela errada, ou os gráficos piscam?
+A: Desative "Renderização 3D multithread" e "Manter a tela principal em cima" nas opções de vídeo; elas podem causar esses problemas em alguns jogos.
+
+<b>Q: O jogo X não funciona! (E talvez até funcionasse antes!)
+A: Antes de relatar, confira se está usando a versão mais recente. Versões novas costumam corrigir bugs. Em casos raros um jogo pode ter parado de funcionar por causa da data (versões anteriores à 2.1.6.2a). Se você usa uma versão não paga que não é a demo, por favor não nos procure: ela é quebrada de propósito.
+
+<b>Q: Confirmei que o jogo não funciona na versão mais recente que comprei. O que faço?
+A: Relate o bug nos fóruns. Prefira relatar publicamente, e não por mensagem privada ou e-mail, para que outros possam ajudar ou aproveitar a solução. Se possível, envie um save state e os passos para reproduzir o problema, além do aparelho e da versão do sistema. Se houver cheats ativos, desative-os para ver se têm relação com o bug.
+
+<b>Q: O DraStic roda jogos de 3DS/2DS? Vai rodar no futuro?
+A: Não roda e nunca vai rodar. O 3DS é um sistema totalmente diferente, uma geração à frente, como o N64 e o GameCube. O 2DS também não: é um 3DS com outra tela.
+
+<b>Q: Um jogo funcionava antes, mas parou depois que atualizei!
+A: Às vezes, ao corrigir um problema, quebramos outra coisa sem querer (o DS tem milhares de jogos). Relate o problema e tentaremos corrigir o quanto antes. Também podemos fornecer uma versão anterior do emulador.
+
+<b>Q: Por que o recurso do Google Drive não funciona?
+A: Às vezes a criação automática da pasta "DraStic" no seu Google Drive falha. Veja se ela existe depois de enviar um save state; se não existir, crie-a manualmente e tente de novo. O download só funciona se as ROMs tiverem o mesmo nome de arquivo em todos os aparelhos!
+
+<b>Q: Qual é a política de reembolso?
+A: Antes reembolsávamos quase todos em até 48 horas, mas como o BIOS não é mais necessário e há uma versão demo, achamos que isso não é preciso. Ainda reembolsamos quando o caso justifica: envie um e-mail explicando o motivo. Instalações reembolsadas continuam funcionando, por isso evitamos reembolsar sem razão.
+
+<b>Q: Start não abre o menu nos jogos Pokémon. A culpa é do emulador!
+A: Por padrão, Start nunca fez nada nesses jogos, embora dê para mudar os controles para isso. Para abrir o menu, aperte X.
+
+<b>Q: Quando sai a próxima versão?
+A: Desculpe, normalmente não divulgamos datas. Tenha paciência.
+
+<b>Q: Qual velocidade posso esperar do DraStic?
+A: Varia muito conforme o jogo. Um aparelho com Cortex-A8 de 1 GHz roda muitos jogos com bastante frameskip. Um Cortex-A9 dual-core de 1,4 GHz ou mais roda a maioria com pouco ou nenhum frameskip.
+
+<b>Q: Ter vários núcleos de CPU ajuda?
+A: Sim. Com vários núcleos o DraStic pode passar a atualização da tela para outra thread. A renderização multithread ajuda ainda mais, mas pode causar falhas gráficas e instabilidade.
+
+<b>Q: O DraStic usa a GPU para renderizar? Uma GPU mais rápida ajuda?
+A: A GPU serve apenas para redimensionar a imagem e aplicar filtros, então faz pouca diferença. O OpenGL ES não é usado para os gráficos do DS, pois as peculiaridades do hardware deixariam essa emulação incompleta e/ou lenta.
+
+<b>Q: O DraStic roda jogos homebrew?
+A: Sim. Para um homebrew que usa o sistema de arquivos DLDI, veja "Instruções".
+
+<b>Q: O DraStic tem multijogador/Wi-Fi?
+A: A emulação de Wi-Fi é muito complexa e não temos planos de tentá-la no momento. (Resposta do DraStic original; nesta versão modificada, veja a seção 9 das Instruções.)
+
+<b>Q: Como relatar um bug?
+A: Relate nos nossos fóruns: http://drastic-ds.com. Prefira relatar publicamente para que outros possam ajudar ou aproveitar a solução. Se possível, envie um save state e os passos para reproduzir o problema.
+
+<b>Q: Onde está o código-fonte?
+A: O DraStic continuará com código fechado por enquanto. Foi escrito inteiramente por nós e, portanto, não viola nenhuma licença.
+
+<b>Q: Em que outras plataformas há DraStic?
+A: Está disponível para o portátil Open Pandora (http://www.openpandora.org).
+Você pode baixá-lo de graça aqui: http://repo.openpandora.org/?page=detail&app=DraStic
+
+<b>Q: Vai haver versão para iOS?
+A: Ainda não está definido. Se sair, exigirá um aparelho com jailbreak.
+
+<b>Q: Controles MOGA são compatíveis?
+A: Sim. O suporte nativo foi adicionado na versão 2.2.0.0a. Os botões são atribuídos automaticamente. Veja o mapeamento em Opções > Controle externo.

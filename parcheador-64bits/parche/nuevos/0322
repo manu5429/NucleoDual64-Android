@@ -1,13 +1,13 @@
-.class Lcom/dsemu/drastic/Multiplayer$82;
+.class Lcom/dsemu/drastic/Multiplayer$61;
 .super Ljava/lang/Object;
 
 # interfaces
-.implements Landroid/widget/AdapterView$OnItemClickListener;
+.implements Landroid/widget/AdapterView$OnItemSelectedListener;
 
 
 # annotations
 .annotation system Ldalvik/annotation/EnclosingMethod;
-    value = Lcom/dsemu/drastic/Multiplayer;->userList(Landroid/widget/ListView;Landroid/app/AlertDialog;[Ljava/lang/Object;)V
+    value = Lcom/dsemu/drastic/Multiplayer;->wfcDnsDialog()V
 .end annotation
 
 .annotation system Ldalvik/annotation/InnerClass;
@@ -17,17 +17,15 @@
 
 
 # instance fields
-.field final synthetic val$list:Landroid/app/AlertDialog;
+.field final synthetic this$0:Lcom/dsemu/drastic/Multiplayer;
 
-.field final synthetic val$lv:Landroid/widget/ListView;
+.field final synthetic val$col:Landroid/widget/LinearLayout;
 
-.field final synthetic val$orig:Landroid/widget/AdapterView$OnItemClickListener;
-
-.field final synthetic val$users:[Ljava/lang/Object;
+.field final synthetic val$n:I
 
 
 # direct methods
-.method constructor <init>([Ljava/lang/Object;Landroid/widget/ListView;Landroid/app/AlertDialog;Landroid/widget/AdapterView$OnItemClickListener;)V
+.method constructor <init>(Lcom/dsemu/drastic/Multiplayer;Landroid/widget/LinearLayout;I)V
     .locals 0
     .annotation system Ldalvik/annotation/Signature;
         value = {
@@ -36,13 +34,11 @@
     .end annotation
 
     .prologue
-    iput-object p1, p0, Lcom/dsemu/drastic/Multiplayer$82;->val$users:[Ljava/lang/Object;
+    iput-object p1, p0, Lcom/dsemu/drastic/Multiplayer$61;->this$0:Lcom/dsemu/drastic/Multiplayer;
 
-    iput-object p2, p0, Lcom/dsemu/drastic/Multiplayer$82;->val$lv:Landroid/widget/ListView;
+    iput-object p2, p0, Lcom/dsemu/drastic/Multiplayer$61;->val$col:Landroid/widget/LinearLayout;
 
-    iput-object p3, p0, Lcom/dsemu/drastic/Multiplayer$82;->val$list:Landroid/app/AlertDialog;
-
-    iput-object p4, p0, Lcom/dsemu/drastic/Multiplayer$82;->val$orig:Landroid/widget/AdapterView$OnItemClickListener;
+    iput p3, p0, Lcom/dsemu/drastic/Multiplayer$61;->val$n:I
 
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
@@ -51,8 +47,8 @@
 
 
 # virtual methods
-.method public onItemClick(Landroid/widget/AdapterView;Landroid/view/View;IJ)V
-    .locals 6
+.method public onItemSelected(Landroid/widget/AdapterView;Landroid/view/View;IJ)V
+    .locals 2
     .annotation system Ldalvik/annotation/Signature;
         value = {
             "(",
@@ -64,50 +60,37 @@
     .end annotation
 
     .prologue
-    const-string v0, "instancia2"
+    iget-object v1, p0, Lcom/dsemu/drastic/Multiplayer$61;->val$col:Landroid/widget/LinearLayout;
 
-    iget-object v1, p0, Lcom/dsemu/drastic/Multiplayer$82;->val$users:[Ljava/lang/Object;
+    iget v0, p0, Lcom/dsemu/drastic/Multiplayer$61;->val$n:I
 
-    invoke-static {v1, p3}, Lcom/dsemu/drastic/Multiplayer;->access$11600([Ljava/lang/Object;I)Ljava/lang/String;
+    add-int/lit8 v0, v0, 0x2
 
-    move-result-object v1
+    if-ne p3, v0, :cond_0
 
-    invoke-virtual {v0, v1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+    const/4 v0, 0x0
 
-    move-result v0
-
-    if-eqz v0, :cond_1
-
-    iget-object v0, p0, Lcom/dsemu/drastic/Multiplayer$82;->val$lv:Landroid/widget/ListView;
-
-    invoke-virtual {v0}, Landroid/widget/ListView;->getContext()Landroid/content/Context;
-
-    move-result-object v0
-
-    iget-object v1, p0, Lcom/dsemu/drastic/Multiplayer$82;->val$list:Landroid/app/AlertDialog;
-
-    invoke-static {v0, v1}, Lcom/dsemu/drastic/Multiplayer;->access$11700(Landroid/content/Context;Landroid/app/AlertDialog;)V
-
-    :cond_0
     :goto_0
+    invoke-virtual {v1, v0}, Landroid/widget/LinearLayout;->setVisibility(I)V
+
     return-void
 
-    :cond_1
-    iget-object v0, p0, Lcom/dsemu/drastic/Multiplayer$82;->val$orig:Landroid/widget/AdapterView$OnItemClickListener;
-
-    if-eqz v0, :cond_0
-
-    iget-object v0, p0, Lcom/dsemu/drastic/Multiplayer$82;->val$orig:Landroid/widget/AdapterView$OnItemClickListener;
-
-    move-object v1, p1
-
-    move-object v2, p2
-
-    move v3, p3
-
-    move-wide v4, p4
-
-    invoke-interface/range {v0 .. v5}, Landroid/widget/AdapterView$OnItemClickListener;->onItemClick(Landroid/widget/AdapterView;Landroid/view/View;IJ)V
+    :cond_0
+    const/16 v0, 0x8
 
     goto :goto_0
+.end method
+
+.method public onNothingSelected(Landroid/widget/AdapterView;)V
+    .locals 0
+    .annotation system Ldalvik/annotation/Signature;
+        value = {
+            "(",
+            "Landroid/widget/AdapterView",
+            "<*>;)V"
+        }
+    .end annotation
+
+    .prologue
+    return-void
 .end method

@@ -1,8 +1,8 @@
-.class public Lcom/dsemu/drastic/StateIo$N;
+.class public Lcom/dsemu/drastic/IconIo$U;
 .super Ljava/lang/Object;
 
 # interfaces
-.implements Landroid/content/DialogInterface$OnClickListener;
+.implements Ljava/lang/Runnable;
 
 
 # instance fields
@@ -17,93 +17,75 @@
 
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
-    iput-object p1, p0, Lcom/dsemu/drastic/StateIo$N;->a:Landroid/app/Activity;
+    iput-object p1, p0, Lcom/dsemu/drastic/IconIo$U;->a:Landroid/app/Activity;
 
-    iput p2, p0, Lcom/dsemu/drastic/StateIo$N;->b:I
+    iput p2, p0, Lcom/dsemu/drastic/IconIo$U;->b:I
 
     return-void
 .end method
 
 
 # virtual methods
-.method public onClick(Landroid/content/DialogInterface;I)V
+.method public run()V
     .locals 5
 
-    iget-object v0, p0, Lcom/dsemu/drastic/StateIo$N;->a:Landroid/app/Activity;
+    iget-object v0, p0, Lcom/dsemu/drastic/IconIo$U;->a:Landroid/app/Activity;
 
-    iget v1, p0, Lcom/dsemu/drastic/StateIo$N;->b:I
+    iget v1, p0, Lcom/dsemu/drastic/IconIo$U;->b:I
 
-    sget-object v2, Lcom/dsemu/drastic/StateIo;->game:Lcom/dsemu/drastic/filesystem/b;
+    if-nez v1, :cond_0
 
-    if-nez v2, :cond_0
+    const-string v2, "Car\u00e1tula guardada. Sal y vuelve a entrar a la lista para verla"
 
-    return-void
+    const-string v3, "Cover art saved. Leave and reopen the game list to see it"
+
+    invoke-static/range {v3 .. v3}, Lcom/dsemu/drastic/Lang;->t(Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v3
+
+    goto :goto_0
 
     :cond_0
-    :try_start_0
-    invoke-static {v0, v2, v1}, Lcom/dsemu/drastic/ui/StateMenu;->w(Landroid/content/Context;Lcom/dsemu/drastic/filesystem/b;I)Lcom/dsemu/drastic/filesystem/b;
+    const/4 v4, 0x1
+
+    if-ne v1, v4, :cond_1
+
+    const-string v2, "No pude leer el c\u00f3digo del juego (ROM comprimido en un formato no compatible?)"
+
+    const-string v3, "Could not read the game code (ROM in an unsupported compressed format?)"
+
+    invoke-static/range {v3 .. v3}, Lcom/dsemu/drastic/Lang;->t(Ljava/lang/String;)Ljava/lang/String;
 
     move-result-object v3
 
-    invoke-interface {v3, v0}, Lcom/dsemu/drastic/filesystem/b;->c(Landroid/content/Context;)Z
+    goto :goto_0
 
-    move-result v4
-
-    if-eqz v4, :cond_1
-
-    invoke-interface {v3, v0}, Lcom/dsemu/drastic/filesystem/b;->n(Landroid/content/Context;)Z
-    :try_end_0
-    .catch Ljava/lang/Throwable; {:try_start_0 .. :try_end_0} :catch_0
-
-    :catch_0
     :cond_1
-    :try_start_1
-    invoke-static {v0, v2, v1}, Lcom/dsemu/drastic/StateIo;->bakFile(Landroid/content/Context;Lcom/dsemu/drastic/filesystem/b;I)Lcom/dsemu/drastic/filesystem/b;
+    const/4 v4, 0x2
+
+    if-ne v1, v4, :cond_2
+
+    const-string v2, "No encontr\u00e9 car\u00e1tula para este juego, o no hay conexi\u00f3n a internet"
+
+    const-string v3, "No cover art found for this game, or no internet connection"
+
+    invoke-static/range {v3 .. v3}, Lcom/dsemu/drastic/Lang;->t(Ljava/lang/String;)Ljava/lang/String;
 
     move-result-object v3
 
-    invoke-interface {v3, v0}, Lcom/dsemu/drastic/filesystem/b;->c(Landroid/content/Context;)Z
+    goto :goto_0
 
-    move-result v4
-
-    if-eqz v4, :cond_2
-
-    invoke-interface {v3, v0}, Lcom/dsemu/drastic/filesystem/b;->n(Landroid/content/Context;)Z
-    :try_end_1
-    .catch Ljava/lang/Throwable; {:try_start_1 .. :try_end_1} :catch_1
-
-    :catch_1
     :cond_2
-    invoke-static {v0, v2, v1}, Lcom/dsemu/drastic/StateIo;->exists(Landroid/content/Context;Lcom/dsemu/drastic/filesystem/b;I)Z
+    const-string v2, "No se pudo guardar la car\u00e1tula"
 
-    move-result v3
+    const-string v3, "Could not save the cover art"
 
-    if-eqz v3, :cond_3
+    invoke-static/range {v3 .. v3}, Lcom/dsemu/drastic/Lang;->t(Ljava/lang/String;)Ljava/lang/String;
 
-    const-string v3, "No se pudo borrar el save state"
+    move-result-object v3
 
-    const-string v4, "Could not delete the save state"
-
-    invoke-static/range {v4 .. v4}, Lcom/dsemu/drastic/Lang;->t(Ljava/lang/String;)Ljava/lang/String;
-
-    move-result-object v4
-
-    invoke-static {v0, v3, v4}, Lcom/dsemu/drastic/SaveIo;->toast(Landroid/content/Context;Ljava/lang/String;Ljava/lang/String;)V
-
-    return-void
-
-    :cond_3
-    const-string v3, "Save state borrado"
-
-    const-string v4, "Save state deleted"
-
-    invoke-static/range {v4 .. v4}, Lcom/dsemu/drastic/Lang;->t(Ljava/lang/String;)Ljava/lang/String;
-
-    move-result-object v4
-
-    invoke-static {v0, v3, v4}, Lcom/dsemu/drastic/SaveIo;->toast(Landroid/content/Context;Ljava/lang/String;Ljava/lang/String;)V
-
-    invoke-static {v0, v2}, Lcom/dsemu/drastic/StateIo;->startManage(Landroid/app/Activity;Lcom/dsemu/drastic/filesystem/b;)V
+    :goto_0
+    invoke-static {v0, v2, v3}, Lcom/dsemu/drastic/SaveIo;->toast(Landroid/content/Context;Ljava/lang/String;Ljava/lang/String;)V
 
     return-void
 .end method

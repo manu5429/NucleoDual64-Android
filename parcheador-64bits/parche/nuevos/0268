@@ -1,13 +1,13 @@
-.class Lcom/dsemu/drastic/Multiplayer$36;
+.class Lcom/dsemu/drastic/Multiplayer$17;
 .super Ljava/lang/Object;
 
 # interfaces
-.implements Landroid/content/DialogInterface$OnClickListener;
+.implements Ljava/lang/Runnable;
 
 
 # annotations
 .annotation system Ldalvik/annotation/EnclosingMethod;
-    value = Lcom/dsemu/drastic/Multiplayer;->firmwareDialogMain(Landroid/app/Activity;)V
+    value = Lcom/dsemu/drastic/Multiplayer;->menuLocal()V
 .end annotation
 
 .annotation system Ldalvik/annotation/InnerClass;
@@ -17,11 +17,13 @@
 
 
 # instance fields
-.field final synthetic val$a:Landroid/app/Activity;
+.field final synthetic this$0:Lcom/dsemu/drastic/Multiplayer;
+
+.field final synthetic val$noticeOff:Z
 
 
 # direct methods
-.method constructor <init>(Landroid/app/Activity;)V
+.method constructor <init>(Lcom/dsemu/drastic/Multiplayer;Z)V
     .locals 0
     .annotation system Ldalvik/annotation/Signature;
         value = {
@@ -30,7 +32,9 @@
     .end annotation
 
     .prologue
-    iput-object p1, p0, Lcom/dsemu/drastic/Multiplayer$36;->val$a:Landroid/app/Activity;
+    iput-object p1, p0, Lcom/dsemu/drastic/Multiplayer$17;->this$0:Lcom/dsemu/drastic/Multiplayer;
+
+    iput-boolean p2, p0, Lcom/dsemu/drastic/Multiplayer$17;->val$noticeOff:Z
 
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
@@ -39,25 +43,67 @@
 
 
 # virtual methods
-.method public onClick(Landroid/content/DialogInterface;I)V
+.method public run()V
     .locals 3
 
     .prologue
-    iget-object v0, p0, Lcom/dsemu/drastic/Multiplayer$36;->val$a:Landroid/app/Activity;
+    const/4 v1, 0x0
 
-    const-string v1, "Firmware del DS"
+    iget-object v0, p0, Lcom/dsemu/drastic/Multiplayer$17;->this$0:Lcom/dsemu/drastic/Multiplayer;
 
-    invoke-static {v1}, Lcom/dsemu/drastic/Multiplayer;->tr(Ljava/lang/String;)Ljava/lang/String;
-
-    move-result-object v1
-
-    iget-object v2, p0, Lcom/dsemu/drastic/Multiplayer$36;->val$a:Landroid/app/Activity;
-
-    invoke-static {v2}, Lcom/dsemu/drastic/Multiplayer;->access$1800(Landroid/content/Context;)Ljava/lang/String;
+    invoke-static {v0}, Lcom/dsemu/drastic/Multiplayer;->access$1100(Lcom/dsemu/drastic/Multiplayer;)Landroid/app/Activity;
 
     move-result-object v2
 
-    invoke-static {v0, v1, v2}, Lcom/dsemu/drastic/Multiplayer;->access$2000(Landroid/app/Activity;Ljava/lang/String;Ljava/lang/String;)V
+    iget-boolean v0, p0, Lcom/dsemu/drastic/Multiplayer$17;->val$noticeOff:Z
+
+    if-nez v0, :cond_0
+
+    const/4 v0, 0x1
+
+    :goto_0
+    invoke-static {v2, v0}, Lcom/dsemu/drastic/Multiplayer;->access$1200(Landroid/content/Context;Z)V
+
+    iget-object v0, p0, Lcom/dsemu/drastic/Multiplayer$17;->this$0:Lcom/dsemu/drastic/Multiplayer;
+
+    invoke-static {v0}, Lcom/dsemu/drastic/Multiplayer;->access$1100(Lcom/dsemu/drastic/Multiplayer;)Landroid/app/Activity;
+
+    move-result-object v2
+
+    iget-boolean v0, p0, Lcom/dsemu/drastic/Multiplayer$17;->val$noticeOff:Z
+
+    if-eqz v0, :cond_1
+
+    const-string v0, "Avisos de Salas Cercanas: S\u00cd"
+
+    invoke-static {v0}, Lcom/dsemu/drastic/Multiplayer;->tr(Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v0
+
+    :goto_1
+    invoke-static {v2, v0, v1}, Landroid/widget/Toast;->makeText(Landroid/content/Context;Ljava/lang/CharSequence;I)Landroid/widget/Toast;
+
+    move-result-object v0
+
+    invoke-virtual {v0}, Landroid/widget/Toast;->show()V
+
+    iget-object v0, p0, Lcom/dsemu/drastic/Multiplayer$17;->this$0:Lcom/dsemu/drastic/Multiplayer;
+
+    invoke-static {v0}, Lcom/dsemu/drastic/Multiplayer;->access$400(Lcom/dsemu/drastic/Multiplayer;)V
 
     return-void
+
+    :cond_0
+    move v0, v1
+
+    goto :goto_0
+
+    :cond_1
+    const-string v0, "Avisos de Salas Cercanas: NO"
+
+    invoke-static {v0}, Lcom/dsemu/drastic/Multiplayer;->tr(Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v0
+
+    goto :goto_1
 .end method

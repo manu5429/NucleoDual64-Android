@@ -1,4 +1,4 @@
-.class Lcom/dsemu/drastic/Multiplayer$14;
+.class Lcom/dsemu/drastic/Multiplayer$125;
 .super Ljava/lang/Object;
 
 # interfaces
@@ -7,7 +7,7 @@
 
 # annotations
 .annotation system Ldalvik/annotation/EnclosingMethod;
-    value = Lcom/dsemu/drastic/Multiplayer;->menuLocal()V
+    value = Lcom/dsemu/drastic/Multiplayer;->scan()V
 .end annotation
 
 .annotation system Ldalvik/annotation/InnerClass;
@@ -19,13 +19,30 @@
 # instance fields
 .field final synthetic this$0:Lcom/dsemu/drastic/Multiplayer;
 
+.field final synthetic val$dialog:Landroid/app/AlertDialog;
+
+.field final synthetic val$end:J
+
+.field final synthetic val$resweep:[Z
+
 
 # direct methods
-.method constructor <init>(Lcom/dsemu/drastic/Multiplayer;)V
+.method constructor <init>(Lcom/dsemu/drastic/Multiplayer;J[ZLandroid/app/AlertDialog;)V
     .locals 0
+    .annotation system Ldalvik/annotation/Signature;
+        value = {
+            "()V"
+        }
+    .end annotation
 
     .prologue
-    iput-object p1, p0, Lcom/dsemu/drastic/Multiplayer$14;->this$0:Lcom/dsemu/drastic/Multiplayer;
+    iput-object p1, p0, Lcom/dsemu/drastic/Multiplayer$125;->this$0:Lcom/dsemu/drastic/Multiplayer;
+
+    iput-wide p2, p0, Lcom/dsemu/drastic/Multiplayer$125;->val$end:J
+
+    iput-object p4, p0, Lcom/dsemu/drastic/Multiplayer$125;->val$resweep:[Z
+
+    iput-object p5, p0, Lcom/dsemu/drastic/Multiplayer$125;->val$dialog:Landroid/app/AlertDialog;
 
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
@@ -35,12 +52,110 @@
 
 # virtual methods
 .method public run()V
-    .locals 1
+    .locals 8
 
     .prologue
-    iget-object v0, p0, Lcom/dsemu/drastic/Multiplayer$14;->this$0:Lcom/dsemu/drastic/Multiplayer;
+    const/4 v7, 0x1
 
-    invoke-static {v0}, Lcom/dsemu/drastic/Multiplayer;->access$800(Lcom/dsemu/drastic/Multiplayer;)V
+    const/4 v6, 0x0
 
+    invoke-static {}, Lcom/dsemu/drastic/Multiplayer;->access$17200()Z
+
+    move-result v0
+
+    if-nez v0, :cond_0
+
+    :goto_0
     return-void
+
+    :cond_0
+    invoke-static {}, Lcom/dsemu/drastic/Multiplayer;->access$17800()Ljava/util/Map;
+
+    move-result-object v0
+
+    invoke-interface {v0}, Ljava/util/Map;->isEmpty()Z
+
+    move-result v1
+
+    if-eqz v1, :cond_2
+
+    invoke-static {}, Ljava/lang/System;->currentTimeMillis()J
+
+    move-result-wide v2
+
+    iget-wide v4, p0, Lcom/dsemu/drastic/Multiplayer$125;->val$end:J
+
+    cmp-long v1, v2, v4
+
+    if-gez v1, :cond_2
+
+    iget-object v0, p0, Lcom/dsemu/drastic/Multiplayer$125;->val$resweep:[Z
+
+    aget-boolean v0, v0, v6
+
+    if-nez v0, :cond_1
+
+    invoke-static {}, Ljava/lang/System;->currentTimeMillis()J
+
+    move-result-wide v0
+
+    iget-wide v2, p0, Lcom/dsemu/drastic/Multiplayer$125;->val$end:J
+
+    const-wide/16 v4, 0x1770
+
+    sub-long/2addr v2, v4
+
+    cmp-long v0, v0, v2
+
+    if-lez v0, :cond_1
+
+    iget-object v0, p0, Lcom/dsemu/drastic/Multiplayer$125;->val$resweep:[Z
+
+    aput-boolean v7, v0, v6
+
+    invoke-static {v7}, Lcom/dsemu/drastic/Multiplayer;->access$17102(Z)Z
+
+    :cond_1
+    iget-object v0, p0, Lcom/dsemu/drastic/Multiplayer$125;->this$0:Lcom/dsemu/drastic/Multiplayer;
+
+    invoke-static {v0}, Lcom/dsemu/drastic/Multiplayer;->access$1100(Lcom/dsemu/drastic/Multiplayer;)Landroid/app/Activity;
+
+    move-result-object v0
+
+    invoke-virtual {v0}, Landroid/app/Activity;->getApplicationContext()Landroid/content/Context;
+
+    move-result-object v0
+
+    invoke-static {v0}, Lcom/dsemu/drastic/Multiplayer;->access$17900(Landroid/content/Context;)V
+
+    invoke-static {}, Lcom/dsemu/drastic/Multiplayer;->access$2100()Landroid/os/Handler;
+
+    move-result-object v0
+
+    const-wide/16 v2, 0x1f4
+
+    invoke-virtual {v0, p0, v2, v3}, Landroid/os/Handler;->postDelayed(Ljava/lang/Runnable;J)Z
+
+    goto :goto_0
+
+    :cond_2
+    invoke-static {v6}, Lcom/dsemu/drastic/Multiplayer;->access$17202(Z)Z
+
+    :try_start_0
+    iget-object v1, p0, Lcom/dsemu/drastic/Multiplayer$125;->val$dialog:Landroid/app/AlertDialog;
+
+    invoke-virtual {v1}, Landroid/app/AlertDialog;->dismiss()V
+
+    iget-object v1, p0, Lcom/dsemu/drastic/Multiplayer$125;->this$0:Lcom/dsemu/drastic/Multiplayer;
+
+    invoke-static {v1, v0}, Lcom/dsemu/drastic/Multiplayer;->access$18000(Lcom/dsemu/drastic/Multiplayer;Ljava/util/Map;)V
+    :try_end_0
+    .catch Ljava/lang/Throwable; {:try_start_0 .. :try_end_0} :catch_0
+
+    goto :goto_0
+
+    :catch_0
+    move-exception v0
+
+    goto :goto_0
 .end method

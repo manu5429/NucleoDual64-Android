@@ -1,3 +1,13 @@
+by: ぐ manuel ゞ
+Last modified: 26/12/2026
+
+<b>Version 2.7.1 (64 Bits) (unofficial):
+
+- Added the update system.
+- Fixed some graphical bugs (HeartGold, SoulSilver and Platinum).
+- Added more translated text.
+- Shutting down from the DS firmware now closes the emulator and returns to the game list.
+
 <b>Version 2.7 (64 Bits) (unofficial):
 
 - IMPORTANT: this is NOT an official version of DraStic. It is an unofficial, modified build, not affiliated with or supported by the original developers.
@@ -51,6 +61,3 @@
 - Local Wi-Fi and ZeroTier: both players must now have the same app version (shown in Local and Status). Rooms from another version don't show up in the search and, if you join by IP, the "Different version" notice tells you to use the same version or update the app together with the other person.
 - Help: WFC step 3 now explains Empty, None, the X and the disabled servers, and there are new bullets about "Erase DNS inside the game", when Empty is applied, and what to do if the game has no connection set up.
 - Different version: the notice now also shows the host's version, and the host gets a short notice when someone with another version tries to join their room.
-
-by: ぐ manuel ゞ
-Last modified: 20/12/2026

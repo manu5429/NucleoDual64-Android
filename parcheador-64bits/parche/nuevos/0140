@@ -1,4 +1,4 @@
-.class public Lcom/dsemu/drastic/SaveIo$R;
+.class public Lcom/dsemu/drastic/GbaIo$L;
 .super Ljava/lang/Object;
 
 # interfaces
@@ -8,18 +8,14 @@
 # instance fields
 .field private final a:Landroid/app/Activity;
 
-.field private final b:[I
-
 
 # direct methods
-.method public constructor <init>(Landroid/app/Activity;[I)V
+.method public constructor <init>(Landroid/app/Activity;)V
     .locals 0
 
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
-    iput-object p1, p0, Lcom/dsemu/drastic/SaveIo$R;->a:Landroid/app/Activity;
-
-    iput-object p2, p0, Lcom/dsemu/drastic/SaveIo$R;->b:[I
+    iput-object p1, p0, Lcom/dsemu/drastic/GbaIo$L;->a:Landroid/app/Activity;
 
     return-void
 .end method
@@ -27,47 +23,88 @@
 
 # virtual methods
 .method public onClick(Landroid/content/DialogInterface;I)V
-    .locals 4
+    .locals 6
 
-    iget-object v0, p0, Lcom/dsemu/drastic/SaveIo$R;->b:[I
+    iget-object v0, p0, Lcom/dsemu/drastic/GbaIo$L;->a:Landroid/app/Activity;
 
-    aget v0, v0, p2
+    const/4 v1, 0x2
 
-    iget-object v1, p0, Lcom/dsemu/drastic/SaveIo$R;->a:Landroid/app/Activity;
+    if-ne p2, v1, :cond_0
 
-    if-nez v0, :cond_0
+    sget-object v1, Lcom/dsemu/drastic/SaveIo;->game:Lcom/dsemu/drastic/filesystem/b;
 
-    const-string v2, "Este es el guardado actual del juego. Toca un respaldo para restaurarlo."
+    invoke-interface {v1, v0}, Lcom/dsemu/drastic/filesystem/b;->g(Landroid/content/Context;)Ljava/lang/String;
 
-    const-string v3, "This is the game\'s current save. Tap a backup to restore it."
+    move-result-object v1
 
-    invoke-static/range {v3 .. v3}, Lcom/dsemu/drastic/Lang;->t(Ljava/lang/String;)Ljava/lang/String;
+    invoke-static {v1}, Lcom/dsemu/drastic/SaveIo;->base(Ljava/lang/String;)Ljava/lang/String;
 
-    move-result-object v3
+    move-result-object v1
 
-    invoke-static {v1, v2, v3}, Lcom/dsemu/drastic/SaveIo;->toast(Landroid/content/Context;Ljava/lang/String;Ljava/lang/String;)V
+    new-instance v2, Ljava/lang/StringBuilder;
+
+    invoke-direct {v2}, Ljava/lang/StringBuilder;-><init>()V
+
+    invoke-virtual {v2, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    const-string v1, "_gba.sav"
+
+    invoke-virtual {v2, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    invoke-virtual {v2}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+
+    move-result-object v1
+
+    new-instance v2, Landroid/content/Intent;
+
+    const-string v3, "android.intent.action.CREATE_DOCUMENT"
+
+    invoke-direct {v2, v3}, Landroid/content/Intent;-><init>(Ljava/lang/String;)V
+
+    const-string v3, "android.intent.category.OPENABLE"
+
+    invoke-virtual {v2, v3}, Landroid/content/Intent;->addCategory(Ljava/lang/String;)Landroid/content/Intent;
+
+    const-string v3, "application/octet-stream"
+
+    invoke-virtual {v2, v3}, Landroid/content/Intent;->setType(Ljava/lang/String;)Landroid/content/Intent;
+
+    const-string v3, "android.intent.extra.TITLE"
+
+    invoke-virtual {v2, v3, v1}, Landroid/content/Intent;->putExtra(Ljava/lang/String;Ljava/lang/String;)Landroid/content/Intent;
+
+    const/16 v3, 0x5306
+
+    invoke-virtual {v0, v2, v3}, Landroid/app/Activity;->startActivityForResult(Landroid/content/Intent;I)V
 
     return-void
 
     :cond_0
-    const/16 v2, 0x64
+    new-instance v1, Landroid/content/Intent;
 
-    if-ne v0, v2, :cond_1
+    const-string v2, "android.intent.action.OPEN_DOCUMENT"
 
-    const-string v2, "Este es el guardado .sav (formato raw) del juego. Para respaldarlo usa Exportar guardado."
+    invoke-direct {v1, v2}, Landroid/content/Intent;-><init>(Ljava/lang/String;)V
 
-    const-string v3, "This is the game\'s .sav (raw format) save. Use Export save to back it up."
+    const-string v2, "android.intent.category.OPENABLE"
 
-    invoke-static/range {v3 .. v3}, Lcom/dsemu/drastic/Lang;->t(Ljava/lang/String;)Ljava/lang/String;
+    invoke-virtual {v1, v2}, Landroid/content/Intent;->addCategory(Ljava/lang/String;)Landroid/content/Intent;
 
-    move-result-object v3
+    const-string v2, "*/*"
 
-    invoke-static {v1, v2, v3}, Lcom/dsemu/drastic/SaveIo;->toast(Landroid/content/Context;Ljava/lang/String;Ljava/lang/String;)V
+    invoke-virtual {v1, v2}, Landroid/content/Intent;->setType(Ljava/lang/String;)Landroid/content/Intent;
 
-    return-void
+    const/16 v2, 0x5304
+
+    if-nez p2, :cond_1
+
+    goto :goto_0
 
     :cond_1
-    invoke-static {v1, v0}, Lcom/dsemu/drastic/SaveIo;->chooseAction(Landroid/app/Activity;I)V
+    const/16 v2, 0x5305
+
+    :goto_0
+    invoke-virtual {v0, v1, v2}, Landroid/app/Activity;->startActivityForResult(Landroid/content/Intent;I)V
 
     return-void
 .end method

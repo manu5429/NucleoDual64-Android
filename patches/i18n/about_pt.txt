@@ -1,0 +1,39 @@
+<c1>DraStic, emulador de Nintendo DS
+<c2>~ tempos desesperados pedem medidas drásticas ~
+
+O DraStic é um emulador rápido de Nintendo DS para Android. Além de rodar os jogos em velocidade total em muitos aparelhos, ele oferece:
+
+- Posição e tamanho das telas do DS ajustáveis, na vertical e na horizontal
+- Suporte completo a controles externos e botões físicos (nVidia Shield, Xperia Play)
+- Salve e continue o progresso em qualquer ponto com save states
+- Um banco de dados com milhares de cheats
+- Sincronização dos saves com o seu Google Drive
+- Avanço rápido para acelerar a emulação
+
+
+--------------------------
+<t2>Aviso legal
+--------------------------
+O DraStic destina-se apenas a jogar cópias privadas de jogos de Nintendo DS adquiridos legalmente.
+Este produto não é afiliado nem endossado pela Nintendo.
+
+
+--------------------------
+<t2>Desenvolvedores
+--------------------------
+Exophase      - Desenvolvimento do núcleo
+Lordus        - Tudo sobre Android
+xperia64      - Restauração do código-fonte Android
+
+--------------------------
+<t2>Créditos e agradecimentos
+--------------------------
+notaz         - Ajuda inestimável com código e testes
+Slaeshjag     - Testes, ajuda com código e ótimos vídeos de demonstração
+Neelix        - Beta tester dedicado
+ANDROID       - Beta tester de Android e ótimos vídeos de demonstração
+FZERO         - Beta tester de Android, suporte ao site
+crualfoxhound - Beta tester de Android
+beeflot       - Suporte e testes
+AsHperson     - Suporte e testes
+Jay Haru      - Suporte e testes

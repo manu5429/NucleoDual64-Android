@@ -1,13 +1,13 @@
-.class Lcom/dsemu/drastic/Multiplayer$22;
+.class Lcom/dsemu/drastic/Multiplayer$141;
 .super Ljava/lang/Object;
 
 # interfaces
-.implements Ljava/lang/Runnable;
+.implements Landroid/view/View$OnClickListener;
 
 
 # annotations
 .annotation system Ldalvik/annotation/EnclosingMethod;
-    value = Lcom/dsemu/drastic/Multiplayer;->menuInternet()V
+    value = Lcom/dsemu/drastic/Multiplayer;->chat(Landroid/app/Activity;)V
 .end annotation
 
 .annotation system Ldalvik/annotation/InnerClass;
@@ -17,15 +17,28 @@
 
 
 # instance fields
-.field final synthetic this$0:Lcom/dsemu/drastic/Multiplayer;
+.field final synthetic val$a:Landroid/app/Activity;
+
+.field final synthetic val$icon:Landroid/widget/TextView;
+
+.field final synthetic val$panel:Landroid/widget/LinearLayout;
 
 
 # direct methods
-.method constructor <init>(Lcom/dsemu/drastic/Multiplayer;)V
+.method constructor <init>(Landroid/app/Activity;Landroid/widget/LinearLayout;Landroid/widget/TextView;)V
     .locals 0
+    .annotation system Ldalvik/annotation/Signature;
+        value = {
+            "()V"
+        }
+    .end annotation
 
     .prologue
-    iput-object p1, p0, Lcom/dsemu/drastic/Multiplayer$22;->this$0:Lcom/dsemu/drastic/Multiplayer;
+    iput-object p1, p0, Lcom/dsemu/drastic/Multiplayer$141;->val$a:Landroid/app/Activity;
+
+    iput-object p2, p0, Lcom/dsemu/drastic/Multiplayer$141;->val$panel:Landroid/widget/LinearLayout;
+
+    iput-object p3, p0, Lcom/dsemu/drastic/Multiplayer$141;->val$icon:Landroid/widget/TextView;
 
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
@@ -34,13 +47,17 @@
 
 
 # virtual methods
-.method public run()V
-    .locals 1
+.method public onClick(Landroid/view/View;)V
+    .locals 2
 
     .prologue
-    iget-object v0, p0, Lcom/dsemu/drastic/Multiplayer$22;->this$0:Lcom/dsemu/drastic/Multiplayer;
+    iget-object v0, p0, Lcom/dsemu/drastic/Multiplayer$141;->val$a:Landroid/app/Activity;
 
-    invoke-static {v0}, Lcom/dsemu/drastic/Multiplayer;->access$1600(Lcom/dsemu/drastic/Multiplayer;)V
+    new-instance v1, Lcom/dsemu/drastic/Multiplayer$141$1;
+
+    invoke-direct {v1, p0}, Lcom/dsemu/drastic/Multiplayer$141$1;-><init>(Lcom/dsemu/drastic/Multiplayer$141;)V
+
+    invoke-static {v0, v1}, Lcom/dsemu/drastic/Multiplayer;->access$20200(Landroid/app/Activity;Ljava/lang/Runnable;)V
 
     return-void
 .end method

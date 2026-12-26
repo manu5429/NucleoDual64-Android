@@ -1,41 +1,77 @@
-.class public Lcom/dsemu/drastic/StateIo$M;
+.class public Lcom/dsemu/drastic/IconIo$T;
 .super Ljava/lang/Object;
 
 # interfaces
-.implements Landroid/content/DialogInterface$OnClickListener;
+.implements Ljava/lang/Runnable;
 
 
 # instance fields
 .field private final a:Landroid/app/Activity;
 
-.field private final b:[I
+.field private final b:Lcom/dsemu/drastic/filesystem/b;
 
 
 # direct methods
-.method public constructor <init>(Landroid/app/Activity;[I)V
+.method public constructor <init>(Landroid/app/Activity;Lcom/dsemu/drastic/filesystem/b;)V
     .locals 0
 
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
-    iput-object p1, p0, Lcom/dsemu/drastic/StateIo$M;->a:Landroid/app/Activity;
+    iput-object p1, p0, Lcom/dsemu/drastic/IconIo$T;->a:Landroid/app/Activity;
 
-    iput-object p2, p0, Lcom/dsemu/drastic/StateIo$M;->b:[I
+    iput-object p2, p0, Lcom/dsemu/drastic/IconIo$T;->b:Lcom/dsemu/drastic/filesystem/b;
 
     return-void
 .end method
 
 
 # virtual methods
-.method public onClick(Landroid/content/DialogInterface;I)V
-    .locals 2
+.method public run()V
+    .locals 5
 
-    iget-object v0, p0, Lcom/dsemu/drastic/StateIo$M;->b:[I
+    iget-object v0, p0, Lcom/dsemu/drastic/IconIo$T;->a:Landroid/app/Activity;
 
-    aget v0, v0, p2
+    iget-object v1, p0, Lcom/dsemu/drastic/IconIo$T;->b:Lcom/dsemu/drastic/filesystem/b;
 
-    iget-object v1, p0, Lcom/dsemu/drastic/StateIo$M;->a:Landroid/app/Activity;
+    invoke-static {v0, v1}, Lcom/dsemu/drastic/IconIo;->readCode(Landroid/content/Context;Lcom/dsemu/drastic/filesystem/b;)Ljava/lang/String;
 
-    invoke-static {v1, v0}, Lcom/dsemu/drastic/StateIo;->confirmDelete(Landroid/app/Activity;I)V
+    move-result-object v2
+
+    if-nez v2, :cond_0
+
+    const/4 v3, 0x1
+
+    goto :goto_0
+
+    :cond_0
+    invoke-static {v2}, Lcom/dsemu/drastic/IconIo;->fetchCover(Ljava/lang/String;)[B
+
+    move-result-object v2
+
+    if-nez v2, :cond_1
+
+    const/4 v3, 0x2
+
+    goto :goto_0
+
+    :cond_1
+    invoke-static {v0, v2, v1}, Lcom/dsemu/drastic/IconIo;->saveBytes(Landroid/content/Context;[BLcom/dsemu/drastic/filesystem/b;)Z
+
+    move-result v2
+
+    const/4 v3, 0x0
+
+    if-nez v2, :cond_2
+
+    const/4 v3, 0x3
+
+    :cond_2
+    :goto_0
+    new-instance v4, Lcom/dsemu/drastic/IconIo$U;
+
+    invoke-direct {v4, v0, v3}, Lcom/dsemu/drastic/IconIo$U;-><init>(Landroid/app/Activity;I)V
+
+    invoke-virtual {v0, v4}, Landroid/app/Activity;->runOnUiThread(Ljava/lang/Runnable;)V
 
     return-void
 .end method

@@ -10,6 +10,8 @@ import android.app.Application;
 import android.app.AlertDialog;
 import android.content.ComponentName;
 import android.content.Context;
+import android.content.res.Resources;
+import android.content.res.Configuration;
 import android.content.Intent;
 import android.content.DialogInterface;
 import android.content.SharedPreferences;
@@ -121,6 +123,8 @@ public final class Multiplayer implements View.OnClickListener {
     public static native void nativeMuteAudio(boolean on);
     /** true: the next game is started through the DS firmware (BIOS + firmware boot) with its cartridge inserted. */
     public static native void nativeFirmwareBoot(boolean on);
+    /** true when the game ended because the console switched itself off. */
+    public static native boolean nativePoweredOff();
 
     /** Carpeta fija (Android/data/.../files/firmware) donde el nucleo lee y escribe BIOS y firmware. */
     public static native void nativeSetFirmwareDir(String dir);
@@ -544,10 +548,10 @@ public final class Multiplayer implements View.OnClickListener {
             { "nds_firmware.bin", "firmware.bin", "firmware.rom", "nds_firmware.rom" } };
 
     private static final String FW_NOTICE =
-            tr("Los BIOS y el firmware se guardan en una carpeta propia de la app: "
+            "Los BIOS y el firmware se guardan en una carpeta propia de la app: "
             + "Android/data/com.dsemu.drastic/files/firmware/\n"
             + "Al elegir una carpeta se COPIAN ah\u00ED (tus archivos originales no se tocan), as\u00ED no se pierden ni se "
-            + "desajustan si mueves la carpeta de datos de DraStic. Puedes borrarlos cuando quieras con \"Quitar BIOS\".");
+            + "desajustan si mueves la carpeta de datos de DraStic. Puedes borrarlos cuando quieras con \"Quitar BIOS\".";
 
     /** Files the core keeps in the fixed folder: the three the user provides and the DS-menu copy it creates. */
     private static final String[] FW_BOOT_FILES = { "nds_firmware_boot.bin", "nds_firmware_boot.sync" };
@@ -860,6 +864,9 @@ public final class Multiplayer implements View.OnClickListener {
         } catch (Throwable ignored) {
         }
         gameStarted = true;
+        if (!isSecond()) {
+            rememberFirstGame(appRef != null ? appRef : current, path);
+        }
         try {
             Context fc = appRef != null ? appRef : current;
             if (fc != null) {
@@ -944,7 +951,7 @@ public final class Multiplayer implements View.OnClickListener {
             styled(builder(a).setTitle(tr("Firmware no encontrado"))
                     .setMessage(tr("\"Usar Firmware y Bios\" estaba en S\u00CD, pero no se encontraron los archivos completos "
                             + "en la carpeta fija de la app. Este juego se abri\u00F3 sin firmware y la opci\u00F3n pas\u00F3 a NO.\n\n")
-                            + status + "\n" + FW_NOTICE
+                            + status + "\n" + tr(FW_NOTICE)
                             + tr("\n\nDespu\u00E9s vuelve a activar \"Usar Firmware y Bios\"."))
                     .setPositiveButton(tr("Elegir carpeta"), new DialogInterface.OnClickListener() {
                         @Override
@@ -1108,7 +1115,7 @@ public final class Multiplayer implements View.OnClickListener {
                             + "estos archivos:\n\n")
                             + firmwareStatus(a)
                             + tr("\nElige la carpeta donde los tienes y se copian solos (si est\u00E1n en una subcarpeta tambi\u00E9n "
-                            + "los encuentra). Acepta esos nombres o bios7.bin, bios9.bin y firmware.bin.\n\n") + FW_NOTICE
+                            + "los encuentra). Acepta esos nombres o bios7.bin, bios9.bin y firmware.bin.\n\n") + tr(FW_NOTICE)
                             + (last != null ? tr("\n\n\u00DAltima carpeta elegida: ") + last : "")
                             + tr("\n\nDespu\u00E9s, en Nueva partida > 3 puntos > \"Usar Firmware y Bios\", elige S\u00CD."))
                     .setPositiveButton(tr("Elegir carpeta"), new DialogInterface.OnClickListener() {
@@ -1481,7 +1488,7 @@ public final class Multiplayer implements View.OnClickListener {
                                 setFirmwareFlag(a, false);
                                 styled(builder(a).setTitle(tr("Faltan archivos"))
                                         .setMessage(tr("No est\u00E1n completos el BIOS y el firmware:\n\n") + firmwareStatus(a)
-                                                + tr("\nElige la carpeta donde los tienes.\n\n") + FW_NOTICE)
+                                                + tr("\nElige la carpeta donde los tienes.\n\n") + tr(FW_NOTICE))
                                         .setPositiveButton(tr("Elegir carpeta"), new DialogInterface.OnClickListener() {
                                             @Override
                                             public void onClick(DialogInterface d2, int w2) {
@@ -3261,6 +3268,8 @@ public final class Multiplayer implements View.OnClickListener {
                     lockSysDir(current);
                     darkHeaderIcon(current);
                     addLicenseRow(current);
+                    refreshMainMenu(current);
+                    autoUpdateCheck(current);
                     lockContinue(current); // main screen: no "Continuar" while both instances are active
                     if (isSecond()) {
                         applySecondProfile(current);
@@ -3987,7 +3996,7 @@ public final class Multiplayer implements View.OnClickListener {
             String text, String icon, View.OnClickListener click) {
         TextView row = new TextView(a);
         row.setId(id);
-        row.setText(text);
+        row.setText(tr(text));
         row.setTextSize(TypedValue.COMPLEX_UNIT_PX, ref.getTextSize());
         row.setTextColor(ref.getTextColors());
         row.setTypeface(ref.getTypeface());
@@ -4617,7 +4626,8 @@ public final class Multiplayer implements View.OnClickListener {
 
     private static void hideRowsByText(View v) {
         if (v instanceof TextView && !(v instanceof EditText)) {
-            if (textHas(((TextView) v).getText(), "continuar \u00FAltimo", "continuar ultimo", "continuar otro",
+            if (hasId(v, "rom_continue", "rom_loadstate", "rom_shortcut")
+                    || textHas(((TextView) v).getText(), "continuar \u00FAltimo", "continuar ultimo", "continuar otro",
                     "crear acceso directo", "continue last", "continue other", "create shortcut")) {
                 v.setVisibility(View.GONE);
             }
@@ -4985,8 +4995,31 @@ public final class Multiplayer implements View.OnClickListener {
         }
     }
 
+    /** True when the view has one of these resource ids (works in every language). */
+    private static boolean hasId(View v, String... names) {
+        int id = v.getId();
+        if (id == View.NO_ID) {
+            return false;
+        }
+        for (int i = 0; i < names.length; i++) {
+            if (id == v.getResources().getIdentifier(names[i], "id", v.getContext().getPackageName())) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     /** 1 = save state row, 2 = cheat row, 0 = any other view. */
     private static int rowKindOf(TextView tv) {
+        if (hasId(tv, "btn_gm_loadstate", "btn_gm_savestate", "btn_gm_managestate", "rom_manage_states")) {
+            return ROW_KIND_STATE;
+        }
+        if (hasId(tv, "btn_gm_cheats", "btn_gm_cheats_custom")) {
+            return ROW_KIND_CHEAT;
+        }
+        if (hasId(tv, "rom_continue", "rom_loadstate")) {
+            return ROW_KIND_CONTINUE;
+        }
         CharSequence t = tv.getText();
         if (t == null || t.length() > 40) {
             return 0;
@@ -5095,15 +5128,91 @@ public final class Multiplayer implements View.OnClickListener {
 
     private static final String PREF_SKIP_FIRST_SAVE = "skip_first_save_ask";
 
+    /** Written by instance 1 when it starts a game: its process id and the game's name (read by instance 2). */
+    private static final String FIRST_GAME_FILE = "first_game.txt";
+
+    /** File name without folders or extension: the same name the save files use. */
+    private static String gameBaseName(String path) {
+        if (path == null) {
+            return "";
+        }
+        String n = path.substring(path.lastIndexOf('/') + 1);
+        int dot = n.lastIndexOf('.');
+        return dot > 0 ? n.substring(0, dot) : n;
+    }
+
+    /** Instance 1: notes which game it is running (no path = DS menu without a game: nothing to note). */
+    private static void rememberFirstGame(Context c, String path) {
+        if (c == null) {
+            return;
+        }
+        try {
+            File f = new File(c.getFilesDir(), FIRST_GAME_FILE);
+            String game = gameBaseName(path);
+            if (game.length() == 0) {
+                f.delete();
+                return;
+            }
+            FileOutputStream o = new FileOutputStream(f);
+            try {
+                o.write((android.os.Process.myPid() + "\n" + game).getBytes("UTF-8"));
+            } finally {
+                o.close();
+            }
+        } catch (Throwable ignored) {
+        }
+    }
+
+    /**
+     * True only when instance 1 is running, right now, the game selected in this instance. The note of a closed
+     * game is ignored: the app kills its process on closing a game, so the process id no longer matches.
+     */
+    private static boolean firstIsPlayingSelected(Activity a) {
+        try {
+            Object game = selectedGame(a);
+            if (game == null) {
+                return false;
+            }
+            Class<?> bi = Class.forName("com.dsemu.drastic.filesystem.b");
+            String name = (String) bi.getMethod("g", Context.class).invoke(game, a.getApplicationContext());
+            java.io.BufferedReader r = new java.io.BufferedReader(new java.io.InputStreamReader(
+                    new java.io.FileInputStream(new File(a.getFilesDir(), FIRST_GAME_FILE)), "UTF-8"));
+            String pid;
+            String playing;
+            try {
+                pid = r.readLine();
+                playing = r.readLine();
+            } finally {
+                r.close();
+            }
+            if (pid == null || playing == null || !playing.equals(gameBaseName(name))) {
+                return false;
+            }
+            // instance 1 is the main process of the app (its name is the package name)
+            java.io.FileInputStream in = new java.io.FileInputStream("/proc/" + Integer.parseInt(pid) + "/cmdline");
+            byte[] buf = new byte[256];
+            int n;
+            try {
+                n = in.read(buf);
+            } finally {
+                in.close();
+            }
+            return n > 0 && a.getPackageName().equals(new String(buf, 0, n, "UTF-8").trim());
+        } catch (Throwable t) {
+            return false; // cannot tell: do not copy
+        }
+    }
+
     /**
      * Instance 2, "Iniciar juego": without asking, copies instance 1's .sav/.dsv of this game into instance 2's own
-     * folder (users/instancia2) so it is handled separately, but only when instance 2 has no save file of this game yet
+     * folder (users/instancia2) so it is handled separately, but only when instance 1 is running this same game
+     * and instance 2 has no save file of this game yet
      * (an existing own save or copy is never overwritten); "Importar guardado" can copy instance 1's later.
      * No save in instance 1: just starts.
      */
     private static void askFirstSave(final Activity a, final View row) {
         try {
-            if (isSecond() && !ownHasSave(a) && firstHasSave(a)) {
+            if (isSecond() && firstIsPlayingSelected(a) && !ownHasSave(a) && firstHasSave(a)) {
                 if (!copyFromFirst(a)) { // if the copy fails the game is not started
                     return;
                 }
@@ -5811,6 +5920,7 @@ public final class Multiplayer implements View.OnClickListener {
      * Returns true when it handled the call (the original restartApp must then do nothing).
      */
     public static boolean restartSecond(Activity a) {
+        markPowerOff(a);
         try {
             if (!isSecond()) {
                 return false;
@@ -5823,6 +5933,72 @@ public final class Multiplayer implements View.OnClickListener {
         }
         android.os.Process.killProcess(android.os.Process.myPid());
         return true;
+    }
+
+    // ---- apagado desde el firmware: despues de reiniciar la app se abre la lista de juegos ----
+
+    private static String powerOffMark() {
+        return isSecond() ? "poweroff_2.txt" : "poweroff.txt";
+    }
+
+    private static void markPowerOff(Context c) {
+        try {
+            if (!nativePoweredOff()) {
+                return;
+            }
+            FileOutputStream o = new FileOutputStream(new File(c.getFilesDir(), powerOffMark()));
+            o.write(String.valueOf(android.os.Process.myPid()).getBytes("UTF-8"));
+            o.close();
+        } catch (Throwable ignored) {
+        }
+    }
+
+    /** Main menu: if the console was just switched off, press "load game" once to show the game list. */
+    private static void openListAfterPowerOff(final Activity a) {
+        try {
+            if (!a.getClass().getSimpleName().startsWith("DraSticActivity")) {
+                return;
+            }
+            final File f = new File(a.getFilesDir(), powerOffMark());
+            if (!f.exists()) {
+                return;
+            }
+            byte[] b = new byte[32];
+            FileInputStream in = new FileInputStream(f);
+            int n = in.read(b);
+            in.close();
+            // the process that is closing also resumes its menu: only the new process uses the mark
+            if (new String(b, 0, Math.max(n, 0), "UTF-8").equals(String.valueOf(android.os.Process.myPid()))) {
+                return;
+            }
+            boolean fresh = System.currentTimeMillis() - f.lastModified() < 30000L;
+            f.delete();
+            if (fresh) {
+                pressLoadGame(a, 0);
+            }
+        } catch (Throwable ignored) {
+        }
+    }
+
+    private static void pressLoadGame(final Activity a, final int tries) {
+        ui.postDelayed(new Runnable() {
+            public void run() {
+                try {
+                    if (a.isFinishing()) {
+                        return;
+                    }
+                    java.lang.reflect.Field field = a.getClass().getDeclaredField("l");
+                    field.setAccessible(true);
+                    View button = (View) field.get(a);
+                    if (button != null && button.isEnabled() && button.isShown()) {
+                        button.performClick();
+                    } else if (tries < 10) {
+                        pressLoadGame(a, tries + 1);
+                    }
+                } catch (Throwable ignored) {
+                }
+            }
+        }, 500L);
     }
 
     /** Leaves the restart marker / room link and asks the helper process (:phoenix) to start the instance-2 menu again. */
@@ -6292,7 +6468,7 @@ public final class Multiplayer implements View.OnClickListener {
                 TextView bb = (TextView) sb;
                 bb.setEnabled(!blocked);
                 bb.setAlpha(blocked ? 0.45f : 1f);
-                String want = blocked ? tr("2da Instancia (ya abierta)") : "2da Instancia";
+                String want = blocked ? tr("2da Instancia (ya abierta)") : tr("2da Instancia");
                 if (!want.contentEquals(bb.getText())) {
                     bb.setText(want);
                 }
@@ -7917,9 +8093,9 @@ public final class Multiplayer implements View.OnClickListener {
     public static String jniMessage(String base) {
         String e = jniError;
         if (e == null) {
-            return base + "\n\n(sin detalle: fall\u00F3 la llamada nativa de arranque)";
+            return base + "\n\n" + tr("(sin detalle: fall\u00F3 la llamada nativa de arranque)");
         }
-        return base + "\n\nDetalle t\u00E9cnico:\n" + e;
+        return base + "\n\n" + tr("Detalle t\u00E9cnico:") + "\n" + e;
     }
 
     // ======================= diagnostics =======================
@@ -8651,6 +8827,9 @@ public final class Multiplayer implements View.OnClickListener {
     /** Adds the chat icon over the game screen (called from DraSticEmuActivity.onResume). */
     public static void chat(final Activity a) {
         hookCrashLog(a);
+        if (a != null) {
+            openListAfterPowerOff(a);
+        }
         try {
             if (a == null || a.isFinishing() || isSecond()) {
                 return; // instance 2 is the same player: no chat icon
@@ -8982,13 +9161,13 @@ public final class Multiplayer implements View.OnClickListener {
     private static final String LICENSE_MARK = "Licencias y cr\u00E9ditos";
     private static final int LICENSE_ROW_ID = 0x4d500016;
     private static final String LICENSE_TEXT =
-            tr("\u2022 Esta es una versi\u00F3n no oficial y modificada de DraStic, sin relaci\u00F3n con sus desarrolladores originales.\n\n"
+            "\u2022 Esta es una versi\u00F3n no oficial y modificada de DraStic, sin relaci\u00F3n con sus desarrolladores originales.\n\n"
             + "\u2022 El multijugador Wi-Fi local y la conexi\u00F3n WFC usan c\u00F3digo de melonDS (\u00A9 equipo de melonDS), "
             + "bajo la licencia GPL-3.0 o posterior.\n\n"
             + "\u2022 El n\u00FAcleo de emulaci\u00F3n es SeedlessDS-Core, bajo la licencia GPL-3.0 o posterior.\n\n"
             + "\u2022 La red usa ENet (\u00A9 Lee Salzman), licencia MIT.\n\n"
             + "\u2022 Este software se ofrece sin garant\u00EDa de ning\u00FAn tipo. Los textos completos de las licencias y el c\u00F3digo "
-            + "fuente correspondiente se pueden solicitar al autor de esta versi\u00F3n.");
+            + "fuente correspondiente se pueden solicitar al autor de esta versi\u00F3n.";
 
     // iconos de las filas de Ayuda (blancos, se tiñen con el color del texto)
     private static final String HELP_ICON_0 =
@@ -9213,41 +9392,92 @@ public final class Multiplayer implements View.OnClickListener {
             + "fE9iL4ZfaT6b9HoVIW9SpQCwQVUtC3G13u73GGKbf6V5lkQkxXySLugOxeUZ7anGu2wZYlszLNVQ6n24HKdnU9Rj1+oSdRMAMgLp"
             + "cUpMeBLujUZTdKE1LmNNsBFXP+5FvV7AVVZMs0nSCR2/tQDwf9tGjpiOADACwEjrYvsPeQNKPkxh+eMAAAAASUVORK5CYII=";
 
+    /** Icono de "Buscar actualizaciones" (flecha de descarga dentro de un circulo). */
+    private static final String HELP_ICON_5 =
+            "iVBORw0KGgoAAAANSUhEUgAAAGAAAABgCAYAAADimHc4AAAOWUlEQVR42u2de7BVVR3HP3ufS4CIoCIqj0QMNRVtNLPAEjG1nEyt"
+            + "fIeV+Zg0s5i0ycysxikzx2y0mrHJNM1JUyfzgaEhqQmab4IcAxQE1AB5JAL33vPrj/1b3d9s9mPtffY551Jnzew5956z915r/b6/"
+            + "11rrt34rEBE6pX0l7JCgA0AHgE7pANABoFPaU7raXH9gmKA39tsQYAKwN7A/sDuwKzAC2B4YpO0PgTqwEVgLrALeBF4GXgTm6/V2"
+            + "rN6aPldvKwHa5IaGevWY7wYroacAk4H9gFHAwAbr6gVeBZ4GZgMPA/8wv9cAaRcQrQYgVO5z3D4AOAz4NHAksEfCM3UlkOPcpE/M"
+            + "PRK7P65me4C5wJ3AXQqOVcf1/0UA4oQfB5wOnArsGyNir95rr0aKxECpmd/WKBA/A54xv1vQt2oAHAc6wu8LXACcAgwzBKqncGsz"
+            + "ilU3NcP1dwBXAs+a33q3ZgBsB8YD3wCmqa53qiAsSXSJfVJSWhwYDohNKg1XqDFvujQ0AwDL9YOArwFfB3YwRjH0JJbEONYHMDFE"
+            + "CwrU1WuAWAxcCPzRPCtbAwChIdZU4GrgfYbjax7EsHaglnLPRmCdupaintJQYLsM4uIBhqvbuec/Ai4xTFPvzwDUDBddoSrHl+OT"
+            + "9DLAv9WffxaYB7wELFXjuUGBEPWmtlG7MlqN/ETgELU7Q2NeUJ4kWYm7H/gs8Jb2QfojAF3asXHAjerLO/URFtDB6CDqIeAedRdf"
+            + "abBt4xSITwFHG+Pf62H4uxXcp4GPAysrV0ci0ujVpZ9TRGSZRKVb8kuP+bsuIg+IyOkiMiKhjprWUxORUK8g4Qpj9wax94wWkeki"
+            + "siClHUlls37+Xt8RVkCz/16NvqCmnyeLyDueHepVgrvO3SQiBye8t1ZRZ8OEdw0SkbNF5GXDAL0p7XW/bRCRXasGoQrOPydGXF+u"
+            + "v11EDkogVFAlh8WuwLQbERkmIleZdvekAOCY5b39BQDXibMM4bOIbznsRRE5JsbtYROJngZEzfw/RUReMuqzHmOaXhF5TUS2Mc+3"
+            + "DQBH/GkJKiVN5bjyExEZ0kbCZwGxo4jcGyO8lYjpMbXbFgBqhmM2eRDfdWCViHwm4T395bLt+aGIrDd9WCcilzfDAItIITfUDUR2"
+            + "B/4K7KL/p7lxPeqe/h04WT+71P3rj6EY1sd344gAeA5YkjIGsBOGpaa0fQFw/nINeBT4QGzonjasf1T975VmrNDfS9IkXNJ3SSPj"
+            + "MDbzWtmKmJvbuVKJ35PxrPttNnAssF47UAXxi84FlV3ACWNzQGnED4EDdaS92Awa/UfMBfTjR1Tf92Tofafz56qLV6W+D5t8fxHD"
+            + "7ejxpOn7ehH5tYgMNwPDhm2A028Dgb8B+2Tofff9EmASsKzCOXXHcaOBT+hSZRAT+UCnk+cB9+k0QtVzN64/71c7OCBhyuUhnbbw"
+            + "k0RP7r80Z5Tr/PxNIvLBmLtaFeefKCJvil+ZKyLjmiAJ7l13aT2bYjRw/3/TV/rzKgtEZKyIrM0ZbDlgLmwS8SeaOZnNOlhKu9x9"
+            + "c0TkXaYfVamewSKyMGX6wqnoDSKyjw8DhB5u2cU6z542s+k8nhnAtcbVrGp9AeCLKu5udrIr4xqg9R8CfCjHVS7jqnbrVHja7y7C"
+            + "4xqfVbrQw+f/fEYnnO5dB5yXEMVQxfotwFhTV5GF+HEJ0RONtMV5c/foO+sZduIo9QKz3PVMAAQ4B9jWLJqnGd6r1A3ralJYR70E"
+            + "EYMmLKq7NYSrPforwGVmXTnwBSBQlIfqShA5Xs9SVT1hE6MIag2qsCojKkJgtTJn2qDLEf0glQJJ60OY0dlPAmPMwCRN/Vyjg63K"
+            + "l+v6aXEq5SHgdx6u9kVZ68lhxnroGRkEdcuIK3QJMqC5EWX9DVjHfN9WgxwmtNFJwSR1COpJUpAGwBjg0Iw1U0fsW3SBPGwykWot"
+            + "fs7HJoXAP4GbMxjQfTetqI48TKMMelOMR03dsZtbpHqCCr2ZqqXgp8DmFFqGRp0PTVJVaQBMzRB9B8ocHfZD8wNapaQqama7nGez"
+            + "AJiV4nXZKZRDfSWgS2c8yTC+qC/cTDGvwgYELZDMQDVBFlBCFBLjBcAEolhOMtRPL1GcfasMZH9SPUnEnaGuaS2BHm5qe5IvAPup"
+            + "/k8aPLjvFhGtcLVC/fTnYscFT6TQIzCM/W4fACZ66NTn1fDUWiQB0uLnig72AqLVv6Q6nZMyXJk7F4A9PRr/Yj9XDa2WAiFaL8mz"
+            + "m/v6ADA2g7juuxdaPEAKWvxcGSlbSBStnTQmcv/v5QPADhmNd/cv6zD+FsR9nSiwOE0NYZybTAC2yxl4bNa5n1ZKgPRzAAKiUPlV"
+            + "OZI40geAoTkVrieKle/vhGlHWZNDl+FJg654GZKjP3tUClqh291AJyyp04PYe5olZc7TWZ3TjmE+AOQt4UkFRHdrB3nvsnu9GlFd"
+            + "Pqt0IeUXcVz7NubQaJAPAG8rUpJhiMMGOaXX1J+2WiRmnFEWgNDUkzZpKLExTpnJRXf/4BxJrfkAsC5JVEwZqCPlVQUb6+7diWjj"
+            + "2+FEC+i2wZIiBbtl2Kysjn4f+CrpUXx2E/cK4Aai/cJFQZCYB5lWNvkAsJbsRfChakyWlhDRYcBM4IAm+/XuvlF6+ZT9iNIlnAf8"
+            + "nGJBZQ6A7VPa6Wi52scLWpnRKWcfdi5IEKdKjlfib6IvU4nP1chUhG8d3Xr/JeqI9Hr2z4ai7JgD0CofAJZkqIP4iK6obh5pJrCK"
+            + "XI2MhH3r6DJzNkNK1DWSKJVOmgS4wVouAPMziOteNLFg45yBe1Df0azwlUaK2z/8qGoB32VWR8P3KHBZITSLfQB43mMuaH/99BVT"
+            + "p7peAM4yfnm9HxF/ANEU+5cKqjzXlwNjzJY1h5YrAWtSPIHQSMCYgi6iA+FG4DSauP2/BPG7gKeAjxLlDyrCHM5GTc5hXDHaJROA"
+            + "pfRllEpaXOglipabSvEUM3Xt7G3ACfSFdPS2mfiPAR9THV0rQHwH1Pb0rXileUAr6VvEygRAtEGSY4hPoNy+KNfpe4mixtbSotw8"
+            + "sdKt7ZgFHEPfkmKRdrjkI1N0fJM0i+Do8wx9s6WZAAD8KYO73SDnCFVDZaKPHQh/Vt97RYtBcDr/Pvq2UZWRRKd+TszQ/45hH8my"
+            + "4PHyBLA8RUcnxY4GDYj/UwrmIqrbS+ZT7+0qxW+XtEXOS3K7dhKnGswYaKYvAF1EaWLuzkDVPXe2DkDqDYBQI4qtOYK+raw9TSb+"
+            + "rUT56noacAScYT1DmbGH9CCG+eoBBb42AOAmUuIZjbiOJ0q+lxr961FcgqRXFIS5TQLBEf8GolBByWAwX+O7LXAu6ZtX3LtvVZuz"
+            + "JY0ytuMEIvKY2XaTlvVkoeZQaHQrUM0k0Hi4QNqbvGLbf31s+1Wjbb3II8nHhqz9ann5IE7L2Zznvv9WRXvDXMeGiMiMCkCwxL/K"
+            + "1BE0uG8tEJGRIrIyI9WNa/ddWRv28iTgXSIyL0MKXOXrRWRCRfuCHZcMFJE7GgDBtvl7FRHfMtmvcpjTaYjDygBgHzjJUwpmVdjJ"
+            + "0HzeWAIES/yLm0D84zxpMjNvp2TetkyXRGlOToXdFasiYrvNr0vJ5ZNH/OmmPVUxxVgReUPrqeek6JmcpxV8dfLkhPw5SZ3uFZGj"
+            + "KgbBteFKwwR1j8RQF1ZIfMeMXSIy25P77/BRyUUM43U5qsDpvFVmk3JVIDjuuywjSZT97pwmMUGe3ncMsEZEdo+1vTQALkvhMBFZ"
+            + "nJMbzjVsoYpqVck6bK63C0xnu7Ut3UYlfK5C4oem/dd62CL32/lVpCpIkoKjTMfzMqbME5FRFXOie8+5CfVvFpFTKyY+BYjv+n1/"
+            + "EaNfxgP4TiyfZlZj5ovI3hXnj3DMcLjq2bkicpuITKqwni6TF+IWD+I79fe6iIzxUT1lALC68O4CHPF6zBcOpXm5g8IK9f14EXnc"
+            + "o5/W6zqyqNotaxCHichTHolae0wHpidwWKOSUKsQWNum40Rkuef4w/3+5TJ9a4T7xqixzQPBGuw7jV0IKjTQVWVM3FlEflkirfEP"
+            + "yjJWo43eW0SWeDTWiulrInJmizPmpqmawPz/BdOXvHSclvOvb2SkXQXn7CUiizzF1YI02wzarBpoZjLXMIFLj9VZX1+ut8x0baOz"
+            + "q1V5JOPV7fQBIT6x94CIHB0jfJCRAb0Mp8eJPlgTyT4SI3we11vJ+G4Vc0xVnB/g1nJHAL/VNV6f3Pzx9JDP6fP3EB3UkBThFsSC"
+            + "auNxN0EsJDHeuQN0/fYkom2jdtEk9FzQ6Qa+AvyCEnlCt1jZqegAh9Csnv1YI5IdkWseK2KWuBuBJ4EHiHKPztfIiTJlBNHOxKnK"
+            + "GAebgGRfwttjTRZpYNksKjrgp8ojTCw3nEKUR2gXT2nABMnGI7aXEWUlWaChfcuBfykobqfOQI3N2VFjNPfQ4LE92XJfVpHTm2yC"
+            + "2juB84E3qozgqPoQH7v7ZSxRJpHjUzg9L6JZ8Dv0B08ODvE/6sre/yZwqa4lU3X4TLPOEbONPBO4nL79x0WOsbKxN0nHE8ZtQtJ9"
+            + "RQCMt+03REmZXq1C37cSAKtb66oaLlIR3raEKmhmSTpIaAbREVazTKhOU0JlWnGWpJWGCUQHpE2jbz9yq48yhPRjs2YSZUR8MIGJ"
+            + "2FoBiNsGNJ7oDDXWeyUY4iL62pfgYt5tgV4B/EHjoOaktJetHQCrluxW0EEa2HoKUWj46BTCWb2eBYzv/W8BjxNtyLuPvq1DLSN8"
+            + "uwCwQMQPdB5OlGfzaODD6kruVFF9q9WHfwz4i0bfLU+I32z5XoV2AUCCRxPnulFEx5m7I813IzrSfAcFa3BsUPWOcvYqojj/JRpr"
+            + "ukBH1q+mMEFbj1RpNwD/9yXskKADQAeATukA0AGgU9pT/gOlaAfD4dfRpQAAAABJRU5ErkJggg==";
+
     private static final int HELP_ICON_TAG = 0x4d500017;
 
-    /** Index of the Help icon for a row text, or -1. */
-    private static int helpIconIndex(CharSequence t) {
-        if (t == null || t.length() > 30) {
-            return -1;
+    private static int helpId(Activity a, String name) {
+        return a.getResources().getIdentifier(name, "id", a.getPackageName());
+    }
+
+    /** Index of the Help icon for a row, or -1. Uses the row id, so it works in every language. */
+    private static int helpIconIndex(Activity a, int id) {
+        if (id == UPDATE_ROW_ID) {
+            return 5;
         }
-        if (textHas(t, "instrucciones", "instructions")) {
-            return 0;
-        }
-        if (textHas(t, "preguntas frecuentes", "faq", "frequently")) {
-            return 1;
-        }
-        if (textHas(t, "registro de cambios", "changelog", "change log")) {
-            return 2;
-        }
-        if (textHas(t, "licencias y cr")) {
+        if (id == LICENSE_ROW_ID) {
             return 3;
         }
-        if (textHas(t, "acerca de", "about")) {
-            return 4;
+        String[] rows = { "btn_help_instructions", "btn_help_faq", "btn_help_changelog", null, "btn_help_about" };
+        for (int i = 0; i < rows.length; i++) {
+            if (rows[i] != null && id != View.NO_ID && id == helpId(a, rows[i])) {
+                return i;
+            }
         }
         return -1;
     }
 
     /** Puts the icon at the left of every row of the Help list (once per row). */
     private static void applyHelpIcons(Activity a, ViewGroup parent) {
-        String[] icons = new String[] { HELP_ICON_0, HELP_ICON_1, HELP_ICON_2, HELP_ICON_3, HELP_ICON_4 };
+        String[] icons = new String[] { HELP_ICON_0, HELP_ICON_1, HELP_ICON_2, HELP_ICON_3, HELP_ICON_4, HELP_ICON_5 };
         for (int i = 0; i < parent.getChildCount(); i++) {
             View c = parent.getChildAt(i);
             if (!(c instanceof TextView) || c.getTag(HELP_ICON_TAG) != null) {
                 continue;
             }
             TextView tv = (TextView) c;
-            int k = helpIconIndex(tv.getText());
+            int k = helpIconIndex(a, tv.getId());
             if (k < 0) {
                 continue;
             }
@@ -9259,6 +9489,204 @@ public final class Multiplayer implements View.OnClickListener {
             tv.setCompoundDrawables(d, null, null, null);
             tv.setCompoundDrawablePadding(dp(a, 20));
             tv.setTag(HELP_ICON_TAG, Boolean.TRUE);
+        }
+    }
+
+    // ---- Aviso de actualizaciones: lee version.json del proyecto. No descarga ni instala nada. ----
+    private static final String UPDATE_JSON = "https://manu5429.github.io/NucleoDual64-Android/version.json";
+    private static final String UPDATE_PAGE = "https://manu5429.github.io/NucleoDual64-Android/";
+    private static final long UPDATE_EVERY_MS = 24L * 60L * 60L * 1000L;
+    private static final int UPDATE_ROW_ID = 0x4d500018;
+    private static boolean updateChecked;
+    private static JSONObject updatePending;
+
+    private static int installedBuild(Context c) {
+        try {
+            return c.getPackageManager().getPackageInfo(c.getPackageName(), 0).versionCode;
+        } catch (Throwable t) {
+            return Integer.MAX_VALUE;
+        }
+    }
+
+    /** Automatic check (once a day) and delayed display: never on top of a running game. */
+    private static void autoUpdateCheck(Activity a) {
+        try {
+            if (a == null || a.isFinishing() || gameStarted || isSecond()) {
+                return;
+            }
+            if (updatePending != null) {
+                JSONObject j = updatePending;
+                updatePending = null;
+                showUpdate(a, j);
+                return;
+            }
+            if (updateChecked) {
+                return;
+            }
+            updateChecked = true;
+            android.content.SharedPreferences p = a.getSharedPreferences("updates", 0);
+            long since = System.currentTimeMillis() - p.getLong("last", 0L);
+            if (!p.getBoolean("off", false) && (since < 0L || since >= UPDATE_EVERY_MS)) {
+                fetchUpdate(a, false); // al iniciar, como mucho una vez al dia
+            }
+        } catch (Throwable ignored) {
+        }
+    }
+
+    private static void fetchUpdate(final Activity a, final boolean manual) {
+        final Context app = a.getApplicationContext();
+        new Thread(new Runnable() {
+            public void run() {
+                JSONObject found = null;
+                java.net.HttpURLConnection con = null;
+                try {
+                    con = (java.net.HttpURLConnection) new java.net.URL(UPDATE_JSON).openConnection();
+                    con.setConnectTimeout(8000);
+                    con.setReadTimeout(8000);
+                    con.setUseCaches(false);
+                    if (con.getResponseCode() == 200) {
+                        java.io.InputStream in = con.getInputStream();
+                        java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream();
+                        byte[] buf = new byte[2048];
+                        int n;
+                        while (out.size() < 16384 && (n = in.read(buf)) > 0) {
+                            out.write(buf, 0, n);
+                        }
+                        in.close();
+                        JSONObject j = new JSONObject(out.toString("UTF-8").replace("\uFEFF", ""));
+                        if (j.optInt("build", 0) > 0) {
+                            found = j;
+                        }
+                    }
+                } catch (Throwable ignored) {
+                } finally {
+                    if (con != null) {
+                        con.disconnect();
+                    }
+                }
+                final JSONObject result = found;
+                new Handler(Looper.getMainLooper()).post(new Runnable() {
+                    public void run() {
+                        onUpdateResult(a, app, result, manual);
+                    }
+                });
+            }
+        }, "update-check").start();
+    }
+
+    private static void onUpdateResult(Activity a, Context app, JSONObject j, boolean manual) {
+        try {
+            if (j == null) {
+                if (manual) {
+                    showInstalledNews(a, "No se pudo buscar actualizaciones");
+                }
+                return;
+            }
+            app.getSharedPreferences("updates", 0).edit().putLong("last", System.currentTimeMillis()).apply();
+            int build = j.optInt("build", 0);
+            if (build <= installedBuild(app)) {
+                if (manual) {
+                    showInstalledNews(a, "Ya tienes la versi\u00F3n m\u00E1s reciente");
+                }
+                return;
+            }
+            if (manual) {
+                showUpdate(a, j);
+            } else {
+                updatePending = j;
+            }
+        } catch (Throwable ignored) {
+        }
+    }
+
+    /** Novedades de la APK instalada. CAMBIAR en cada version nueva (aqui y su traduccion en Tx). */
+    private static final String NEW_IN_THIS_BUILD =
+            "\u2022 Se agreg\u00F3 el sistema de actualizaciones.\n\u2022 Se arreglaron algunos fallos gr\u00E1ficos (HeartGold, SoulSilver y Platino).\n\u2022 Se a\u00F1adieron m\u00E1s textos traducidos.\n\u2022 Ahora el apagado del firmware DS cierra el emulador y regresa a la lista de juegos.";
+
+    /** Ventana del boton cuando no hay nada que instalar (o no hay conexion): muestra lo ultimo agregado. */
+    private static void showInstalledNews(Activity a, String title) {
+        try {
+            if (a == null || a.isFinishing()) {
+                return;
+            }
+            String msg = tr("Novedades de esta versi\u00F3n:") + " (build " + installedBuild(a) + ")\n\n" + tr(NEW_IN_THIS_BUILD);
+            styled(builder(a).setTitle(tr(title)).setMessage(msg).setPositiveButton(tr("Cerrar"), null).create());
+        } catch (Throwable ignored) {
+        }
+    }
+
+    private static void showUpdate(final Activity a, JSONObject j) {
+        try {
+            if (a == null || a.isFinishing()) {
+                return;
+            }
+            final int build = j.optInt("build", 0);
+            String link = j.optString("url", UPDATE_PAGE);
+            // solo enlaces del propio proyecto
+            if (!link.startsWith(UPDATE_PAGE) && !link.startsWith("https://github.com/manu5429/")) {
+                link = UPDATE_PAGE;
+            }
+            final String url = link;
+            String msg = tr("Nueva versi\u00F3n disponible:") + " " + j.optString("version", "") + " (build " + build + ")";
+            String changes = j.optString("cambios", "");
+            if (changes.length() > 0) {
+                msg += "\n\n" + changes;
+            }
+            styled(builder(a).setTitle(tr("Actualizaci\u00F3n disponible")).setMessage(msg)
+                    .setPositiveButton(tr("Actualizar"), new DialogInterface.OnClickListener() {
+                        public void onClick(DialogInterface d, int which) {
+                            try {
+                                a.startActivity(new Intent(Intent.ACTION_VIEW, android.net.Uri.parse(url)));
+                            } catch (Throwable ignored) {
+                            }
+                        }
+                    })
+                    .setNegativeButton(tr("M\u00E1s tarde"), null)
+                    .setNeutralButton(tr("No volver a mostrar"), new DialogInterface.OnClickListener() {
+                        public void onClick(DialogInterface d, int which) {
+                            a.getSharedPreferences("updates", 0).edit().putBoolean("off", true).apply();
+                        }
+                    }).create());
+        } catch (Throwable ignored) {
+        }
+    }
+
+    private static final int MENU_LANG_TAG = 0x4d500019;
+
+    /** Main menu buttons are images: swap them as soon as the chosen language changes, without restarting. */
+    private static void refreshMainMenu(Activity a) {
+        try {
+            if (a == null || a.isFinishing() || Build.VERSION.SDK_INT < 17) {
+                return;
+            }
+            String[] names = { "continue", "newgame", "options", "exit" };
+            String lang = null;
+            Resources localized = null;
+            for (int i = 0; i < names.length; i++) {
+                int id = a.getResources().getIdentifier("button_" + names[i], "id", a.getPackageName());
+                View button = id == 0 ? null : a.findViewById(id);
+                if (button == null) {
+                    continue;
+                }
+                if (lang == null) {
+                    lang = (String) Class.forName("com.dsemu.drastic.Lang")
+                            .getMethod("effective", Context.class).invoke(null, a);
+                }
+                if (lang.equals(button.getTag(MENU_LANG_TAG))) {
+                    continue;
+                }
+                if (localized == null) {
+                    Configuration config = new Configuration(a.getResources().getConfiguration());
+                    config.setLocale("pt".equals(lang) ? new java.util.Locale("pt", "BR") : new java.util.Locale(lang));
+                    localized = a.createConfigurationContext(config).getResources();
+                }
+                int image = a.getResources().getIdentifier("btn_" + names[i], "drawable", a.getPackageName());
+                if (image != 0) {
+                    button.setBackgroundDrawable(localized.getDrawable(image));
+                    button.setTag(MENU_LANG_TAG, lang);
+                }
+            }
+        } catch (Throwable ignored) {
         }
     }
 
@@ -9276,7 +9704,8 @@ public final class Multiplayer implements View.OnClickListener {
                 }
                 return;
             }
-            TextView ref = findHelpFirstRow(decor);
+            View about = decor.findViewById(helpId(a, "btn_help_about"));
+            TextView ref = about instanceof TextView ? (TextView) about : null;
             if (ref == null || !(ref.getParent() instanceof ViewGroup)) {
                 return;
             }
@@ -9286,10 +9715,16 @@ public final class Multiplayer implements View.OnClickListener {
             }
             int at = parent.indexOfChild(ref);
             View line = at + 1 < parent.getChildCount() ? parent.getChildAt(at + 1) : null;
-            addOptionRow(a, parent, ref, line, at, LICENSE_ROW_ID, LICENSE_MARK, ICON_SECOND,
+            at = addOptionRow(a, parent, ref, line, at, LICENSE_ROW_ID, LICENSE_MARK, ICON_SECOND,
                     new View.OnClickListener() {
                         public void onClick(View v) {
                             showLicenses(a);
+                        }
+                    });
+            addOptionRow(a, parent, ref, line, at, UPDATE_ROW_ID, tr("Buscar actualizaciones"), ICON_SECOND,
+                    new View.OnClickListener() {
+                        public void onClick(View v) {
+                            fetchUpdate(a, true);
                         }
                     });
             applyHelpIcons(a, parent);
@@ -9297,25 +9732,6 @@ public final class Multiplayer implements View.OnClickListener {
         }
     }
 
-    /** The "Acerca de" row of the Help list (the new row goes right above it). */
-    private static TextView findHelpFirstRow(View v) {
-        if (v instanceof TextView && !(v instanceof EditText)) {
-            CharSequence t = ((TextView) v).getText();
-            if (t != null && t.length() < 30 && textHas(t, "acerca de", "about")) {
-                return (TextView) v;
-            }
-        }
-        if (v instanceof ViewGroup) {
-            ViewGroup g = (ViewGroup) v;
-            for (int i = 0; i < g.getChildCount(); i++) {
-                TextView r = findHelpFirstRow(g.getChildAt(i));
-                if (r != null) {
-                    return r;
-                }
-            }
-        }
-        return null;
-    }
 
     private static void showLicenses(Activity a) {
         try {
@@ -9323,13 +9739,15 @@ public final class Multiplayer implements View.OnClickListener {
             LinearLayout box = new LinearLayout(a);
             box.setOrientation(LinearLayout.VERTICAL);
             box.setPadding(dp(a, 24), dp(a, 8), dp(a, 24), dp(a, 8));
-            box.addView(label(a, LICENSE_TEXT, 15, ink(a), false));
-            TextView repo = label(a, "\n" + tr("C\u00F3digo fuente del proyecto:") + "\nhttps://github.com/manu5429/NucleoDual64-Android", 15, ink(a), false);
-            android.text.util.Linkify.addLinks(repo, android.text.util.Linkify.WEB_URLS);
-            box.addView(repo);
-            box.addView(label(a, "\n" + tr("Para obtener esta APK, cada persona debe tener su propia copia original de DraStic, adquirida leg\u00edtimamente."), 15, ink(a), false));
+            android.widget.TextView lic = label(a, tr(LICENSE_TEXT)
+                    + "\n\n" + tr("P\u00E1gina web del proyecto:") + "\nhttps://manu5429.github.io/NucleoDual64-Android/"
+                    + "\n\n" + tr("C\u00F3digo fuente del proyecto:") + "\nhttps://github.com/manu5429/NucleoDual64-Android"
+                    + "\n\n" + tr("Para obtener esta APK, cada persona debe tener su propia copia original de DraStic, adquirida leg\u00EDtimamente."),
+                    15, ink(a), false);
+            android.text.util.Linkify.addLinks(lic, android.text.util.Linkify.WEB_URLS);
+            box.addView(lic);
             sv.addView(box);
-            styled(builder(a).setTitle(LICENSE_MARK).setView(sv).setPositiveButton("Cerrar", null).create());
+            styled(builder(a).setTitle(tr(LICENSE_MARK)).setView(sv).setPositiveButton(tr("Cerrar"), null).create());
         } catch (Throwable ignored) {
         }
     }
@@ -9426,6 +9844,22 @@ public final class Multiplayer implements View.OnClickListener {
         return s;
     }
 
+    /** Textos del DraStic original fijos en ingles (llamado desde los parches smali). */
+    public static String trEn(String en) {
+        String[] es = new String[] {
+            "Este usuario usa una carpeta externa antigua (%s) que DraStic ya no admite. Copia su contenido a tu carpeta actual DraStic/users/%s y pulsa «Continuar». Si no quieres copiar los datos, pulsa «Continuar» para usar la carpeta tal cual.", "DraStic no puede acceder a su carpeta del sistema. Se cambiará de %s a %s.", "DraStic ya no puede usar otra carpeta del sistema en KitKat. Se cambiará de %s a %s.", "La nueva carpeta del sistema no es accesible; se sigue usando la anterior.", "Por actualizaciones de Android, tu carpeta de datos de DraStic no está disponible y hay que elegirla de nuevo. ¿Elegirla ahora o usar la externa predeterminada?", "Por actualizaciones de Android, tu carpeta de datos de DraStic no está disponible y hay que elegirla de nuevo. ¿Elegirla ahora o usar la interna predeterminada?", "¡Faltan las carpetas del sistema y no se pudieron crear!", "No se pudieron copiar los datos a la nueva carpeta. Reinicia la app.", "DraStic necesita permiso de almacenamiento para usar la carpeta externa predeterminada", "DraStic requiere permiso de almacenamiento para usar la carpeta externa predeterminada.", "Elige «Internal» en vez de «Scoped Storage» para usar la carpeta interna de DraStic.", "La carpeta del sistema no se puede cambiar en KitKat.", "Este dispositivo no tiene el selector de carpetas de Android. Consulta al fabricante.", "Este dispositivo no tiene el selector de archivos de Android. Consulta al fabricante.", "Demasiados juegos", "Externa predeterminada", "Interna predeterminada", "No volver a mostrar", "Conceder permisos", "Elegir externa", "Elegir externa", "DraStic necesita una carpeta de datos externa. Concede los permisos o elige una carpeta externa.", "Esta carpeta no se puede usar como carpeta del sistema", "Esta carpeta no parece de DraStic y no está vacía. ¿Quieres usarla igualmente, crear una subcarpeta o elegir otra?", "Migración del sistema", "DraStic copiará ahora tus archivos del sistema a la nueva carpeta.", "Archivos existentes", "La nueva carpeta parece tener datos de DraStic. ¿Quieres copiar los archivos antiguos y sobrescribir, o conservar los que hay?", "DraStic ya no tiene acceso a su carpeta de datos. ¿Elegirla de nuevo?", "No se puede abrir el acceso directo", "Espera...", "Preparando la carpeta del usuario...", "Formato de truco no válido", "Crear carpeta", "¡El nombre de la carpeta está vacío!", "Elegir carpeta", "Abrir archivo", "DraStic puede usar el permiso de Bluetooth para mostrar los nombres de los dispositivos conocidos", "Los nombres de los dispositivos Bluetooth no estarán disponibles", "El juego abierto está usando esta carpeta. Elige otro juego o reinicia DraStic para quitarla.", "¡Tienes demasiadas carpetas de juegos! Quita una antes de añadir otra.", "DraStic necesita permiso de almacenamiento para añadir la carpeta. También puedes elegir una carpeta con el selector de Android sin este permiso.", "No se pueden fijar accesos directos", "Esta carpeta ya no existe o DraStic perdió el permiso. ¿Elegirla de nuevo?", "Esta carpeta no se puede usar en Android 10 o superior. Quítala y elige otra.", "DraStic necesita permiso de almacenamiento para abrir esta carpeta.", "Esta carpeta ya no existe. ¿Elegirla de nuevo?", "¿Quitar la ruta de la lista?", "Esta carpeta ya está añadida", "Esta carpeta no se puede usar", "Este archivo no se puede usar", "No se concedió el permiso de almacenamiento.", "DraStic necesita permiso de almacenamiento para añadir una carpeta externa.", "Elegir nueva carpeta del sistema", "La carpeta del sistema ya es externa", "La carpeta del sistema ya es interna", "Todos los botones soltados. Modo normal.", "No se puede: primero apaga "
+        };
+        String[] eng = new String[] {
+            "This user is using a legacy external directory %s which is no longer supported or accessible by DraStic. Please copy the contents of it to your current system DraStic/users/%s directory, and select 'Continue' when done to complete the migration. If you do not want to copy the data, select 'Continue' now to use the folder as-is.", "DraStic can no access its system directory. It will be reset from %s to %s.", "DraStic can no longer use an alternate system directory on KitKat. It will be reset from %s to %s.", "Newly selected system directory is inaccessible; Using the old one;", "Due to Android OS updates, your DraStic data dir is unavailable and must be reselected; Would you like to select this directory now, or use the default external?", "Due to Android OS updates, your DraStic data dir is unavailable and must be reselected; Would you like to select this directory now, or use the default internal?", "System folders are missing and could not be created!", "Could not copy data into new system dir; Please restart the app;", "DraStic needs the storage permission to use the default external system directory", "DraStic requires storage permissions to use the default external system directory.", "Please select \"Internal\" instead of \"Scoped Storage\" to use DraStic's internal data directory.", "Sorry, the system directory cannot be changed on KitKat.", "Sorry, scoped storage is not available on this device. Please ask your device manufacturer to implement Intent.ACTION_OPEN_DOCUMENT_TREE!", "Sorry, scoped storage is not available on this device. Please ask your device manufacturer to implement Intent.ACTION_OPEN_DOCUMENT!", "Too many games", "Default External", "Default Internal", "Don't show again", "Grant Permissions", "Select External", "Pick External", "DraStic requires an external data folder; Please grant permissions or select an external folder", "This directory is unusable as a system directory", "This directory doesn't look like a DraStic folder and isn't empty; Would you like to use this folder anyway, make a subfolder, or pick another folder?", "System Migration", "DraStic will now copy your system data files to your new system data folder.", "Existing Files", "The new system directory seems to contain DraStic data. Would you like to copy your old system files to it and overwrite the existing files, or keep them and use the folder as-is?", "DraStic no longer has access to its data dir. Reselect it?", "Unable to open shortcut", "Please wait...", "Initializing user dir...", "Invalid cheat format", "Create Folder", "Folder name is empty!", "Pick Directory", "Open File", "DraStic can use the bluetooth permission to list known device names", "Bluetooth device names will not be available", "Folder currently in use by running game. Please select another game or restart DraStic to remove it.", "You have too many games folders! Please remove one before adding another!", "DraStic needs the external storage permission to add game folder. Alternatively, you may select a scoped storage folder without this permission.", "Shortcut pinning not supported", "This folder no longer exists or DraStic no longer has permission to access it. Would you like to reselect it?", "This folder is unusable on Android 10.0 and above. Please remove it and select another.", "DraStic needs the external storage permission to access this game folder.", "This folder no longer exists. Would you like to reselect it?", "Remove path from list?", "This directory is already added", "This directory is unusable", "This file is unusable", "Storage permission not granted.", "DraStic requires storage permissions to add an external directory.", "Select New System Directory", "The system directory is already external", "The system directory is already internal", "All buttons released. Back to normal.", "Not possible: turn off first "
+        };
+        for (int i = 0; i < eng.length; i++) {
+            if (eng[i].equals(en)) {
+                return tr(es[i]);
+            }
+        }
+        return en;
+    }
+
     static String tr(String es) {
         return Tx.get(es);
     }
@@ -9475,6 +9909,7 @@ public final class Multiplayer implements View.OnClickListener {
             load5();
             load6();
             load7();
+            load8();
                 }
                 String[] r = MAP.get(es);
                 if (r == null) {
@@ -9962,12 +10397,89 @@ public final class Multiplayer implements View.OnClickListener {
             a("\u2630 Chat \u00b7 ", "\u2630 Chat \u00b7 ", "\u2630 Chat \u00b7 ", "\u2630 Chat \u00b7 ", "\u2630 Chat \u00b7 ", "\u2630 \u30c1\u30e3\u30c3\u30c8 \u00b7 ", "\u2630 Chat \u00b7 ", "\u2630 \u804a\u5929 \u00b7 ");
         }
 
+        private static void load8() {
+            a("Este usuario usa una carpeta externa antigua (%s) que DraStic ya no admite. Copia su contenido a tu carpeta actual DraStic/users/%s y pulsa «Continuar». Si no quieres copiar los datos, pulsa «Continuar» para usar la carpeta tal cual.", "This user is using a legacy external directory %s which is no longer supported or accessible by DraStic. Please copy the contents of it to your current system DraStic/users/%s directory, and select 'Continue' when done to complete the migration. If you do not want to copy the data, select 'Continue' now to use the folder as-is.", "Dieser Benutzer verwendet einen alten externen Ordner (%s), der nicht mehr unterstützt wird. Kopiere den Inhalt nach DraStic/users/%s und wähle „Continue“. Ohne Kopie wird der Ordner unverändert verwendet.", "Cet utilisateur emploie un ancien dossier externe (%s) qui n’est plus pris en charge. Copiez son contenu vers DraStic/users/%s puis choisissez « Continue ». Sans copie, le dossier est utilisé tel quel.", "Questo utente usa una vecchia cartella esterna (%s) non più supportata. Copia il contenuto in DraStic/users/%s e scegli «Continue». Senza copia, la cartella viene usata così com’è.", "このユーザーは非対応の古い外部フォルダ（%s）を使用しています。内容を DraStic/users/%s にコピーして「Continue」を選んでください。コピーしない場合はそのまま使用します。", "Este usuário usa uma pasta externa antiga (%s) que não é mais compatível. Copie o conteúdo para DraStic/users/%s e toque em “Continue”. Sem copiar, a pasta é usada como está.", "此用户使用的旧外部文件夹（%s）已不再受支持。请将内容复制到 DraStic/users/%s 后选择“Continue”。若不复制，将按原样使用该文件夹。");
+            a("DraStic no puede acceder a su carpeta del sistema. Se cambiará de %s a %s.", "DraStic can no access its system directory. It will be reset from %s to %s.", "DraStic kann nicht auf den Systemordner zugreifen. Er wird von %s auf %s zurückgesetzt.", "DraStic n’accède pas à son dossier système. Il passera de %s à %s.", "DraStic non può accedere alla cartella di sistema. Passerà da %s a %s.", "システムフォルダにアクセスできません。%s から %s に戻します。", "O DraStic não acessa a pasta do sistema. Ela mudará de %s para %s.", "DraStic 无法访问系统文件夹，将从 %s 重置为 %s。");
+            a("DraStic ya no puede usar otra carpeta del sistema en KitKat. Se cambiará de %s a %s.", "DraStic can no longer use an alternate system directory on KitKat. It will be reset from %s to %s.", "Unter KitKat ist kein anderer Systemordner mehr möglich. Zurückgesetzt von %s auf %s.", "Sous KitKat, un autre dossier système n’est plus possible. Passage de %s à %s.", "Su KitKat non è più possibile un’altra cartella di sistema. Passerà da %s a %s.", "KitKatでは別のシステムフォルダを使えません。%s から %s に戻します。", "No KitKat não é mais possível usar outra pasta do sistema. Mudará de %s para %s.", "KitKat 上无法再使用其他系统文件夹，将从 %s 重置为 %s。");
+            a("La nueva carpeta del sistema no es accesible; se sigue usando la anterior.", "Newly selected system directory is inaccessible; Using the old one;", "Der neue Systemordner ist nicht zugänglich; der alte wird weiter verwendet.", "Le nouveau dossier système est inaccessible ; l’ancien est conservé.", "La nuova cartella di sistema è inaccessibile; si usa la precedente.", "新しいシステムフォルダにアクセスできないため、以前のものを使用します。", "A nova pasta do sistema está inacessível; a anterior será usada.", "无法访问新的系统文件夹，继续使用原文件夹。");
+            a("Por actualizaciones de Android, tu carpeta de datos de DraStic no está disponible y hay que elegirla de nuevo. ¿Elegirla ahora o usar la externa predeterminada?", "Due to Android OS updates, your DraStic data dir is unavailable and must be reselected; Would you like to select this directory now, or use the default external?", "Durch Android-Updates ist dein DraStic-Datenordner nicht verfügbar. Jetzt neu wählen oder den externen Standardordner nutzen?", "À cause d’une mise à jour d’Android, votre dossier de données est indisponible. Le choisir maintenant ou utiliser l’externe par défaut ?", "Per gli aggiornamenti di Android la cartella dati non è disponibile. Sceglierla ora o usare quella esterna predefinita?", "Androidの更新によりデータフォルダが使えません。今選び直すか、既定の外部フォルダを使いますか？", "Por atualizações do Android, sua pasta de dados está indisponível. Escolher agora ou usar a externa padrão?", "由于 Android 系统更新，数据文件夹不可用。现在重新选择，还是使用默认外部文件夹？");
+            a("Por actualizaciones de Android, tu carpeta de datos de DraStic no está disponible y hay que elegirla de nuevo. ¿Elegirla ahora o usar la interna predeterminada?", "Due to Android OS updates, your DraStic data dir is unavailable and must be reselected; Would you like to select this directory now, or use the default internal?", "Durch Android-Updates ist dein DraStic-Datenordner nicht verfügbar. Jetzt neu wählen oder den internen Standardordner nutzen?", "À cause d’une mise à jour d’Android, votre dossier de données est indisponible. Le choisir maintenant ou utiliser l’interne par défaut ?", "Per gli aggiornamenti di Android la cartella dati non è disponibile. Sceglierla ora o usare quella interna predefinita?", "Androidの更新によりデータフォルダが使えません。今選び直すか、既定の内部フォルダを使いますか？", "Por atualizações do Android, sua pasta de dados está indisponível. Escolher agora ou usar a interna padrão?", "由于 Android 系统更新，数据文件夹不可用。现在重新选择，还是使用默认内部文件夹？");
+            a("¡Faltan las carpetas del sistema y no se pudieron crear!", "System folders are missing and could not be created!", "Systemordner fehlen und konnten nicht erstellt werden!", "Des dossiers système manquent et n’ont pas pu être créés !", "Mancano cartelle di sistema e non è stato possibile crearle!", "システムフォルダがなく、作成できませんでした。", "Faltam pastas do sistema e não foi possível criá-las!", "系统文件夹缺失且无法创建！");
+            a("No se pudieron copiar los datos a la nueva carpeta. Reinicia la app.", "Could not copy data into new system dir; Please restart the app;", "Daten konnten nicht kopiert werden. Bitte starte die App neu.", "Impossible de copier les données. Redémarrez l’application.", "Impossibile copiare i dati. Riavvia l’app.", "データをコピーできませんでした。アプリを再起動してください。", "Não foi possível copiar os dados. Reinicie o app.", "无法复制数据，请重启应用。");
+            a("DraStic necesita permiso de almacenamiento para usar la carpeta externa predeterminada", "DraStic needs the storage permission to use the default external system directory", "DraStic braucht die Speicherberechtigung für den externen Standardordner", "DraStic a besoin de l’autorisation de stockage pour le dossier externe par défaut", "DraStic richiede l’autorizzazione per la cartella esterna predefinita", "既定の外部フォルダを使うにはストレージ権限が必要です", "O DraStic precisa de permissão para usar a pasta externa padrão", "使用默认外部系统文件夹需要存储权限");
+            a("DraStic requiere permiso de almacenamiento para usar la carpeta externa predeterminada.", "DraStic requires storage permissions to use the default external system directory.", "Für den externen Standardordner ist die Speicherberechtigung erforderlich.", "L’autorisation de stockage est requise pour le dossier externe par défaut.", "Serve l’autorizzazione di archiviazione per la cartella esterna predefinita.", "既定の外部フォルダの使用にはストレージ権限が必須です。", "É necessária a permissão de armazenamento para a pasta externa padrão.", "必须授予存储权限才能使用默认外部系统文件夹。");
+            a("Elige «Internal» en vez de «Scoped Storage» para usar la carpeta interna de DraStic.", "Please select \"Internal\" instead of \"Scoped Storage\" to use DraStic's internal data directory.", "Wähle „Internal“ statt „Scoped Storage“, um den internen Ordner zu nutzen.", "Choisissez « Internal » plutôt que « Scoped Storage » pour le dossier interne.", "Scegli «Internal» invece di «Scoped Storage» per la cartella interna.", "内部データフォルダを使うには「Scoped Storage」ではなく「Internal」を選んでください。", "Escolha “Internal” em vez de “Scoped Storage” para usar a pasta interna.", "要使用内部数据目录，请选择“Internal”而非“Scoped Storage”。");
+            a("La carpeta del sistema no se puede cambiar en KitKat.", "Sorry, the system directory cannot be changed on KitKat.", "Unter KitKat kann der Systemordner nicht geändert werden.", "Le dossier système ne peut pas être changé sous KitKat.", "Su KitKat la cartella di sistema non si può cambiare.", "KitKatではシステムフォルダを変更できません。", "No KitKat não é possível mudar a pasta do sistema.", "KitKat 上无法更改系统文件夹。");
+            a("Este dispositivo no tiene el selector de carpetas de Android. Consulta al fabricante.", "Sorry, scoped storage is not available on this device. Please ask your device manufacturer to implement Intent.ACTION_OPEN_DOCUMENT_TREE!", "Die Android-Ordnerauswahl fehlt auf diesem Gerät. Frage den Hersteller.", "Le sélecteur de dossiers d’Android est absent. Contactez le fabricant.", "Manca il selettore di cartelle di Android. Contatta il produttore.", "この端末にはAndroidのフォルダ選択機能がありません。メーカーにお問い合わせください。", "Este aparelho não tem o seletor de pastas do Android. Consulte o fabricante.", "此设备没有 Android 文件夹选择器，请咨询制造商。");
+            a("Este dispositivo no tiene el selector de archivos de Android. Consulta al fabricante.", "Sorry, scoped storage is not available on this device. Please ask your device manufacturer to implement Intent.ACTION_OPEN_DOCUMENT!", "Die Android-Dateiauswahl fehlt auf diesem Gerät. Frage den Hersteller.", "Le sélecteur de fichiers d’Android est absent. Contactez le fabricant.", "Manca il selettore di file di Android. Contatta il produttore.", "この端末にはAndroidのファイル選択機能がありません。メーカーにお問い合わせください。", "Este aparelho não tem o seletor de arquivos do Android. Consulte o fabricante.", "此设备没有 Android 文件选择器，请咨询制造商。");
+            a("Demasiados juegos", "Too many games", "Zu viele Spiele", "Trop de jeux", "Troppi giochi", "ゲームが多すぎます", "Jogos demais", "游戏过多");
+            a("Externa predeterminada", "Default External", "Standard (extern)", "Externe par défaut", "Esterna predefinita", "既定の外部", "Externa padrão", "默认外部");
+            a("Interna predeterminada", "Default Internal", "Standard (intern)", "Interne par défaut", "Interna predefinita", "既定の内部", "Interna padrão", "默认内部");
+            a("No volver a mostrar", "Don't show again", "Nicht mehr anzeigen", "Ne plus afficher", "Non mostrare più", "今後表示しない", "Não mostrar novamente", "不再显示");
+            a("Conceder permisos", "Grant Permissions", "Berechtigungen erteilen", "Accorder les autorisations", "Concedi autorizzazioni", "権限を許可", "Conceder permissões", "授予权限");
+            a("Elegir externa", "Select External", "Extern auswählen", "Choisir externe", "Scegli esterna", "外部を選択", "Selecionar externa", "选择外部");
+            a("Elegir externa", "Pick External", "Extern wählen", "Choisir externe", "Scegli esterna", "外部を選ぶ", "Escolher externa", "选取外部");
+            a("DraStic necesita una carpeta de datos externa. Concede los permisos o elige una carpeta externa.", "DraStic requires an external data folder; Please grant permissions or select an external folder", "DraStic benötigt einen externen Datenordner. Erteile die Berechtigungen oder wähle einen externen Ordner.", "DraStic a besoin d’un dossier de données externe. Accordez les autorisations ou choisissez un dossier externe.", "DraStic richiede una cartella dati esterna. Concedi le autorizzazioni o scegli una cartella esterna.", "DraSticには外部データフォルダが必要です。権限を許可するか、外部フォルダを選択してください。", "O DraStic precisa de uma pasta de dados externa. Conceda as permissões ou selecione uma pasta externa.", "DraStic 需要外部数据文件夹。请授予权限或选择外部文件夹。");
+            a("Esta carpeta no se puede usar como carpeta del sistema", "This directory is unusable as a system directory", "Dieser Ordner kann nicht als Systemordner verwendet werden", "Ce dossier ne peut pas servir de dossier système", "Questa cartella non può essere usata come cartella di sistema", "このフォルダはシステムフォルダとして使用できません", "Esta pasta não pode ser usada como pasta do sistema", "此文件夹无法用作系统文件夹");
+            a("Esta carpeta no parece de DraStic y no está vacía. ¿Quieres usarla igualmente, crear una subcarpeta o elegir otra?", "This directory doesn't look like a DraStic folder and isn't empty; Would you like to use this folder anyway, make a subfolder, or pick another folder?", "Dieser Ordner sieht nicht wie ein DraStic-Ordner aus und ist nicht leer. Trotzdem verwenden, einen Unterordner erstellen oder einen anderen wählen?", "Ce dossier ne ressemble pas à un dossier DraStic et n’est pas vide. L’utiliser quand même, créer un sous-dossier ou en choisir un autre ?", "Questa cartella non sembra di DraStic e non è vuota. Vuoi usarla comunque, creare una sottocartella o sceglierne un’altra?", "このフォルダはDraSticのフォルダではないようで、空ではありません。このまま使うか、サブフォルダを作成するか、別のフォルダを選びますか？", "Esta pasta não parece ser do DraStic e não está vazia. Usar mesmo assim, criar uma subpasta ou escolher outra?", "此文件夹不像是 DraStic 文件夹且不为空。是否仍然使用、创建子文件夹或另选文件夹？");
+            a("Migración del sistema", "System Migration", "Systemmigration", "Migration du système", "Migrazione del sistema", "システムの移行", "Migração do sistema", "系统迁移");
+            a("DraStic copiará ahora tus archivos del sistema a la nueva carpeta.", "DraStic will now copy your system data files to your new system data folder.", "DraStic kopiert jetzt deine Systemdaten in den neuen Ordner.", "DraStic va copier vos données système dans le nouveau dossier.", "DraStic copierà ora i dati di sistema nella nuova cartella.", "システムデータを新しいフォルダにコピーします。", "O DraStic vai copiar seus arquivos do sistema para a nova pasta.", "DraStic 现在会将系统数据复制到新文件夹。");
+            a("Archivos existentes", "Existing Files", "Vorhandene Dateien", "Fichiers existants", "File esistenti", "既存のファイル", "Arquivos existentes", "现有文件");
+            a("La nueva carpeta parece tener datos de DraStic. ¿Quieres copiar los archivos antiguos y sobrescribir, o conservar los que hay?", "The new system directory seems to contain DraStic data. Would you like to copy your old system files to it and overwrite the existing files, or keep them and use the folder as-is?", "Der neue Ordner scheint DraStic-Daten zu enthalten. Alte Dateien kopieren und überschreiben oder die vorhandenen behalten?", "Le nouveau dossier semble contenir des données DraStic. Copier les anciens fichiers en écrasant, ou garder ceux présents ?", "La nuova cartella sembra contenere dati di DraStic. Copiare i vecchi file sovrascrivendo o tenere quelli presenti?", "新しいフォルダにはDraSticのデータがあるようです。古いファイルで上書きしますか、それとも現在のファイルを保持しますか？", "A nova pasta parece ter dados do DraStic. Copiar os arquivos antigos e sobrescrever ou manter os existentes?", "新文件夹似乎已有 DraStic 数据。是复制旧文件并覆盖，还是保留现有文件？");
+            a("DraStic ya no tiene acceso a su carpeta de datos. ¿Elegirla de nuevo?", "DraStic no longer has access to its data dir. Reselect it?", "DraStic hat keinen Zugriff mehr auf seinen Datenordner. Neu auswählen?", "DraStic n’a plus accès à son dossier de données. Le sélectionner à nouveau ?", "DraStic non ha più accesso alla cartella dati. Selezionarla di nuovo?", "データフォルダにアクセスできません。選び直しますか？", "O DraStic perdeu o acesso à pasta de dados. Selecionar novamente?", "DraStic 无法再访问数据文件夹。要重新选择吗？");
+            a("No se puede abrir el acceso directo", "Unable to open shortcut", "Verknüpfung kann nicht geöffnet werden", "Impossible d’ouvrir le raccourci", "Impossibile aprire il collegamento", "ショートカットを開けません", "Não foi possível abrir o atalho", "无法打开快捷方式");
+            a("Espera...", "Please wait...", "Bitte warten...", "Veuillez patienter...", "Attendere...", "お待ちください...", "Aguarde...", "请稍候...");
+            a("Preparando la carpeta del usuario...", "Initializing user dir...", "Benutzerordner wird eingerichtet...", "Préparation du dossier utilisateur...", "Preparazione della cartella utente...", "ユーザーフォルダを準備中...", "Preparando a pasta do usuário...", "正在初始化用户文件夹...");
+            a("Formato de truco no válido", "Invalid cheat format", "Ungültiges Cheat-Format", "Format de triche non valide", "Formato del trucco non valido", "チートの形式が正しくありません", "Formato de truque inválido", "金手指格式无效");
+            a("Crear carpeta", "Create Folder", "Ordner erstellen", "Créer un dossier", "Crea cartella", "フォルダを作成", "Criar pasta", "新建文件夹");
+            a("¡El nombre de la carpeta está vacío!", "Folder name is empty!", "Der Ordnername ist leer!", "Le nom du dossier est vide !", "Il nome della cartella è vuoto!", "フォルダ名が空です", "O nome da pasta está vazio!", "文件夹名称为空！");
+            a("Elegir carpeta", "Pick Directory", "Ordner wählen", "Choisir le dossier", "Scegli cartella", "フォルダを選択", "Escolher pasta", "选择文件夹");
+            a("Abrir archivo", "Open File", "Datei öffnen", "Ouvrir le fichier", "Apri file", "ファイルを開く", "Abrir arquivo", "打开文件");
+            a("DraStic puede usar el permiso de Bluetooth para mostrar los nombres de los dispositivos conocidos", "DraStic can use the bluetooth permission to list known device names", "DraStic kann mit der Bluetooth-Berechtigung die Namen bekannter Geräte anzeigen", "DraStic peut utiliser l’autorisation Bluetooth pour afficher les noms des appareils connus", "DraStic può usare l’autorizzazione Bluetooth per mostrare i nomi dei dispositivi noti", "Bluetooth権限を使うと、登録済み機器の名前を表示できます", "O DraStic pode usar a permissão de Bluetooth para listar os nomes dos dispositivos conhecidos", "DraStic 可使用蓝牙权限列出已知设备名称");
+            a("Los nombres de los dispositivos Bluetooth no estarán disponibles", "Bluetooth device names will not be available", "Namen von Bluetooth-Geräten sind nicht verfügbar", "Les noms des appareils Bluetooth ne seront pas disponibles", "I nomi dei dispositivi Bluetooth non saranno disponibili", "Bluetooth機器の名前は表示されません", "Os nomes dos dispositivos Bluetooth não estarão disponíveis", "将无法显示蓝牙设备名称");
+            a("El juego abierto está usando esta carpeta. Elige otro juego o reinicia DraStic para quitarla.", "Folder currently in use by running game. Please select another game or restart DraStic to remove it.", "Der laufende Spiel nutzt diesen Ordner. Wähle ein anderes Spiel oder starte DraStic neu, um ihn zu entfernen.", "Le jeu en cours utilise ce dossier. Choisissez un autre jeu ou redémarrez DraStic pour le retirer.", "Il gioco in esecuzione usa questa cartella. Scegli un altro gioco o riavvia DraStic per rimuoverla.", "実行中のゲームがこのフォルダを使用しています。別のゲームを選ぶか、DraSticを再起動してください。", "O jogo aberto está usando esta pasta. Escolha outro jogo ou reinicie o DraStic para removê-la.", "正在运行的游戏在使用此文件夹。请选择其他游戏或重启 DraStic 后移除。");
+            a("¡Tienes demasiadas carpetas de juegos! Quita una antes de añadir otra.", "You have too many games folders! Please remove one before adding another!", "Zu viele Spieleordner! Entferne einen, bevor du einen neuen hinzufügst.", "Trop de dossiers de jeux ! Retirez-en un avant d’en ajouter un autre.", "Troppe cartelle di giochi! Rimuovine una prima di aggiungerne un’altra.", "ゲームフォルダが多すぎます。追加する前に1つ削除してください。", "Há pastas de jogos demais! Remova uma antes de adicionar outra.", "游戏文件夹过多！请先移除一个再添加。");
+            a("DraStic necesita permiso de almacenamiento para añadir la carpeta. También puedes elegir una carpeta con el selector de Android sin este permiso.", "DraStic needs the external storage permission to add game folder. Alternatively, you may select a scoped storage folder without this permission.", "DraStic braucht die Speicherberechtigung, um den Ordner hinzuzufügen. Ohne sie kannst du einen Ordner über die Android-Auswahl wählen.", "DraStic a besoin de l’autorisation de stockage pour ajouter le dossier. Sans elle, vous pouvez utiliser le sélecteur d’Android.", "DraStic richiede l’autorizzazione di archiviazione per aggiungere la cartella. In alternativa usa il selettore di Android.", "フォルダの追加にはストレージ権限が必要です。権限なしでAndroidの選択画面を使うこともできます。", "O DraStic precisa da permissão de armazenamento para adicionar a pasta. Sem ela, use o seletor do Android.", "添加游戏文件夹需要存储权限。也可以不授权，改用 Android 的文件夹选择器。");
+            a("No se pueden fijar accesos directos", "Shortcut pinning not supported", "Anheften von Verknüpfungen wird nicht unterstützt", "L’épinglage de raccourcis n’est pas pris en charge", "Il fissaggio dei collegamenti non è supportato", "ショートカットの固定に対応していません", "Não é possível fixar atalhos", "不支持固定快捷方式");
+            a("Esta carpeta ya no existe o DraStic perdió el permiso. ¿Elegirla de nuevo?", "This folder no longer exists or DraStic no longer has permission to access it. Would you like to reselect it?", "Der Ordner existiert nicht mehr oder DraStic hat keinen Zugriff. Neu auswählen?", "Ce dossier n’existe plus ou DraStic n’y a plus accès. Le sélectionner à nouveau ?", "La cartella non esiste più o DraStic non ha più accesso. Selezionarla di nuovo?", "フォルダが存在しないか、アクセス権がありません。選び直しますか？", "A pasta não existe mais ou o DraStic perdeu o acesso. Selecionar novamente?", "此文件夹已不存在或 DraStic 无权访问。要重新选择吗？");
+            a("Esta carpeta no se puede usar en Android 10 o superior. Quítala y elige otra.", "This folder is unusable on Android 10.0 and above. Please remove it and select another.", "Dieser Ordner ist ab Android 10 nicht nutzbar. Entferne ihn und wähle einen anderen.", "Ce dossier est inutilisable à partir d’Android 10. Retirez-le et choisissez-en un autre.", "Questa cartella non è utilizzabile da Android 10. Rimuovila e scegline un’altra.", "このフォルダはAndroid 10以降では使えません。削除して別のフォルダを選んでください。", "Esta pasta não funciona no Android 10 ou superior. Remova-a e escolha outra.", "此文件夹在 Android 10 及以上无法使用。请移除并另选。");
+            a("DraStic necesita permiso de almacenamiento para abrir esta carpeta.", "DraStic needs the external storage permission to access this game folder.", "DraStic braucht die Speicherberechtigung für diesen Ordner.", "DraStic a besoin de l’autorisation de stockage pour ce dossier.", "DraStic richiede l’autorizzazione di archiviazione per questa cartella.", "このフォルダを開くにはストレージ権限が必要です。", "O DraStic precisa da permissão de armazenamento para acessar esta pasta.", "访问此游戏文件夹需要存储权限。");
+            a("Esta carpeta ya no existe. ¿Elegirla de nuevo?", "This folder no longer exists. Would you like to reselect it?", "Dieser Ordner existiert nicht mehr. Neu auswählen?", "Ce dossier n’existe plus. Le sélectionner à nouveau ?", "La cartella non esiste più. Selezionarla di nuovo?", "このフォルダは存在しません。選び直しますか？", "Esta pasta não existe mais. Selecionar novamente?", "此文件夹已不存在。要重新选择吗？");
+            a("¿Quitar la ruta de la lista?", "Remove path from list?", "Pfad aus der Liste entfernen?", "Retirer le chemin de la liste ?", "Rimuovere il percorso dall’elenco?", "一覧からパスを削除しますか？", "Remover o caminho da lista?", "从列表中移除此路径？");
+            a("Esta carpeta ya está añadida", "This directory is already added", "Dieser Ordner wurde bereits hinzugefügt", "Ce dossier est déjà ajouté", "Questa cartella è già aggiunta", "このフォルダは追加済みです", "Esta pasta já foi adicionada", "此文件夹已添加");
+            a("Esta carpeta no se puede usar", "This directory is unusable", "Dieser Ordner ist nicht nutzbar", "Ce dossier est inutilisable", "Questa cartella non è utilizzabile", "このフォルダは使用できません", "Esta pasta não pode ser usada", "此文件夹无法使用");
+            a("Este archivo no se puede usar", "This file is unusable", "Diese Datei ist nicht nutzbar", "Ce fichier est inutilisable", "Questo file non è utilizzabile", "このファイルは使用できません", "Este arquivo não pode ser usado", "此文件无法使用");
+            a("No se concedió el permiso de almacenamiento.", "Storage permission not granted.", "Speicherberechtigung nicht erteilt.", "Autorisation de stockage refusée.", "Autorizzazione di archiviazione non concessa.", "ストレージ権限が許可されていません。", "Permissão de armazenamento não concedida.", "未授予存储权限。");
+            a("DraStic necesita permiso de almacenamiento para añadir una carpeta externa.", "DraStic requires storage permissions to add an external directory.", "DraStic braucht die Speicherberechtigung für einen externen Ordner.", "DraStic a besoin de l’autorisation de stockage pour ajouter un dossier externe.", "DraStic richiede l’autorizzazione per aggiungere una cartella esterna.", "外部フォルダの追加にはストレージ権限が必要です。", "O DraStic precisa de permissão para adicionar uma pasta externa.", "添加外部文件夹需要存储权限。");
+            a("Elegir nueva carpeta del sistema", "Select New System Directory", "Neuen Systemordner wählen", "Choisir un nouveau dossier système", "Scegli una nuova cartella di sistema", "新しいシステムフォルダを選択", "Selecionar nova pasta do sistema", "选择新的系统文件夹");
+            a("La carpeta del sistema ya es externa", "The system directory is already external", "Der Systemordner ist bereits extern", "Le dossier système est déjà externe", "La cartella di sistema è già esterna", "システムフォルダはすでに外部です", "A pasta do sistema já é externa", "系统文件夹已在外部存储");
+            a("La carpeta del sistema ya es interna", "The system directory is already internal", "Der Systemordner ist bereits intern", "Le dossier système est déjà interne", "La cartella di sistema è già interna", "システムフォルダはすでに内部です", "A pasta do sistema já é interna", "系统文件夹已在内部存储");
+            a("Todos los botones soltados. Modo normal.", "All buttons released. Back to normal.", "Alle Tasten losgelassen. Wieder normal.", "Tous les boutons relâchés. Retour à la normale.", "Tutti i pulsanti rilasciati. Modalità normale.", "すべてのボタンを解除しました。", "Todos os botões soltos. Modo normal.", "已松开所有按键，恢复正常。");
+            a("No se puede: primero apaga ", "Not possible: turn off first ", "Nicht möglich: zuerst ausschalten: ", "Impossible : désactivez d’abord ", "Non possibile: disattiva prima ", "先にオフにしてください：", "Não é possível: desative primeiro ", "无法操作：请先关闭 ");
+        }
+
         private static void load7() {
+            a("Cerrar Instancia", "Close Instance", "Instanz schlie\u00dfen", "Fermer l\u2019instance", "Chiudi istanza", "\u30a4\u30f3\u30b9\u30bf\u30f3\u30b9\u3092\u9589\u3058\u308b", "Fechar inst\u00e2ncia", "\u5173\u95ed\u5b9e\u4f8b");
+            a("2da Instancia", "2nd Instance", "2. Instanz", "2e instance", "2\u00aa istanza", "2\u3064\u76ee\u306e\u30a4\u30f3\u30b9\u30bf\u30f3\u30b9", "2\u00aa inst\u00e2ncia", "\u7b2c\u4e8c\u4e2a\u5b9e\u4f8b");
+            a("Cerrar 2da Instancia", "Close 2nd Instance", "2. Instanz schlie\u00dfen", "Fermer la 2e instance", "Chiudi 2\u00aa istanza", "2\u3064\u76ee\u306e\u30a4\u30f3\u30b9\u30bf\u30f3\u30b9\u3092\u9589\u3058\u308b", "Fechar 2\u00aa inst\u00e2ncia", "\u5173\u95ed\u7b2c\u4e8c\u4e2a\u5b9e\u4f8b");
+            a("(sin detalle: fall\u00f3 la llamada nativa de arranque)", "(no details: the native startup call failed)", "(keine Details: der native Startaufruf ist fehlgeschlagen)", "(aucun d\u00e9tail : l\u2019appel natif de d\u00e9marrage a \u00e9chou\u00e9)", "(nessun dettaglio: chiamata nativa di avvio non riuscita)", "\uff08\u8a73\u7d30\u306a\u3057\uff1a\u30cd\u30a4\u30c6\u30a3\u30d6\u306e\u8d77\u52d5\u547c\u3073\u51fa\u3057\u306b\u5931\u6557\u3057\u307e\u3057\u305f\uff09", "(sem detalhes: a chamada nativa de inicializa\u00e7\u00e3o falhou)", "\uff08\u65e0\u8be6\u7ec6\u4fe1\u606f\uff1a\u539f\u751f\u542f\u52a8\u8c03\u7528\u5931\u8d25\uff09");
+            a("Detalle t\u00e9cnico:", "Technical details:", "Technische Details:", "D\u00e9tails techniques :", "Dettagli tecnici:", "\u6280\u8853\u7684\u306a\u8a73\u7d30\uff1a", "Detalhes t\u00e9cnicos:", "\u6280\u672f\u8be6\u60c5\uff1a");
+            a("Novedades de esta versión:", "What’s new in this version:", "Neu in dieser Version:", "Nouveautés de cette version :", "Novità di questa versione:", "このバージョンの新機能：", "Novidades desta versão:", "本版本更新内容：");
+            a("• Se agregó el sistema de actualizaciones.\n• Se arreglaron algunos fallos gráficos (HeartGold, SoulSilver y Platino).\n• Se añadieron más textos traducidos.\n• Ahora el apagado del firmware DS cierra el emulador y regresa a la lista de juegos.", "• Added the update system.\n• Fixed some graphical bugs (HeartGold, SoulSilver and Platinum).\n• Added more translated text.\n• Shutting down from the DS firmware now closes the emulator and returns to the game list.", "• Update-System hinzugefügt.\n• Einige Grafikfehler behoben (HeartGold, SoulSilver und Platin).\n• Weitere übersetzte Texte hinzugefügt.\n• Das Ausschalten über die DS-Firmware beendet jetzt den Emulator und führt zur Spieleliste zurück.", "• Ajout du système de mises à jour.\n• Correction de quelques bugs graphiques (HeartGold, SoulSilver et Platine).\n• Ajout de textes traduits supplémentaires.\n• L’extinction depuis le firmware DS ferme maintenant l’émulateur et revient à la liste des jeux.", "• Aggiunto il sistema di aggiornamenti.\n• Corretti alcuni errori grafici (HeartGold, SoulSilver e Platino).\n• Aggiunti altri testi tradotti.\n• Lo spegnimento dal firmware DS ora chiude l’emulatore e torna all’elenco dei giochi.", "• アップデート通知の仕組みを追加しました。\n• 一部の描画の不具合を修正しました（ハートゴールド・ソウルシルバー・プラチナ）。\n• 翻訳されたテキストを追加しました。\n• DSファームウェアから電源を切ると、エミュレータが終了してゲーム一覧に戻るようになりました。", "• Adicionado o sistema de atualizações.\n• Corrigidas algumas falhas gráficas (HeartGold, SoulSilver e Platinum).\n• Adicionados mais textos traduzidos.\n• Desligar pelo firmware do DS agora fecha o emulador e volta à lista de jogos.", "• 新增更新系统。\n• 修复了一些图形问题（心金、魂银和白金）。\n• 新增了更多翻译文本。\n• 现在从 DS 固件关机会关闭模拟器并返回游戏列表。");
+            a("Buscar actualizaciones", "Check for updates", "Nach Updates suchen", "Rechercher des mises \u00e0 jour", "Cerca aggiornamenti", "\u30a2\u30c3\u30d7\u30c7\u30fc\u30c8\u3092\u78ba\u8a8d", "Procurar atualiza\u00e7\u00f5es", "\u68c0\u67e5\u66f4\u65b0");
+            a("No se pudo buscar actualizaciones", "Could not check for updates", "Updates konnten nicht gesucht werden", "Impossible de rechercher des mises \u00e0 jour", "Impossibile cercare aggiornamenti", "\u30a2\u30c3\u30d7\u30c7\u30fc\u30c8\u3092\u78ba\u8a8d\u3067\u304d\u307e\u305b\u3093\u3067\u3057\u305f", "N\u00e3o foi poss\u00edvel procurar atualiza\u00e7\u00f5es", "\u65e0\u6cd5\u68c0\u67e5\u66f4\u65b0");
+            a("Ya tienes la versi\u00f3n m\u00e1s reciente", "You already have the latest version", "Du hast bereits die neueste Version", "Vous avez d\u00e9j\u00e0 la derni\u00e8re version", "Hai gi\u00e0 la versione pi\u00f9 recente", "\u6700\u65b0\u30d0\u30fc\u30b8\u30e7\u30f3\u3092\u4f7f\u7528\u3057\u3066\u3044\u307e\u3059", "Voc\u00ea j\u00e1 tem a vers\u00e3o mais recente", "\u5df2\u662f\u6700\u65b0\u7248\u672c");
+            a("Nueva versi\u00f3n disponible:", "New version available:", "Neue Version verf\u00fcgbar:", "Nouvelle version disponible :", "Nuova versione disponibile:", "\u65b0\u3057\u3044\u30d0\u30fc\u30b8\u30e7\u30f3\u304c\u3042\u308a\u307e\u3059\uff1a", "Nova vers\u00e3o dispon\u00edvel:", "\u6709\u65b0\u7248\u672c\uff1a");
+            a("Actualizaci\u00f3n disponible", "Update available", "Update verf\u00fcgbar", "Mise \u00e0 jour disponible", "Aggiornamento disponibile", "\u30a2\u30c3\u30d7\u30c7\u30fc\u30c8\u304c\u3042\u308a\u307e\u3059", "Atualiza\u00e7\u00e3o dispon\u00edvel", "\u6709\u53ef\u7528\u66f4\u65b0");
+            a("Actualizar", "Update", "Aktualisieren", "Mettre \u00e0 jour", "Aggiorna", "\u66f4\u65b0", "Atualizar", "\u66f4\u65b0");
+            a("M\u00e1s tarde", "Later", "Sp\u00e4ter", "Plus tard", "Pi\u00f9 tardi", "\u5f8c\u3067", "Mais tarde", "\u7a0d\u540e");
+            a("No volver a mostrar", "Don’t show again", "Nicht mehr anzeigen", "Ne plus afficher", "Non mostrare più", "今後表示しない", "Não mostrar novamente", "不再显示");
+            a("P\u00e1gina web del proyecto:", "Project website:", "Projekt-Website:", "Site web du projet :", "Sito web del progetto:", "\u30d7\u30ed\u30b8\u30a7\u30af\u30c8\u306e\u30a6\u30a7\u30d6\u30b5\u30a4\u30c8\uff1a", "Site do projeto:", "\u9879\u76ee\u7f51\u7ad9\uff1a");
+            a("C\u00f3digo fuente del proyecto:", "Project source code:", "Quellcode des Projekts:", "Code source du projet :", "Codice sorgente del progetto:", "\u30d7\u30ed\u30b8\u30a7\u30af\u30c8\u306e\u30bd\u30fc\u30b9\u30b3\u30fc\u30c9\uff1a", "C\u00f3digo-fonte do projeto:", "\u9879\u76ee\u6e90\u4ee3\u7801\uff1a");
+            a("Para obtener esta APK, cada persona debe tener su propia copia original de DraStic, adquirida leg\u00edtimamente.", "To obtain this APK, each person must have their own original, legitimately acquired copy of DraStic.", "Um diese APK zu erhalten, muss jede Person eine eigene, rechtm\u00e4\u00dfig erworbene Originalkopie von DraStic besitzen.", "Pour obtenir cet APK, chaque personne doit poss\u00e9der sa propre copie originale de DraStic, acquise l\u00e9gitimement.", "Per ottenere questo APK, ogni persona deve avere una propria copia originale di DraStic, acquistata legittimamente.", "\u3053\u306e APK \u3092\u5165\u624b\u3059\u308b\u306b\u306f\u3001\u5404\u81ea\u304c\u6b63\u898f\u306b\u5165\u624b\u3057\u305f DraStic \u306e\u30aa\u30ea\u30b8\u30ca\u30eb\u3092\u6240\u6709\u3057\u3066\u3044\u308b\u5fc5\u8981\u304c\u3042\u308a\u307e\u3059\u3002", "Para obter este APK, cada pessoa deve ter sua pr\u00f3pria c\u00f3pia original do DraStic, adquirida legitimamente.", "\u8981\u83b7\u53d6\u6b64 APK\uff0c\u6bcf\u4e2a\u4eba\u90fd\u5fc5\u987b\u62e5\u6709\u81ea\u5df1\u5408\u6cd5\u83b7\u5f97\u7684 DraStic \u539f\u7248\u526f\u672c\u3002");
             a("Licencias y creditos", "Licenses and credits", "Lizenzen und Danksagungen", "Licences et cr\u00e9dits", "Licenze e crediti", "\u30e9\u30a4\u30bb\u30f3\u30b9\u3068\u30af\u30ec\u30b8\u30c3\u30c8", "Licen\u00e7as e cr\u00e9ditos", "\u8bb8\u53ef\u8bc1\u548c\u81f4\u8c22");
             a("Acerca de", "About", "\u00dcber", "\u00c0 propos", "Informazioni", "\u3053\u306e\u30a2\u30d7\u30ea\u306b\u3064\u3044\u3066", "Sobre", "\u5173\u4e8e");
             a("Licencias y cr\u00e9ditos", "Licenses and credits", "Lizenzen und Danksagungen", "Licences et cr\u00e9dits", "Licenze e crediti", "\u30e9\u30a4\u30bb\u30f3\u30b9\u3068\u30af\u30ec\u30b8\u30c3\u30c8", "Licen\u00e7as e cr\u00e9ditos", "\u8bb8\u53ef\u8bc1\u548c\u81f4\u8c22");
-            a("C\u00f3digo fuente del proyecto:", "Project source code:", "Quellcode des Projekts:", "Code source du projet :", "Codice sorgente del progetto:", "\u30d7\u30ed\u30b8\u30a7\u30af\u30c8\u306e\u30bd\u30fc\u30b9\u30b3\u30fc\u30c9\uff1a", "C\u00f3digo-fonte do projeto:", "\u9879\u76ee\u6e90\u4ee3\u7801\uff1a");
-            a("Para obtener esta APK, cada persona debe tener su propia copia original de DraStic, adquirida leg\u00edtimamente.", "To get this APK, each person must have their own original copy of DraStic, legitimately acquired.", "Um diese APK zu erhalten, muss jede Person eine eigene, rechtm\u00e4\u00dfig erworbene Originalkopie von DraStic besitzen.", "Pour obtenir cet APK, chaque personne doit poss\u00e9der sa propre copie originale de DraStic, acquise l\u00e9gitimement.", "Per ottenere questo APK, ogni persona deve avere la propria copia originale di DraStic, acquisita legittimamente.", "\u3053\u306eAPK\u3092\u5165\u624b\u3059\u308b\u306b\u306f\u3001\u5404\u81ea\u304c\u6b63\u898f\u306b\u5165\u624b\u3057\u305f\u30aa\u30ea\u30b8\u30ca\u30eb\u306eDraStic\u3092\u6240\u6709\u3057\u3066\u3044\u308b\u5fc5\u8981\u304c\u3042\u308a\u307e\u3059\u3002", "Para obter este APK, cada pessoa deve ter sua pr\u00f3pria c\u00f3pia original do DraStic, adquirida legitimamente.", "\u8981\u83b7\u53d6\u6b64 APK\uff0c\u6bcf\u4e2a\u4eba\u90fd\u5fc5\u987b\u62e5\u6709\u81ea\u5df1\u901a\u8fc7\u6b63\u5f53\u9014\u5f84\u83b7\u5f97\u7684 DraStic \u539f\u7248\u3002");
             a("\u2022 Esta es una versi\u00f3n no oficial y modificada de DraStic, sin relaci\u00f3n con sus desarrolladores originales.\n\n\u2022 El multijugador Wi-Fi local y la conexi\u00f3n WFC usan c\u00f3digo de melonDS (\u00a9 equipo de melonDS), bajo la licencia GPL-3.0 o posterior.\n\n\u2022 El n\u00facleo de emulaci\u00f3n es SeedlessDS-Core, bajo la licencia GPL-3.0 o posterior.\n\n\u2022 La red usa ENet (\u00a9 Lee Salzman), licencia MIT.\n\n\u2022 Este software se ofrece sin garant\u00eda de ning\u00fan tipo. Los textos completos de las licencias y el c\u00f3digo fuente correspondiente se pueden solicitar al autor de esta versi\u00f3n.", "\u2022 This is an unofficial, modified version of DraStic, unrelated to its original developers.\n\n\u2022 The local Wi-Fi multiplayer and the WFC connection use code from melonDS (\u00a9 the melonDS team), under the GPL-3.0 license or later.\n\n\u2022 The emulation core is SeedlessDS-Core, under the GPL-3.0 license or later.\n\n\u2022 Networking uses ENet (\u00a9 Lee Salzman), MIT license.\n\n\u2022 This software is provided without warranty of any kind. The full license texts and the corresponding source code can be requested from the author of this version.", "\u2022 Dies ist eine inoffizielle, modifizierte Version von DraStic, die in keiner Verbindung zu den urspr\u00fcnglichen Entwicklern steht.\n\n\u2022 Der lokale WLAN-Mehrspielermodus und die WFC-Verbindung verwenden Code von melonDS (\u00a9 das melonDS-Team) unter der Lizenz GPL-3.0 oder neuer.\n\n\u2022 Der Emulationskern ist SeedlessDS-Core unter der Lizenz GPL-3.0 oder neuer.\n\n\u2022 Das Netzwerk nutzt ENet (\u00a9 Lee Salzman), MIT-Lizenz.\n\n\u2022 Diese Software wird ohne jegliche Garantie bereitgestellt. Die vollst\u00e4ndigen Lizenztexte und der zugeh\u00f6rige Quellcode k\u00f6nnen beim Autor dieser Version angefordert werden.", "\u2022 Il s'agit d'une version non officielle et modifi\u00e9e de DraStic, sans lien avec ses d\u00e9veloppeurs d'origine.\n\n\u2022 Le multijoueur Wi-Fi local et la connexion WFC utilisent du code de melonDS (\u00a9 l'\u00e9quipe melonDS), sous licence GPL-3.0 ou ult\u00e9rieure.\n\n\u2022 Le noyau d'\u00e9mulation est SeedlessDS-Core, sous licence GPL-3.0 ou ult\u00e9rieure.\n\n\u2022 Le r\u00e9seau utilise ENet (\u00a9 Lee Salzman), licence MIT.\n\n\u2022 Ce logiciel est fourni sans garantie d'aucune sorte. Les textes complets des licences et le code source correspondant peuvent \u00eatre demand\u00e9s \u00e0 l'auteur de cette version.", "\u2022 Questa \u00e8 una versione non ufficiale e modificata di DraStic, senza alcun legame con i suoi sviluppatori originali.\n\n\u2022 Il multigiocatore Wi-Fi locale e la connessione WFC usano codice di melonDS (\u00a9 il team di melonDS), con licenza GPL-3.0 o successiva.\n\n\u2022 Il core di emulazione \u00e8 SeedlessDS-Core, con licenza GPL-3.0 o successiva.\n\n\u2022 La rete usa ENet (\u00a9 Lee Salzman), licenza MIT.\n\n\u2022 Questo software \u00e8 fornito senza garanzia di alcun tipo. I testi completi delle licenze e il codice sorgente corrispondente possono essere richiesti all'autore di questa versione.", "\u2022 \u3053\u308c\u306fDraStic\u306e\u975e\u516c\u5f0f\u306e\u6539\u5909\u7248\u3067\u3042\u308a\u3001\u5143\u306e\u958b\u767a\u8005\u3068\u306f\u95a2\u4fc2\u3042\u308a\u307e\u305b\u3093\u3002\n\n\u2022 \u30ed\u30fc\u30ab\u30ebWi-Fi\u30de\u30eb\u30c1\u30d7\u30ec\u30a4\u3068WFC\u63a5\u7d9a\u306b\u306f\u3001melonDS(\u00a9 melonDS\u30c1\u30fc\u30e0)\u306e\u30b3\u30fc\u30c9\u3092\u4f7f\u7528\u3057\u3066\u304a\u308a\u3001GPL-3.0\u4ee5\u964d\u306e\u30e9\u30a4\u30bb\u30f3\u30b9\u306b\u57fa\u3065\u304d\u307e\u3059\u3002\n\n\u2022 \u30a8\u30df\u30e5\u30ec\u30fc\u30b7\u30e7\u30f3\u30b3\u30a2\u306fSeedlessDS-Core\u3067\u3001GPL-3.0\u4ee5\u964d\u306e\u30e9\u30a4\u30bb\u30f3\u30b9\u306b\u57fa\u3065\u304d\u307e\u3059\u3002\n\n\u2022 \u30cd\u30c3\u30c8\u30ef\u30fc\u30af\u306b\u306fENet(\u00a9 Lee Salzman)\u3092\u4f7f\u7528\u3057\u3066\u304a\u308a\u3001MIT\u30e9\u30a4\u30bb\u30f3\u30b9\u3067\u3059\u3002\n\n\u2022 \u672c\u30bd\u30d5\u30c8\u30a6\u30a7\u30a2\u306f\u3044\u304b\u306a\u308b\u4fdd\u8a3c\u3082\u306a\u304f\u63d0\u4f9b\u3055\u308c\u307e\u3059\u3002\u30e9\u30a4\u30bb\u30f3\u30b9\u306e\u5168\u6587\u3068\u5bfe\u5fdc\u3059\u308b\u30bd\u30fc\u30b9\u30b3\u30fc\u30c9\u306f\u3001\u3053\u306e\u30d0\u30fc\u30b8\u30e7\u30f3\u306e\u4f5c\u8005\u306b\u8acb\u6c42\u3067\u304d\u307e\u3059\u3002", "\u2022 Esta \u00e9 uma vers\u00e3o n\u00e3o oficial e modificada do DraStic, sem rela\u00e7\u00e3o com seus desenvolvedores originais.\n\n\u2022 O multijogador Wi-Fi local e a conex\u00e3o WFC usam c\u00f3digo do melonDS (\u00a9 equipe do melonDS), sob a licen\u00e7a GPL-3.0 ou posterior.\n\n\u2022 O n\u00facleo de emula\u00e7\u00e3o \u00e9 o SeedlessDS-Core, sob a licen\u00e7a GPL-3.0 ou posterior.\n\n\u2022 A rede usa o ENet (\u00a9 Lee Salzman), licen\u00e7a MIT.\n\n\u2022 Este software \u00e9 oferecido sem garantia de nenhum tipo. Os textos completos das licen\u00e7as e o c\u00f3digo-fonte correspondente podem ser solicitados ao autor desta vers\u00e3o.", "\u2022 \u8fd9\u662f DraStic \u7684\u975e\u5b98\u65b9\u4fee\u6539\u7248\uff0c\u4e0e\u5176\u539f\u5f00\u53d1\u8005\u6ca1\u6709\u5173\u7cfb\u3002\n\n\u2022 \u672c\u5730 Wi-Fi \u591a\u4eba\u8054\u673a\u548c WFC \u8fde\u63a5\u4f7f\u7528\u4e86 melonDS\uff08\u00a9 melonDS \u56e2\u961f\uff09\u7684\u4ee3\u7801\uff0c\u9075\u5faa GPL-3.0 \u6216\u66f4\u9ad8\u7248\u672c\u8bb8\u53ef\u8bc1\u3002\n\n\u2022 \u6a21\u62df\u5185\u6838\u662f SeedlessDS-Core\uff0c\u9075\u5faa GPL-3.0 \u6216\u66f4\u9ad8\u7248\u672c\u8bb8\u53ef\u8bc1\u3002\n\n\u2022 \u7f51\u7edc\u90e8\u5206\u4f7f\u7528 ENet\uff08\u00a9 Lee Salzman\uff09\uff0cMIT \u8bb8\u53ef\u8bc1\u3002\n\n\u2022 \u672c\u8f6f\u4ef6\u4e0d\u63d0\u4f9b\u4efb\u4f55\u5f62\u5f0f\u7684\u62c5\u4fdd\u3002\u8bb8\u53ef\u8bc1\u5168\u6587\u4ee5\u53ca\u5bf9\u5e94\u7684\u6e90\u4ee3\u7801\u53ef\u5411\u672c\u7248\u672c\u7684\u4f5c\u8005\u7d22\u53d6\u3002");
             a("En Android 10 o superior, DraStic usar\u00E1 su carpeta interna de datos para las partidas guardadas. Puedes acceder a ella con la app Archivos de Android y elegir otra carpeta en Opciones \u2192 Ajustes generales.", "On Android 10+, DraStic will use its internal app data folder for saves. You can access it with the Android Files app, and you can choose a different folder in Options \u2192 General.", "Ab Android 10 verwendet DraStic seinen internen App-Datenordner f\u00FCr Spielst\u00E4nde. Du kannst mit der Android-App \u201EDateien\u201C darauf zugreifen und unter Optionen \u2192 Allgemein einen anderen Ordner w\u00E4hlen.", "Sur Android 10 et versions ult\u00E9rieures, DraStic utilise son dossier de donn\u00E9es interne pour les sauvegardes. Vous pouvez y acc\u00E9der avec l\u2019application Fichiers d\u2019Android et choisir un autre dossier dans Options \u2192 G\u00E9n\u00E9ral.", "Su Android 10 e versioni successive, DraStic user\u00E0 la propria cartella dati interna per i salvataggi. Puoi accedervi con l\u2019app File di Android e scegliere un\u2019altra cartella in Opzioni \u2192 Generali.", "Android 10\u4EE5\u964D\u3067\u306F\u3001DraStic\u306F\u30BB\u30FC\u30D6\u30C7\u30FC\u30BF\u306B\u30A2\u30D7\u30EA\u5185\u90E8\u306E\u30C7\u30FC\u30BF\u30D5\u30A9\u30EB\u30C0\u3092\u4F7F\u7528\u3057\u307E\u3059\u3002Android\u306E\u300C\u30D5\u30A1\u30A4\u30EB\u300D\u30A2\u30D7\u30EA\u304B\u3089\u30A2\u30AF\u30BB\u30B9\u3067\u304D\u3001\u30AA\u30D7\u30B7\u30E7\u30F3 \u2192 \u4E00\u822C\u3067\u5225\u306E\u30D5\u30A9\u30EB\u30C0\u3092\u9078\u3079\u307E\u3059\u3002", "No Android 10 ou superior, o DraStic usar\u00E1 sua pasta interna de dados para os saves. Voc\u00EA pode acess\u00E1-la pelo app Arquivos do Android e escolher outra pasta em Op\u00E7\u00F5es \u2192 Geral.", "\u5728 Android 10 \u53CA\u4EE5\u4E0A\u7248\u672C\u4E2D\uFF0CDraStic \u5C06\u4F7F\u7528\u5E94\u7528\u7684\u5185\u90E8\u6570\u636E\u6587\u4EF6\u5939\u4FDD\u5B58\u5B58\u6863\u3002\u53EF\u901A\u8FC7 Android \u7684\u201C\u6587\u4EF6\u201D\u5E94\u7528\u8BBF\u95EE\uFF0C\u4E5F\u53EF\u5728\u201C\u9009\u9879 \u2192 \u5E38\u89C4\u201D\u4E2D\u9009\u62E9\u5176\u4ED6\u6587\u4EF6\u5939\u3002");
             a("Cierra el juego para cambiar System Directory", "Close the game to change System Directory", "Beende das Spiel, um System Directory zu \u00e4ndern", "Fermez le jeu pour changer System Directory", "Chiudi il gioco per cambiare System Directory", "System Directory \u3092\u5909\u66f4\u3059\u308b\u306b\u306f\u30b2\u30fc\u30e0\u3092\u7d42\u4e86\u3057\u3066\u304f\u3060\u3055\u3044", "Feche o jogo para alterar o System Directory", "\u8bf7\u5173\u95ed\u6e38\u620f\u540e\u518d\u66f4\u6539 System Directory");

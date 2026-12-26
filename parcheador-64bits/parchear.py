@@ -87,7 +87,7 @@ def main():
         sin_firma = tmp + '/DraStic-mod.apk'
         subprocess.run(['java', '-jar', jar, 'b', '-o', sin_firma, d], check=True)
         subprocess.run(['java', '-jar', firmador, '-a', sin_firma, '-o', tmp + '/firmado'] + clave_propia(), check=True)
-        salida = 'DraStic-mod-64bits (unofficial).apk'
+        salida = 'DraStic_2.7.1-64bits - BETA (unofficial) - mod by ぐ manuel ゞ.apk'
         shutil.copy(glob.glob(tmp + '/firmado/*.apk')[0], salida)
         print('Listo:', salida)
 

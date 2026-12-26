@@ -1,0 +1,156 @@
+<t1>5. 用户配置
+
+用户选择按钮位于开始菜单的右上角。每个用户都有自己的数据文件夹，用于存放即时存档和游戏内存档。所选的金手指和所有设置也按用户分开保存。添加新用户时，可以选择在哪个目录下创建用户文件夹，例如把某个用户的数据放在外置 SD 卡上。
+
+
+<t1>6. Slot 2 卡带
+
+Slot 2 功能可以在模拟的 Slot 2 卡槽中插入虚拟卡带，原版 Nintendo DS 和 DS Lite 主机上带有这个卡槽。通常用它来载入 Game Boy Advance 游戏，从而在某些游戏中开启附加内容或传送存档。
+
+Slot 2 卡带文件应放在 sdcard/DraStic/slot2 目录中。
+如果存在名为 <ROM file>.gba 的文件，它会在载入 <ROM file>.nds（或 .zip、.rar、.7z）时一起载入。
+如果存在名为 <ROM file>.sav 的存档文件，它会被载入卡带的备份存储部分。
+存档为不带任何文件头的原始格式，应与 VBA 或 gpSP 生成的 .sav 文件兼容。支持的存档类型有 SRAM、FRAM 和 Flash。
+
+如果没有 <ROM file>.gba，则默认载入 slot2_gamepak.gba（如果存在）和 slot2_gamepak.sav。
+
+
+<t1>7. DLDI
+
+载入自制（homebrew）游戏时，DraStic 会模拟一张 R4 烧录卡，并把对模拟 SD 卡的读写转到名为 drastic_dldi.img 的文件上。这个文件应放在 sdcard/DraStic 中。
+
+在 Linux 电脑上可以这样创建镜像文件：
+dd if=/dev/zero of=drastic_dldi.img bs=1M count=<size in MB> of=drastic_dldi.img
+mkdosfs drastic_dldi.img
+
+然后这样挂载：
+
+mkdir <mount directory>
+sudo mount -t vfat drastic_dldi.img -o loop <mount directory>
+
+之后可以在普通终端里向其中复制文件。完成后卸载：
+
+sudo umount <mount directory>
+
+目前还不会自动打 DLDI 补丁，因此必须确认该自制软件已经支持 R4：可以使用本身就能在 R4 上运行的自制软件，或使用离线补丁工具。例如 dlditool，目前可在这里下载：
+
+http://chishm.drunkencoders.com/DLDI/
+
+下载 dlditool 和 r4ts.dldi，然后用下面的命令给支持 DLDI 的自制 ROM 打补丁，使其使用 R4：
+
+dlditool r4ts.dldi <homebrew.nds>
+
+
+<t1>8. Lua 接口
+
+Lua 脚本放在 DraStic/scripts 中，在以下情况下会被载入：
+- 载入游戏时找到名为 <ROM file>.lua 的脚本。
+- 存在名为“default.lua”的脚本。这个默认脚本对任何游戏都会载入。
+
+<t2>8.1 Lua 回调函数
+
+在您的 Lua 脚本中定义以下 3 个回调函数：
+
+// 每次载入新游戏时调用。
+// “game” 是不带扩展名的 ROM 文件名字符串。
+// 例如，如果想记录日志，可以在这里打开文件。
+<i>function on_load(game)
+<i>end
+
+// 游戏卸载时调用（载入新游戏之前，或退出 DraStic 时）。
+// 例如，用它关闭已打开的文件。
+<i>function on_unload()
+<i>end
+
+// 每一帧都会调用。
+// 可以在这个回调中修改按键状态或内存。
+<i>function on_frame_update()
+<i>end
+
+<t2>8.2 Lua 常量
+
+脚本中可以用以下常量读取/设置按键状态：
+- drastic.C.BUTTON_UP
+- drastic.C.BUTTON_DOWN
+- drastic.C.BUTTON_LEFT
+- drastic.C.BUTTON_RIGHT
+- drastic.C.BUTTON_A
+- drastic.C.BUTTON_B
+- drastic.C.BUTTON_X
+- drastic.C.BUTTON_Y
+- drastic.C.BUTTON_L
+- drastic.C.BUTTON_R
+- drastic.C.BUTTON_START
+- drastic.C.BUTTON_SELECT
+- drastic.C.BUTTON_FAST_FORWARD
+- drastic.C.BUTTON_TOUCH
+
+检测某个按键是否被按下：
+<i>  if ((buttons & drastic.C.BUTTON_A) ~= 0) then
+<i>    ...
+<i>  end
+
+按下某个按键：
+<i>  buttons = buttons | drastic.C.BUTTON_A
+
+<t2>8.3 核心 Lua 函数
+
+<b>drastic.get_path()
+返回 “DraStic” 文件夹路径的字符串。
+
+<b>drastic.get_buttons()
+返回表示当前按键状态的整数。单个按键的状态可用常量 drastic.C.<constant> 检测。
+
+<b>drastic.set_buttons(buttons)
+把 DraStic 的按键状态设为参数传入的整数。
+
+<b>drastic.get_touch()
+返回一个整数，高 16 位是触摸的 X 坐标，低 16 位是触摸的 Y 坐标。
+
+<b>drastic.set_touch(touch_x, touch_y)
+把 DraStic 的触摸坐标设为传入的值。这只设置坐标；如果要实际按下/松开触摸屏，请用 drastic.set_buttons() 设置/清除 drastic.C.BUTTON_TOUCH。
+
+<b>内存访问函数
+要读取/写入模拟 DS 的内存，可以使用如下形式的函数：
+drastic.get_ds_memory_<cpu>_<size>(address)
+drastic.set_ds_memory_<cpu>_<size>(address, value)
+
+所有可用的组合如下：
+- drastic.get_ds_memory_arm9_8(address)
+- drastic.get_ds_memory_arm9_16(address)
+- drastic.get_ds_memory_arm9_32(address)
+- drastic.get_ds_memory_arm7_8(address)
+- drastic.get_ds_memory_arm7_16(address)
+- drastic.get_ds_memory_arm7_32(address)
+- drastic.set_ds_memory_arm9_8(address, value)
+- drastic.set_ds_memory_arm9_16(address, value)
+- drastic.set_ds_memory_arm9_32(address, value)
+- drastic.set_ds_memory_arm7_8(address, value)
+- drastic.set_ds_memory_arm7_16(address, value)
+- drastic.set_ds_memory_arm7_32(address, value)
+
+<t2>8.4 Android Lua 函数
+
+<b>android.get_axis_lx()
+使用外接手柄时，返回左摇杆 X 轴数值（浮点数）。
+
+<b>android.get_axis_ly()
+使用外接手柄时，返回左摇杆 Y 轴数值（浮点数）。
+
+<b>android.get_axis_rx()
+使用外接手柄时，返回右摇杆 X 轴数值（浮点数）。
+
+<b>android.get_axis_ry()
+使用外接手柄时，返回右摇杆 Y 轴数值（浮点数）。
+
+<b>android.get_rotation()
+返回设备当前的旋转角度（整数）。逆时针旋转的范围是 [0,-180[，顺时针旋转的范围是 [0,180]。
+
+<b>android.set_layout(layout)
+设置当前屏幕布局（范围 [0,4]，顺序与应用菜单中显示的布局顺序一致）。
+
+<b>android.show_overlay(show)
+显示（1）或隐藏（0）虚拟按键。
+
+<b>android.set_screen_swap(swap)
+启用（1）或禁用（0）交换屏幕。

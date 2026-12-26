@@ -1,13 +1,13 @@
-.class Lcom/dsemu/drastic/Multiplayer$3;
+.class Lcom/dsemu/drastic/Multiplayer$149;
 .super Ljava/lang/Object;
 
 # interfaces
-.implements Landroid/content/DialogInterface$OnCancelListener;
+.implements Landroid/content/DialogInterface$OnClickListener;
 
 
 # annotations
 .annotation system Ldalvik/annotation/EnclosingMethod;
-    value = Lcom/dsemu/drastic/Multiplayer;->withBack(Landroid/app/AlertDialog$Builder;)Landroid/app/AlertDialog$Builder;
+    value = Lcom/dsemu/drastic/Multiplayer;->showUpdate(Landroid/app/Activity;Lorg/json/JSONObject;)V
 .end annotation
 
 .annotation system Ldalvik/annotation/InnerClass;
@@ -17,15 +17,20 @@
 
 
 # instance fields
-.field final synthetic this$0:Lcom/dsemu/drastic/Multiplayer;
+.field final synthetic val$a:Landroid/app/Activity;
 
 
 # direct methods
-.method constructor <init>(Lcom/dsemu/drastic/Multiplayer;)V
+.method constructor <init>(Landroid/app/Activity;)V
     .locals 0
+    .annotation system Ldalvik/annotation/Signature;
+        value = {
+            "()V"
+        }
+    .end annotation
 
     .prologue
-    iput-object p1, p0, Lcom/dsemu/drastic/Multiplayer$3;->this$0:Lcom/dsemu/drastic/Multiplayer;
+    iput-object p1, p0, Lcom/dsemu/drastic/Multiplayer$149;->val$a:Landroid/app/Activity;
 
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
@@ -34,13 +39,33 @@
 
 
 # virtual methods
-.method public onCancel(Landroid/content/DialogInterface;)V
-    .locals 1
+.method public onClick(Landroid/content/DialogInterface;I)V
+    .locals 3
 
     .prologue
-    iget-object v0, p0, Lcom/dsemu/drastic/Multiplayer$3;->this$0:Lcom/dsemu/drastic/Multiplayer;
+    iget-object v0, p0, Lcom/dsemu/drastic/Multiplayer$149;->val$a:Landroid/app/Activity;
 
-    invoke-static {v0}, Lcom/dsemu/drastic/Multiplayer;->access$000(Lcom/dsemu/drastic/Multiplayer;)V
+    const-string v1, "updates"
+
+    const/4 v2, 0x0
+
+    invoke-virtual {v0, v1, v2}, Landroid/app/Activity;->getSharedPreferences(Ljava/lang/String;I)Landroid/content/SharedPreferences;
+
+    move-result-object v0
+
+    invoke-interface {v0}, Landroid/content/SharedPreferences;->edit()Landroid/content/SharedPreferences$Editor;
+
+    move-result-object v0
+
+    const-string v1, "off"
+
+    const/4 v2, 0x1
+
+    invoke-interface {v0, v1, v2}, Landroid/content/SharedPreferences$Editor;->putBoolean(Ljava/lang/String;Z)Landroid/content/SharedPreferences$Editor;
+
+    move-result-object v0
+
+    invoke-interface {v0}, Landroid/content/SharedPreferences$Editor;->apply()V
 
     return-void
 .end method

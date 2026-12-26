@@ -1,13 +1,13 @@
-.class Lcom/dsemu/drastic/Multiplayer$59;
+.class Lcom/dsemu/drastic/Multiplayer$38;
 .super Ljava/lang/Object;
 
 # interfaces
-.implements Landroid/view/View$OnClickListener;
+.implements Ljava/lang/Runnable;
 
 
 # annotations
 .annotation system Ldalvik/annotation/EnclosingMethod;
-    value = Lcom/dsemu/drastic/Multiplayer;->wfcDnsDialog()V
+    value = Lcom/dsemu/drastic/Multiplayer;->importFirmware(Landroid/app/Activity;Landroid/net/Uri;)V
 .end annotation
 
 .annotation system Ldalvik/annotation/InnerClass;
@@ -17,15 +17,13 @@
 
 
 # instance fields
-.field final synthetic this$0:Lcom/dsemu/drastic/Multiplayer;
+.field final synthetic val$a:Landroid/app/Activity;
 
-.field final synthetic val$slotIdx:I
-
-.field final synthetic val$sp:[Landroid/widget/Spinner;
+.field final synthetic val$tree:Landroid/net/Uri;
 
 
 # direct methods
-.method constructor <init>(Lcom/dsemu/drastic/Multiplayer;[Landroid/widget/Spinner;I)V
+.method constructor <init>(Landroid/app/Activity;Landroid/net/Uri;)V
     .locals 0
     .annotation system Ldalvik/annotation/Signature;
         value = {
@@ -34,11 +32,9 @@
     .end annotation
 
     .prologue
-    iput-object p1, p0, Lcom/dsemu/drastic/Multiplayer$59;->this$0:Lcom/dsemu/drastic/Multiplayer;
+    iput-object p1, p0, Lcom/dsemu/drastic/Multiplayer$38;->val$a:Landroid/app/Activity;
 
-    iput-object p2, p0, Lcom/dsemu/drastic/Multiplayer$59;->val$sp:[Landroid/widget/Spinner;
-
-    iput p3, p0, Lcom/dsemu/drastic/Multiplayer$59;->val$slotIdx:I
+    iput-object p2, p0, Lcom/dsemu/drastic/Multiplayer$38;->val$tree:Landroid/net/Uri;
 
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
@@ -47,19 +43,27 @@
 
 
 # virtual methods
-.method public onClick(Landroid/view/View;)V
-    .locals 2
+.method public run()V
+    .locals 3
 
     .prologue
-    iget-object v0, p0, Lcom/dsemu/drastic/Multiplayer$59;->val$sp:[Landroid/widget/Spinner;
+    iget-object v0, p0, Lcom/dsemu/drastic/Multiplayer$38;->val$a:Landroid/app/Activity;
 
-    iget v1, p0, Lcom/dsemu/drastic/Multiplayer$59;->val$slotIdx:I
+    iget-object v1, p0, Lcom/dsemu/drastic/Multiplayer$38;->val$tree:Landroid/net/Uri;
 
-    aget-object v0, v0, v1
+    invoke-static {v0, v1}, Lcom/dsemu/drastic/Multiplayer;->access$3400(Landroid/content/Context;Landroid/net/Uri;)Ljava/lang/String;
 
-    const/4 v1, 0x0
+    move-result-object v0
 
-    invoke-virtual {v0, v1}, Landroid/widget/Spinner;->setSelection(I)V
+    invoke-static {}, Lcom/dsemu/drastic/Multiplayer;->access$2100()Landroid/os/Handler;
+
+    move-result-object v1
+
+    new-instance v2, Lcom/dsemu/drastic/Multiplayer$38$1;
+
+    invoke-direct {v2, p0, v0}, Lcom/dsemu/drastic/Multiplayer$38$1;-><init>(Lcom/dsemu/drastic/Multiplayer$38;Ljava/lang/String;)V
+
+    invoke-virtual {v1, v2}, Landroid/os/Handler;->post(Ljava/lang/Runnable;)Z
 
     return-void
 .end method

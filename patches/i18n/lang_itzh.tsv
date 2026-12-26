@@ -1,0 +1,261 @@
+Always-held buttons off	Pulsanti sempre premuti disattivati	常按按键已关闭
+Choose at least one button	Scegli almeno un pulsante	请至少选择一个按键
+Buttons saved. Now tap them on the pad to hold or release them	Pulsanti salvati. Ora toccali sul pad per tenerli premuti o rilasciarli	按键已保存。现在在手柄上点按即可按住或松开
+Always-held buttons on: they stay pressed until you release them	Pulsanti sempre premuti attivi: restano premuti finché non li rilasci	常按按键已开启:按键会保持按下,直到你松开
+Tap to hold ON: tap a chosen button to keep it pressed, tap again to release it	Tocca per tenere premuto ATTIVO: tocca un pulsante scelto per tenerlo premuto, toccalo di nuovo per rilasciarlo	点按保持已开启:点按所选按键使其保持按下,再次点按松开
+Tap to hold OFF	Tocca per tenere premuto DISATTIVATO	点按保持已关闭
+All buttons released	Tutti i pulsanti rilasciati	已松开所有按键
+↓ Down	↓ Giù	↓ 下
+← Left	← Sinistra	← 左
+→ Right	→ Destra	→ 右
+Keep buttons pressed	Tieni premuti i pulsanti	保持按键按下
+Tap to hold: ON\nTap a chosen button to keep it pressed; tap it again to release it	Tocca per tenere premuto: ATTIVO\nTocca un pulsante scelto per tenerlo premuto; toccalo di nuovo per rilasciarlo	点按保持:开\n点按所选按键使其保持按下;再次点按松开
+Tap to hold: OFF\nTap here to turn it on	Tocca per tenere premuto: DISATTIVATO\nTocca qui per attivarlo	点按保持:关\n点此开启
+Release all buttons	Rilascia tutti i pulsanti	松开所有按键
+Choose buttons for tap-to-hold	Scegli i pulsanti da tenere premuti con un tocco	选择点按保持的按键
+Always-held buttons (choose which)	Pulsanti sempre premuti (scegli quali)	常按按键(选择哪些)
+Choose tap-to-hold buttons	Scegli i pulsanti a tocco continuo	选择点按保持按键
+Always-held buttons (ON)	Pulsanti sempre premuti (ATTIVO)	常按按键(开)
+Always-held buttons (OFF)	Pulsanti sempre premuti (DISATTIVATO)	常按按键(关)
+Turn off	Disattiva	关闭
+Close game and return to main menu	Chiudi il gioco e torna al menu principale	关闭游戏并返回主菜单
+Saving the game, try again in a moment	Salvataggio del gioco in corso, riprova tra un momento	游戏正在存档,请稍后再试
+The last game will be resumed. Continue?	Verrà ripreso l'ultimo gioco. Continuare?	将继续上次的游戏。是否继续?
+From the start	Dall'inizio	从头开始
+Could not delete the save state	Impossibile eliminare lo stato salvato	无法删除即时存档
+Save state deleted	Stato salvato eliminato	即时存档已删除
+Delete this save state? This cannot be undone.	Eliminare questo stato salvato? L'operazione non può essere annullata.	删除此即时存档?此操作无法撤销。
+Mute sound during fast-forward	Disattiva l'audio durante l'avanzamento veloce	快进时静音
+Restart game	Riavvia il gioco	重新启动游戏
+For the configuration change to take effect, the game must be restarted. Unsaved progress will be lost. Restart now?	Per applicare la modifica è necessario riavviare il gioco. I progressi non salvati andranno persi. Riavviare ora?	需要重新启动游戏才能应用设置。未保存的进度将丢失。现在重启吗?
+Restart now	Riavvia ora	立即重启
+Settings for this game	Impostazioni di questo gioco	此游戏的设置
+GBA save exported	Salvataggio GBA esportato	GBA 存档已导出
+No GBA save for this game, or export failed	Nessun salvataggio GBA per questo gioco o esportazione non riuscita	此游戏没有 GBA 存档,或导出失败
+Done. Set Slot 2 to GBA Cart in this game's settings	Fatto. Imposta lo Slot 2 su Cartuccia GBA nelle impostazioni di questo gioco	完成。请在此游戏的设置中将 Slot 2 设为 GBA 卡带
+Could not copy the file	Impossibile copiare il file	无法复制文件
+GBA cartridge	Cartuccia GBA	GBA 卡带
+1. Choose GBA ROM (.gba) — REQUIRED	1. Scegli la ROM GBA (.gba) — OBBLIGATORIA	1. 选择 GBA ROM(.gba)— 必需
+2. Choose GBA save (.sav)	2. Scegli il salvataggio GBA (.sav)	2. 选择 GBA 存档(.sav)
+3. Export GBA save (.sav)	3. Esporta il salvataggio GBA (.sav)	3. 导出 GBA 存档(.sav)
+That file does not look like a GBA save (.sav)	Questo file non sembra un salvataggio GBA (.sav)	该文件不像 GBA 存档(.sav)
+That file does not look like a GBA ROM (unzipped .gba)	Questo file non sembra una ROM GBA (.gba non compressa)	该文件不像 GBA ROM(未压缩的 .gba)
+⚠ ROM missing: it is required	⚠ ROM mancante: è obbligatoria	⚠ 缺少 ROM:必须提供
+No save yet	Ancora nessun salvataggio	尚无存档
+Loaded. Choose it again to see its path	Caricato. Sceglilo di nuovo per vedere il percorso	已加载。再次选择可查看路径
+The game saves to:	Il gioco salva in:	游戏存档位置:
+(no file yet)	(ancora nessun file)	(尚无文件)
+Icon saved. Leave and reopen the game list to see it	Icona salvata. Esci e riapri l'elenco dei giochi per vederla	图标已保存。退出并重新打开游戏列表即可看到
+Could not use that image	Impossibile usare quell'immagine	无法使用该图片
+Custom icon	Icona personalizzata	自定义图标
+Downloading cover art...	Download della copertina...	正在下载封面...
+Game icon	Icona del gioco	游戏图标
+Choose image from gallery	Scegli un'immagine dalla galleria	从相册选择图片
+Restore original icon	Ripristina l'icona originale	恢复原始图标
+Download cover art (internet)	Scarica copertina (internet)	下载封面(联网)
+Cover art saved. Leave and reopen the game list to see it	Copertina salvata. Esci e riapri l'elenco dei giochi per vederla	封面已保存。退出并重新打开游戏列表即可看到
+Could not read the game code (ROM in an unsupported compressed format?)	Impossibile leggere il codice del gioco (ROM in un formato compresso non supportato?)	无法读取游戏代码(ROM 为不支持的压缩格式?)
+No cover art found for this game, or no internet connection	Nessuna copertina trovata per questo gioco o nessuna connessione a internet	未找到此游戏的封面,或没有网络连接
+Could not save the cover art	Impossibile salvare la copertina	无法保存封面
+Original icon restored. Reopen the list to see it	Icona originale ripristinata. Riapri l'elenco per vederla	已恢复原始图标。重新打开列表即可看到
+DSV - DraStic format (with footer)	DSV - formato DraStic (con footer)	DSV - DraStic 格式(带尾部信息)
+SAV - raw (no footer)	SAV - grezzo (senza footer)	SAV - 原始格式(无尾部信息)
+Save format (SAV turns on "Use raw .sav format")	Formato di salvataggio (SAV attiva "Usa formato .sav grezzo")	存档格式(SAV 会开启"使用原始 .sav 格式")
+SAV format enabled. The save was rewritten as .sav (the .dsv is kept). Applied without restarting.	Formato SAV attivato. Il salvataggio è stato riscritto come .sav (il .dsv viene conservato). Applicato senza riavvio.	已启用 SAV 格式。存档已重写为 .sav(保留 .dsv)。无需重启即已生效。
+SAV format enabled. Your .sav was already newer than the .dsv and was left alone. Applied without restarting.	Formato SAV attivato. Il tuo .sav era già più recente del .dsv e non è stato toccato. Applicato senza riavvio.	已启用 SAV 格式。你的 .sav 比 .dsv 新,保持不变。无需重启即已生效。
+SAV format enabled (raw). Applied without restarting.	Formato SAV attivato (grezzo). Applicato senza riavvio.	已启用 SAV 格式(原始)。无需重启即已生效。
+DSV format enabled. The save was rewritten as .dsv (the .sav is kept). Applied without restarting.	Formato DSV attivato. Il salvataggio è stato riscritto come .dsv (il .sav viene conservato). Applicato senza riavvio.	已启用 DSV 格式。存档已重写为 .dsv(保留 .sav)。无需重启即已生效。
+DSV format enabled. Your .dsv was already newer than the .sav and was left alone. Applied without restarting.	Formato DSV attivato. Il tuo .dsv era già più recente del .sav e non è stato toccato. Applicato senza riavvio.	已启用 DSV 格式。你的 .dsv 比 .sav 新,保持不变。无需重启即已生效。
+DSV format enabled. If the game only has a .sav, DraStic will not read it in this format.	Formato DSV attivato. Se il gioco ha solo un .sav, DraStic non lo leggerà in questo formato.	已启用 DSV 格式。如果游戏只有 .sav,DraStic 在此格式下不会读取它。
+This is the game's current save. Tap a backup to restore it.	Questo è il salvataggio attuale del gioco. Tocca un backup per ripristinarlo.	这是游戏的当前存档。点按某个备份即可恢复。
+This is the game's .sav (raw format) save. Use Export save to back it up.	Questo è il salvataggio .sav (formato grezzo) del gioco. Usa Esporta salvataggio per farne una copia.	这是游戏的 .sav(原始格式)存档。请用"导出存档"进行备份。
+Could not delete the backup	Impossibile eliminare il backup	无法删除备份
+Backup 	Backup 	备份 
+What do you want to do with this backup?	Cosa vuoi fare con questo backup?	要对此备份执行什么操作?
+This game has no save data	Questo gioco non ha dati di salvataggio	此游戏没有存档数据
+Game: 	Gioco: 	游戏:
+\nFile: 	\nFile: 	\n文件:
+\nFormat in use: 	\nFormato in uso: 	\n当前格式:
+\n\nOnly this file will be deleted. This cannot be undone here.	\n\nVerrà eliminato solo questo file. Qui l'operazione non può essere annullata.	\n\n只会删除此文件。在此处无法撤销。
+Delete selected save data	Elimina i dati di salvataggio selezionati	删除所选存档数据
+Delete backup	Elimina backup	删除备份
+Delete this backup? This cannot be undone.	Eliminare questo backup? L'operazione non può essere annullata.	删除此备份?此操作无法撤销。
+Restore save	Ripristina salvataggio	恢复存档
+Restore this backup as the current save? Your current save will not be lost: it will stay in the list.	Ripristinare questo backup come salvataggio attuale? Il salvataggio attuale non andrà perso: resterà nell'elenco.	将此备份恢复为当前存档?当前存档不会丢失,仍保留在列表中。
+Save exported successfully	Salvataggio esportato	存档导出成功
+This game has no save yet, or export failed	Questo gioco non ha ancora un salvataggio o l'esportazione non è riuscita	此游戏尚无存档,或导出失败
+Save imported as .sav. This game will use SAV format	Salvataggio importato come .sav. Questo gioco userà il formato SAV	存档已导入为 .sav。此游戏将使用 SAV 格式
+Save imported as .dsv. This game will use DSV format	Salvataggio importato come .dsv. Questo gioco userà il formato DSV	存档已导入为 .dsv。此游戏将使用 DSV 格式
+Could not import the save	Impossibile importare il salvataggio	无法导入存档
+Imported as .sav. For DraStic to detect it, use "Save format" and choose SAV.	Importato come .sav. Perché DraStic lo rilevi, usa "Formato di salvataggio" e scegli SAV.	已导入为 .sav。要让 DraStic 识别,请在"存档格式"中选择 SAV。
+game native	nativo del gioco	游戏原生
+Current save (.sav raw)	Salvataggio attuale (.sav grezzo)	当前存档(.sav 原始)
+ - in use	 - in uso	 - 使用中
+Export save (.sav / .dsv)	Esporta salvataggio (.sav / .dsv)	导出存档(.sav / .dsv)
+Import save (.sav / .dsv)	Importa salvataggio (.sav / .dsv)	导入存档(.sav / .dsv)
+Manage game saves list (.dsv / .sav)	Gestisci elenco salvataggi (.dsv / .sav)	管理游戏存档列表(.dsv / .sav)
+Export save state (.dss)	Esporta stato salvato (.dss)	导出即时存档(.dss)
+Import save state (.dss)	Importa stato salvato (.dss)	导入即时存档(.dss)
+Manage save states list (.dss)	Gestisci elenco stati salvati (.dss)	管理即时存档列表(.dss)
+Game save format (.sav / .dsv)	Formato di salvataggio del gioco (.sav / .dsv)	游戏存档格式(.sav / .dsv)
+Current save	Salvataggio attuale	当前存档
+This game has no saves (.dsv / .sav) yet.	Questo gioco non ha ancora salvataggi (.dsv / .sav).	此游戏还没有存档(.dsv / .sav)。
+Manage saved games (.dsv / .sav)	Gestisci i salvataggi (.dsv / .sav)	管理游戏存档(.dsv / .sav)
+Export save - choose format	Esporta salvataggio - scegli il formato	导出存档 - 选择格式
+Save restored. Start the game to load it	Salvataggio ripristinato. Avvia il gioco per caricarlo	存档已恢复。启动游戏即可载入
+Could not restore the backup	Impossibile ripristinare il backup	无法恢复备份
+Save data deleted	Dati di salvataggio eliminati	存档数据已删除
+Delete save state	Elimina stato salvato	删除即时存档
+Delete 	Eliminare 	删除 
+?\n\nThe .dss file (and its .bak backup if any) will be removed and this cannot be undone.	?\n\nIl file .dss (e l'eventuale backup .bak) verrà rimosso e l'operazione non può essere annullata.	?\n\n.dss 文件(以及 .bak 备份,如有)将被删除,且无法撤销。
+Save state exported successfully	Stato salvato esportato	即时存档导出成功
+Could not export the save state	Impossibile esportare lo stato salvato	无法导出即时存档
+The file is not a valid DraStic save state (inconsistent size). Nothing was changed	Il file non è uno stato salvato DraStic valido (dimensione incoerente). Nulla è stato modificato	该文件不是有效的 DraStic 即时存档(大小不符)。未做任何更改
+Save state imported into 	Stato salvato importato in 	即时存档已导入到 
+Imported into 	Importato in 	已导入到 
+. Load it from the game menu. A previous one was kept as a backup (.bak)	. Caricalo dal menu di gioco. Quello precedente è stato conservato come backup (.bak)	。请从游戏菜单载入。原有存档已保留为备份(.bak)
+, but it looks like it was made with another BIOS (DraStic/NDS) and may not load	, ma sembra creato con un altro BIOS (DraStic/NDS) e potrebbe non caricarsi	,但它似乎是用另一种 BIOS(DraStic/NDS)创建的,可能无法载入
+Could not import the save state	Impossibile importare lo stato salvato	无法导入即时存档
+This game has no save states yet	Questo gioco non ha ancora stati salvati	此游戏还没有即时存档
+Save to slot	Salva nello slot	保存到存档位
+Load from slot	Carica dallo slot	从存档位载入
+  -  free	  -  libero	  -  空
+Export save state - choose slot	Esporta stato salvato - scegli lo slot	导出即时存档 - 选择存档位
+Import save state - choose destination slot	Importa stato salvato - scegli lo slot di destinazione	导入即时存档 - 选择目标存档位
+Manage save states (.dss) - tap one to delete it	Gestisci stati salvati (.dss) - toccane uno per eliminarlo	管理即时存档(.dss)- 点按即可删除
+Dark mode: on (tap to switch to light)	Modalità scura: attiva (tocca per la chiara)	深色模式:开(点按切换为浅色)
+Light mode: on (tap to switch to dark)	Modalità chiara: attiva (tocca per la scura)	浅色模式:开(点按切换为深色)
+Original skins restored	Skin originali ripristinate	已恢复原始皮肤
+Restore original skins	Ripristina le skin originali	恢复原始皮肤
+The skins you imported will be deleted and the app will look as it did before. Continue?	Le skin importate verranno eliminate e l'app tornerà com'era prima. Continuare?	导入的皮肤将被删除,应用恢复原来的外观。是否继续?
+Importing skins...	Importazione delle skin...	正在导入皮肤...
+No imported skins	Nessuna skin importata	没有导入的皮肤
+Imported backgrounds: 	Sfondi importati: 	已导入背景:
+Imported skins (tap to use)	Skin importate (tocca per usare)	已导入皮肤(点按使用)
+Toggle light/dark theme	Cambia tema chiaro/scuro	切换浅色/深色主题
+Import skins / images	Importa skin / immagini	导入皮肤 / 图片
+View imported skins	Vedi skin importate	查看已导入皮肤
+Restore original skin	Ripristina skin originale	恢复原始皮肤
+Skin applied: 	Skin applicata: 	已应用皮肤:
+Skins imported: 	Skin importate: 	已导入皮肤:
+No skins imported (use PNG/JPG/BMP images or a ZIP)	Nessuna skin importata (usa immagini PNG/JPG/BMP o uno ZIP)	未导入任何皮肤(请使用 PNG/JPG/BMP 图片或 ZIP)
+To use it: Virtual controller → Customize on-screen controller → Set background image	Per usarla: Controller virtuale → Personalizza controller su schermo → Imposta immagine di sfondo	使用方法:虚拟手柄 → 自定义屏幕手柄 → 设置背景图片
+Downloading cover art	Download delle copertine	正在下载封面
+More options	Altre opzioni	更多选项
+Games with own settings	Giochi con impostazioni proprie	使用独立设置的游戏
+Download all cover art (internet)	Scarica tutte le copertine (internet)	下载全部封面(联网)
+Restore all original icons	Ripristina tutte le icone originali	恢复所有原始图标
+Done.\n\n	Fatto.\n\n	完成。\n\n
+Cancelled.\n\n	Annullato.\n\n	已取消。\n\n
+Processed 	Elaborati 	已处理 
+\nDownloaded: 	\nScaricate: 	\n已下载:
+\nAlready had an icon: 	\nAvevano già un'icona: 	\n原本已有图标:
+\nNo cover found: 	\nSenza copertina: 	\n未找到封面:
+\n\nLeave and reopen the game list to see the icons.	\n\nEsci e riapri l'elenco dei giochi per vedere le icone.	\n\n退出并重新打开游戏列表即可看到图标。
+A cover art download is running. Cancel it or wait for it to finish	È in corso un download di copertine. Annullalo o attendi che finisca	正在下载封面。请取消或等待完成
+Custom icons and downloaded cover art for ALL games will be deleted and the original icons will come back. This cannot be undone.	Le icone personalizzate e le copertine scaricate di TUTTI i giochi verranno eliminate e torneranno le icone originali. L'operazione non può essere annullata.	所有游戏的自定义图标和已下载封面将被删除,并恢复原始图标。此操作无法撤销。
+Restore all	Ripristina tutto	全部恢复
+A cover art download is already running	È già in corso un download di copertine	已有封面下载在进行中
+Cover art will be downloaded for up to 	Verranno scaricate le copertine di un massimo di 	将逐个下载封面,最多 
+ games in this list, one by one. It can take a while and use a lot of data, so a WiFi connection is recommended.\n\nGames that already have an icon are skipped. You can cancel at any time.	 giochi di questo elenco, uno alla volta. Può richiedere tempo e consumare molti dati, quindi è consigliata una connessione Wi-Fi.\n\nI giochi che hanno già un'icona vengono saltati. Puoi annullare in qualsiasi momento.	 个此列表中的游戏。可能需要一些时间并消耗较多流量,建议使用 Wi-Fi。\n\n已有图标的游戏会跳过。可随时取消。
+Download all cover art	Scarica tutte le copertine	下载全部封面
+There are no games in this list	Non ci sono giochi in questo elenco	此列表中没有游戏
+Icons restored: 	Icone ripristinate: 	已恢复图标:
+. Leave and reopen the game list to see them	. Esci e riapri l'elenco dei giochi per vederle	。退出并重新打开游戏列表即可看到
+Cancelling... it stops after the current game	Annullamento... si ferma dopo il gioco attuale	正在取消... 当前游戏完成后停止
+Cancel	Annulla	取消
+Delete	Elimina	删除
+Close	Chiudi	关闭
+Downloads	Download	下载
+Restore	Ripristina	恢复
+imported	importate	已导入
+restored	ripristinate	已恢复
+↑ Up	↑ Su	↑ 上
+Enable	Attiva	启用
+Starting...	Avvio...	正在启动...
+Hide	Nascondi	隐藏
+Continue	Continua	继续
+Auto-hold buttons	Tieni premuto automatico	自动按住按键
+Más tarde	Più tardi	稍后
+ (este juego)	 (questo gioco)	 (此游戏)
+Configuración de este juego	Impostazioni di questo gioco	此游戏的设置
+Configuración de este juego<br><small>Usando configuración <b>propia</b><br>Mantén presionado para cambiar la configuración</small>	Impostazioni di questo gioco<br><small>Uso di impostazioni <b>proprie</b><br>Tieni premuto per cambiare le impostazioni</small>	此游戏的设置<br><small>使用<b>独立</b>设置<br>长按可更改设置</small>
+Configuración de este juego<br><small>Usando configuración <b>general</b><br>Mantén presionado para cambiar la configuración</small>	Impostazioni di questo gioco<br><small>Uso di impostazioni <b>generali</b><br>Tieni premuto per cambiare le impostazioni</small>	此游戏的设置<br><small>使用<b>通用</b>设置<br>长按可更改设置</small>
+Creando configuración propia: cambia lo que quieras y vuelve	Creazione di impostazioni proprie: cambia ciò che vuoi e torna indietro	正在创建独立设置:按需修改后返回
+Ahora usa la configuración propia	Ora usa le impostazioni proprie	现在使用独立设置
+Ahora usa la configuración general	Ora usa le impostazioni generali	现在使用通用设置
+Joystick (ajustes)	Joystick (impostazioni)	摇杆(设置)
+Ningún juego usa configuración propia todavía.	Nessun gioco usa ancora impostazioni proprie.	还没有游戏使用独立设置。
+ (ahora usa la general)	 (ora usa quelle generali)	 (现在使用通用设置)
+¿Borrar la configuración propia de 	Eliminare le impostazioni proprie di 	删除独立设置:
+? El juego volverá a usar la general.	? Il gioco tornerà a usare quelle generali.	?该游戏将改回使用通用设置。
+No es un save state de DraStic (.dss): es demasiado pequeño	Non è uno stato salvato DraStic (.dss): è troppo piccolo	这不是 DraStic 即时存档(.dss):文件太小
+Ese archivo parece una partida guardada (.sav). Usa Importar guardado	Quel file sembra un salvataggio (.sav). Usa Importa salvataggio	该文件似乎是游戏存档(.sav)。请用"导入存档"
+Es un archivo .zip. Descomprímelo y elige el .dss	È un file .zip. Estrailo e scegli il .dss	这是 .zip 文件。请解压后选择 .dss
+Es un save state de melonDS. DraStic solo carga los suyos (.dss)	È uno stato salvato di melonDS. DraStic carica solo i propri (.dss)	这是 melonDS 的即时存档。DraStic 只能载入自己的(.dss)
+Es una partida guardada (.dsv). Usa Importar guardado	È un salvataggio (.dsv). Usa Importa salvataggio	这是游戏存档(.dsv)。请用"导入存档"
+Tamaño y visibilidad	Dimensione e visibilità	大小和可见度
+Modo: analógico táctil	Modalità: analogico touch	模式:触摸模拟摇杆
+Modo: Joystick	Modalità: Joystick	模式:摇杆
+Modo: Cruceta	Modalità: Croce direzionale	模式:十字键
+Mover joystick	Sposta joystick	移动摇杆
+Tamaño: 	Dimensione: 	大小:
+Visibilidad: 	Visibilità: 	可见度:
+Sensibilidad: 	Sensibilità: 	灵敏度:
+Restablecer todo	Reimposta tutto	全部重置
+Restablecer	Reimposta	重置
+Listo	Fine	完成
+Cruceta	Croce direzionale	十字键
+Editar	Modifica	编辑
+Save	Salva	保存
+Later	Più tardi	稍后
+Yes	Sì	是
+Customization	Personalizzazione	个性化
+Import Skins / Background / Buttons\nSelect one or several zips at once	Importa skin / sfondo / pulsanti\nSeleziona uno o più zip insieme	导入皮肤 / 背景 / 按键\n可同时选择一个或多个 zip
+The app's original buttons and elements will be restored. No imported skin will be deleted. Continue?	Verranno ripristinati i pulsanti e gli elementi originali dell'app. Nessuna skin importata verrà eliminata. Continuare?	将恢复应用的原始按键和元素。不会删除任何导入的皮肤。是否继续?
+Original elements restored	Elementi originali ripristinati	已恢复原始元素
+(could not read the image)	(impossibile leggere l'immagine)	(无法读取图片)
++ Add PNG/JPG image	+ Aggiungi immagine PNG/JPG	+ 添加 PNG/JPG 图片
+App default	Predefinito dell'app	应用默认
+Applied. You will see it when you enter a game.	Applicato. Lo vedrai entrando in un gioco.	已应用。进入游戏后即可看到。
+Background	Sfondo	背景
+Background: 	Sfondo: 	背景:
+Backgrounds	Sfondi	背景
+Backgrounds: not included in this skin	Sfondi: non inclusi in questa skin	背景:此皮肤未包含
+Buttons	Pulsanti	按键
+D-pad	Croce direzionale	十字键
+Default	Predefinito	默认
+Deleted	Eliminato	已删除
+Follow the active skin	Segui la skin attiva	跟随当前皮肤
+Imported skins (tap to view)	Skin importate (tocca per vedere)	已导入皮肤(点按查看)
+Individual elements (with preview)	Elementi singoli (con anteprima)	单个元素(带预览)
+Individual elements	Elementi singoli	单个元素
+Joystick: base	Joystick: base	摇杆:底座
+Joystick: knob	Joystick: levetta	摇杆:摇柄
+Joystick: not included in this skin	Joystick: non incluso in questa skin	摇杆:此皮肤未包含
+No imported backgrounds	Nessuno sfondo importato	没有导入的背景
+Not a valid image	Immagine non valida	图片无效
+Skin deleted	Skin eliminata	皮肤已删除
+The active skin will be used	Verrà usata la skin attiva	将使用当前皮肤
+To set it, pick it in the layout editor.	Per impostarlo, sceglilo nell'editor del layout.	要设置它,请在布局编辑器中选择。
+Use	Usa	使用
+View all elements	Vedi tutti gli elementi	查看所有元素
+View this whole skin	Vedi questa skin completa	查看整套皮肤
+← Back	← Indietro	← 返回
+The app closed unexpectedly	L'app si è chiusa in modo imprevisto	应用意外关闭
+Copy report	Copia rapporto	复制报告
+  → Joystick	  → Joystick	  → 摇杆
+  → Imagen de fondo	  → Immagine di sfondo	  → 背景图片
+  → Piel (mando)	  → Skin (controller)	  → 皮肤(手柄)
+Save file	File di salvataggio	存档文件
+Saved to Downloads: drastic_informe.bin	Salvato in Download: drastic_informe.bin	已保存到下载目录:drastic_informe.bin
+Sorry, this option is only available for the 64-bit version	Spiacenti, questa opzione è disponibile solo per la versione a 64 bit	抱歉,此选项仅适用于 64 位版本
+1) Always-held buttons	1) Pulsanti sempre premuti	1) 常按按键
+2) Held buttons that can be released	2) Pulsanti premuti che si possono rilasciare	2) 可松开的按住按键
+ON	ATTIVO	开
+Off	Disattivato	关
+Off — tap to choose buttons	Disattivato — tocca per scegliere i pulsanti	关 — 点按选择按键
+Blocked: turn the other option off first	Bloccato: disattiva prima l'altra opzione	已锁定:请先关闭另一个选项
+Current setting: 	Impostazione attuale: 	当前设置:
+Current setting: none (normal)	Impostazione attuale: nessuna (normale)	当前设置:无(正常)
+✔ ON — tap to change the buttons	✔ ATTIVO — tocca per cambiare i pulsanti	✔ 开 — 点按更改按键

@@ -1,422 +1,105 @@
-.class public Lcom/dsemu/drastic/ThemedActivity;
-.super Landroid/app/Activity;
-
-
-# static fields
-.field private static b:Z
-
-
-# instance fields
-.field private a:Z
-
-.field private c:Ljava/lang/String;
+.class public Lcom/dsemu/drastic/SavFmt;
+.super Ljava/lang/Object;
 
 
 # direct methods
 .method public constructor <init>()V
     .locals 0
 
-    invoke-direct {p0}, Landroid/app/Activity;-><init>()V
+    invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
     return-void
 .end method
 
-.method public static bind(Landroid/app/Activity;)V
-    .locals 4
+.method public static show(Landroid/app/Activity;Lcom/dsemu/drastic/filesystem/b;)V
+    .locals 8
 
-    const v0, 0x7f0902de
+    if-nez p1, :cond_0
 
-    invoke-virtual {p0, v0}, Landroid/app/Activity;->findViewById(I)Landroid/view/View;
-
-    move-result-object v0
-
-    if-eqz v0, :cond_0
-
-    instance-of v1, p0, Landroid/view/View$OnClickListener;
-
-    if-eqz v1, :cond_0
-
-    move-object v1, p0
-
-    check-cast v1, Landroid/view/View$OnClickListener;
-
-    invoke-virtual {v0, v1}, Landroid/view/View;->setOnClickListener(Landroid/view/View$OnClickListener;)V
+    return-void
 
     :cond_0
-    const v0, 0x7f0902d5
+    invoke-static {p0, p1}, Lcom/dsemu/drastic/SaveIo;->detect(Landroid/content/Context;Lcom/dsemu/drastic/filesystem/b;)I
 
-    invoke-virtual {p0, v0}, Landroid/app/Activity;->findViewById(I)Landroid/view/View;
+    const/4 v0, 0x2
 
-    move-result-object v0
+    new-array v1, v0, [Ljava/lang/CharSequence;
 
-    if-eqz v0, :cond_1
+    const-string v2, "DSV - formato de DraStic (con pie)"
 
-    instance-of v1, p0, Landroid/view/View$OnClickListener;
-
-    if-eqz v1, :cond_1
-
-    move-object v1, p0
-
-    check-cast v1, Landroid/view/View$OnClickListener;
-
-    invoke-virtual {v0, v1}, Landroid/view/View;->setOnClickListener(Landroid/view/View$OnClickListener;)V
-
-    :cond_1
-    const v0, 0x7f0902cf
-
-    invoke-virtual {p0, v0}, Landroid/app/Activity;->findViewById(I)Landroid/view/View;
-
-    move-result-object v0
-
-    if-eqz v0, :cond_5
-
-    instance-of v1, p0, Landroid/view/View$OnClickListener;
-
-    if-eqz v1, :cond_5
-
-    move-object v1, p0
-
-    check-cast v1, Landroid/view/View$OnClickListener;
-
-    invoke-virtual {v0, v1}, Landroid/view/View;->setOnClickListener(Landroid/view/View$OnClickListener;)V
-
-    check-cast v0, Landroid/widget/TextView;
-
-    invoke-static {}, Lcom/dsemu/drastic/Lang;->locale()Ljava/util/Locale;
-
-    move-result-object v1
-
-    invoke-virtual {v1}, Ljava/util/Locale;->getLanguage()Ljava/lang/String;
-
-    move-result-object v1
-
-    const-string v2, "es"
-
-    invoke-virtual {v1, v2}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
-
-    move-result v1
-
-    invoke-static {p0}, Lcom/dsemu/drastic/ThemedActivity;->isDark(Landroid/content/Context;)Z
-
-    move-result v2
-
-    if-eqz v1, :cond_3
-
-    if-eqz v2, :cond_2
-
-    const-string v3, "Modo oscuro: activado (toca para cambiar a claro)"
-
-    goto :goto_0
-
-    :cond_2
-    const-string v3, "Modo claro: activado (toca para cambiar a oscuro)"
-
-    goto :goto_0
-
-    :cond_3
-    if-eqz v2, :cond_4
-
-    const-string v3, "Dark mode: on (tap to switch to light)"
+    const-string v3, "DSV - DraStic format (with footer)"
 
     invoke-static/range {v3 .. v3}, Lcom/dsemu/drastic/Lang;->t(Ljava/lang/String;)Ljava/lang/String;
 
     move-result-object v3
 
-    goto :goto_0
+    invoke-static {v2, v3}, Lcom/dsemu/drastic/SaveIo;->tr(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
 
-    :cond_4
-    const-string v3, "Light mode: on (tap to switch to dark)"
+    move-result-object v2
 
-    invoke-static/range {v3 .. v3}, Lcom/dsemu/drastic/Lang;->t(Ljava/lang/String;)Ljava/lang/String;
+    const/4 v3, 0x0
 
-    move-result-object v3
+    aput-object v2, v1, v3
 
-    :goto_0
-    invoke-virtual {v0, v3}, Landroid/widget/TextView;->setText(Ljava/lang/CharSequence;)V
+    const-string v2, "SAV - raw (sin pie)"
 
-    :cond_5
-    return-void
-.end method
+    const-string v4, "SAV - raw (no footer)"
 
-.method public static consumeFresh()Z
-    .locals 2
+    invoke-static/range {v4 .. v4}, Lcom/dsemu/drastic/Lang;->t(Ljava/lang/String;)Ljava/lang/String;
 
-    sget-boolean v0, Lcom/dsemu/drastic/ThemedActivity;->b:Z
+    move-result-object v4
 
-    const/4 v1, 0x0
+    invoke-static {v2, v4}, Lcom/dsemu/drastic/SaveIo;->tr(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
 
-    sput-boolean v1, Lcom/dsemu/drastic/ThemedActivity;->b:Z
+    move-result-object v2
 
-    return v0
-.end method
+    const/4 v4, 0x1
 
-.method public static isDark(Landroid/content/Context;)Z
-    .locals 3
+    aput-object v2, v1, v4
 
-    const/4 v1, 0x0
+    sget-boolean v5, Lf0/h;->m0:Z
 
-    :try_start_0
-    const-string v0, "drastic_ui"
+    new-instance v6, Landroid/app/AlertDialog$Builder;
 
-    invoke-static {p0, v0, v1}, Lcom/dsemu/drastic/Multiplayer;->prefs(Landroid/content/Context;Ljava/lang/String;I)Landroid/content/SharedPreferences;
+    invoke-direct {v6, p0}, Landroid/app/AlertDialog$Builder;-><init>(Landroid/content/Context;)V
 
-    move-result-object v0
+    const-string v2, "Formato de guardado (activa \"Use raw .sav format\" con SAV)"
 
-    const-string v2, "dark_mode"
+    const-string v7, "Save format (SAV turns on \"Use raw .sav format\")"
 
-    invoke-interface {v0, v2, v1}, Landroid/content/SharedPreferences;->getBoolean(Ljava/lang/String;Z)Z
+    invoke-static/range {v7 .. v7}, Lcom/dsemu/drastic/Lang;->t(Ljava/lang/String;)Ljava/lang/String;
 
-    move-result v0
-    :try_end_0
-    .catch Ljava/lang/Exception; {:try_start_0 .. :try_end_0} :catch_0
+    move-result-object v7
 
-    return v0
+    invoke-static {v2, v7}, Lcom/dsemu/drastic/SaveIo;->tr(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
 
-    :catch_0
-    return v1
-.end method
+    move-result-object v2
 
-.method public static restartApp(Landroid/app/Activity;)V
-    .locals 4
+    invoke-virtual {v6, v2}, Landroid/app/AlertDialog$Builder;->setTitle(Ljava/lang/CharSequence;)Landroid/app/AlertDialog$Builder;
 
-    invoke-static {p0}, Lcom/dsemu/drastic/Multiplayer;->restartSecond(Landroid/app/Activity;)Z
+    new-instance v2, Lcom/dsemu/drastic/SavFmt$C;
 
-    move-result v0
+    invoke-direct {v2, p0, p1}, Lcom/dsemu/drastic/SavFmt$C;-><init>(Landroid/app/Activity;Lcom/dsemu/drastic/filesystem/b;)V
 
-    if-eqz v0, :cond_0
+    invoke-virtual {v6, v1, v5, v2}, Landroid/app/AlertDialog$Builder;->setSingleChoiceItems([Ljava/lang/CharSequence;ILandroid/content/DialogInterface$OnClickListener;)Landroid/app/AlertDialog$Builder;
 
-    return-void
+    const-string v2, "Cancelar"
 
-    :cond_0
-    invoke-virtual {p0}, Landroid/content/Context;->getPackageManager()Landroid/content/pm/PackageManager;
+    const-string v7, "Cancel"
 
-    move-result-object v0
+    invoke-static/range {v7 .. v7}, Lcom/dsemu/drastic/Lang;->t(Ljava/lang/String;)Ljava/lang/String;
 
-    invoke-virtual {p0}, Landroid/content/Context;->getPackageName()Ljava/lang/String;
+    move-result-object v7
 
-    move-result-object v1
+    invoke-static {v2, v7}, Lcom/dsemu/drastic/SaveIo;->tr(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
 
-    invoke-virtual {v0, v1}, Landroid/content/pm/PackageManager;->getLaunchIntentForPackage(Ljava/lang/String;)Landroid/content/Intent;
+    move-result-object v2
 
-    move-result-object v0
+    const/4 v7, 0x0
 
-    if-nez v0, :cond_1
+    invoke-virtual {v6, v2, v7}, Landroid/app/AlertDialog$Builder;->setNegativeButton(Ljava/lang/CharSequence;Landroid/content/DialogInterface$OnClickListener;)Landroid/app/AlertDialog$Builder;
 
-    invoke-virtual {p0}, Landroid/app/Activity;->recreate()V
+    invoke-virtual {v6}, Landroid/app/AlertDialog$Builder;->show()Landroid/app/AlertDialog;
 
-    return-void
-
-    :cond_1
-    invoke-virtual {p0}, Landroid/content/Context;->getApplicationContext()Landroid/content/Context;
-
-    move-result-object v1
-
-    invoke-static {v1}, Lf0/h;->B(Landroid/content/Context;)V
-
-    const v2, 0x10008000
-
-    invoke-virtual {v0, v2}, Landroid/content/Intent;->addFlags(I)Landroid/content/Intent;
-
-    new-instance v1, Landroid/content/Intent;
-
-    const-class v2, Lcom/dsemu/drastic/PhoenixActivity;
-
-    invoke-direct {v1, p0, v2}, Landroid/content/Intent;-><init>(Landroid/content/Context;Ljava/lang/Class;)V
-
-    const/high16 v2, 0x10000000
-
-    invoke-virtual {v1, v2}, Landroid/content/Intent;->addFlags(I)Landroid/content/Intent;
-
-    const-string v2, "restart_intent"
-
-    invoke-virtual {v1, v2, v0}, Landroid/content/Intent;->putExtra(Ljava/lang/String;Landroid/os/Parcelable;)Landroid/content/Intent;
-
-    invoke-virtual {p0, v1}, Landroid/app/Activity;->startActivity(Landroid/content/Intent;)V
-
-    invoke-static {}, Landroid/os/Process;->myPid()I
-
-    move-result v0
-
-    invoke-static {v0}, Landroid/os/Process;->killProcess(I)V
-
-    return-void
-.end method
-
-.method public static toggle(Landroid/app/Activity;)V
-    .locals 3
-
-    invoke-static {p0}, Lcom/dsemu/drastic/ThemedActivity;->isDark(Landroid/content/Context;)Z
-
-    move-result v0
-
-    xor-int/lit8 v0, v0, 0x1
-
-    const-string v1, "drastic_ui"
-
-    const/4 v2, 0x0
-
-    invoke-static {p0, v1, v2}, Lcom/dsemu/drastic/Multiplayer;->prefs(Landroid/content/Context;Ljava/lang/String;I)Landroid/content/SharedPreferences;
-
-    move-result-object v1
-
-    invoke-interface {v1}, Landroid/content/SharedPreferences;->edit()Landroid/content/SharedPreferences$Editor;
-
-    move-result-object v1
-
-    const-string v2, "dark_mode"
-
-    invoke-interface {v1, v2, v0}, Landroid/content/SharedPreferences$Editor;->putBoolean(Ljava/lang/String;Z)Landroid/content/SharedPreferences$Editor;
-
-    move-result-object v1
-
-    invoke-interface {v1}, Landroid/content/SharedPreferences$Editor;->commit()Z
-
-    invoke-virtual {p0}, Landroid/app/Activity;->recreate()V
-
-    return-void
-.end method
-
-
-# virtual methods
-.method protected attachBaseContext(Landroid/content/Context;)V
-    .locals 4
-
-    sget v0, Landroid/os/Build$VERSION;->SDK_INT:I
-
-    const/16 v1, 0x15
-
-    if-lt v0, v1, :cond_1
-
-    invoke-static {p1}, Lcom/dsemu/drastic/ThemedActivity;->isDark(Landroid/content/Context;)Z
-
-    move-result v0
-
-    invoke-virtual {p1}, Landroid/content/Context;->getResources()Landroid/content/res/Resources;
-
-    move-result-object v1
-
-    invoke-virtual {v1}, Landroid/content/res/Resources;->getConfiguration()Landroid/content/res/Configuration;
-
-    move-result-object v1
-
-    new-instance v2, Landroid/content/res/Configuration;
-
-    invoke-direct {v2, v1}, Landroid/content/res/Configuration;-><init>(Landroid/content/res/Configuration;)V
-
-    iget v1, v2, Landroid/content/res/Configuration;->uiMode:I
-
-    and-int/lit8 v1, v1, -0x31
-
-    if-eqz v0, :cond_0
-
-    or-int/lit8 v1, v1, 0x20
-
-    goto :goto_0
-
-    :cond_0
-    or-int/lit8 v1, v1, 0x10
-
-    :goto_0
-    iput v1, v2, Landroid/content/res/Configuration;->uiMode:I
-
-    invoke-static {p1, v2}, Lcom/dsemu/drastic/Lang;->apply(Landroid/content/Context;Landroid/content/res/Configuration;)V
-
-    invoke-virtual {p1, v2}, Landroid/content/Context;->createConfigurationContext(Landroid/content/res/Configuration;)Landroid/content/Context;
-
-    move-result-object p1
-
-    :cond_1
-    invoke-super {p0, p1}, Landroid/app/Activity;->attachBaseContext(Landroid/content/Context;)V
-
-    return-void
-.end method
-
-.method protected onCreate(Landroid/os/Bundle;)V
-    .locals 3
-
-    invoke-static {}, Lcom/dsemu/drastic/Lang;->current()Ljava/lang/String;
-
-    move-result-object v0
-
-    iput-object v0, p0, Lcom/dsemu/drastic/ThemedActivity;->c:Ljava/lang/String;
-
-    invoke-static {p0}, Lcom/dsemu/drastic/ThemedActivity;->isDark(Landroid/content/Context;)Z
-
-    move-result v0
-
-    iput-boolean v0, p0, Lcom/dsemu/drastic/ThemedActivity;->a:Z
-
-    if-eqz v0, :cond_0
-
-    sget v1, Landroid/os/Build$VERSION;->SDK_INT:I
-
-    const/16 v2, 0x15
-
-    if-lt v1, v2, :cond_0
-
-    const v1, 0x7f100007
-
-    invoke-virtual {p0, v1}, Landroid/content/Context;->setTheme(I)V
-
-    :cond_0
-    invoke-super {p0, p1}, Landroid/app/Activity;->onCreate(Landroid/os/Bundle;)V
-
-    return-void
-.end method
-
-.method protected onResume()V
-    .locals 2
-
-    invoke-super {p0}, Landroid/app/Activity;->onResume()V
-
-    invoke-static/range {p0 .. p0}, Lcom/dsemu/drastic/Bar;->paint(Landroid/app/Activity;)V
-
-    invoke-static {}, Lcom/dsemu/drastic/Lang;->current()Ljava/lang/String;
-
-    move-result-object v0
-
-    iget-object v1, p0, Lcom/dsemu/drastic/ThemedActivity;->c:Ljava/lang/String;
-
-    if-eqz v1, :cond_0
-
-    invoke-virtual {v0, v1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
-
-    move-result v1
-
-    if-nez v1, :cond_0
-
-    iput-object v0, p0, Lcom/dsemu/drastic/ThemedActivity;->c:Ljava/lang/String;
-
-    instance-of v1, p0, Lcom/dsemu/drastic/DraSticActivity;
-
-    if-nez v1, :cond_0
-
-    invoke-virtual {p0}, Landroid/app/Activity;->recreate()V
-
-    return-void
-
-    :cond_0
-    invoke-static {p0}, Lcom/dsemu/drastic/ThemedActivity;->isDark(Landroid/content/Context;)Z
-
-    move-result v0
-
-    iget-boolean v1, p0, Lcom/dsemu/drastic/ThemedActivity;->a:Z
-
-    if-eq v0, v1, :cond_2
-
-    iput-boolean v0, p0, Lcom/dsemu/drastic/ThemedActivity;->a:Z
-
-    instance-of v1, p0, Lcom/dsemu/drastic/DraSticActivity;
-
-    if-eqz v1, :cond_1
-
-    invoke-static {p0}, Lcom/dsemu/drastic/ThemedActivity;->restartApp(Landroid/app/Activity;)V
-
-    return-void
-
-    :cond_1
-    invoke-virtual {p0}, Landroid/app/Activity;->recreate()V
-
-    :cond_2
     return-void
 .end method

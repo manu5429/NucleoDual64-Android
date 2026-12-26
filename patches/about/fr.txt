@@ -4,4 +4,4 @@ Modifiée par : ぐ manuel ゞ
 
 Sur les téléphones 64 bits, l'émulation est assurée par SeedlessDS-Core (GPL-3.0 ou ultérieure), un noyau tiers. Le Wi-Fi local et le WFC utilisent du code de melonDS (GPL-3.0 ou ultérieure), et le réseau utilise ENet (MIT). Les développeurs cités plus haut ont créé le DraStic d'origine, pas cette version.
 
-Plus de détails dans Aide > Licences et crédits. Le code source des parties GPL est disponible ici : https://github.com/manu5429/NucleoDual64-Android
+Plus de détails dans Aide > Licences et crédits. Le code source des parties GPL peut être demandé à l'auteur de cette version.

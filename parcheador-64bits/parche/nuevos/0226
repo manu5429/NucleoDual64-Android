@@ -1,13 +1,13 @@
-.class Lcom/dsemu/drastic/Multiplayer$137;
+.class Lcom/dsemu/drastic/Multiplayer$122;
 .super Ljava/lang/Object;
 
 # interfaces
-.implements Ljava/lang/Runnable;
+.implements Landroid/content/DialogInterface$OnClickListener;
 
 
 # annotations
 .annotation system Ldalvik/annotation/EnclosingMethod;
-    value = Lcom/dsemu/drastic/Multiplayer;->sendChat(Ljava/lang/String;)V
+    value = Lcom/dsemu/drastic/Multiplayer;->scan()V
 .end annotation
 
 .annotation system Ldalvik/annotation/InnerClass;
@@ -17,28 +17,15 @@
 
 
 # instance fields
-.field final synthetic val$id:Ljava/lang/String;
-
-.field final synthetic val$name:Ljava/lang/String;
-
-.field final synthetic val$text:Ljava/lang/String;
+.field final synthetic this$0:Lcom/dsemu/drastic/Multiplayer;
 
 
 # direct methods
-.method constructor <init>(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+.method constructor <init>(Lcom/dsemu/drastic/Multiplayer;)V
     .locals 0
-    .annotation system Ldalvik/annotation/Signature;
-        value = {
-            "()V"
-        }
-    .end annotation
 
     .prologue
-    iput-object p1, p0, Lcom/dsemu/drastic/Multiplayer$137;->val$id:Ljava/lang/String;
-
-    iput-object p2, p0, Lcom/dsemu/drastic/Multiplayer$137;->val$name:Ljava/lang/String;
-
-    iput-object p3, p0, Lcom/dsemu/drastic/Multiplayer$137;->val$text:Ljava/lang/String;
+    iput-object p1, p0, Lcom/dsemu/drastic/Multiplayer$122;->this$0:Lcom/dsemu/drastic/Multiplayer;
 
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
@@ -47,265 +34,17 @@
 
 
 # virtual methods
-.method public run()V
-    .locals 9
+.method public onClick(Landroid/content/DialogInterface;I)V
+    .locals 1
 
     .prologue
-    const/4 v3, 0x0
-
     const/4 v0, 0x0
 
-    :try_start_0
-    new-instance v2, Ljava/net/DatagramSocket;
+    invoke-static {v0}, Lcom/dsemu/drastic/Multiplayer;->access$17202(Z)Z
 
-    invoke-direct {v2}, Ljava/net/DatagramSocket;-><init>()V
-    :try_end_0
-    .catch Ljava/lang/Throwable; {:try_start_0 .. :try_end_0} :catch_2
-    .catchall {:try_start_0 .. :try_end_0} :catchall_0
+    iget-object v0, p0, Lcom/dsemu/drastic/Multiplayer$122;->this$0:Lcom/dsemu/drastic/Multiplayer;
 
-    const/4 v0, 0x1
+    invoke-static {v0}, Lcom/dsemu/drastic/Multiplayer;->access$000(Lcom/dsemu/drastic/Multiplayer;)V
 
-    :try_start_1
-    invoke-virtual {v2, v0}, Ljava/net/DatagramSocket;->setBroadcast(Z)V
-
-    new-instance v0, Ljava/lang/StringBuilder;
-
-    invoke-direct {v0}, Ljava/lang/StringBuilder;-><init>()V
-
-    const-string v1, "DSCHAT2|"
-
-    invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
-
-    move-result-object v0
-
-    iget-object v1, p0, Lcom/dsemu/drastic/Multiplayer$137;->val$id:Ljava/lang/String;
-
-    invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
-
-    move-result-object v0
-
-    const-string v1, "|"
-
-    invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
-
-    move-result-object v0
-
-    iget-object v1, p0, Lcom/dsemu/drastic/Multiplayer$137;->val$name:Ljava/lang/String;
-
-    invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
-
-    move-result-object v0
-
-    const-string v1, "|"
-
-    invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
-
-    move-result-object v0
-
-    iget-object v1, p0, Lcom/dsemu/drastic/Multiplayer$137;->val$text:Ljava/lang/String;
-
-    invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
-
-    move-result-object v0
-
-    invoke-virtual {v0}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
-
-    move-result-object v0
-
-    const-string v1, "UTF-8"
-
-    invoke-virtual {v0, v1}, Ljava/lang/String;->getBytes(Ljava/lang/String;)[B
-
-    move-result-object v4
-
-    new-instance v0, Ljava/util/ArrayList;
-
-    invoke-direct {v0}, Ljava/util/ArrayList;-><init>()V
-    :try_end_1
-    .catch Ljava/lang/Throwable; {:try_start_1 .. :try_end_1} :catch_1
-    .catchall {:try_start_1 .. :try_end_1} :catchall_1
-
-    :try_start_2
-    new-instance v1, Lorg/json/JSONObject;
-
-    invoke-static {}, Lcom/dsemu/drastic/Multiplayer;->nativeSnapshot()Ljava/lang/String;
-
-    move-result-object v5
-
-    invoke-direct {v1, v5}, Lorg/json/JSONObject;-><init>(Ljava/lang/String;)V
-
-    const-string v5, "players"
-
-    invoke-virtual {v1, v5}, Lorg/json/JSONObject;->optJSONArray(Ljava/lang/String;)Lorg/json/JSONArray;
-
-    move-result-object v5
-
-    move v1, v3
-
-    :goto_0
-    if-eqz v5, :cond_1
-
-    invoke-virtual {v5}, Lorg/json/JSONArray;->length()I
-
-    move-result v6
-
-    if-ge v1, v6, :cond_1
-
-    invoke-virtual {v5, v1}, Lorg/json/JSONArray;->getJSONObject(I)Lorg/json/JSONObject;
-
-    move-result-object v6
-
-    const-string v7, "ip"
-
-    invoke-virtual {v6, v7}, Lorg/json/JSONObject;->optString(Ljava/lang/String;)Ljava/lang/String;
-
-    move-result-object v7
-
-    const-string v8, "local"
-
-    invoke-virtual {v6, v8}, Lorg/json/JSONObject;->optBoolean(Ljava/lang/String;)Z
-
-    move-result v6
-
-    if-nez v6, :cond_0
-
-    invoke-static {v7}, Lcom/dsemu/drastic/Multiplayer;->access$18800(Ljava/lang/String;)Z
-
-    move-result v6
-
-    if-eqz v6, :cond_0
-
-    const-string v6, "127."
-
-    invoke-virtual {v7, v6}, Ljava/lang/String;->startsWith(Ljava/lang/String;)Z
-
-    move-result v6
-
-    if-nez v6, :cond_0
-
-    invoke-static {v7}, Ljava/net/InetAddress;->getByName(Ljava/lang/String;)Ljava/net/InetAddress;
-
-    move-result-object v6
-
-    invoke-virtual {v0, v6}, Ljava/util/ArrayList;->add(Ljava/lang/Object;)Z
-    :try_end_2
-    .catch Ljava/lang/Throwable; {:try_start_2 .. :try_end_2} :catch_0
-    .catchall {:try_start_2 .. :try_end_2} :catchall_1
-
-    :cond_0
-    add-int/lit8 v1, v1, 0x1
-
-    goto :goto_0
-
-    :catch_0
-    move-exception v1
-
-    :cond_1
-    :try_start_3
-    invoke-virtual {v0}, Ljava/util/ArrayList;->isEmpty()Z
-
-    move-result v1
-
-    if-eqz v1, :cond_6
-
-    invoke-static {}, Lcom/dsemu/drastic/Multiplayer;->access$16700()Ljava/util/ArrayList;
-
-    move-result-object v0
-
-    move-object v1, v0
-
-    :goto_1
-    const/4 v0, 0x3
-
-    if-ge v3, v0, :cond_4
-
-    invoke-virtual {v1}, Ljava/util/ArrayList;->iterator()Ljava/util/Iterator;
-
-    move-result-object v5
-
-    :goto_2
-    invoke-interface {v5}, Ljava/util/Iterator;->hasNext()Z
-
-    move-result v0
-
-    if-eqz v0, :cond_3
-
-    invoke-interface {v5}, Ljava/util/Iterator;->next()Ljava/lang/Object;
-
-    move-result-object v0
-
-    check-cast v0, Ljava/net/InetAddress;
-
-    invoke-static {v2, v4, v0}, Lcom/dsemu/drastic/Multiplayer;->access$18900(Ljava/net/DatagramSocket;[BLjava/net/InetAddress;)V
-    :try_end_3
-    .catch Ljava/lang/Throwable; {:try_start_3 .. :try_end_3} :catch_1
-    .catchall {:try_start_3 .. :try_end_3} :catchall_1
-
-    goto :goto_2
-
-    :catch_1
-    move-exception v0
-
-    move-object v0, v2
-
-    :goto_3
-    if-eqz v0, :cond_2
-
-    invoke-virtual {v0}, Ljava/net/DatagramSocket;->close()V
-
-    :cond_2
-    :goto_4
     return-void
-
-    :cond_3
-    const-wide/16 v6, 0x78
-
-    :try_start_4
-    invoke-static {v6, v7}, Ljava/lang/Thread;->sleep(J)V
-    :try_end_4
-    .catch Ljava/lang/Throwable; {:try_start_4 .. :try_end_4} :catch_1
-    .catchall {:try_start_4 .. :try_end_4} :catchall_1
-
-    add-int/lit8 v0, v3, 0x1
-
-    move v3, v0
-
-    goto :goto_1
-
-    :cond_4
-    if-eqz v2, :cond_2
-
-    invoke-virtual {v2}, Ljava/net/DatagramSocket;->close()V
-
-    goto :goto_4
-
-    :catchall_0
-    move-exception v1
-
-    move-object v2, v0
-
-    :goto_5
-    if-eqz v2, :cond_5
-
-    invoke-virtual {v2}, Ljava/net/DatagramSocket;->close()V
-
-    :cond_5
-    throw v1
-
-    :catchall_1
-    move-exception v0
-
-    move-object v1, v0
-
-    goto :goto_5
-
-    :catch_2
-    move-exception v1
-
-    goto :goto_3
-
-    :cond_6
-    move-object v1, v0
-
-    goto :goto_1
 .end method

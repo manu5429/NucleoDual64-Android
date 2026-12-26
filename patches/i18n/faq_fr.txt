@@ -1,0 +1,63 @@
+<b>Q: Pourquoi les codes de triche agissent-ils encore après leur désactivation ? Est-ce un bug ?
+R: Les codes modifient le jeu pendant son exécution. Si tu désactives un code, il n'est plus exécuté, mais pour beaucoup d'entre eux la modification déjà faite reste active. L'émulateur ne peut pas l'annuler : ce serait contraire au principe même des codes (ce sont des codes Action Replay, nous ne les avons pas inventés). Le mieux est de sauvegarder dans le jeu puis de redémarrer avec les codes désactivés : l'effet disparaît s'il n'a rien touché qui fait partie de la sauvegarde. Avec un Save State cela ne marche pas, il faut une sauvegarde du jeu.
+
+<b>Q: Pourquoi mes Save States ou mes sauvegardes sont-ils sans cesse supprimés ?
+R: DraStic ne devrait pas pouvoir faire cela. Dans tous les cas observés, une autre application installée en était la cause. Si tu as un nettoyeur de mémoire ou un antivirus, configure-le pour qu'il ne supprime pas les fichiers du dossier « DraStic ».
+
+<b>Q: Pourquoi l'écran tactile est-il sur le mauvais écran, ou l'image clignote-t-elle ?
+R: Désactive « Rendu 3D multithread » et « Garder l'écran principal en haut » dans les réglages vidéo ; ils peuvent causer ces problèmes dans certains jeux.
+
+<b>Q: Le jeu X ne fonctionne pas ! (Et il marchait peut-être avant !)
+R: Avant de le signaler, vérifie que tu utilises la dernière version. Les nouvelles versions corrigent souvent des bugs. Dans de rares cas, un jeu a pu cesser de fonctionner à cause de la date (versions antérieures à 2.1.6.2a). Si tu utilises une version non payée qui n'est pas la démo, merci de ne pas nous contacter : elle est défectueuse exprès.
+
+<b>Q: Ce jeu ne marche vraiment pas avec la dernière version que j'ai achetée, que faire ?
+R: Signale le bug sur les forums. Fais-le publiquement plutôt que par message privé ou e-mail, pour que d'autres puissent t'aider ou profiter de la solution. Joins si possible un Save State et les étapes pour reproduire le problème, ainsi que l'appareil et la version du système. Si des codes sont activés, essaie de les désactiver pour voir s'ils sont en cause.
+
+<b>Q: DraStic prend-il en charge les jeux 3DS/2DS ? Et plus tard ?
+R: Non, et il ne le fera jamais. La 3DS est un système totalement différent, une génération plus loin, comme la N64 et la GameCube. La 2DS non plus : c'est une 3DS avec un autre écran.
+
+<b>Q: Un jeu marchait avant, mais plus depuis que j'ai mis à jour !
+R: Il arrive qu'en corrigeant un problème on en crée un autre (la DS compte des milliers de jeux). Signale-le et nous essaierons de le corriger vite. Nous pourrons peut-être aussi te fournir une version antérieure.
+
+<b>Q: Pourquoi la fonction Google Drive ne marche-t-elle pas ?
+R: La création automatique du dossier « DraStic » dans ton Google Drive échoue parfois. Vérifie qu'il existe après l'envoi d'un Save State ; sinon, crée-le à la main et réessaie. Le téléchargement ne fonctionne que si les ROM ont le même nom de fichier sur tous les appareils !
+
+<b>Q: Quelle est la politique de remboursement ?
+R: Nous remboursions presque tout le monde sous 48 heures, mais comme le BIOS n'est plus requis et qu'il existe une démo, ce n'est plus nécessaire. Nous remboursons encore si le cas le justifie : envoie-nous un e-mail en expliquant pourquoi. Une installation remboursée reste utilisable, nous évitons donc de rembourser sans raison.
+
+<b>Q: Start n'ouvre pas le menu dans les jeux Pokémon. C'est la faute de l'émulateur !
+R: Par défaut, Start n'a jamais rien fait dans ces jeux, même si tu peux modifier les commandes pour cela. Pour ouvrir le menu, appuie sur X.
+
+<b>Q: Quand sort la prochaine version ?
+R: Désolé, nous n'annonçons généralement pas de dates. Un peu de patience.
+
+<b>Q: Quelle vitesse attendre de DraStic ?
+R: Cela dépend beaucoup du jeu. Un appareil avec un Cortex-A8 à 1 GHz fera tourner beaucoup de jeux avec pas mal de saut d'images. Un Cortex-A9 double cœur à 1,4 GHz ou plus en fera tourner la plupart avec peu ou pas de saut d'images.
+
+<b>Q: Plusieurs cœurs de processeur sont-ils utiles ?
+R: Oui. DraStic peut confier la mise à jour de l'écran à un autre thread. Le rendu multithread apporte encore plus, mais peut causer des défauts graphiques et de l'instabilité.
+
+<b>Q: DraStic utilise-t-il le GPU pour le rendu ? Un GPU plus rapide aide-t-il ?
+R: Le GPU sert seulement à redimensionner l'image et appliquer les filtres, donc cela change peu. OpenGL ES n'est pas utilisé pour le rendu des graphismes DS, car les particularités du matériel rendraient cette émulation incomplète et/ou lente.
+
+<b>Q: DraStic prend-il en charge les jeux homebrew ?
+R: Oui. Pour un homebrew utilisant le système de fichiers DLDI, consulte « Instructions ».
+
+<b>Q: DraStic prend-il en charge le multijoueur/Wi-Fi ?
+R: L'émulation Wi-Fi est très complexe et nous n'avons pas prévu de la tenter pour le moment. (Réponse du DraStic original ; pour cette version modifiée, voir la section 9 des Instructions.)
+
+<b>Q: Que faire pour signaler un bug ?
+R: Signale-le sur nos forums : http://drastic-ds.com. Fais-le publiquement pour que d'autres puissent t'aider ou profiter de la solution. Joins si possible un Save State et les étapes pour reproduire le problème.
+
+<b>Q: Où est le code source ?
+R: DraStic reste à code fermé pour le moment. Il est entièrement écrit par nous et ne viole donc aucune licence.
+
+<b>Q: Sur quelles autres plateformes trouver DraStic ?
+R: Il est disponible sur la console portable Open Pandora (http://www.openpandora.org).
+Tu peux le télécharger gratuitement ici : http://repo.openpandora.org/?page=detail&app=DraStic
+
+<b>Q: Y aura-t-il une version iOS ?
+R: Rien n'est décidé. Si elle sort, elle nécessitera un appareil jailbreaké.
+
+<b>Q: Les manettes MOGA sont-elles prises en charge ?
+R: Oui. La prise en charge native a été ajoutée dans la version 2.2.0.0a. Les boutons sont attribués automatiquement. Tu peux voir l'attribution dans Options > Manette externe.

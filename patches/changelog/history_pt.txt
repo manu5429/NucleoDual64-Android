@@ -1,0 +1,387 @@
+<b>Version 2.6.0.4a:
+- Corrigido o carregamento de estados de versões anteriores
+
+<b>Version 2.6.0.3a:
+- Corrigida a compatibilidade com arquivos RAR
+- Corrigido o minimapa de MKDS e talvez outro problema gráfico
+- Instruções do Android 10+ mais claras para mudar a pasta de dados
+
+<b>Version 2.6.0.2a:
+- Correção urgente: skins do controle virtual não carregavam
+
+<b>Version 2.6.0.1a:
+- Agora usa a API 33 do Android
+- Grandes melhorias de armazenamento no Android
+- Corrigido o carregamento de jogos em Chromebooks de alguns dispositivos
+- Removidos o Google Drive e as permissões de conta
+- Banco de dados de jogos atualizado
+- Corrigida a criação do arquivo de save
+- Corrigida a névoa em ARM64 em Pokémon B/W 2
+- Corrigido travamento em Love Plus
+- Corrigidas falhas de sprites em Pokémon HG/SS
+
+<b>Version 2.5.2.2a:
+- Corrigido travamento relacionado ao 7-zip
+- Corrigido travamento em alguns aparelhos Exynos
+- Corrigido travamento em aparelhos de 32 bits
+- Corrigido travamento em aparelhos x86
+- Tentativa de correção para telas com notch
+
+<b>Version 2.5.1.2a:
+- Corrigido travamento com kernel 4.4.160+/3.18.124+
+- Corrigido o sumiço dos botões virtuais
+- Corrigidos os controles do NVIDIA Shield/Shield TV
+- Corrigidos os ícones de menu na Android TV
+- Corrigido o editor de layout na Android TV
+- Corrigido o comportamento ao segurar os botões de volume
+- Adicionada a tradução para espanhol
+
+<b>Version 2.5.1.1a:
+- Correção para Android Pie
+- Corrigido travamento com GDrive
+- Corrigido problema de desempenho em Rune Factory 3
+- Corrigido travamento ligado ao microfone em alguns celulares
+- Corrigido travamento na seleção e criação de perfis
+- Corrigidos travamentos em Mario Hoops 3 on 3 e GTA: Chinatown Wars
+- Suporte a telas mais altas
+- Opção de vibração para jogos com suporte ao Rumble Pak
+- Opção de SRAM no slot 2
+- Opção de “pulo de quadros seguro”
+
+<b>Version 2.5.0.3a:
+- Corrigida a troca para 3D multithread
+
+<b>Version 2.5.0.2a:
+- Corrigida regressão gráfica em x86
+
+<b>Version 2.5.0.1a:
+- Corrigido problema de permissão no Android N
+
+<b>Version 2.5.0.0a:
+- Otimizações importantes para aparelhos x86
+- Pequenas otimizações na renderização 2D e 3D
+- Mudanças contra lentidão em jogos como Ninja Gaiden: Dragon Sword
+- Ajustes de vídeo/áudio por jogo
+- Adicionado suporte a Lua
+- Adicionada a tradução para chinês
+- Imagens de fundo nos layouts de tela
+- Corrigida a criação de pasta no Google Drive
+- Melhorado o diálogo de teclas na Android TV
+- Melhor redimensionamento no editor de layout
+- Algumas melhorias na interface
+
+<b>Version 2.4.0.2a:
+- Correção de estabilidade para certas GPUs Adreno
+- Corrigido o suporte MOGA no Lollipop
+- Tocar no centro do direcional não atinge mais a tela
+- Corrigida a exibição das pastas de cheats
+- Corrigido travamento com arquivos 7z incompatíveis
+- Touchpads não são mais lidos como direção
+
+<b>Version 2.4.0.1a:
+- Mais estabilidade em certos aparelhos Android
+- Corrigido o suporte a controles fora do padrão
+- Corrigidos problemas de áudio em homebrew
+- Corrigida a descrição das pastas de cheats
+- Corrigida a tela externa
+
+<b>Version 2.4.0.0a:
+- Adicionado 3D em alta resolução: 512x384 em vez de 256x192. Muito pesado, ideal para quad-core potentes.
+- Adicionado suporte a Android TV
+- Suporte a shaders personalizados
+- Adicionado ajuste de volume
+- Verificação mais robusta de memória mapeada, corrige travamentos.
+- Opção de contorno agora é salva
+- Corrigido o suporte a certos ZIP
+- Corrigidos problemas do direcional após o menu
+- Cheats personalizados não são mais salvos só no usuário padrão
+- Corrigidas coordenadas de textura do controle virtual
+- Arquivos 7z não são mais sempre tratados como jogos
+- Corrigido travamento ao voltar ao app suspenso
+- Correções nos saves do jogo
+- Corrigida a grade do editor em resoluções não HD
+- Corrigidos gráficos embaralhados com captura em bancos VRAM inválidos. Resolve Doki Doki Majo.
+- Corrigidos vários bugs de sprites 2D: Puyo Pop Fever, Wario Ware DIY, Final Fantasy Tactics A2 e outros.
+- Corrigido o espelhamento de VRAM. Recupera gráficos de Daniel X.
+- Renderização adiada desativada para contornar falhas em Florist Shop.
+- Correções de tempo para Zhu Zhu Babies e Will o' Wisp DS.
+- Corrigida falha no BIOS próprio: tom e volume errados, ex.: Chrono Trigger.
+- Viewports incomuns funcionam como no DS. Resolve Americal Girl: Kit's Mystery Challenge.
+- Corrigida a troca de telas 2D no meio do quadro. Resolve Zelda Phantom Hourglass.
+- Corrigidos pontos verdes da névoa em Animal Crossing e Zelda Spirit Tracks.
+- Corrigido o áudio em estados salvos, ex.: Golden Sun Dark Dawn.
+- Corrigidos gráficos em x86. Resolve Solatarobo.
+- Sombreamento toon modula por R e não RGB. Corrige cores em Advanced Wars DS.
+- Escurecimento em 16 bits e clareamento otimizados.
+- O save do jogo grava só as partes alteradas, útil em arquivos grandes como Wario Ware DIY (NAND 32 MB)
+
+<b>Version 2.3.0.2a:
+- Corrigida lentidão em Pokémon Mystery Dungeon
+
+<b>Version 2.3.0.1a:
+- Corrigidas falhas causadas pela névoa
+
+<b>Version 2.3.0.0a:
+- Desempenho e compatibilidade no Android Lollipop
+- Solução para x86 no Android 4.4+
+- Adicionado editor de cheats personalizados
+- Mudada a seleção de itens no editor
+- Adicionados perfis de usuário
+- Corrigida a interface do relógio personalizado
+- Em caso de travamento, um registro de comandos é salvo se possível.
+- O estado é salvo antes em arquivo temporário; um travamento não sobrescreve o antigo.
+- Estados feitos com outros BIOS passam a usá-los se estiverem na pasta do sistema.
+- Homebrews recebem um caminho NitroFS. Necessário para Minecraft DS.
+- Rodapé DeSmuME nos arquivos .dsv para o DeSmuME 0.9.10.
+- Suporte ao slot 2 (cartucho GBA) para conteúdo extra. Veja a seção slot 2 em “Instruções”.
+- Saltos indiretos mais rápidos.
+- Busca especial de blocos IRQ e SWI, pequena melhora.
+- Divisão de perspectiva otimizada.
+- Pequenas otimizações na composição 2D + 3D.
+- Polígonos 3D com W constante otimizados.
+- Polígonos 3D sem pixels ocultos otimizados.
+- Linhas 3D vazias são descartadas antes.
+- Estados são salvos em segundo plano.
+- Corrigidas divisão e raiz quadrada, agora mais rápidas.
+- Corrigida a saída do modo de espera (Tangled)
+- Corrigidas cargas em bloco com o registrador base na lista.
+- Efeitos de cor 2D reescritos para casos extremos.
+- Névoa 3D implementada.
+- Contorno 3D implementado (pode ser desativado).
+- Corrigida a seleção de profundidade Z/W. Resolve Marvel Super Hero Squad.
+- Jogos adicionados ao banco de dados, corrige erros de save.
+- Buffer de tradução recursiva ampliado. Resolve Minecraft DS e travamentos em Pokémon White.
+- ID do chip corrigido; mais jogos funcionam.
+- Corrigida a leitura do slot 2 vazio. Resolve Digimon World.
+- Corrigidas falhas com texturas em modos de repetição diferentes. Resolve SaGa 3.
+- Corrigido o mapeamento de VRAM. Resolve GTA.
+- Fundos 2D enormes implementados, resolve Spyro.
+- Camadas 2D inválidas não mostram mais lixo.
+- Mosaico em fundos 2D.
+- Solução para travamento em Spider-Man Shattered Dimensions.
+- Solução para travamento em Puppy Palace.
+- Solução para travamento em Ore ga Omae o Mamoru.
+- Solução para travamento em Legend of Kay.
+- Corrigidas instruções em bloco com troca de modo.
+- Sono profundo da CPU implementado.
+- Esperas de geometria adicionadas, corrige jogos American Girl.
+- Corrigida a comparação de profundidade. Resolve Zelda Phantom Hourglass.
+- Precisão Z corrigida. Resolve menus de Final Fantasy 4.
+- Cache de texturas corrigido. Resolve travamentos em Final Fantasy 4.
+- Sons PSG ausentes corrigidos, ex.: Fire Emblem.
+- Corrigido o loop das vozes. Resolve Rune Factory.
+- Leituras de E/S corrigidas em x86, som restaurado.
+- Mapa de VRAM inicia vazio. Resolve Mario Kart ao carregar estado.
+- Modos diretos de VRAM e RAM sem renderização adiada. Resolve Holly Hobby.
+- Limpeza de blocos da CPU completada, menos travamentos.
+- Corrigidos deslocamentos horizontais das camadas 3D. Resolve Fossil Fighters.
+- ROMs que não carregam são aparadas automaticamente.
+
+<b>Version 2.2.1.2a:
+- Correção para RAR protegidos
+- Opção de sempre sincronizar o relógio com o sistema
+- Exclusão de jogos (toque longo na lista)
+- Banco de dados de jogos atualizado
+- Seção “Ajuda” melhorada
+
+<b>Version 2.2.1.1a:
+- Horário inicial do relógio configurável
+- Som alterado durante o avanço rápido
+- Corrigidos problemas com certos arquivos
+
+<b>Version 2.2.1.0a:
+- Suporte a ROMs em 7z e RAR.
+- Dados de muitos jogos novos.
+- Emulação de save NAND (obrigado a Normmatt pelo trabalho no DeSmuME e pela ajuda). Permite Wario Ware: DIY e Jam with the Band
+- Opção de fixar o motor 2D principal na tela de cima.
+- Corrigidas falhas gráficas após reiniciar e carregar.
+- Corrigidos gráficos do homebrew Knytt Stories.
+- Corrigido o áudio do homebrew jEnesis DS.
+- Mapa de Dark Spire restaurado.
+- Corrigidos travamentos em Digimon Story.
+- Corrigidos travamentos em Final Fantasy 4.
+- Corrigidos travamentos em Inazuma Eleven 2.
+- Corrigido travamento em Penguins of Madagascar.
+- Corrigido travamento no patch em inglês de Super Robot Wars Exceed.
+- Corrigidos problemas em Infinite Space.
+- Corrigido travamento em Yu-Gi-Oh 5D's World Championship 2010.
+- Corrigido travamento em Sonic Chronicles
+- O conteúdo da pasta raiz agora aparece
+- Soltar a tela não solta mais botões do controle
+- Corrigidos problemas de conexão MOGA
+- Telas externas (HDMI) no Android 4.2.2 ou superior
+- Opção de layout padrão
+- Confirmação para salvar/carregar rápido (se ativada)
+- Função de tiro rápido
+- Start/Select ocultos se atribuídos ao controle
+- Volta ao modo imersivo após mudar o volume
+- Formato de skin alterado
+- Opção de aparar automaticamente
+- Corrigidas telas cortadas
+- Alterado o redimensionamento vertical de 100% em retrato
+- Opção de manter a tela principal em cima
+- Detecção de tamanho de tela errado no KitKat
+- Grade de encaixe na configuração de controles
+- Vários layouts em paisagem
+- Corrigida a escolha de layout em paisagem travada
+- Corrigido o menu radial preso
+- Alterado o layout retrato padrão em 4:3
+- Opção de nível do microfone
+
+<b>Version 2.2.0.2a:
+- Corrigida regressão gráfica em Legend Of Zelda
+- Corrigido o fundo da lista de cheats no Gingerbread
+- Corrigido o nome do modo do analógico direito
+
+<b>Version 2.2.0.1a:
+- Corrigida regressão em Hotel Dusk
+- Corrigido o toque na área do direcional sem controle virtual
+- Indicador de avanço rápido pode ser desativado
+- Layouts retrato antigos incompatíveis são redefinidos
+- Zona morta para o analógico direito
+- Adições ao manifesto para Mad Catz Mojo
+
+<b>Version 2.2.0.0a:
+- Renderização 2D/3D multithread adaptativa, mais rápida em multicore.
+- Suporte a x86 e Tegra 2 (menos otimizado que ARM NEON)
+- Mais rápido em jogos que alteram muito a ITCM, como Golden Sun.
+- Menor custo de recompilação, menos pausas (ex.: Pokémon)
+- Todas as posições de ITCM e RAM são monitoradas. Evita forte lentidão em C.O.P.
+- Compilado com GCC 4.8.x, às vezes mais rápido
+- Teste de face traseira e mais funções 3D em NEON otimizado
+- Divisão e raiz preservam melhor os valores.
+- Ordenação de polígonos otimizada.
+- Menos trabalho com cheats desativados.
+- Corrigidas cargas geradas errado por desalinhamento não detectado.
+- Saves acima de 512 KB não vão mais nos estados. Resolve Art Academy e Zelda Spirit Tracks.
+- Corrigidas cargas em bloco em registradores não alocados.
+- A busca no banco usa só o código se o nome diferir (ROMs modificadas) e os 24 bits baixos (outras regiões)
+- Jogos que mudam a VRAM via HDMA são renderizados de outra forma. Resolve Golden Sun.
+- Cache de texturas ajustado para alguns jogos.
+- Corrigida mistura indevida entre camadas 3D. Resolve Dragon Quest IX.
+- Cor/profundidade de limpeza em cache. Resolve Tales of Innocence.
+- Corrigido o teste de ID alfa em NEON. Resolve transições de Zelda.
+- Estados incluem registradores de energia; o microfone volta a funcionar.
+- DMA da ITCM lê zero. Resolve Knights in the Nightmare.
+- Corrigido código NEON para trechos de largura zero.
+- Limite contra estouro nas coordenadas de triângulos.
+- Alocação de registradores corrigida: Front Mission e de Blob 2.
+- Rotação automática e modo retrato correto
+- Mais estabilidade
+- Algumas mudanças na interface
+- Menus controláveis por gamepad
+- Mais filtros
+- Suporte MOGA
+- Suporte ART
+- Suporte ao “multitoque” do DS
+- Vibração também ao deslizar sobre um botão
+- Corrigido o deslize do direcional sobre a tela de toque
+- Avanço rápido pode funcionar como alternância
+- Direcional do controle funciona com gatilhos analógicos
+- Salvamento automático ao suspender ou sair
+- Salvamento automático periódico
+- Skins para o gamepad virtual
+- Busca de ROMs na primeira execução alterada
+- Botão de menu móvel
+- Detecção de aparelhos específicos (Shield, Xperia Play)
+- Mais informações no menu de estados
+- Contadores de desempenho alterados
+- A pasta “DraStic” pode ir para o SD (ou a raiz de qualquer unidade)
+- Notificação adicionada
+- Velocidade de avanço “ilimitada”
+- Corrigido filtro de pausa que ficava ativo
+- Corrigidos L/R digitais com gatilhos analógicos
+- Removida a sobreposição do navegador de ROMs
+- Suporte iCade/8-bitty
+- Tela cheia do KitKat
+- Melhor suporte ao microfone
+- Encaixe e tamanho automático no editor
+- Latência de áudio “Muito alta”
+- 3 botões virtuais especiais atribuíveis
+- ABXY podem ser desativados um a um
+- Melhor suporte a teclados Bluetooth
+
+<b>Version 2.1.6.2a:
+- Corrigido bug que impedia jogar em outubro
+- Agora visível no lançador do Xperia Play
+
+<b>Version 2.1.6a:
+- Saves do jogo incluídos nos estados por padrão
+- Pequena otimização gráfica
+- Correção para Panzer Tactics DS
+- Outra correção de save em Pokémon Mystery Dungeon Explorers of Sky
+- Corrigidos travamentos do C-Gear em Pokémon Black/White 2
+- Corrigidos gráficos que ficavam pretos em jogos Pokémon
+- Corrigidos travamentos e falhas surgidos na 2.1.5a
+- Correção para Art Academy
+- Correção para Cooking Mama sem BIOS da Nintendo
+- Correção gráfica para Lock's Quest
+- Corrigidas falhas ao trocar de Pokémon na batalha em HeartGold/SoulSilver
+- Corrigido o aviso de bateria fraca nos jogos
+- Gráficos ausentes restaurados em alguns jogos
+- Corrigido travamento por cheats de marcas Pokémon
+- Corrigida a entrada no jogo em Big Bang Mini
+- Corrigido possível problema de início do GLES
+- Ícones dos jogos no navegador e nos atalhos
+- DraStic como app para abrir arquivos .nds
+- Salvar/carregar rápido, avanço, menu e diagonais atribuíveis
+- Botão de microfone falso (ruído branco)
+- Microfone do aparelho pode ser desativado
+- Tema Holo em aparelhos compatíveis
+- Modo de luzes apagadas no ICS+
+- Busca automática de jogos até o primeiro carregamento
+- Tratamento de eventos otimizado
+- Área de toque do direcional e botões configurável
+- Botões podem ser ocultados um a um
+- Diagonais do direcional virtual podem ser desativadas
+- Gatilhos e analógico direito como toque (jogos FPS)
+- Exclusão de estados (toque longo no slot)
+- Opção de velocidade de avanço
+- Menu principal controlável por controle externo
+
+<b>Version 2.1.5.1a:
+- Corrigido travamento de GTA: Chinatown Wars surgido na 2.1.5a
+- Menos falhas gráficas surgidas na 2.1.5a
+
+<b>Version 2.1.5a:
+- Ajustes de tempo para Pokémon HeartGold, SoulSilver e Platinum
+- Ajustes de tempo para Mario & Luigi: Bowser's Inside Story
+- Mais correções no motor de cheats
+- Corrigidos travamentos em Heroes of Mana, Glory of Heracles, Assassin's Creed, Inazuma Eleven e outros
+- Banco de dados reformulado, menos problemas de save
+- Redimensionamento dos controles no editor
+- “Start” e “Select” podem ser movidos e redimensionados
+- Escala em toda a largura e altura
+- Atalhos para jogos
+- Opções separadas para os botões menu e voltar
+- Escala inteira no editor
+- Mudanças de layout para baixa resolução
+
+<b>Version 2.1.4a:
+- Melhor desempenho em Suikoden Tierkreis e Zelda: Phantom Hourglass
+- Corrigido o save em Pokémon Mystery Dungeon Explorers of Sky
+- Corrigida a proteção anticópia em jogos como Pokémon Conquest
+- ZIPs são extraídos para liberar memória (pode desativar)
+- Correções na integração com Google Drive
+
+<b>Version 2.1.3a:
+- Melhor suporte ao microfone
+- Corrigido Google Drive com caracteres especiais no nome
+- Pasta do DraStic movida para /sdcard/drastic
+- Aviso de estado incompatível
+- Gráficos restaurados em Justice League, Puyo Pop Fever, Adventure Time, Culdcept DS, Disgaea DS, Harvest Moon Isle of Happiness e outros
+- Corrigido travamento em Spore Creatures e Diddy Kong Racing
+- Corrigidas falhas gráficas em Fire Emblem: Shadow Dragon
+- Corrigidos vários bugs do motor de cheats
+
+<b>Version 2.1.2a:
+- Corrigido bug do microfone nos jogos Zelda
+- Correção para Megaman Battle Network 5 Double Team DS
+- Desativar o som não causa mais problemas
+- Mudanças no Google Drive
+- Salvamento rápido não sobrescreve mais o automático
+- Corrigido travamento do menu de cheats com caracteres inválidos
+
+<b>Version 2.1.1a:
+- Não precisa mais de arquivos BIOS
+- Pokémon HeartGold/SoulSilver mais jogáveis

@@ -1,4 +1,4 @@
-.class Lcom/dsemu/drastic/Multiplayer$86;
+.class Lcom/dsemu/drastic/Multiplayer$65;
 .super Ljava/lang/Object;
 
 # interfaces
@@ -7,7 +7,7 @@
 
 # annotations
 .annotation system Ldalvik/annotation/EnclosingMethod;
-    value = Lcom/dsemu/drastic/Multiplayer;->confirmDeleteSecond(Landroid/content/Context;Landroid/app/AlertDialog;)V
+    value = Lcom/dsemu/drastic/Multiplayer;->wfcDnsRemoveDialog()V
 .end annotation
 
 .annotation system Ldalvik/annotation/InnerClass;
@@ -17,24 +17,15 @@
 
 
 # instance fields
-.field final synthetic val$c:Landroid/content/Context;
-
-.field final synthetic val$list:Landroid/app/AlertDialog;
+.field final synthetic this$0:Lcom/dsemu/drastic/Multiplayer;
 
 
 # direct methods
-.method constructor <init>(Landroid/app/AlertDialog;Landroid/content/Context;)V
+.method constructor <init>(Lcom/dsemu/drastic/Multiplayer;)V
     .locals 0
-    .annotation system Ldalvik/annotation/Signature;
-        value = {
-            "()V"
-        }
-    .end annotation
 
     .prologue
-    iput-object p1, p0, Lcom/dsemu/drastic/Multiplayer$86;->val$list:Landroid/app/AlertDialog;
-
-    iput-object p2, p0, Lcom/dsemu/drastic/Multiplayer$86;->val$c:Landroid/content/Context;
+    iput-object p1, p0, Lcom/dsemu/drastic/Multiplayer$65;->this$0:Lcom/dsemu/drastic/Multiplayer;
 
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
@@ -44,24 +35,12 @@
 
 # virtual methods
 .method public onClick(Landroid/content/DialogInterface;I)V
-    .locals 3
+    .locals 1
 
     .prologue
-    iget-object v0, p0, Lcom/dsemu/drastic/Multiplayer$86;->val$list:Landroid/app/AlertDialog;
+    iget-object v0, p0, Lcom/dsemu/drastic/Multiplayer$65;->this$0:Lcom/dsemu/drastic/Multiplayer;
 
-    invoke-static {v0}, Lcom/dsemu/drastic/Multiplayer;->access$11900(Landroid/app/AlertDialog;)V
-
-    iget-object v0, p0, Lcom/dsemu/drastic/Multiplayer$86;->val$c:Landroid/content/Context;
-
-    invoke-virtual {v0}, Landroid/content/Context;->getApplicationContext()Landroid/content/Context;
-
-    move-result-object v0
-
-    const-string v1, "instancia2"
-
-    const/4 v2, 0x1
-
-    invoke-static {v0, v1, v2}, Lcom/dsemu/drastic/Multiplayer;->access$12300(Landroid/content/Context;Ljava/lang/String;Z)V
+    invoke-static {v0}, Lcom/dsemu/drastic/Multiplayer;->access$200(Lcom/dsemu/drastic/Multiplayer;)V
 
     return-void
 .end method

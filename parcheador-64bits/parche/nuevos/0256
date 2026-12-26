@@ -1,4 +1,4 @@
-.class Lcom/dsemu/drastic/Multiplayer$27$1;
+.class Lcom/dsemu/drastic/Multiplayer$146$1;
 .super Ljava/lang/Object;
 
 # interfaces
@@ -7,7 +7,7 @@
 
 # annotations
 .annotation system Ldalvik/annotation/EnclosingMethod;
-    value = Lcom/dsemu/drastic/Multiplayer$27;->onClick(Landroid/content/DialogInterface;I)V
+    value = Lcom/dsemu/drastic/Multiplayer$146;->onTouch(Landroid/view/View;Landroid/view/MotionEvent;)Z
 .end annotation
 
 .annotation system Ldalvik/annotation/InnerClass;
@@ -17,15 +17,15 @@
 
 
 # instance fields
-.field final synthetic this$0:Lcom/dsemu/drastic/Multiplayer$27;
+.field final synthetic this$0:Lcom/dsemu/drastic/Multiplayer$146;
 
 
 # direct methods
-.method constructor <init>(Lcom/dsemu/drastic/Multiplayer$27;)V
+.method constructor <init>(Lcom/dsemu/drastic/Multiplayer$146;)V
     .locals 0
 
     .prologue
-    iput-object p1, p0, Lcom/dsemu/drastic/Multiplayer$27$1;->this$0:Lcom/dsemu/drastic/Multiplayer$27;
+    iput-object p1, p0, Lcom/dsemu/drastic/Multiplayer$146$1;->this$0:Lcom/dsemu/drastic/Multiplayer$146;
 
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
@@ -35,26 +35,111 @@
 
 # virtual methods
 .method public run()V
-    .locals 3
+    .locals 5
 
     .prologue
-    iget-object v0, p0, Lcom/dsemu/drastic/Multiplayer$27$1;->this$0:Lcom/dsemu/drastic/Multiplayer$27;
+    const/4 v4, 0x0
 
-    iget-object v0, v0, Lcom/dsemu/drastic/Multiplayer$27;->val$a:Landroid/app/Activity;
+    iget-object v0, p0, Lcom/dsemu/drastic/Multiplayer$146$1;->this$0:Lcom/dsemu/drastic/Multiplayer$146;
 
-    invoke-static {v0}, Lcom/dsemu/drastic/Multiplayer;->access$1800(Landroid/content/Context;)Ljava/lang/String;
+    iget-object v0, v0, Lcom/dsemu/drastic/Multiplayer$146;->val$panel:Landroid/widget/LinearLayout;
+
+    invoke-virtual {v0}, Landroid/widget/LinearLayout;->getParent()Landroid/view/ViewParent;
 
     move-result-object v0
 
-    invoke-static {}, Lcom/dsemu/drastic/Multiplayer;->access$2100()Landroid/os/Handler;
+    check-cast v0, Landroid/view/View;
 
-    move-result-object v1
+    if-eqz v0, :cond_0
 
-    new-instance v2, Lcom/dsemu/drastic/Multiplayer$27$1$1;
+    invoke-virtual {v0}, Landroid/view/View;->getWidth()I
 
-    invoke-direct {v2, p0, v0}, Lcom/dsemu/drastic/Multiplayer$27$1$1;-><init>(Lcom/dsemu/drastic/Multiplayer$27$1;Ljava/lang/String;)V
+    move-result v1
 
-    invoke-virtual {v1, v2}, Landroid/os/Handler;->post(Ljava/lang/Runnable;)Z
+    if-nez v1, :cond_1
 
+    :cond_0
+    :goto_0
     return-void
+
+    :cond_1
+    iget-object v1, p0, Lcom/dsemu/drastic/Multiplayer$146$1;->this$0:Lcom/dsemu/drastic/Multiplayer$146;
+
+    iget-object v1, v1, Lcom/dsemu/drastic/Multiplayer$146;->val$plp:Landroid/widget/FrameLayout$LayoutParams;
+
+    invoke-virtual {v0}, Landroid/view/View;->getWidth()I
+
+    move-result v2
+
+    iget-object v3, p0, Lcom/dsemu/drastic/Multiplayer$146$1;->this$0:Lcom/dsemu/drastic/Multiplayer$146;
+
+    iget-object v3, v3, Lcom/dsemu/drastic/Multiplayer$146;->val$panel:Landroid/widget/LinearLayout;
+
+    invoke-virtual {v3}, Landroid/widget/LinearLayout;->getWidth()I
+
+    move-result v3
+
+    sub-int/2addr v2, v3
+
+    iget-object v3, p0, Lcom/dsemu/drastic/Multiplayer$146$1;->this$0:Lcom/dsemu/drastic/Multiplayer$146;
+
+    iget-object v3, v3, Lcom/dsemu/drastic/Multiplayer$146;->val$plp:Landroid/widget/FrameLayout$LayoutParams;
+
+    iget v3, v3, Landroid/widget/FrameLayout$LayoutParams;->leftMargin:I
+
+    invoke-static {v2, v3}, Ljava/lang/Math;->min(II)I
+
+    move-result v2
+
+    invoke-static {v4, v2}, Ljava/lang/Math;->max(II)I
+
+    move-result v2
+
+    iput v2, v1, Landroid/widget/FrameLayout$LayoutParams;->leftMargin:I
+
+    iget-object v1, p0, Lcom/dsemu/drastic/Multiplayer$146$1;->this$0:Lcom/dsemu/drastic/Multiplayer$146;
+
+    iget-object v1, v1, Lcom/dsemu/drastic/Multiplayer$146;->val$plp:Landroid/widget/FrameLayout$LayoutParams;
+
+    invoke-virtual {v0}, Landroid/view/View;->getHeight()I
+
+    move-result v0
+
+    iget-object v2, p0, Lcom/dsemu/drastic/Multiplayer$146$1;->this$0:Lcom/dsemu/drastic/Multiplayer$146;
+
+    iget-object v2, v2, Lcom/dsemu/drastic/Multiplayer$146;->val$panel:Landroid/widget/LinearLayout;
+
+    invoke-virtual {v2}, Landroid/widget/LinearLayout;->getHeight()I
+
+    move-result v2
+
+    sub-int/2addr v0, v2
+
+    iget-object v2, p0, Lcom/dsemu/drastic/Multiplayer$146$1;->this$0:Lcom/dsemu/drastic/Multiplayer$146;
+
+    iget-object v2, v2, Lcom/dsemu/drastic/Multiplayer$146;->val$plp:Landroid/widget/FrameLayout$LayoutParams;
+
+    iget v2, v2, Landroid/widget/FrameLayout$LayoutParams;->topMargin:I
+
+    invoke-static {v0, v2}, Ljava/lang/Math;->min(II)I
+
+    move-result v0
+
+    invoke-static {v4, v0}, Ljava/lang/Math;->max(II)I
+
+    move-result v0
+
+    iput v0, v1, Landroid/widget/FrameLayout$LayoutParams;->topMargin:I
+
+    iget-object v0, p0, Lcom/dsemu/drastic/Multiplayer$146$1;->this$0:Lcom/dsemu/drastic/Multiplayer$146;
+
+    iget-object v0, v0, Lcom/dsemu/drastic/Multiplayer$146;->val$panel:Landroid/widget/LinearLayout;
+
+    iget-object v1, p0, Lcom/dsemu/drastic/Multiplayer$146$1;->this$0:Lcom/dsemu/drastic/Multiplayer$146;
+
+    iget-object v1, v1, Lcom/dsemu/drastic/Multiplayer$146;->val$plp:Landroid/widget/FrameLayout$LayoutParams;
+
+    invoke-virtual {v0, v1}, Landroid/widget/LinearLayout;->setLayoutParams(Landroid/view/ViewGroup$LayoutParams;)V
+
+    goto :goto_0
 .end method

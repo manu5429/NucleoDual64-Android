@@ -102,12 +102,12 @@ rebrand("apktool.yml", bits)                             # versionName
 # ---- Numero de compilacion del APK: 120 (solo versionCode; el nombre de version no cambia) ----
 #   Es independiente de la conectividad multijugador (SEEDLESS_APP_BUILD = 30 en CMakeLists.txt).
 #   Subir APK_BUILD en cada APK nuevo (el versionCode debe ser mayor que el instalado para poder actualizar encima).
-APK_BUILD = 120
+APK_BUILD = 121
 # ---- Nombre de version en pantalla ----
-#   APK / "Informacion de la aplicacion": 2.7.0-64bits
-#   Pantalla principal del emulador y Ayuda: 2.7.0-64bits (unofficial_BETA)
-VER_APK = "2.7.0-64bits (unofficial_BETA)"
-VER_UI = "2.7.0-64bits (unofficial_BETA)"
+#   APK / "Informacion de la aplicacion": 2.7.1-64bits
+#   Pantalla principal del emulador y Ayuda: 2.7.1-64bits (unofficial_BETA)
+VER_APK = "2.7.1-64bits (unofficial_BETA)"
+VER_UI = "2.7.1-64bits (unofficial_BETA)"
 import re as _re
 def _sub(rel, pattern, repl, label):
     path = os.path.join(root, rel)
@@ -128,6 +128,37 @@ _sub("smali/com/dsemu/drastic/DraSticActivity.smali",
 _sub("smali/com/dsemu/drastic/ui/Help.smali",
      r"iget-object v2, p1, Landroid/content/pm/PackageInfo;->versionName:Ljava/lang/String;|const-string v2, \"2\.7[^\"]*\"",
      'const-string v2, "' + VER_UI + '"', "version en Ayuda")
+
+# ---- Textos del DraStic original fijos en ingles: se traducen al vuelo con Multiplayer.trEn ----
+def translate_fixed(root):
+    en = set(["This user is using a legacy external directory %s which is no longer supported or accessible by DraStic. Please copy the contents of it to your current system DraStic/users/%s directory, and select 'Continue' when done to complete the migration. If you do not want to copy the data, select 'Continue' now to use the folder as-is.", 'DraStic can no access its system directory. It will be reset from %s to %s.', 'DraStic can no longer use an alternate system directory on KitKat. It will be reset from %s to %s.', 'Newly selected system directory is inaccessible; Using the old one;', 'Due to Android OS updates, your DraStic data dir is unavailable and must be reselected; Would you like to select this directory now, or use the default external?', 'Due to Android OS updates, your DraStic data dir is unavailable and must be reselected; Would you like to select this directory now, or use the default internal?', 'System folders are missing and could not be created!', 'Could not copy data into new system dir; Please restart the app;', 'DraStic needs the storage permission to use the default external system directory', 'DraStic requires storage permissions to use the default external system directory.', 'Please select "Internal" instead of "Scoped Storage" to use DraStic\'s internal data directory.', 'Sorry, the system directory cannot be changed on KitKat.', 'Sorry, scoped storage is not available on this device. Please ask your device manufacturer to implement Intent.ACTION_OPEN_DOCUMENT_TREE!', 'Sorry, scoped storage is not available on this device. Please ask your device manufacturer to implement Intent.ACTION_OPEN_DOCUMENT!', 'Too many games', 'Default External', 'Default Internal'] + ["Don't show again", 'Grant Permissions', 'Select External', 'Pick External', 'DraStic requires an external data folder; Please grant permissions or select an external folder', 'This directory is unusable as a system directory', "This directory doesn't look like a DraStic folder and isn't empty; Would you like to use this folder anyway, make a subfolder, or pick another folder?", 'System Migration', 'DraStic will now copy your system data files to your new system data folder.', 'Existing Files', 'The new system directory seems to contain DraStic data. Would you like to copy your old system files to it and overwrite the existing files, or keep them and use the folder as-is?', 'DraStic no longer has access to its data dir. Reselect it?', 'Unable to open shortcut', 'Please wait...', 'Initializing user dir...', 'Invalid cheat format', 'Create Folder', 'Folder name is empty!', 'Pick Directory', 'Open File', 'DraStic can use the bluetooth permission to list known device names', 'Bluetooth device names will not be available', 'Folder currently in use by running game. Please select another game or restart DraStic to remove it.', 'You have too many games folders! Please remove one before adding another!', 'DraStic needs the external storage permission to add game folder. Alternatively, you may select a scoped storage folder without this permission.', 'Shortcut pinning not supported', 'This folder no longer exists or DraStic no longer has permission to access it. Would you like to reselect it?', 'This folder is unusable on Android 10.0 and above. Please remove it and select another.', 'DraStic needs the external storage permission to access this game folder.', 'This folder no longer exists. Would you like to reselect it?', 'Remove path from list?', 'This directory is already added', 'This directory is unusable', 'This file is unusable', 'Storage permission not granted.', 'DraStic requires storage permissions to add an external directory.', 'Select New System Directory', 'The system directory is already external', 'The system directory is already internal', 'All buttons released. Back to normal.', 'Not possible: turn off first '])
+    classes = ("DraSticActivity", "DraSticEmuActivity", "AutoHold", "AddUser", "CheatEditor", "FilePicker",
+               "KeyNamer", "RomSelector", "Settings", "c", "d")
+    total = 0
+    for dirpath, _, names in os.walk(root):
+        if "dsemu" not in dirpath:
+            continue
+        for name in names:
+            if not name.endswith(".smali") or name[:-6].split("$")[0] not in classes:
+                continue
+            path = os.path.join(dirpath, name)
+            out, n = [], 0
+            src = open(path, encoding="utf-8").read().split("\n")
+            for i, line in enumerate(src):
+                out.append(line)
+                m = _re.match(r'\s*const-string(?:/jumbo)? ([vp]\d+), "(.*)"$', line)
+                if (m and m.group(2).replace("\\'", "'").replace('\\"', '"') in en
+                        and (not m.group(2).startswith("Default ") or "Button(" in "\n".join(src[i + 1:i + 8]))):
+                    r = m.group(1)
+                    out += ["", "    invoke-static/range {%s .. %s}, Lcom/dsemu/drastic/Multiplayer;->trEn(Ljava/lang/String;)Ljava/lang/String;" % (r, r),
+                            "", "    move-result-object %s" % r]
+                    n += 1
+            if n:
+                open(path, "w", encoding="utf-8").write("\n".join(out))
+                total += n
+    print("textos fijos traducidos:", total)
+
+translate_fixed(root)
 
 # ---- Logs apagados: sin aviso de "La app se cerro de forma inesperada" (CrashInfo.show) ----
 # Ese aviso ofrece guardar drastic_informe.bin; con los logs apagados no se muestra. Para reactivarlo,
@@ -532,8 +563,40 @@ else:
 #   10. Mas opciones, MAC, 2da instancia, Firmware/BIOS -> patches/help_multiplayer/<idioma>_10.txt
 #   11. Pasar Pokemon (Pal Park y Poke Transfer)         -> patches/help_multiplayer/<idioma>_11.txt
 # Se agregan al final de res/raw*/drastic_readme.txt; el indice de la pantalla de Ayuda se arma solo con las lineas <t1>.
-# Para it/fr/ja/pt-BR la base no trae manual propio (usa el ingles), asi que se crea raw-xx = manual en ingles + las secciones
-# en ese idioma. En chino el manual solo llega al punto 4, asi que alli van como 5, 6 y 7.
+# Para it/fr/ja/pt-BR la base no trae manual propio (usa el ingles), asi que se crea raw-xx = patches/manual/<idioma>.txt
+# (secciones 1 a 8 traducidas) + las secciones en ese idioma. En chino el manual de la base solo llega al punto 4: complete_manual() agrega lo que le falta.
+def complete_manual(root):
+    # Chino: entradas que faltaban en los puntos 1-4 y puntos 5-8. Espanol y aleman: una frase suelta en ingles.
+    here = os.path.join(os.path.dirname(os.path.abspath(__file__)), "manual")
+    def read(p):
+        return open(p, encoding="utf-8").read()
+    def write(p, s):
+        open(p, "w", encoding="utf-8", newline="\n").write(s)
+    for folder, en, tr in (
+            ("raw-es", "Enable this to get a prompt each time you want to load a savestate.",
+             "Activa esta opción para que se pida confirmación cada vez que quieras cargar un estado guardado."),
+            ("raw-de", "Select the mapping you want to change here, and then press one of the buttons described below to edit the mapping.",
+             "Wähle hier die Belegung aus, die du ändern möchtest, und drücke dann eine der unten beschriebenen Schaltflächen, um sie zu bearbeiten.")):
+        p = os.path.join(root, "res", folder, "drastic_readme.txt")
+        if os.path.exists(p):
+            write(p, read(p).replace(en, tr))
+    p = os.path.join(root, "res/raw-zh/drastic_readme.txt")
+    if not os.path.exists(p):
+        return
+    s = read(p)
+    extra = read(os.path.join(here, "zh.txt")).strip("\n")
+    if extra.split("\n", 1)[0] in s:
+        return
+    for block in read(os.path.join(here, "zh_faltan.txt")).split("@@ ")[1:]:
+        anchor, text = block.split("\n", 1)
+        m = re.search("^" + re.escape(anchor), s, re.M)
+        if not m:
+            print("AVISO manual chino: no se encontro " + anchor)
+            continue
+        s = s[:m.start()] + text.strip("\n") + "\n\n" + s[m.start():]
+    write(p, s.rstrip() + "\n\n\n" + extra + "\n")
+    print("Ayuda (raw-zh): completados los puntos 1 a 8")
+
 def add_help_multiplayer(root):
     here = os.path.join(os.path.dirname(os.path.abspath(__file__)), "help_multiplayer")
     def sec(lang, suffix):
@@ -556,7 +619,9 @@ def add_help_multiplayer(root):
             if os.path.exists(f):
                 base = open(f, encoding="utf-8").read()
             elif folder in ("raw-it", "raw-fr", "raw-ja", "raw-pt"):
-                base = original
+                # secciones 1 a 8 traducidas (patches/manual/<idioma>.txt); si faltara, el manual en ingles
+                tr = os.path.join(here, "..", "manual", lang + ".txt")
+                base = open(tr, encoding="utf-8").read() if os.path.exists(tr) else original
                 os.makedirs(d, exist_ok=True)
             else:
                 print("Ayuda (" + folder + "): sin manual, se omite")
@@ -588,6 +653,9 @@ def add_changelog(root):
         d = os.path.join(root, "res", folder)
         f = os.path.join(d, "help_changelog.txt")
         hist = history(f) if (lang == "zh" and os.path.exists(f)) else en_hist
+        own = os.path.join(here, "history_" + lang + ".txt")   # historial antiguo traducido, si existe
+        if os.path.exists(own):
+            hist = open(own, encoding="utf-8").read()
         block = open(os.path.join(here, lang + ".txt"), encoding="utf-8").read().strip("\n")
         os.makedirs(d, exist_ok=True)
         open(f, "w", encoding="utf-8", newline="\n").write(block + "\n\n" + hist)
@@ -596,11 +664,10 @@ def add_changelog(root):
 add_changelog(root)
 
 # ---- Ayuda > Preguntas frecuentes: 7 preguntas nuevas al principio (patches/faq/<idioma>.txt). Los numeros de seccion
-#      ({a}..{e}) cambian en chino (5, 6, 7). fr/ja/pt no tienen FAQ propia: se crea raw-xx = FAQ en ingles + las nuevas. ----
+#      ({a}..{e}) se rellenan aqui. fr/ja/pt no tienen FAQ propia: se crea raw-xx = FAQ en ingles + las nuevas. ----
 def add_faq(root):
     here = os.path.join(os.path.dirname(os.path.abspath(__file__)), "faq")
     nums = {"a": "9.3", "b": "9.4", "c": "10.3", "d": "10.4", "e": "11"}
-    nums_zh = {"a": "5.3", "b": "5.4", "c": "6.3", "d": "6.4", "e": "7"}
     en_path = os.path.join(root, "res/raw/help_faq.txt")
     if not os.path.exists(en_path):
         print("FAQ: no hay res/raw/help_faq.txt, se omite")
@@ -611,7 +678,7 @@ def add_faq(root):
         d = os.path.join(root, "res", folder)
         f = os.path.join(d, "help_faq.txt")
         block = open(os.path.join(here, lang + ".txt"), encoding="utf-8").read().strip("\n")
-        for k, v in (nums_zh if lang == "zh" else nums).items():
+        for k, v in nums.items():
             block = block.replace("{" + k + "}", v)
         first = block.split("\n", 1)[0]
         if os.path.exists(f):
@@ -628,6 +695,7 @@ def add_faq(root):
 
 add_faq(root)
 
+complete_manual(root)
 add_help_multiplayer(root)
 
 # ---- Ayuda > Acerca de: la base solo trae los creditos del DraStic original (Exophase, Lordus, xperia64...). Se agrega al final
@@ -661,6 +729,11 @@ def add_about(root):
 
 add_about(root)
 
+# italiano/chino y textos fijos (antes de copiar clases y layouts a la 2a instancia)
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import i18n
+i18n.apply(root)
+
 clone_second_instance(root)
 
 # ---- aviso "On Android 10+, ..." (texto fijo en ingles): se traduce con Multiplayer.appText ----
@@ -680,3 +753,33 @@ for _d, _, _fs in os.walk(root):
             open(_p, "w", encoding="utf-8").write(_s)
             _n += _k
 print("aviso Android 10+: %d sitio(s) traducido(s)" % _n)
+
+# ---- Ayuda: el texto se leia con getApplicationContext(), que ignora el idioma elegido en la app (salia en el idioma
+#      del telefono). Se lee con la propia pantalla, que ya viene envuelta por Lang.wrap(). ----
+_n = 0
+for _h in ("Help", "HelpB"):
+    p = os.path.join(root, "smali/com/dsemu/drastic/ui/" + _h + "$b.smali")
+    if not os.path.exists(p):
+        continue
+    s = open(p).read()
+    old = ("    invoke-virtual {v3}, Landroid/content/Context;->getApplicationContext()Landroid/content/Context;\n\n"
+           "    move-result-object v3\n\n")
+    assert s.count(old) <= 1, "Help: mas de un getApplicationContext"
+    if old in s:
+        open(p, "w").write(s.replace(old, ""))
+    _n += 1
+assert _n, "no se encontro el lector de la Ayuda"
+print("Ayuda: usa el idioma elegido en la app")
+
+# ---- Menu principal: los botones son imagenes y la base no las trae en frances ni portugues (patches/menu/). ----
+def add_menu_buttons(root):
+    import shutil
+    src = os.path.join(os.path.dirname(os.path.abspath(__file__)), "menu")
+    for folder in sorted(os.listdir(src)):
+        dst = os.path.join(root, "res", folder)
+        os.makedirs(dst, exist_ok=True)
+        for name in os.listdir(os.path.join(src, folder)):
+            shutil.copyfile(os.path.join(src, folder, name), os.path.join(dst, name))
+        print("Menu principal: botones en " + folder)
+
+add_menu_buttons(root)

@@ -1,4 +1,4 @@
-.class public Lcom/dsemu/drastic/StateIo$Q;
+.class public Lcom/dsemu/drastic/Lang$L;
 .super Ljava/lang/Object;
 
 # interfaces
@@ -6,24 +6,20 @@
 
 
 # instance fields
-.field private final a:Landroid/app/Activity;
+.field a:Landroid/app/Activity;
 
-.field private final b:[I
-
-.field private final c:Z
+.field b:[Ljava/lang/String;
 
 
 # direct methods
-.method public constructor <init>(Landroid/app/Activity;[IZ)V
+.method constructor <init>(Landroid/app/Activity;[Ljava/lang/String;)V
     .locals 0
 
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
-    iput-object p1, p0, Lcom/dsemu/drastic/StateIo$Q;->a:Landroid/app/Activity;
+    iput-object p1, p0, Lcom/dsemu/drastic/Lang$L;->a:Landroid/app/Activity;
 
-    iput-object p2, p0, Lcom/dsemu/drastic/StateIo$Q;->b:[I
-
-    iput-boolean p3, p0, Lcom/dsemu/drastic/StateIo$Q;->c:Z
+    iput-object p2, p0, Lcom/dsemu/drastic/Lang$L;->b:[Ljava/lang/String;
 
     return-void
 .end method
@@ -33,35 +29,35 @@
 .method public onClick(Landroid/content/DialogInterface;I)V
     .locals 4
 
-    iget-object v0, p0, Lcom/dsemu/drastic/StateIo$Q;->b:[I
+    iget-object v0, p0, Lcom/dsemu/drastic/Lang$L;->a:Landroid/app/Activity;
 
-    aget v0, v0, p2
+    iget-object v1, p0, Lcom/dsemu/drastic/Lang$L;->b:[Ljava/lang/String;
 
-    iget-boolean v1, p0, Lcom/dsemu/drastic/StateIo$Q;->c:Z
+    aget-object v1, v1, p2
 
-    if-eqz v1, :cond_1
+    const-string v2, "drastic_ui"
 
-    const/16 v2, 0x8
+    const/4 v3, 0x0
 
-    if-ge v0, v2, :cond_0
-
-    iget-object v2, p0, Lcom/dsemu/drastic/StateIo$Q;->a:Landroid/app/Activity;
-
-    invoke-virtual {v2}, Landroid/content/Context;->getApplicationContext()Landroid/content/Context;
+    invoke-static {v0, v2, v3}, Lcom/dsemu/drastic/Multiplayer;->prefs(Landroid/content/Context;Ljava/lang/String;I)Landroid/content/SharedPreferences;
 
     move-result-object v2
 
-    invoke-static {v2, v0}, Lf0/h;->J(Landroid/content/Context;I)V
+    invoke-interface {v2}, Landroid/content/SharedPreferences;->edit()Landroid/content/SharedPreferences$Editor;
 
-    :cond_0
-    const/4 v2, 0x0
+    move-result-object v2
 
-    invoke-static {v0, v2}, Lcom/dsemu/drastic/DraSticJNI;->saveState(IZ)Z
+    const-string v3, "lang"
 
-    return-void
+    invoke-interface {v2, v3, v1}, Landroid/content/SharedPreferences$Editor;->putString(Ljava/lang/String;Ljava/lang/String;)Landroid/content/SharedPreferences$Editor;
 
-    :cond_1
-    invoke-static {v0}, Lcom/dsemu/drastic/DraSticJNI;->loadState(I)Z
+    move-result-object v2
+
+    invoke-interface {v2}, Landroid/content/SharedPreferences$Editor;->commit()Z
+
+    invoke-interface {p1}, Landroid/content/DialogInterface;->dismiss()V
+
+    invoke-virtual {v0}, Landroid/app/Activity;->recreate()V
 
     return-void
 .end method

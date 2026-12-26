@@ -1,13 +1,13 @@
-.class Lcom/dsemu/drastic/Multiplayer$93;
+.class Lcom/dsemu/drastic/Multiplayer$72;
 .super Ljava/lang/Object;
 
 # interfaces
-.implements Landroid/content/DialogInterface$OnClickListener;
+.implements Ljava/lang/Runnable;
 
 
 # annotations
 .annotation system Ldalvik/annotation/EnclosingMethod;
-    value = Lcom/dsemu/drastic/Multiplayer;->confirmSwitchGame(Landroid/view/View;)V
+    value = Lcom/dsemu/drastic/Multiplayer;->init(Landroid/app/Application;)V
 .end annotation
 
 .annotation system Ldalvik/annotation/InnerClass;
@@ -16,30 +16,11 @@
 .end annotation
 
 
-# instance fields
-.field final synthetic val$c:Landroid/content/Context;
-
-.field final synthetic val$never:Landroid/widget/CheckBox;
-
-.field final synthetic val$row:Landroid/view/View;
-
-
 # direct methods
-.method constructor <init>(Landroid/widget/CheckBox;Landroid/content/Context;Landroid/view/View;)V
+.method constructor <init>()V
     .locals 0
-    .annotation system Ldalvik/annotation/Signature;
-        value = {
-            "()V"
-        }
-    .end annotation
 
     .prologue
-    iput-object p1, p0, Lcom/dsemu/drastic/Multiplayer$93;->val$never:Landroid/widget/CheckBox;
-
-    iput-object p2, p0, Lcom/dsemu/drastic/Multiplayer$93;->val$c:Landroid/content/Context;
-
-    iput-object p3, p0, Lcom/dsemu/drastic/Multiplayer$93;->val$row:Landroid/view/View;
-
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
     return-void
@@ -47,55 +28,84 @@
 
 
 # virtual methods
-.method public onClick(Landroid/content/DialogInterface;I)V
-    .locals 3
+.method public run()V
+    .locals 4
 
     .prologue
-    :try_start_0
-    iget-object v0, p0, Lcom/dsemu/drastic/Multiplayer$93;->val$never:Landroid/widget/CheckBox;
+    const-wide/16 v2, 0x3e8
 
-    invoke-virtual {v0}, Landroid/widget/CheckBox;->isChecked()Z
+    invoke-static {}, Lcom/dsemu/drastic/Multiplayer;->access$2400()Landroid/app/Activity;
+
+    move-result-object v0
+
+    if-eqz v0, :cond_1
+
+    invoke-static {}, Lcom/dsemu/drastic/Multiplayer;->isSecond()Z
 
     move-result v0
 
     if-eqz v0, :cond_0
 
-    iget-object v0, p0, Lcom/dsemu/drastic/Multiplayer$93;->val$c:Landroid/content/Context;
-
-    const-string v1, "multiplayer"
-
-    const/4 v2, 0x0
-
-    invoke-virtual {v0, v1, v2}, Landroid/content/Context;->getSharedPreferences(Ljava/lang/String;I)Landroid/content/SharedPreferences;
+    invoke-static {}, Lcom/dsemu/drastic/Multiplayer;->access$2400()Landroid/app/Activity;
 
     move-result-object v0
 
-    invoke-interface {v0}, Landroid/content/SharedPreferences;->edit()Landroid/content/SharedPreferences$Editor;
+    invoke-static {v0}, Lcom/dsemu/drastic/Multiplayer;->access$9800(Landroid/app/Activity;)Z
+
+    move-result v0
+
+    if-nez v0, :cond_0
+
+    invoke-static {}, Lcom/dsemu/drastic/Multiplayer;->access$2100()Landroid/os/Handler;
 
     move-result-object v0
 
-    const-string v1, "skip_switch_game_warn"
+    invoke-virtual {v0, p0, v2, v3}, Landroid/os/Handler;->postDelayed(Ljava/lang/Runnable;J)Z
 
-    const/4 v2, 0x1
-
-    invoke-interface {v0, v1, v2}, Landroid/content/SharedPreferences$Editor;->putBoolean(Ljava/lang/String;Z)Landroid/content/SharedPreferences$Editor;
-
-    move-result-object v0
-
-    invoke-interface {v0}, Landroid/content/SharedPreferences$Editor;->commit()Z
-    :try_end_0
-    .catch Ljava/lang/Throwable; {:try_start_0 .. :try_end_0} :catch_0
-
-    :cond_0
     :goto_0
-    iget-object v0, p0, Lcom/dsemu/drastic/Multiplayer$93;->val$row:Landroid/view/View;
-
-    invoke-virtual {v0}, Landroid/view/View;->performClick()Z
-
     return-void
 
-    :catch_0
-    move-exception v0
+    :cond_0
+    invoke-static {}, Lcom/dsemu/drastic/Multiplayer;->access$2400()Landroid/app/Activity;
+
+    move-result-object v0
+
+    invoke-static {v0}, Lcom/dsemu/drastic/Multiplayer;->access$9900(Landroid/app/Activity;)V
+
+    invoke-static {}, Lcom/dsemu/drastic/Multiplayer;->access$2400()Landroid/app/Activity;
+
+    move-result-object v0
+
+    invoke-static {v0}, Lcom/dsemu/drastic/Multiplayer;->chat(Landroid/app/Activity;)V
+
+    invoke-static {}, Lcom/dsemu/drastic/Multiplayer;->access$2400()Landroid/app/Activity;
+
+    move-result-object v0
+
+    invoke-static {v0}, Lcom/dsemu/drastic/Multiplayer;->access$10000(Landroid/app/Activity;)V
+
+    invoke-static {}, Lcom/dsemu/drastic/Multiplayer;->access$2400()Landroid/app/Activity;
+
+    move-result-object v0
+
+    invoke-static {v0}, Lcom/dsemu/drastic/Multiplayer;->access$10100(Landroid/app/Activity;)V
+
+    invoke-static {}, Lcom/dsemu/drastic/Multiplayer;->access$2400()Landroid/app/Activity;
+
+    move-result-object v0
+
+    invoke-static {v0}, Lcom/dsemu/drastic/Multiplayer;->access$10200(Landroid/app/Activity;)V
+
+    :cond_1
+    invoke-static {}, Lcom/dsemu/drastic/Multiplayer;->access$10300()V
+
+    invoke-static {}, Lcom/dsemu/drastic/Multiplayer;->access$10400()V
+
+    invoke-static {}, Lcom/dsemu/drastic/Multiplayer;->access$2100()Landroid/os/Handler;
+
+    move-result-object v0
+
+    invoke-virtual {v0, p0, v2, v3}, Landroid/os/Handler;->postDelayed(Ljava/lang/Runnable;J)Z
 
     goto :goto_0
 .end method

@@ -1,13 +1,13 @@
-.class Lcom/dsemu/drastic/Multiplayer$119;
+.class Lcom/dsemu/drastic/Multiplayer$104;
 .super Ljava/lang/Object;
 
 # interfaces
-.implements Landroid/content/DialogInterface$OnClickListener;
+.implements Landroid/view/View$OnLayoutChangeListener;
 
 
 # annotations
 .annotation system Ldalvik/annotation/EnclosingMethod;
-    value = Lcom/dsemu/drastic/Multiplayer;->announceNewRooms(Landroid/app/Activity;)V
+    value = Lcom/dsemu/drastic/Multiplayer;->updateSwitchButton(Landroid/app/Activity;)V
 .end annotation
 
 .annotation system Ldalvik/annotation/InnerClass;
@@ -17,13 +17,11 @@
 
 
 # instance fields
-.field final synthetic val$a:Landroid/app/Activity;
-
-.field final synthetic val$room:Ljava/util/Map$Entry;
+.field final synthetic val$btn:Landroid/view/View;
 
 
 # direct methods
-.method constructor <init>(Landroid/app/Activity;Ljava/util/Map$Entry;)V
+.method constructor <init>(Landroid/view/View;)V
     .locals 0
     .annotation system Ldalvik/annotation/Signature;
         value = {
@@ -32,9 +30,7 @@
     .end annotation
 
     .prologue
-    iput-object p1, p0, Lcom/dsemu/drastic/Multiplayer$119;->val$a:Landroid/app/Activity;
-
-    iput-object p2, p0, Lcom/dsemu/drastic/Multiplayer$119;->val$room:Ljava/util/Map$Entry;
+    iput-object p1, p0, Lcom/dsemu/drastic/Multiplayer$104;->val$btn:Landroid/view/View;
 
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
@@ -43,27 +39,27 @@
 
 
 # virtual methods
-.method public onClick(Landroid/content/DialogInterface;I)V
-    .locals 3
+.method public onLayoutChange(Landroid/view/View;IIIIIIII)V
+    .locals 2
 
     .prologue
-    new-instance v1, Lcom/dsemu/drastic/Multiplayer;
+    sub-int v0, p4, p2
 
-    iget-object v0, p0, Lcom/dsemu/drastic/Multiplayer$119;->val$a:Landroid/app/Activity;
+    sub-int v1, p8, p6
 
-    const/4 v2, 0x0
+    if-ne v0, v1, :cond_0
 
-    invoke-direct {v1, v0, v2}, Lcom/dsemu/drastic/Multiplayer;-><init>(Landroid/app/Activity;Lcom/dsemu/drastic/Multiplayer$1;)V
+    sub-int v0, p5, p3
 
-    iget-object v0, p0, Lcom/dsemu/drastic/Multiplayer$119;->val$room:Ljava/util/Map$Entry;
+    sub-int v1, p9, p7
 
-    invoke-interface {v0}, Ljava/util/Map$Entry;->getKey()Ljava/lang/Object;
+    if-eq v0, v1, :cond_1
 
-    move-result-object v0
+    :cond_0
+    iget-object v0, p0, Lcom/dsemu/drastic/Multiplayer$104;->val$btn:Landroid/view/View;
 
-    check-cast v0, Ljava/lang/String;
+    invoke-static {v0}, Lcom/dsemu/drastic/Multiplayer;->access$14100(Landroid/view/View;)V
 
-    invoke-static {v1, v0}, Lcom/dsemu/drastic/Multiplayer;->access$15000(Lcom/dsemu/drastic/Multiplayer;Ljava/lang/String;)V
-
+    :cond_1
     return-void
 .end method

@@ -1,166 +1,156 @@
-.class public Lcom/dsemu/drastic/SavFmt$C;
+.class public Lcom/dsemu/drastic/FfMute;
 .super Ljava/lang/Object;
 
-# interfaces
-.implements Landroid/content/DialogInterface$OnClickListener;
 
+# static fields
+.field public static cnt:I
 
-# instance fields
-.field private final a:Landroid/app/Activity;
-
-.field private final b:Lcom/dsemu/drastic/filesystem/b;
+.field public static last:Z
 
 
 # direct methods
-.method public constructor <init>(Landroid/app/Activity;Lcom/dsemu/drastic/filesystem/b;)V
+.method public constructor <init>()V
     .locals 0
 
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
-    iput-object p1, p0, Lcom/dsemu/drastic/SavFmt$C;->a:Landroid/app/Activity;
-
-    iput-object p2, p0, Lcom/dsemu/drastic/SavFmt$C;->b:Lcom/dsemu/drastic/filesystem/b;
-
     return-void
 .end method
 
+.method public static apply()V
+    .locals 2
 
-# virtual methods
-.method public onClick(Landroid/content/DialogInterface;I)V
-    .locals 6
-
-    iget-object v0, p0, Lcom/dsemu/drastic/SavFmt$C;->a:Landroid/app/Activity;
-
-    iget-object v1, p0, Lcom/dsemu/drastic/SavFmt$C;->b:Lcom/dsemu/drastic/filesystem/b;
-
-    invoke-interface {p1}, Landroid/content/DialogInterface;->dismiss()V
-
-    const/4 v2, 0x1
-
-    if-ne p2, v2, :cond_0
-
-    sput-boolean v2, Lf0/h;->m0:Z
-
-    goto :goto_0
-
-    :cond_0
-    const/4 v2, 0x0
-
-    sput-boolean v2, Lf0/h;->m0:Z
-
-    :goto_0
     :try_start_0
-    invoke-static {v0}, Lf0/h;->B(Landroid/content/Context;)V
+    const/4 v0, 0x1
+
+    invoke-static {v0}, Lcom/dsemu/drastic/DraSticJNI;->pauseSystem(I)V
+
+    const/4 v0, 0x0
+
+    invoke-static {v0}, Lcom/dsemu/drastic/DraSticJNI;->pauseSystem(I)V
     :try_end_0
     .catch Ljava/lang/Throwable; {:try_start_0 .. :try_end_0} :catch_0
 
     :catch_0
-    const/4 v3, 0x0
+    return-void
+.end method
 
-    const/4 v2, 0x1
+.method public static poll()V
+    .locals 3
 
-    if-ne p2, v2, :cond_1
+    sget-boolean v0, Lf0/h;->ffm:Z
 
-    const/4 v3, 0x1
+    if-eqz v0, :cond_0
+
+    sget-boolean v0, Lf0/h;->V:Z
+
+    goto :goto_0
+
+    :cond_0
+    const/4 v0, 0x0
+
+    :goto_0
+    sget-boolean v1, Lcom/dsemu/drastic/FfMute;->last:Z
+
+    if-eq v0, v1, :cond_1
+
+    invoke-static {}, Lcom/dsemu/drastic/FfMute;->syncNow()V
 
     :cond_1
-    invoke-static {v0, v1, v3}, Lcom/dsemu/drastic/SaveIo;->convertFmt(Landroid/content/Context;Lcom/dsemu/drastic/filesystem/b;Z)I
+    return-void
+.end method
 
-    move-result v4
+.method public static sync(Landroid/content/Context;)V
+    .locals 0
 
-    :try_start_1
-    invoke-static {}, Lf0/h;->n()J
+    invoke-static {}, Lcom/dsemu/drastic/FfMute;->syncNow()V
 
-    move-result-wide v2
+    return-void
+.end method
 
-    invoke-static {v2, v3}, Lcom/dsemu/drastic/DraSticJNI;->applyConfig(J)V
-    :try_end_1
-    .catch Ljava/lang/Throwable; {:try_start_1 .. :try_end_1} :catch_1
+.method public static syncNow()V
+    .locals 2
 
-    :catch_1
-    const/4 v2, 0x1
+    :try_start_0
+    sget-boolean v0, Lf0/h;->ffm:Z
 
-    if-ne p2, v2, :cond_4
+    if-eqz v0, :cond_0
 
-    if-ne v4, v2, :cond_2
+    sget-boolean v0, Lf0/h;->V:Z
 
-    const-string v2, "Formato SAV activado. Se reescribi\u00f3 el guardado como .sav (el .dsv se conserva). Aplicado sin reiniciar."
+    if-eqz v0, :cond_0
 
-    const-string v3, "SAV format enabled. The save was rewritten as .sav (the .dsv is kept). Applied without restarting."
+    const/4 v0, 0x1
 
-    invoke-static/range {v3 .. v3}, Lcom/dsemu/drastic/Lang;->t(Ljava/lang/String;)Ljava/lang/String;
+    sput-boolean v0, Lcom/dsemu/drastic/FfMute;->last:Z
 
-    move-result-object v3
+    const/4 v0, 0x0
 
-    goto :goto_1
+    goto :goto_0
 
-    :cond_2
-    const/4 v5, 0x3
+    :cond_0
+    const/4 v0, 0x0
 
-    if-ne v4, v5, :cond_3
+    sput-boolean v0, Lcom/dsemu/drastic/FfMute;->last:Z
 
-    const-string v2, "Formato SAV activado. Tu .sav ya era m\u00e1s reciente que el .dsv y no se toc\u00f3. Aplicado sin reiniciar."
+    sget v0, Lf0/h;->F:I
 
-    const-string v3, "SAV format enabled. Your .sav was already newer than the .dsv and was left alone. Applied without restarting."
+    mul-int/lit8 v0, v0, 0xa
 
-    invoke-static/range {v3 .. v3}, Lcom/dsemu/drastic/Lang;->t(Ljava/lang/String;)Ljava/lang/String;
+    :goto_0
+    invoke-static {v0}, Lcom/dsemu/drastic/DraSticJNI;->setAudioVolume(I)V
+    :try_end_0
+    .catch Ljava/lang/Throwable; {:try_start_0 .. :try_end_0} :catch_0
 
-    move-result-object v3
+    :catch_0
+    return-void
+.end method
 
-    goto :goto_1
+.method public static wire(Landroid/app/Activity;)V
+    .locals 4
 
-    :cond_3
-    const-string v2, "Formato SAV activado (raw). Aplicado sin reiniciar."
+    const v0, 0x7f0902dc
 
-    const-string v3, "SAV format enabled (raw). Applied without restarting."
+    invoke-virtual {p0, v0}, Landroid/app/Activity;->findViewById(I)Landroid/view/View;
 
-    invoke-static/range {v3 .. v3}, Lcom/dsemu/drastic/Lang;->t(Ljava/lang/String;)Ljava/lang/String;
+    move-result-object v0
 
-    move-result-object v3
+    instance-of v1, v0, Landroid/widget/CheckBox;
 
-    goto :goto_1
+    if-nez v1, :cond_0
 
-    :cond_4
-    const/4 v5, 0x2
+    return-void
 
-    if-ne v4, v5, :cond_5
+    :cond_0
+    check-cast v0, Landroid/widget/CheckBox;
 
-    const-string v2, "Formato DSV activado. Se reescribi\u00f3 el guardado como .dsv (el .sav se conserva). Aplicado sin reiniciar."
+    const/4 v1, 0x0
 
-    const-string v3, "DSV format enabled. The save was rewritten as .dsv (the .sav is kept). Applied without restarting."
+    invoke-virtual {v0, v1}, Landroid/widget/CompoundButton;->setOnCheckedChangeListener(Landroid/widget/CompoundButton$OnCheckedChangeListener;)V
 
-    invoke-static/range {v3 .. v3}, Lcom/dsemu/drastic/Lang;->t(Ljava/lang/String;)Ljava/lang/String;
+    const-string v1, "Silenciar el sonido en modo r\u00e1pido (fast-forward)"
 
-    move-result-object v3
+    const-string v2, "Mute sound during fast-forward"
 
-    goto :goto_1
+    invoke-static/range {v2 .. v2}, Lcom/dsemu/drastic/Lang;->t(Ljava/lang/String;)Ljava/lang/String;
 
-    :cond_5
-    const/4 v5, 0x3
+    move-result-object v2
 
-    if-ne v4, v5, :cond_6
+    invoke-static {v1, v2}, Lcom/dsemu/drastic/SaveIo;->tr(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
 
-    const-string v2, "Formato DSV activado. Tu .dsv ya era m\u00e1s reciente que el .sav y no se toc\u00f3. Aplicado sin reiniciar."
+    move-result-object v1
 
-    const-string v3, "DSV format enabled. Your .dsv was already newer than the .sav and was left alone. Applied without restarting."
+    invoke-virtual {v0, v1}, Landroid/widget/TextView;->setText(Ljava/lang/CharSequence;)V
 
-    invoke-static/range {v3 .. v3}, Lcom/dsemu/drastic/Lang;->t(Ljava/lang/String;)Ljava/lang/String;
+    sget-boolean v1, Lf0/h;->ffm:Z
 
-    move-result-object v3
+    invoke-virtual {v0, v1}, Landroid/widget/CompoundButton;->setChecked(Z)V
 
-    goto :goto_1
+    new-instance v1, Lcom/dsemu/drastic/FfMute$L;
 
-    :cond_6
-    const-string v2, "Formato DSV activado. Si el juego solo tiene un .sav, DraStic no lo leer\u00e1 en este formato."
+    invoke-direct {v1}, Lcom/dsemu/drastic/FfMute$L;-><init>()V
 
-    const-string v3, "DSV format enabled. If the game only has a .sav, DraStic will not read it in this format."
-
-    invoke-static/range {v3 .. v3}, Lcom/dsemu/drastic/Lang;->t(Ljava/lang/String;)Ljava/lang/String;
-
-    move-result-object v3
-
-    :goto_1
-    invoke-static {v0, v2, v3}, Lcom/dsemu/drastic/SaveIo;->toast(Landroid/content/Context;Ljava/lang/String;Ljava/lang/String;)V
+    invoke-virtual {v0, v1}, Landroid/widget/CompoundButton;->setOnCheckedChangeListener(Landroid/widget/CompoundButton$OnCheckedChangeListener;)V
 
     return-void
 .end method

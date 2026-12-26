@@ -58,6 +58,9 @@ void spi_control_write(spi_t *spi, uint32_t value) {
 
 
 
+void nds_quit(nds_t *nds);
+int spi_console_powered_off;
+
 uint32_t spi_transfer_byte(spi_t *spi, uint32_t value) {
 
     uint32_t ctrl = spi->control;
@@ -85,6 +88,11 @@ uint32_t spi_transfer_byte(spi_t *spi, uint32_t value) {
 
             if (!(prev & 0x80u) && idx != 1)
                 *cell = (uint8_t)value;
+            /* Registro 0, bit 6: la consola se apaga (p. ej. "Apagar" en el menu del firmware). */
+            if (prev == 0 && (value & 0x40u)) {
+                spi_console_powered_off = 1;
+                nds_quit((nds_t *)spi->machine);
+            }
         }
         pm->active = (uint8_t)(mark & (ctrl >> 11));
         return r;

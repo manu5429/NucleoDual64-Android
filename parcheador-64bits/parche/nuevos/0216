@@ -1,13 +1,13 @@
-.class Lcom/dsemu/drastic/Multiplayer$129;
+.class Lcom/dsemu/drastic/Multiplayer$114$1;
 .super Ljava/lang/Object;
 
 # interfaces
-.implements Landroid/content/DialogInterface$OnClickListener;
+.implements Ljava/lang/Runnable;
 
 
 # annotations
 .annotation system Ldalvik/annotation/EnclosingMethod;
-    value = Lcom/dsemu/drastic/Multiplayer;->kickMenu(Landroid/app/Activity;)V
+    value = Lcom/dsemu/drastic/Multiplayer$114;->run()V
 .end annotation
 
 .annotation system Ldalvik/annotation/InnerClass;
@@ -17,15 +17,13 @@
 
 
 # instance fields
-.field final synthetic val$a:Landroid/app/Activity;
+.field final synthetic this$1:Lcom/dsemu/drastic/Multiplayer$114;
 
-.field final synthetic val$ids:Ljava/util/ArrayList;
-
-.field final synthetic val$names:Ljava/util/ArrayList;
+.field final synthetic val$result:I
 
 
 # direct methods
-.method constructor <init>(Landroid/app/Activity;Ljava/util/ArrayList;Ljava/util/ArrayList;)V
+.method constructor <init>(Lcom/dsemu/drastic/Multiplayer$114;I)V
     .locals 0
     .annotation system Ldalvik/annotation/Signature;
         value = {
@@ -34,11 +32,9 @@
     .end annotation
 
     .prologue
-    iput-object p1, p0, Lcom/dsemu/drastic/Multiplayer$129;->val$a:Landroid/app/Activity;
+    iput-object p1, p0, Lcom/dsemu/drastic/Multiplayer$114$1;->this$1:Lcom/dsemu/drastic/Multiplayer$114;
 
-    iput-object p2, p0, Lcom/dsemu/drastic/Multiplayer$129;->val$names:Ljava/util/ArrayList;
-
-    iput-object p3, p0, Lcom/dsemu/drastic/Multiplayer$129;->val$ids:Ljava/util/ArrayList;
+    iput p2, p0, Lcom/dsemu/drastic/Multiplayer$114$1;->val$result:I
 
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
@@ -47,87 +43,113 @@
 
 
 # virtual methods
-.method public onClick(Landroid/content/DialogInterface;I)V
+.method public run()V
     .locals 3
 
     .prologue
-    iget-object v0, p0, Lcom/dsemu/drastic/Multiplayer$129;->val$a:Landroid/app/Activity;
-
-    invoke-static {v0}, Lcom/dsemu/drastic/Multiplayer;->access$3800(Landroid/content/Context;)Landroid/app/AlertDialog$Builder;
-
-    move-result-object v1
-
-    new-instance v0, Ljava/lang/StringBuilder;
-
-    invoke-direct {v0}, Ljava/lang/StringBuilder;-><init>()V
-
-    const-string v2, "\u00bfExpulsar a "
-
-    invoke-static {v2}, Lcom/dsemu/drastic/Multiplayer;->tr(Ljava/lang/String;)Ljava/lang/String;
-
-    move-result-object v2
-
-    invoke-virtual {v0, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
-
-    move-result-object v2
-
-    iget-object v0, p0, Lcom/dsemu/drastic/Multiplayer$129;->val$names:Ljava/util/ArrayList;
-
-    invoke-virtual {v0, p2}, Ljava/util/ArrayList;->get(I)Ljava/lang/Object;
-
-    move-result-object v0
-
-    check-cast v0, Ljava/lang/String;
-
-    invoke-virtual {v2, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
-
-    move-result-object v0
-
-    const-string v2, "?"
-
-    invoke-virtual {v0, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
-
-    move-result-object v0
-
-    invoke-virtual {v0}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
-
-    move-result-object v0
-
-    invoke-virtual {v1, v0}, Landroid/app/AlertDialog$Builder;->setTitle(Ljava/lang/CharSequence;)Landroid/app/AlertDialog$Builder;
-
-    move-result-object v0
-
-    const-string v1, "Expulsar"
-
-    invoke-static {v1}, Lcom/dsemu/drastic/Multiplayer;->tr(Ljava/lang/String;)Ljava/lang/String;
-
-    move-result-object v1
-
-    new-instance v2, Lcom/dsemu/drastic/Multiplayer$129$1;
-
-    invoke-direct {v2, p0, p2}, Lcom/dsemu/drastic/Multiplayer$129$1;-><init>(Lcom/dsemu/drastic/Multiplayer$129;I)V
-
-    invoke-virtual {v0, v1, v2}, Landroid/app/AlertDialog$Builder;->setPositiveButton(Ljava/lang/CharSequence;Landroid/content/DialogInterface$OnClickListener;)Landroid/app/AlertDialog$Builder;
-
-    move-result-object v0
-
-    const-string v1, "Cancelar"
-
-    invoke-static {v1}, Lcom/dsemu/drastic/Multiplayer;->tr(Ljava/lang/String;)Ljava/lang/String;
-
-    move-result-object v1
-
     const/4 v2, 0x0
 
-    invoke-virtual {v0, v1, v2}, Landroid/app/AlertDialog$Builder;->setNegativeButton(Ljava/lang/CharSequence;Landroid/content/DialogInterface$OnClickListener;)Landroid/app/AlertDialog$Builder;
+    :try_start_0
+    iget-object v0, p0, Lcom/dsemu/drastic/Multiplayer$114$1;->this$1:Lcom/dsemu/drastic/Multiplayer$114;
+
+    iget-object v0, v0, Lcom/dsemu/drastic/Multiplayer$114;->val$wait:Landroid/app/AlertDialog;
+
+    invoke-virtual {v0}, Landroid/app/AlertDialog;->dismiss()V
+    :try_end_0
+    .catch Ljava/lang/Throwable; {:try_start_0 .. :try_end_0} :catch_0
+
+    :goto_0
+    iget-object v0, p0, Lcom/dsemu/drastic/Multiplayer$114$1;->this$1:Lcom/dsemu/drastic/Multiplayer$114;
+
+    iget-object v0, v0, Lcom/dsemu/drastic/Multiplayer$114;->val$cancelled:[Z
+
+    aget-boolean v0, v0, v2
+
+    if-nez v0, :cond_0
+
+    iget v0, p0, Lcom/dsemu/drastic/Multiplayer$114$1;->val$result:I
+
+    const/4 v1, -0x4
+
+    if-ne v0, v1, :cond_2
+
+    :cond_0
+    iget v0, p0, Lcom/dsemu/drastic/Multiplayer$114$1;->val$result:I
+
+    if-nez v0, :cond_1
+
+    const-string v0, "conexion cancelada"
+
+    invoke-static {v0}, Lcom/dsemu/drastic/Multiplayer;->access$13800(Ljava/lang/String;)I
+
+    :cond_1
+    invoke-static {v2}, Lcom/dsemu/drastic/Multiplayer;->nativeCancelConnect(Z)V
+
+    invoke-static {}, Lcom/dsemu/drastic/Multiplayer;->access$14900()V
+
+    iget-object v0, p0, Lcom/dsemu/drastic/Multiplayer$114$1;->this$1:Lcom/dsemu/drastic/Multiplayer$114;
+
+    iget-object v0, v0, Lcom/dsemu/drastic/Multiplayer$114;->this$0:Lcom/dsemu/drastic/Multiplayer;
+
+    invoke-static {v0}, Lcom/dsemu/drastic/Multiplayer;->access$1100(Lcom/dsemu/drastic/Multiplayer;)Landroid/app/Activity;
 
     move-result-object v0
 
-    invoke-virtual {v0}, Landroid/app/AlertDialog$Builder;->create()Landroid/app/AlertDialog;
+    const-string v1, "Conexi\u00f3n cancelada"
+
+    invoke-static {v1}, Lcom/dsemu/drastic/Multiplayer;->tr(Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v1
+
+    invoke-static {v0, v1, v2}, Landroid/widget/Toast;->makeText(Landroid/content/Context;Ljava/lang/CharSequence;I)Landroid/widget/Toast;
 
     move-result-object v0
 
-    invoke-static {v0}, Lcom/dsemu/drastic/Multiplayer;->access$3900(Landroid/app/AlertDialog;)Landroid/app/AlertDialog;
+    invoke-virtual {v0}, Landroid/widget/Toast;->show()V
 
+    :goto_1
     return-void
+
+    :cond_2
+    iget-object v0, p0, Lcom/dsemu/drastic/Multiplayer$114$1;->this$1:Lcom/dsemu/drastic/Multiplayer$114;
+
+    iget v0, v0, Lcom/dsemu/drastic/Multiplayer$114;->val$via:I
+
+    if-eqz v0, :cond_3
+
+    iget v0, p0, Lcom/dsemu/drastic/Multiplayer$114$1;->val$result:I
+
+    if-eqz v0, :cond_3
+
+    invoke-static {}, Lcom/dsemu/drastic/Multiplayer;->access$14900()V
+
+    iget-object v0, p0, Lcom/dsemu/drastic/Multiplayer$114$1;->this$1:Lcom/dsemu/drastic/Multiplayer$114;
+
+    iget-object v0, v0, Lcom/dsemu/drastic/Multiplayer$114;->this$0:Lcom/dsemu/drastic/Multiplayer;
+
+    iget v1, p0, Lcom/dsemu/drastic/Multiplayer$114$1;->val$result:I
+
+    invoke-static {v0, v1}, Lcom/dsemu/drastic/Multiplayer;->access$15700(Lcom/dsemu/drastic/Multiplayer;I)V
+
+    goto :goto_1
+
+    :cond_3
+    iget-object v0, p0, Lcom/dsemu/drastic/Multiplayer$114$1;->this$1:Lcom/dsemu/drastic/Multiplayer$114;
+
+    iget-object v0, v0, Lcom/dsemu/drastic/Multiplayer$114;->this$0:Lcom/dsemu/drastic/Multiplayer;
+
+    iget-object v1, p0, Lcom/dsemu/drastic/Multiplayer$114$1;->this$1:Lcom/dsemu/drastic/Multiplayer$114;
+
+    iget-object v1, v1, Lcom/dsemu/drastic/Multiplayer$114;->val$host:Ljava/lang/String;
+
+    iget v2, p0, Lcom/dsemu/drastic/Multiplayer$114$1;->val$result:I
+
+    invoke-static {v0, v1, v2}, Lcom/dsemu/drastic/Multiplayer;->access$15800(Lcom/dsemu/drastic/Multiplayer;Ljava/lang/String;I)V
+
+    goto :goto_1
+
+    :catch_0
+    move-exception v0
+
+    goto :goto_0
 .end method

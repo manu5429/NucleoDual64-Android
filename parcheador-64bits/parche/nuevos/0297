@@ -1,10 +1,13 @@
-.class Lcom/dsemu/drastic/Multiplayer$60;
-.super Landroid/widget/ArrayAdapter;
+.class Lcom/dsemu/drastic/Multiplayer$4;
+.super Ljava/lang/Object;
+
+# interfaces
+.implements Landroid/content/DialogInterface$OnCancelListener;
 
 
 # annotations
 .annotation system Ldalvik/annotation/EnclosingMethod;
-    value = Lcom/dsemu/drastic/Multiplayer;->wfcDnsDialog()V
+    value = Lcom/dsemu/drastic/Multiplayer;->backOnCancel(Landroid/app/AlertDialog$Builder;Ljava/lang/Runnable;)Landroid/app/AlertDialog$Builder;
 .end annotation
 
 .annotation system Ldalvik/annotation/InnerClass;
@@ -12,165 +15,41 @@
     name = null
 .end annotation
 
-.annotation system Ldalvik/annotation/Signature;
-    value = {
-        "Landroid/widget/ArrayAdapter",
-        "<",
-        "Ljava/lang/String;",
-        ">;"
-    }
-.end annotation
-
 
 # instance fields
 .field final synthetic this$0:Lcom/dsemu/drastic/Multiplayer;
 
-.field final synthetic val$inkc:I
-
-.field final synthetic val$n:I
-
-.field final synthetic val$slotIdx:I
-
-.field final synthetic val$sp:[Landroid/widget/Spinner;
+.field final synthetic val$back:Ljava/lang/Runnable;
 
 
 # direct methods
-.method constructor <init>(Lcom/dsemu/drastic/Multiplayer;Landroid/content/Context;I[Ljava/lang/String;III[Landroid/widget/Spinner;)V
+.method constructor <init>(Lcom/dsemu/drastic/Multiplayer;Ljava/lang/Runnable;)V
     .locals 0
+    .annotation system Ldalvik/annotation/Signature;
+        value = {
+            "()V"
+        }
+    .end annotation
 
     .prologue
-    iput-object p1, p0, Lcom/dsemu/drastic/Multiplayer$60;->this$0:Lcom/dsemu/drastic/Multiplayer;
+    iput-object p1, p0, Lcom/dsemu/drastic/Multiplayer$4;->this$0:Lcom/dsemu/drastic/Multiplayer;
 
-    iput p5, p0, Lcom/dsemu/drastic/Multiplayer$60;->val$inkc:I
+    iput-object p2, p0, Lcom/dsemu/drastic/Multiplayer$4;->val$back:Ljava/lang/Runnable;
 
-    iput p6, p0, Lcom/dsemu/drastic/Multiplayer$60;->val$n:I
-
-    iput p7, p0, Lcom/dsemu/drastic/Multiplayer$60;->val$slotIdx:I
-
-    iput-object p8, p0, Lcom/dsemu/drastic/Multiplayer$60;->val$sp:[Landroid/widget/Spinner;
-
-    invoke-direct {p0, p2, p3, p4}, Landroid/widget/ArrayAdapter;-><init>(Landroid/content/Context;I[Ljava/lang/Object;)V
+    invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
     return-void
 .end method
 
 
 # virtual methods
-.method public areAllItemsEnabled()Z
+.method public onCancel(Landroid/content/DialogInterface;)V
     .locals 1
 
     .prologue
-    const/4 v0, 0x0
+    iget-object v0, p0, Lcom/dsemu/drastic/Multiplayer$4;->val$back:Ljava/lang/Runnable;
 
-    return v0
-.end method
+    invoke-interface {v0}, Ljava/lang/Runnable;->run()V
 
-.method public getDropDownView(ILandroid/view/View;Landroid/view/ViewGroup;)Landroid/view/View;
-    .locals 2
-
-    .prologue
-    invoke-super {p0, p1, p2, p3}, Landroid/widget/ArrayAdapter;->getDropDownView(ILandroid/view/View;Landroid/view/ViewGroup;)Landroid/view/View;
-
-    move-result-object v1
-
-    iget v0, p0, Lcom/dsemu/drastic/Multiplayer$60;->val$inkc:I
-
-    invoke-static {v1, v0}, Lcom/dsemu/drastic/Multiplayer;->access$6000(Landroid/view/View;I)V
-
-    invoke-virtual {p0, p1}, Lcom/dsemu/drastic/Multiplayer$60;->isEnabled(I)Z
-
-    move-result v0
-
-    if-eqz v0, :cond_0
-
-    const/high16 v0, 0x3f800000    # 1.0f
-
-    :goto_0
-    invoke-virtual {v1, v0}, Landroid/view/View;->setAlpha(F)V
-
-    return-object v1
-
-    :cond_0
-    const v0, 0x3eb33333    # 0.35f
-
-    goto :goto_0
-.end method
-
-.method public getView(ILandroid/view/View;Landroid/view/ViewGroup;)Landroid/view/View;
-    .locals 2
-
-    .prologue
-    invoke-super {p0, p1, p2, p3}, Landroid/widget/ArrayAdapter;->getView(ILandroid/view/View;Landroid/view/ViewGroup;)Landroid/view/View;
-
-    move-result-object v0
-
-    iget v1, p0, Lcom/dsemu/drastic/Multiplayer$60;->val$inkc:I
-
-    invoke-static {v0, v1}, Lcom/dsemu/drastic/Multiplayer;->access$6000(Landroid/view/View;I)V
-
-    return-object v0
-.end method
-
-.method public isEnabled(I)Z
-    .locals 4
-
-    .prologue
-    const/4 v1, 0x1
-
-    const/4 v0, 0x0
-
-    const/4 v2, 0x2
-
-    if-lt p1, v2, :cond_0
-
-    iget v2, p0, Lcom/dsemu/drastic/Multiplayer$60;->val$n:I
-
-    add-int/lit8 v2, v2, 0x1
-
-    if-le p1, v2, :cond_2
-
-    :cond_0
-    move v0, v1
-
-    :cond_1
-    :goto_0
-    return v0
-
-    :cond_2
-    move v2, v0
-
-    :goto_1
-    const/4 v3, 0x3
-
-    if-ge v2, v3, :cond_4
-
-    iget v3, p0, Lcom/dsemu/drastic/Multiplayer$60;->val$slotIdx:I
-
-    if-eq v2, v3, :cond_3
-
-    iget-object v3, p0, Lcom/dsemu/drastic/Multiplayer$60;->val$sp:[Landroid/widget/Spinner;
-
-    aget-object v3, v3, v2
-
-    if-eqz v3, :cond_3
-
-    iget-object v3, p0, Lcom/dsemu/drastic/Multiplayer$60;->val$sp:[Landroid/widget/Spinner;
-
-    aget-object v3, v3, v2
-
-    invoke-virtual {v3}, Landroid/widget/Spinner;->getSelectedItemPosition()I
-
-    move-result v3
-
-    if-eq v3, p1, :cond_1
-
-    :cond_3
-    add-int/lit8 v2, v2, 0x1
-
-    goto :goto_1
-
-    :cond_4
-    move v0, v1
-
-    goto :goto_0
+    return-void
 .end method

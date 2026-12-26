@@ -1,27 +1,615 @@
-.class public Lcom/dsemu/drastic/StateIo$R;
+.class public Lcom/dsemu/drastic/Lang;
 .super Ljava/lang/Object;
 
-# interfaces
-.implements Landroid/content/DialogInterface$OnDismissListener;
+
+# static fields
+.field private static cur:Ljava/lang/String;
+
+.field private static map:Ljava/util/HashMap;
 
 
 # direct methods
-.method public constructor <init>()V
-    .locals 0
+.method public static apply(Landroid/content/Context;Landroid/content/res/Configuration;)V
+    .locals 2
 
-    invoke-direct {p0}, Ljava/lang/Object;-><init>()V
+    invoke-static {p0}, Lcom/dsemu/drastic/Lang;->effective(Landroid/content/Context;)Ljava/lang/String;
+
+    move-result-object v0
+
+    sput-object v0, Lcom/dsemu/drastic/Lang;->cur:Ljava/lang/String;
+
+    invoke-static {v0}, Lcom/dsemu/drastic/Lang;->mk(Ljava/lang/String;)Ljava/util/Locale;
+
+    move-result-object v1
+
+    invoke-static {v1}, Ljava/util/Locale;->setDefault(Ljava/util/Locale;)V
+
+    invoke-virtual {p1, v1}, Landroid/content/res/Configuration;->setLocale(Ljava/util/Locale;)V
+
+    invoke-static {p0}, Lcom/dsemu/drastic/Lang;->load(Landroid/content/Context;)V
 
     return-void
 .end method
 
-
-# virtual methods
-.method public onDismiss(Landroid/content/DialogInterface;)V
+.method public static current()Ljava/lang/String;
     .locals 1
+
+    sget-object v0, Lcom/dsemu/drastic/Lang;->cur:Ljava/lang/String;
+
+    if-nez v0, :cond_0
+
+    const-string v0, "en"
+
+    :cond_0
+    return-object v0
+.end method
+
+.method public static effective(Landroid/content/Context;)Ljava/lang/String;
+    .locals 3
+
+    invoke-static {p0}, Lcom/dsemu/drastic/Lang;->pref(Landroid/content/Context;)Ljava/lang/String;
+
+    move-result-object v0
+
+    invoke-static {v0}, Lcom/dsemu/drastic/Lang;->valid(Ljava/lang/String;)Z
+
+    move-result v1
+
+    if-eqz v1, :cond_0
+
+    return-object v0
+
+    :cond_0
+    invoke-static {}, Landroid/content/res/Resources;->getSystem()Landroid/content/res/Resources;
+
+    move-result-object v0
+
+    invoke-virtual {v0}, Landroid/content/res/Resources;->getConfiguration()Landroid/content/res/Configuration;
+
+    move-result-object v0
+
+    iget-object v0, v0, Landroid/content/res/Configuration;->locale:Ljava/util/Locale;
+
+    invoke-virtual {v0}, Ljava/util/Locale;->getLanguage()Ljava/lang/String;
+
+    move-result-object v0
+
+    invoke-static {v0}, Lcom/dsemu/drastic/Lang;->valid(Ljava/lang/String;)Z
+
+    move-result v1
+
+    if-eqz v1, :cond_1
+
+    return-object v0
+
+    :cond_1
+    const-string v0, "en"
+
+    return-object v0
+.end method
+
+.method private static load(Landroid/content/Context;)V
+    .locals 8
+
+    sget-object v0, Lcom/dsemu/drastic/Lang;->map:Ljava/util/HashMap;
+
+    if-eqz v0, :cond_0
+
+    return-void
+
+    :cond_0
+    new-instance v0, Ljava/util/HashMap;
+
+    invoke-direct {v0}, Ljava/util/HashMap;-><init>()V
+
+    :try_start_0
+    invoke-virtual {p0}, Landroid/content/Context;->getAssets()Landroid/content/res/AssetManager;
+
+    move-result-object v1
+
+    const-string v2, "lang_tr.txt"
+
+    invoke-virtual {v1, v2}, Landroid/content/res/AssetManager;->open(Ljava/lang/String;)Ljava/io/InputStream;
+
+    move-result-object v1
+
+    new-instance v2, Ljava/io/InputStreamReader;
+
+    const-string v3, "UTF-8"
+
+    invoke-direct {v2, v1, v3}, Ljava/io/InputStreamReader;-><init>(Ljava/io/InputStream;Ljava/lang/String;)V
+
+    new-instance v3, Ljava/io/BufferedReader;
+
+    invoke-direct {v3, v2}, Ljava/io/BufferedReader;-><init>(Ljava/io/Reader;)V
+
+    :cond_1
+    :goto_0
+    invoke-virtual {v3}, Ljava/io/BufferedReader;->readLine()Ljava/lang/String;
+
+    move-result-object v4
+
+    if-eqz v4, :cond_2
+
+    const-string v5, "\\n"
+
+    const-string v6, "\n"
+
+    invoke-virtual {v4, v5, v6}, Ljava/lang/String;->replace(Ljava/lang/CharSequence;Ljava/lang/CharSequence;)Ljava/lang/String;
+
+    move-result-object v4
+
+    const-string v5, "\t"
+
+    const/4 v6, -0x1
+
+    invoke-virtual {v4, v5, v6}, Ljava/lang/String;->split(Ljava/lang/String;I)[Ljava/lang/String;
+
+    move-result-object v4
+
+    array-length v5, v4
+
+    const/4 v6, 0x6
+
+    if-lt v5, v6, :cond_1
+
+    const/4 v5, 0x0
+
+    aget-object v5, v4, v5
+
+    invoke-virtual {v0, v5, v4}, Ljava/util/HashMap;->put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
+
+    goto :goto_0
+
+    :cond_2
+    invoke-virtual {v3}, Ljava/io/BufferedReader;->close()V
+    :try_end_0
+    .catch Ljava/lang/Exception; {:try_start_0 .. :try_end_0} :catch_0
+
+    :catch_0
+    sput-object v0, Lcom/dsemu/drastic/Lang;->map:Ljava/util/HashMap;
+
+    return-void
+.end method
+
+.method public static locale()Ljava/util/Locale;
+    .locals 2
+
+    sget-object v0, Lcom/dsemu/drastic/Lang;->cur:Ljava/lang/String;
+
+    if-nez v0, :cond_0
+
+    invoke-static {}, Ljava/util/Locale;->getDefault()Ljava/util/Locale;
+
+    move-result-object v0
+
+    return-object v0
+
+    :cond_0
+    invoke-static {v0}, Lcom/dsemu/drastic/Lang;->mk(Ljava/lang/String;)Ljava/util/Locale;
+
+    move-result-object v0
+
+    return-object v0
+.end method
+
+.method private static mk(Ljava/lang/String;)Ljava/util/Locale;
+    .locals 3
+
+    const-string v0, "pt"
+
+    invoke-virtual {v0, p0}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+
+    move-result v0
+
+    new-instance v1, Ljava/util/Locale;
+
+    if-eqz v0, :cond_0
+
+    const-string v2, "pt"
+
+    const-string v0, "BR"
+
+    invoke-direct {v1, v2, v0}, Ljava/util/Locale;-><init>(Ljava/lang/String;Ljava/lang/String;)V
+
+    return-object v1
+
+    :cond_0
+    invoke-direct {v1, p0}, Ljava/util/Locale;-><init>(Ljava/lang/String;)V
+
+    return-object v1
+.end method
+
+.method public static pref(Landroid/content/Context;)Ljava/lang/String;
+    .locals 3
+
+    :try_start_0
+    const-string v0, "drastic_ui"
+
+    const/4 v1, 0x0
+
+    invoke-static {p0, v0, v1}, Lcom/dsemu/drastic/Multiplayer;->prefs(Landroid/content/Context;Ljava/lang/String;I)Landroid/content/SharedPreferences;
+
+    move-result-object v0
+
+    const-string v1, "lang"
+
+    const-string v2, "system"
+
+    invoke-interface {v0, v1, v2}, Landroid/content/SharedPreferences;->getString(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v0
+    :try_end_0
+    .catch Ljava/lang/Exception; {:try_start_0 .. :try_end_0} :catch_0
+
+    return-object v0
+
+    :catch_0
+    const-string v0, "system"
+
+    return-object v0
+.end method
+
+.method public static showDialog(Landroid/app/Activity;)V
+    .locals 10
+
+    invoke-static {p0}, Lcom/dsemu/drastic/DlgSkin;->builder(Landroid/content/Context;)Landroid/app/AlertDialog$Builder;
+
+    move-result-object v0
+
+    invoke-virtual {p0}, Landroid/content/Context;->getResources()Landroid/content/res/Resources;
+
+    move-result-object v1
+
+    const-string v3, "string"
+
+    invoke-virtual {p0}, Landroid/content/Context;->getPackageName()Ljava/lang/String;
+
+    move-result-object v4
+
+    const-string v2, "str_set_btn_lang"
+
+    invoke-virtual {v1, v2, v3, v4}, Landroid/content/res/Resources;->getIdentifier(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)I
+
+    move-result v2
+
+    invoke-virtual {v0, v2}, Landroid/app/AlertDialog$Builder;->setTitle(I)Landroid/app/AlertDialog$Builder;
+
+    const-string v2, "str_lang_system"
+
+    invoke-virtual {v1, v2, v3, v4}, Landroid/content/res/Resources;->getIdentifier(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)I
+
+    move-result v2
+
+    invoke-virtual {p0, v2}, Landroid/content/Context;->getString(I)Ljava/lang/String;
+
+    move-result-object v2
+
+    const/16 v5, 0x9
+
+    new-array v6, v5, [Ljava/lang/String;
+
+    new-array v7, v5, [Ljava/lang/String;
+
+    const/4 v8, 0x0
+
+    aput-object v2, v6, v8
+
+    const-string v2, "system"
+
+    aput-object v2, v7, v8
+
+    const/4 v8, 0x1
+
+    const-string v2, "Espa\u00f1ol"
+
+    aput-object v2, v6, v8
+
+    const-string v2, "es"
+
+    aput-object v2, v7, v8
+
+    const/4 v8, 0x2
+
+    const-string v2, "English"
+
+    aput-object v2, v6, v8
+
+    const-string v2, "en"
+
+    aput-object v2, v7, v8
+
+    const/4 v8, 0x3
+
+    const-string v2, "Deutsch"
+
+    aput-object v2, v6, v8
+
+    const-string v2, "de"
+
+    aput-object v2, v7, v8
+
+    const/4 v8, 0x4
+
+    const-string v2, "Fran\u00e7ais"
+
+    aput-object v2, v6, v8
+
+    const-string v2, "fr"
+
+    aput-object v2, v7, v8
+
+    const/4 v8, 0x5
+
+    const-string v2, "\u65e5\u672c\u8a9e"
+
+    aput-object v2, v6, v8
+
+    const-string v2, "ja"
+
+    aput-object v2, v7, v8
+
+    const/4 v8, 0x6
+
+    const-string v2, "Portugu\u00eas (Brasil)"
+
+    aput-object v2, v6, v8
+
+    const-string v2, "pt"
+
+    aput-object v2, v7, v8
+
+    const/16 v8, 0x7
+
+    const-string v2, "Italiano"
+
+    aput-object v2, v6, v8
+
+    const-string v2, "it"
+
+    aput-object v2, v7, v8
+
+    const/16 v8, 0x8
+
+    const-string v2, "\u4e2d\u6587"
+
+    aput-object v2, v6, v8
+
+    const-string v2, "zh"
+
+    aput-object v2, v7, v8
+
+    invoke-static {p0}, Lcom/dsemu/drastic/Lang;->pref(Landroid/content/Context;)Ljava/lang/String;
+
+    move-result-object v8
+
+    const/4 v9, 0x0
+
+    const/4 v1, 0x0
+
+    :goto_0
+    if-ge v1, v5, :cond_1
+
+    aget-object v2, v7, v1
+
+    invoke-virtual {v2, v8}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+
+    move-result v2
+
+    if-eqz v2, :cond_0
+
+    move v9, v1
+
+    :cond_0
+    add-int/lit8 v1, v1, 0x1
+
+    goto :goto_0
+
+    :cond_1
+    new-instance v1, Lcom/dsemu/drastic/Lang$L;
+
+    invoke-direct {v1, p0, v7}, Lcom/dsemu/drastic/Lang$L;-><init>(Landroid/app/Activity;[Ljava/lang/String;)V
+
+    invoke-virtual {v0, v6, v9, v1}, Landroid/app/AlertDialog$Builder;->setSingleChoiceItems([Ljava/lang/CharSequence;ILandroid/content/DialogInterface$OnClickListener;)Landroid/app/AlertDialog$Builder;
+
+    invoke-static {v0}, Lcom/dsemu/drastic/DlgSkin;->show(Landroid/app/AlertDialog$Builder;)Landroid/app/AlertDialog;
+
+    return-void
+.end method
+
+.method public static t(Ljava/lang/String;)Ljava/lang/String;
+    .locals 5
+
+    if-nez p0, :cond_0
+
+    return-object p0
+
+    :cond_0
+    sget-object v0, Lcom/dsemu/drastic/Lang;->cur:Ljava/lang/String;
+
+    if-eqz v0, :cond_7
+
+    const-string v1, "es"
+
+    invoke-virtual {v1, v0}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+
+    move-result v1
+
+    if-nez v1, :cond_7
+
+    sget-object v1, Lcom/dsemu/drastic/Lang;->map:Ljava/util/HashMap;
+
+    if-eqz v1, :cond_7
+
+    invoke-virtual {v1, p0}, Ljava/util/HashMap;->get(Ljava/lang/Object;)Ljava/lang/Object;
+
+    move-result-object v1
+
+    check-cast v1, [Ljava/lang/String;
+
+    if-eqz v1, :cond_7
+
+    const/4 v2, 0x1
+
+    const-string v3, "de"
+
+    invoke-virtual {v3, v0}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+
+    move-result v4
+
+    if-eqz v4, :cond_1
+
+    const/4 v2, 0x2
+
+    goto :goto_0
+
+    :cond_1
+    const-string v3, "fr"
+
+    invoke-virtual {v3, v0}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+
+    move-result v4
+
+    if-eqz v4, :cond_2
+
+    const/4 v2, 0x3
+
+    goto :goto_0
+
+    :cond_2
+    const-string v3, "ja"
+
+    invoke-virtual {v3, v0}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+
+    move-result v4
+
+    if-eqz v4, :cond_3
+
+    const/4 v2, 0x4
+
+    goto :goto_0
+
+    :cond_3
+    const-string v3, "pt"
+
+    invoke-virtual {v3, v0}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+
+    move-result v4
+
+    if-eqz v4, :cond_4
+
+    const/4 v2, 0x5
+
+    goto :goto_0
+
+    :cond_4
+    const-string v3, "it"
+
+    invoke-virtual {v3, v0}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+
+    move-result v4
+
+    if-eqz v4, :cond_5
+
+    const/4 v2, 0x6
+
+    goto :goto_0
+
+    :cond_5
+    const-string v3, "zh"
+
+    invoke-virtual {v3, v0}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+
+    move-result v4
+
+    if-eqz v4, :cond_6
+
+    const/4 v2, 0x7
+
+    :cond_6
+    :goto_0
+    array-length v3, v1
+
+    if-ge v2, v3, :cond_7
+
+    aget-object v3, v1, v2
+
+    invoke-virtual {v3}, Ljava/lang/String;->isEmpty()Z
+
+    move-result v4
+
+    if-nez v4, :cond_7
+
+    return-object v3
+
+    :cond_7
+    return-object p0
+.end method
+
+.method private static valid(Ljava/lang/String;)Z
+    .locals 3
+
+    if-nez p0, :cond_0
 
     const/4 v0, 0x0
 
-    invoke-static {v0}, Lcom/dsemu/drastic/DraSticJNI;->pauseSystem(I)V
+    return v0
 
-    return-void
+    :cond_0
+    new-instance v0, Ljava/lang/StringBuilder;
+
+    invoke-direct {v0}, Ljava/lang/StringBuilder;-><init>()V
+
+    const-string v1, ","
+
+    invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    invoke-virtual {v0, p0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    invoke-virtual {v0}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+
+    move-result-object v0
+
+    const-string v1, ",es,en,de,fr,ja,pt,it,zh,"
+
+    invoke-virtual {v1, v0}, Ljava/lang/String;->contains(Ljava/lang/CharSequence;)Z
+
+    move-result v0
+
+    return v0
+.end method
+
+.method public static wrap(Landroid/content/Context;)Landroid/content/Context;
+    .locals 3
+
+    sget v0, Landroid/os/Build$VERSION;->SDK_INT:I
+
+    const/16 v1, 0x11
+
+    if-ge v0, v1, :cond_0
+
+    return-object p0
+
+    :cond_0
+    invoke-virtual {p0}, Landroid/content/Context;->getResources()Landroid/content/res/Resources;
+
+    move-result-object v0
+
+    invoke-virtual {v0}, Landroid/content/res/Resources;->getConfiguration()Landroid/content/res/Configuration;
+
+    move-result-object v0
+
+    new-instance v1, Landroid/content/res/Configuration;
+
+    invoke-direct {v1, v0}, Landroid/content/res/Configuration;-><init>(Landroid/content/res/Configuration;)V
+
+    invoke-static {p0, v1}, Lcom/dsemu/drastic/Lang;->apply(Landroid/content/Context;Landroid/content/res/Configuration;)V
+
+    invoke-virtual {p0, v1}, Landroid/content/Context;->createConfigurationContext(Landroid/content/res/Configuration;)Landroid/content/Context;
+
+    move-result-object v0
+
+    return-object v0
 .end method

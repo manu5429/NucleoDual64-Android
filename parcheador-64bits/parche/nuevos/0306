@@ -1,4 +1,4 @@
-.class Lcom/dsemu/drastic/Multiplayer$68;
+.class Lcom/dsemu/drastic/Multiplayer$47;
 .super Ljava/lang/Object;
 
 # interfaces
@@ -7,7 +7,7 @@
 
 # annotations
 .annotation system Ldalvik/annotation/EnclosingMethod;
-    value = Lcom/dsemu/drastic/Multiplayer;->wfcTest()V
+    value = Lcom/dsemu/drastic/Multiplayer;->macDialog(Landroid/app/Activity;)V
 .end annotation
 
 .annotation system Ldalvik/annotation/InnerClass;
@@ -17,19 +17,11 @@
 
 
 # instance fields
-.field final synthetic this$0:Lcom/dsemu/drastic/Multiplayer;
-
-.field final synthetic val$all:[B
-
-.field final synthetic val$flag:Z
-
-.field final synthetic val$online:Z
-
-.field final synthetic val$refusedNow:Z
+.field final synthetic val$a:Landroid/app/Activity;
 
 
 # direct methods
-.method constructor <init>(Lcom/dsemu/drastic/Multiplayer;Z[BZZ)V
+.method constructor <init>(Landroid/app/Activity;)V
     .locals 0
     .annotation system Ldalvik/annotation/Signature;
         value = {
@@ -38,15 +30,7 @@
     .end annotation
 
     .prologue
-    iput-object p1, p0, Lcom/dsemu/drastic/Multiplayer$68;->this$0:Lcom/dsemu/drastic/Multiplayer;
-
-    iput-boolean p2, p0, Lcom/dsemu/drastic/Multiplayer$68;->val$flag:Z
-
-    iput-object p3, p0, Lcom/dsemu/drastic/Multiplayer$68;->val$all:[B
-
-    iput-boolean p4, p0, Lcom/dsemu/drastic/Multiplayer$68;->val$refusedNow:Z
-
-    iput-boolean p5, p0, Lcom/dsemu/drastic/Multiplayer$68;->val$online:Z
+    iput-object p1, p0, Lcom/dsemu/drastic/Multiplayer$47;->val$a:Landroid/app/Activity;
 
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
@@ -56,283 +40,84 @@
 
 # virtual methods
 .method public run()V
-    .locals 6
+    .locals 5
 
     .prologue
-    const/4 v1, 0x0
+    const/4 v4, 0x1
 
-    new-instance v3, Ljava/lang/StringBuilder;
-
-    invoke-direct {v3}, Ljava/lang/StringBuilder;-><init>()V
-
-    iget-boolean v0, p0, Lcom/dsemu/drastic/Multiplayer$68;->val$flag:Z
-
-    if-eqz v0, :cond_0
-
-    const-string v0, "\u2713 Conexi\u00f3n WFC activada\n"
-
-    invoke-static {v0}, Lcom/dsemu/drastic/Multiplayer;->tr(Ljava/lang/String;)Ljava/lang/String;
+    invoke-static {}, Lcom/dsemu/drastic/Multiplayer;->access$4400()[B
 
     move-result-object v0
 
-    :goto_0
-    invoke-virtual {v3, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    iget-object v1, p0, Lcom/dsemu/drastic/Multiplayer$47;->val$a:Landroid/app/Activity;
 
-    move v2, v1
-
-    move v0, v1
-
-    :goto_1
-    const/4 v1, 0x3
-
-    if-ge v2, v1, :cond_4
-
-    iget-object v1, p0, Lcom/dsemu/drastic/Multiplayer$68;->this$0:Lcom/dsemu/drastic/Multiplayer;
-
-    invoke-static {v1, v2}, Lcom/dsemu/drastic/Multiplayer;->access$7600(Lcom/dsemu/drastic/Multiplayer;I)Z
+    invoke-static {v1, v0}, Lcom/dsemu/drastic/Multiplayer;->access$4900(Landroid/content/Context;[B)Z
 
     move-result v1
 
-    if-eqz v1, :cond_1
+    if-eqz v1, :cond_0
 
-    const-string v1, "\u2022 Conexi\u00f3n "
+    iget-object v1, p0, Lcom/dsemu/drastic/Multiplayer$47;->val$a:Landroid/app/Activity;
 
-    invoke-static {v1}, Lcom/dsemu/drastic/Multiplayer;->tr(Ljava/lang/String;)Ljava/lang/String;
+    invoke-static {v1, v4}, Lcom/dsemu/drastic/Multiplayer;->access$4600(Landroid/content/Context;Z)V
 
-    move-result-object v1
+    iget-object v1, p0, Lcom/dsemu/drastic/Multiplayer$47;->val$a:Landroid/app/Activity;
 
-    invoke-virtual {v3, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-static {v1}, Lcom/dsemu/drastic/Multiplayer;->access$4100(Landroid/app/Activity;)V
 
-    move-result-object v1
+    iget-object v1, p0, Lcom/dsemu/drastic/Multiplayer$47;->val$a:Landroid/app/Activity;
 
-    add-int/lit8 v4, v2, 0x1
+    new-instance v2, Ljava/lang/StringBuilder;
 
-    invoke-virtual {v1, v4}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
+    invoke-direct {v2}, Ljava/lang/StringBuilder;-><init>()V
 
-    move-result-object v1
+    const-string v3, "Nueva MAC: "
 
-    const-string v4, ": "
+    invoke-static {v3}, Lcom/dsemu/drastic/Multiplayer;->tr(Ljava/lang/String;)Ljava/lang/String;
 
-    invoke-virtual {v1, v4}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    move-result-object v3
 
-    move-result-object v1
+    invoke-virtual {v2, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
-    const-string v4, "Vac\u00edo (sin datos)"
+    move-result-object v2
 
-    invoke-static {v4}, Lcom/dsemu/drastic/Multiplayer;->tr(Ljava/lang/String;)Ljava/lang/String;
-
-    move-result-object v4
-
-    invoke-virtual {v1, v4}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
-
-    move-result-object v1
-
-    const-string v4, "\n"
-
-    invoke-virtual {v1, v4}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
-
-    :goto_2
-    add-int/lit8 v1, v2, 0x1
-
-    move v2, v1
-
-    goto :goto_1
-
-    :cond_0
-    const-string v0, "\u2717 Conexi\u00f3n WFC desactivada (act\u00edvala y reinicia)\n"
-
-    invoke-static {v0}, Lcom/dsemu/drastic/Multiplayer;->tr(Ljava/lang/String;)Ljava/lang/String;
+    invoke-static {v0}, Lcom/dsemu/drastic/Multiplayer;->access$4300([B)Ljava/lang/String;
 
     move-result-object v0
 
-    goto :goto_0
-
-    :cond_1
-    iget-object v1, p0, Lcom/dsemu/drastic/Multiplayer$68;->val$all:[B
-
-    invoke-static {v1, v2}, Lcom/dsemu/drastic/Multiplayer;->access$6500([BI)Z
-
-    move-result v1
-
-    if-nez v1, :cond_2
-
-    const-string v1, "\u2022 Conexi\u00f3n "
-
-    invoke-static {v1}, Lcom/dsemu/drastic/Multiplayer;->tr(Ljava/lang/String;)Ljava/lang/String;
-
-    move-result-object v1
-
-    invoke-virtual {v3, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
-
-    move-result-object v1
-
-    add-int/lit8 v4, v2, 0x1
-
-    invoke-virtual {v1, v4}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
-
-    move-result-object v1
-
-    const-string v4, ": libre\n"
-
-    invoke-static {v4}, Lcom/dsemu/drastic/Multiplayer;->tr(Ljava/lang/String;)Ljava/lang/String;
-
-    move-result-object v4
-
-    invoke-virtual {v1, v4}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
-
-    goto :goto_2
-
-    :cond_2
-    const/4 v1, 0x1
-
-    new-instance v0, Ljava/lang/StringBuilder;
-
-    invoke-direct {v0}, Ljava/lang/StringBuilder;-><init>()V
-
-    const-string v4, "Conexi\u00f3n "
-
-    invoke-static {v4}, Lcom/dsemu/drastic/Multiplayer;->tr(Ljava/lang/String;)Ljava/lang/String;
-
-    move-result-object v4
-
-    invoke-virtual {v0, v4}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
-
-    move-result-object v0
-
-    add-int/lit8 v4, v2, 0x1
-
-    invoke-virtual {v0, v4}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
-
-    move-result-object v0
-
-    const-string v4, ": "
-
-    invoke-virtual {v0, v4}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
-
-    move-result-object v0
-
-    iget-object v4, p0, Lcom/dsemu/drastic/Multiplayer$68;->this$0:Lcom/dsemu/drastic/Multiplayer;
-
-    iget-object v5, p0, Lcom/dsemu/drastic/Multiplayer$68;->val$all:[B
-
-    invoke-static {v4, v5, v2}, Lcom/dsemu/drastic/Multiplayer;->access$7700(Lcom/dsemu/drastic/Multiplayer;[BI)Ljava/lang/String;
-
-    move-result-object v4
-
-    invoke-virtual {v0, v4}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-virtual {v2, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
     move-result-object v0
 
     invoke-virtual {v0}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
 
-    move-result-object v4
+    move-result-object v0
 
-    iget-object v0, p0, Lcom/dsemu/drastic/Multiplayer$68;->val$all:[B
-
-    mul-int/lit8 v5, v2, 0x8
-
-    invoke-static {v0, v5}, Lcom/dsemu/drastic/Multiplayer;->access$7500([BI)Ljava/lang/String;
+    invoke-static {v1, v0, v4}, Landroid/widget/Toast;->makeText(Landroid/content/Context;Ljava/lang/CharSequence;I)Landroid/widget/Toast;
 
     move-result-object v0
 
-    invoke-static {v0}, Lcom/dsemu/drastic/Multiplayer;->access$7800(Ljava/lang/String;)Ljava/lang/String;
+    invoke-virtual {v0}, Landroid/widget/Toast;->show()V
 
-    move-result-object v0
-
-    const-string v5, "error"
-
-    invoke-virtual {v0, v5}, Ljava/lang/String;->startsWith(Ljava/lang/String;)Z
-
-    move-result v0
-
-    if-eqz v0, :cond_3
-
-    const-string v0, "\u2717 "
-
-    :goto_3
-    invoke-virtual {v3, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
-
-    move-result-object v0
-
-    invoke-virtual {v0, v4}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
-
-    move-result-object v0
-
-    const-string v4, "\n"
-
-    invoke-virtual {v0, v4}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
-
-    move v0, v1
-
-    goto :goto_2
-
-    :cond_3
-    const-string v0, "\u2713 "
-
-    goto :goto_3
-
-    :cond_4
-    if-nez v0, :cond_5
-
-    const-string v0, "\u2717 No hay ning\u00fan DNS elegido en Servidor DNS\n"
-
-    invoke-static {v0}, Lcom/dsemu/drastic/Multiplayer;->tr(Ljava/lang/String;)Ljava/lang/String;
-
-    move-result-object v0
-
-    invoke-virtual {v3, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
-
-    :cond_5
-    iget-boolean v0, p0, Lcom/dsemu/drastic/Multiplayer$68;->val$refusedNow:Z
-
-    if-eqz v0, :cond_6
-
-    const-string v0, "\u2717 El juego se mantiene sin conexi\u00f3n porque tiene trucos activados\n"
-
-    invoke-static {v0}, Lcom/dsemu/drastic/Multiplayer;->tr(Ljava/lang/String;)Ljava/lang/String;
-
-    move-result-object v0
-
-    invoke-virtual {v3, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
-
-    :goto_4
-    iget-object v0, p0, Lcom/dsemu/drastic/Multiplayer$68;->this$0:Lcom/dsemu/drastic/Multiplayer;
-
-    invoke-static {v0}, Lcom/dsemu/drastic/Multiplayer;->access$1100(Lcom/dsemu/drastic/Multiplayer;)Landroid/app/Activity;
-
-    move-result-object v0
-
-    new-instance v1, Lcom/dsemu/drastic/Multiplayer$68$1;
-
-    invoke-direct {v1, p0, v3}, Lcom/dsemu/drastic/Multiplayer$68$1;-><init>(Lcom/dsemu/drastic/Multiplayer$68;Ljava/lang/StringBuilder;)V
-
-    invoke-virtual {v0, v1}, Landroid/app/Activity;->runOnUiThread(Ljava/lang/Runnable;)V
-
+    :goto_0
     return-void
 
-    :cond_6
-    iget-boolean v0, p0, Lcom/dsemu/drastic/Multiplayer$68;->val$online:Z
+    :cond_0
+    iget-object v0, p0, Lcom/dsemu/drastic/Multiplayer$47;->val$a:Landroid/app/Activity;
 
-    if-eqz v0, :cond_7
+    const-string v1, "MAC de la consola"
 
-    const-string v0, "\u2713 El juego est\u00e1 conectado a WFC ahora mismo"
+    invoke-static {v1}, Lcom/dsemu/drastic/Multiplayer;->tr(Ljava/lang/String;)Ljava/lang/String;
 
-    invoke-static {v0}, Lcom/dsemu/drastic/Multiplayer;->tr(Ljava/lang/String;)Ljava/lang/String;
+    move-result-object v1
 
-    move-result-object v0
+    const-string v2, "No se pudo guardar la MAC en la carpeta del sistema de DraStic."
 
-    invoke-virtual {v3, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-static {v2}, Lcom/dsemu/drastic/Multiplayer;->tr(Ljava/lang/String;)Ljava/lang/String;
 
-    goto :goto_4
+    move-result-object v2
 
-    :cond_7
-    const-string v0, "\u2022 El juego a\u00fan no se ha conectado a WFC (abre el juego y usa su Conexi\u00f3n Wi-Fi Nintendo, o no est\u00e1 abierto)"
+    invoke-static {v0, v1, v2}, Lcom/dsemu/drastic/Multiplayer;->access$2000(Landroid/app/Activity;Ljava/lang/String;Ljava/lang/String;)V
 
-    invoke-static {v0}, Lcom/dsemu/drastic/Multiplayer;->tr(Ljava/lang/String;)Ljava/lang/String;
-
-    move-result-object v0
-
-    invoke-virtual {v3, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
-
-    goto :goto_4
+    goto :goto_0
 .end method

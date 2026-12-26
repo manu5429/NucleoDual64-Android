@@ -1,13 +1,13 @@
-.class Lcom/dsemu/drastic/Multiplayer$53;
+.class Lcom/dsemu/drastic/Multiplayer$33;
 .super Ljava/lang/Object;
 
 # interfaces
-.implements Landroid/content/DialogInterface$OnClickListener;
+.implements Ljava/lang/Runnable;
 
 
 # annotations
 .annotation system Ldalvik/annotation/EnclosingMethod;
-    value = Lcom/dsemu/drastic/Multiplayer;->wfcGameWipeConfirm(ILjava/lang/String;)V
+    value = Lcom/dsemu/drastic/Multiplayer;->firmwareDialog(Landroid/app/Activity;)V
 .end annotation
 
 .annotation system Ldalvik/annotation/InnerClass;
@@ -17,15 +17,20 @@
 
 
 # instance fields
-.field final synthetic this$0:Lcom/dsemu/drastic/Multiplayer;
+.field final synthetic val$a:Landroid/app/Activity;
 
 
 # direct methods
-.method constructor <init>(Lcom/dsemu/drastic/Multiplayer;)V
+.method constructor <init>(Landroid/app/Activity;)V
     .locals 0
+    .annotation system Ldalvik/annotation/Signature;
+        value = {
+            "()V"
+        }
+    .end annotation
 
     .prologue
-    iput-object p1, p0, Lcom/dsemu/drastic/Multiplayer$53;->this$0:Lcom/dsemu/drastic/Multiplayer;
+    iput-object p1, p0, Lcom/dsemu/drastic/Multiplayer$33;->val$a:Landroid/app/Activity;
 
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
@@ -34,13 +39,13 @@
 
 
 # virtual methods
-.method public onClick(Landroid/content/DialogInterface;I)V
+.method public run()V
     .locals 1
 
     .prologue
-    iget-object v0, p0, Lcom/dsemu/drastic/Multiplayer$53;->this$0:Lcom/dsemu/drastic/Multiplayer;
+    iget-object v0, p0, Lcom/dsemu/drastic/Multiplayer$33;->val$a:Landroid/app/Activity;
 
-    invoke-static {v0}, Lcom/dsemu/drastic/Multiplayer;->access$300(Lcom/dsemu/drastic/Multiplayer;)V
+    invoke-static {v0}, Lcom/dsemu/drastic/Multiplayer;->access$3100(Landroid/app/Activity;)V
 
     return-void
 .end method

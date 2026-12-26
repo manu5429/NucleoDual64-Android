@@ -689,6 +689,8 @@ static void game_release(void)
     pthread_mutex_unlock(&g_run_mu);
 }
 
+extern int spi_console_powered_off;
+
 /* ---- lifecycle -------------------------------------------------------- */
 
 DRASTIC(void, onInit)(JNIEnv *env, jclass cls, jobject owner, jint version, jint sdk)
@@ -726,6 +728,7 @@ DRASTIC(jboolean, startGame)(JNIEnv *env, jclass cls, jstring path, jint state_s
         return JNI_FALSE;
     }
     gen = g_game_gen;
+    spi_console_powered_off = 0;
 
     memset(&open, 0, sizeof open);
     open.path = utf;
@@ -824,6 +827,10 @@ extern unsigned long recon_diag_det_kind(unsigned k);
 static volatile int g_diag_images = 0;
 static volatile int g_auto = 0;                 /* diag_config.txt: auto=0 lo apaga la prueba automatica */
 
+#ifndef DRASTIC_3D_DYNAMIC
+#define DRASTIC_3D_DYNAMIC 1
+#endif
+
 static void diag_cfg_load(void)
 {
     /* Ajustes fijos (ya no se lee diag_config.txt): los valores probados y aprobados. */
@@ -836,7 +843,7 @@ static void diag_cfg_load(void)
     recon_diag_set_crack(1);      /* rellena huecos de 1 pixel entre poligonos */
     g_diag_images = 0;
     g_auto = 0;
-    recon_diag_set(0, 1, 0);
+        recon_diag_set(0, 1, DRASTIC_3D_DYNAMIC);   /* hilos segun la app; reparto segun CMakeLists */
 }
 
 
@@ -1808,6 +1815,9 @@ MULTI(void, nativeSetFirmwareDir)(JNIEnv *env, jclass cls, jstring dir)
 }
 
 extern int seedless_boot_firmware_with_cart;
+
+MULTI(jboolean, nativePoweredOff)(JNIEnv *env, jclass cls)
+{ (void)env; (void)cls; return spi_console_powered_off ? JNI_TRUE : JNI_FALSE; }
 
 /* "Arrancar juego desde firmware": the next startGame boots through the DS firmware with the cartridge inserted */
 MULTI(void, nativeFirmwareBoot)(JNIEnv *env, jclass cls, jboolean on)

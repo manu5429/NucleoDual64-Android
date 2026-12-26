@@ -1,13 +1,13 @@
-.class Lcom/dsemu/drastic/Multiplayer$142$1;
+.class Lcom/dsemu/drastic/Multiplayer$129;
 .super Ljava/lang/Object;
 
 # interfaces
-.implements Ljava/lang/Runnable;
+.implements Landroid/content/DialogInterface$OnClickListener;
 
 
 # annotations
 .annotation system Ldalvik/annotation/EnclosingMethod;
-    value = Lcom/dsemu/drastic/Multiplayer$142;->run()V
+    value = Lcom/dsemu/drastic/Multiplayer;->closeRoom(Landroid/app/Activity;Ljava/lang/Runnable;)V
 .end annotation
 
 .annotation system Ldalvik/annotation/InnerClass;
@@ -17,15 +17,20 @@
 
 
 # instance fields
-.field final synthetic this$0:Lcom/dsemu/drastic/Multiplayer$142;
+.field final synthetic val$closed:Ljava/lang/Runnable;
 
 
 # direct methods
-.method constructor <init>(Lcom/dsemu/drastic/Multiplayer$142;)V
+.method constructor <init>(Ljava/lang/Runnable;)V
     .locals 0
+    .annotation system Ldalvik/annotation/Signature;
+        value = {
+            "()V"
+        }
+    .end annotation
 
     .prologue
-    iput-object p1, p0, Lcom/dsemu/drastic/Multiplayer$142$1;->this$0:Lcom/dsemu/drastic/Multiplayer$142;
+    iput-object p1, p0, Lcom/dsemu/drastic/Multiplayer$129;->val$closed:Ljava/lang/Runnable;
 
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
@@ -34,17 +39,15 @@
 
 
 # virtual methods
-.method public run()V
-    .locals 2
+.method public onClick(Landroid/content/DialogInterface;I)V
+    .locals 1
 
     .prologue
-    iget-object v0, p0, Lcom/dsemu/drastic/Multiplayer$142$1;->this$0:Lcom/dsemu/drastic/Multiplayer$142;
+    invoke-static {}, Lcom/dsemu/drastic/Multiplayer;->access$18300()V
 
-    iget-object v0, v0, Lcom/dsemu/drastic/Multiplayer$142;->val$scroll:Landroid/widget/ScrollView;
+    iget-object v0, p0, Lcom/dsemu/drastic/Multiplayer$129;->val$closed:Ljava/lang/Runnable;
 
-    const/16 v1, 0x82
-
-    invoke-virtual {v0, v1}, Landroid/widget/ScrollView;->fullScroll(I)Z
+    invoke-interface {v0}, Ljava/lang/Runnable;->run()V
 
     return-void
 .end method

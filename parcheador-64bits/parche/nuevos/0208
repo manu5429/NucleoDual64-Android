@@ -1,13 +1,13 @@
-.class Lcom/dsemu/drastic/Multiplayer$122;
+.class Lcom/dsemu/drastic/Multiplayer$108$1;
 .super Ljava/lang/Object;
 
 # interfaces
-.implements Landroid/content/DialogInterface$OnClickListener;
+.implements Ljava/lang/Runnable;
 
 
 # annotations
 .annotation system Ldalvik/annotation/EnclosingMethod;
-    value = Lcom/dsemu/drastic/Multiplayer;->scan()V
+    value = Lcom/dsemu/drastic/Multiplayer$108;->run()V
 .end annotation
 
 .annotation system Ldalvik/annotation/InnerClass;
@@ -17,15 +17,24 @@
 
 
 # instance fields
-.field final synthetic this$0:Lcom/dsemu/drastic/Multiplayer;
+.field final synthetic this$0:Lcom/dsemu/drastic/Multiplayer$108;
+
+.field final synthetic val$code:I
 
 
 # direct methods
-.method constructor <init>(Lcom/dsemu/drastic/Multiplayer;)V
+.method constructor <init>(Lcom/dsemu/drastic/Multiplayer$108;I)V
     .locals 0
+    .annotation system Ldalvik/annotation/Signature;
+        value = {
+            "()V"
+        }
+    .end annotation
 
     .prologue
-    iput-object p1, p0, Lcom/dsemu/drastic/Multiplayer$122;->this$0:Lcom/dsemu/drastic/Multiplayer;
+    iput-object p1, p0, Lcom/dsemu/drastic/Multiplayer$108$1;->this$0:Lcom/dsemu/drastic/Multiplayer$108;
+
+    iput p2, p0, Lcom/dsemu/drastic/Multiplayer$108$1;->val$code:I
 
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
@@ -34,13 +43,100 @@
 
 
 # virtual methods
-.method public onClick(Landroid/content/DialogInterface;I)V
-    .locals 1
+.method public run()V
+    .locals 3
 
     .prologue
-    const/4 v0, 0x0
+    const/4 v2, 0x0
 
-    invoke-static {v0}, Lcom/dsemu/drastic/Multiplayer;->access$17002(Z)Z
+    invoke-static {v2}, Lcom/dsemu/drastic/Multiplayer;->access$14602(Z)Z
 
+    iget v0, p0, Lcom/dsemu/drastic/Multiplayer$108$1;->val$code:I
+
+    if-nez v0, :cond_1
+
+    iget-object v0, p0, Lcom/dsemu/drastic/Multiplayer$108$1;->this$0:Lcom/dsemu/drastic/Multiplayer$108;
+
+    iget-object v0, v0, Lcom/dsemu/drastic/Multiplayer$108;->val$host:Ljava/lang/String;
+
+    invoke-static {v0}, Lcom/dsemu/drastic/Multiplayer;->access$14702(Ljava/lang/String;)Ljava/lang/String;
+
+    iget-object v0, p0, Lcom/dsemu/drastic/Multiplayer$108$1;->this$0:Lcom/dsemu/drastic/Multiplayer$108;
+
+    iget-object v0, v0, Lcom/dsemu/drastic/Multiplayer$108;->val$f:Ljava/io/File;
+
+    invoke-virtual {v0}, Ljava/io/File;->delete()Z
+
+    invoke-static {v2}, Lcom/dsemu/drastic/Multiplayer;->access$14802(I)I
+
+    invoke-static {}, Lcom/dsemu/drastic/Multiplayer;->access$14900()V
+
+    new-instance v0, Ljava/lang/StringBuilder;
+
+    invoke-direct {v0}, Ljava/lang/StringBuilder;-><init>()V
+
+    const-string v1, "join "
+
+    invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v0
+
+    iget-object v1, p0, Lcom/dsemu/drastic/Multiplayer$108$1;->this$0:Lcom/dsemu/drastic/Multiplayer$108;
+
+    iget-object v1, v1, Lcom/dsemu/drastic/Multiplayer$108;->val$host:Ljava/lang/String;
+
+    invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v0
+
+    invoke-virtual {v0}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+
+    move-result-object v0
+
+    invoke-static {v0}, Lcom/dsemu/drastic/Multiplayer;->access$15000(Ljava/lang/String;)V
+
+    iget-object v0, p0, Lcom/dsemu/drastic/Multiplayer$108$1;->this$0:Lcom/dsemu/drastic/Multiplayer$108;
+
+    iget-object v0, v0, Lcom/dsemu/drastic/Multiplayer$108;->val$a:Landroid/app/Activity;
+
+    const-string v1, "Conectado a la instancia 1. Elige el juego y entra a su modo inal\u00e1mbrico."
+
+    invoke-static {v1}, Lcom/dsemu/drastic/Multiplayer;->tr(Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v1
+
+    const/4 v2, 0x1
+
+    invoke-static {v0, v1, v2}, Landroid/widget/Toast;->makeText(Landroid/content/Context;Ljava/lang/CharSequence;I)Landroid/widget/Toast;
+
+    move-result-object v0
+
+    invoke-virtual {v0}, Landroid/widget/Toast;->show()V
+
+    :cond_0
+    :goto_0
     return-void
+
+    :cond_1
+    iget v0, p0, Lcom/dsemu/drastic/Multiplayer$108$1;->val$code:I
+
+    const/4 v1, -0x2
+
+    if-ne v0, v1, :cond_0
+
+    iget-object v0, p0, Lcom/dsemu/drastic/Multiplayer$108$1;->this$0:Lcom/dsemu/drastic/Multiplayer$108;
+
+    iget-object v0, v0, Lcom/dsemu/drastic/Multiplayer$108;->val$f:Ljava/io/File;
+
+    invoke-virtual {v0}, Ljava/io/File;->delete()Z
+
+    invoke-static {v2}, Lcom/dsemu/drastic/Multiplayer;->access$14802(I)I
+
+    iget-object v0, p0, Lcom/dsemu/drastic/Multiplayer$108$1;->this$0:Lcom/dsemu/drastic/Multiplayer$108;
+
+    iget-object v0, v0, Lcom/dsemu/drastic/Multiplayer$108;->val$a:Landroid/app/Activity;
+
+    invoke-static {v0}, Lcom/dsemu/drastic/Multiplayer;->access$15100(Landroid/app/Activity;)V
+
+    goto :goto_0
 .end method
