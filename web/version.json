@@ -1,6 +1,6 @@
 {
   "build": 121,
   "version": "2.7.1-64bits",
-  "cambios": "Se agregó el sistema de actualizaciones.\nSe arreglaron algunos fallos gráficos.\nSe añadieron más textos traducidos.",
+  "cambios": "Se agregó el sistema de actualizaciones.\nSe arreglaron algunos fallos gráficos.\nSe añadieron más textos traducidos.\nAhora el apagado del firmware DS cierra el emulador y regresa a la lista de juegos.",
   "url": "https://manu5429.github.io/NucleoDual64-Android/"
 }
