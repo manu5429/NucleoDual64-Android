@@ -54,6 +54,8 @@ main{padding-top:4.5rem}
 #menu{width:min(20rem,calc(100vw - 2rem));max-height:calc(100vh - 6rem);max-height:calc(100dvh - 6rem);overflow-y:auto}
 </style>
 <main>
+<p id="sin_js" role="alert" style="border:3px solid #d32f2f;border-radius:10px;padding:.7rem 1rem;font-weight:700">La página no pudo arrancar: el JavaScript está desactivado o bloqueado, y sin él no funcionan los botones ni se puede crear el APK. Actívalo, apaga el bloqueador de anuncios o la VPN y recarga.<br><small id="error_js"></small></p>
+<script>addEventListener('error',function(e){var p=document.getElementById('error_js');if(p)p.textContent+=' Error: '+(e.message||'no se pudo cargar '+(e.target&&e.target.src))+(e.lineno?' (línea '+e.lineno+')':'')},true)</script>
 <header class="barra">
 <details id="caja">
 <summary id="boton"><span aria-hidden="true">☰</span> <span data-i="menu">Menú</span></summary>
@@ -832,6 +834,7 @@ $('menu').onclick=e=>{if(e.target.matches('a'))abrir(false)};
 document.addEventListener('click',e=>{if(!e.target.closest('.barra'))abrir(false)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')abrir(false)});
 addEventListener('hashchange',vista);vista();
+$('sin_js').remove();
 
 const avisar=k=>{avisoClave=k;pintar()};
 $('clave_guardar').onclick=async()=>{
