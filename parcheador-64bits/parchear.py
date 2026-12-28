@@ -44,7 +44,10 @@ def main():
         plan = json.load(f)
     with tempfile.TemporaryDirectory() as tmp:
         d = tmp + '/d'
-        desarmar(jar, sys.argv[1], d)
+        # apktool.yml guarda el nombre del APK: se usa uno fijo para que sirva cualquier nombre.
+        copia = tmp + '/Drastic_r2_6_0_4a_original.apk'
+        shutil.copy(sys.argv[1], copia)
+        desarmar(jar, copia, d)
         copias = {dst: leer(d, src) for dst, src in plan['copias'].items()}
         hechos = {r: aplicar(leer(d, c['base']), c['ops']) for r, c in plan.get('deltas', {}).items()}
         for r, c in plan.get('pixeles', {}).items():

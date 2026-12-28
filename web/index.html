@@ -70,7 +70,6 @@ main{padding-top:4.5rem}
 <a href="#s_nuevo" data-i="s_nuevo">Qué hay de nuevo</a>
 <a href="#s_ayuda" data-i="s_ayuda">¿Algo falló?</a>
 <a href="#s_verificar" data-i="s_verificar">Verificar archivos (SHA-256)</a>
-<a href="#s_clave" data-i="s_clave">Mi clave de firma</a>
 <a href="#s_gracias" data-i="s_gracias">Créditos y licencias</a>
 <p class="grupo" data-i="ajustes">Ajustes</p>
 <div class="ajustes"><label><span data-i="idioma">Idioma</span> <select id="idioma"><option value="auto" data-i="auto">Automático</option><option value="es">Español</option><option value="en">English</option><option value="pt">Português</option><option value="fr">Français</option><option value="de">Deutsch</option><option value="zh">中文</option><option value="ja">日本語</option></select></label>
@@ -79,7 +78,7 @@ main{padding-top:4.5rem}
 </details>
 </header>
 <div id="inicio">
-<h1>NúcleoDual64 (unofficial)</h1>
+<h1 style="display:flex;align-items:center;gap:.5em"><img src="logo.png" alt="" width="144" height="144" style="width:1.6em;height:1.6em;flex:none"><span>NúcleoDual64 (unofficial)</span></h1>
 <p><b data-i="version">Versión actual: 2.7.1 BETA para 64 bits y 2.7.0 BETA para 32 bits. Pronto se seguirá actualizando. La de 32 bits no tiene multijugador, WFC ni 2da instancia.</b></p>
 <div class="pantalla" role="note"><strong data-i="oficial">NO es una versión oficial de DraStic. No está hecha, revisada ni respaldada por Exophase.</strong>
 <p data-i="aviso">No le hagas reclamos ni le reportes errores al autor original. La versión de 64 bits usa SeedlessDS-Core, una reconstrucción hecha a partir de DraStic.</p>
@@ -97,7 +96,8 @@ main{padding-top:4.5rem}
 <h2><span class="num">2</span> <span data-i="paso2">Selecciona tu APK original</span></h2>
 <div class="pantalla"><label><span data-i="apk">Elige tu APK r2.6.0.4a original</span><br><input type="file" id="apk" accept=".apk"></label>
 <p id="error_apk" role="alert" hidden></p>
-<p data-i="privado">Tu APK se procesa en este dispositivo y no se sube a ningún servidor.</p></div>
+<p data-i="privado">Tu APK se procesa en este dispositivo y no se sube a ningún servidor.</p>
+<p><strong data-i="aviso_firma">Crea tu APK en esta página y evita instalar APK descargados de otros medios.</strong></p></div>
 
 <h2><span class="num">3</span> <span data-i="paso3">Descarga e instala</span></h2>
 <p><b data-i="antes">Antes de instalar: respalda tus partidas. Si ya tienes DraStic, habrá que desinstalarlo.</b></p>
@@ -222,7 +222,7 @@ main{padding-top:4.5rem}
 </div>
 <h3 data-i="pp_t">Play Protect bloqueó la app</h3>
 <img src="playprotect.webp" data-a="pp_alt" alt="Aviso de Play Protect al instalar DraStic (64Bits)" loading="lazy" width="540" height="658" style="display:block;width:100%;max-width:18rem;height:auto;margin:.5rem auto;border-radius:16px">
-<p data-i="pp_0">El aviso puede salir porque la página firma el APK con una clave creada para ti, y Google no conoce esa firma. Hazlo solo con el APK que creaste tú en esta página.</p>
+<p data-i="pp_0">El aviso puede salir porque la app no viene de Play Store y Google no conoce su firma. Hazlo solo con el APK que creaste tú en esta página.</p>
 <ol>
 <li data-i="pp_1">Toca «Más detalles» y, si aparece, «Instalar de todas formas».</li>
 <li data-i="pp_2">Si no aparece, toca «Entendido», abre Play Store → tu foto → Play Protect → engranaje y apaga «Analizar apps con Play Protect».</li>
@@ -235,14 +235,6 @@ main{padding-top:4.5rem}
 <p><span data-i="sha_apk">SHA-256 del DraStic que necesitas (r2.6.0.4a):</span><br><code style="overflow-wrap:anywhere;user-select:all">be180f0b6d31c9528e2df6441d995e26cbdcaf817931b79da98ae6860e37e6c5</code></p>
 <p id="motor"><span data-i="motor">SHA-256 del motor de 64 bits de esta versión</span> (libdrastic_arm64.so):<br><code style="overflow-wrap:anywhere;user-select:all">cd032e226b0ab3597bf506927175ecc108237a8ff064bf765ece3136f25ed7f3</code></p>
 </section>
-<section id="s_clave" hidden>
-<h2 data-i="s_clave" tabindex="-1">Mi clave de firma</h2>
-<p data-i="clave_info"></p>
-<button type="button" id="clave_guardar" data-i="clave_guardar" style="font:inherit;color:var(--t);background:var(--p);border:2px solid var(--a);border-radius:8px;padding:.4rem .8rem;margin:0 .5rem .5rem 0;cursor:pointer"></button>
-<button type="button" id="clave_restaurar" data-i="clave_restaurar" style="font:inherit;color:var(--t);background:var(--p);border:2px solid var(--a);border-radius:8px;padding:.4rem .8rem;margin:0 .5rem .5rem 0;cursor:pointer"></button>
-<input type="file" id="clave_archivo" hidden>
-<p id="clave_estado" role="status"></p>
-</section>
 <section id="s_gracias" hidden>
 <h2 data-i="s_gracias" tabindex="-1">Créditos y licencias</h2>
 <p data-i="creditos">DraStic es obra de su autor original, Exophase. La conectividad inalámbrica usa código de melonDS.</p>
@@ -252,10 +244,11 @@ main{padding-top:4.5rem}
 <p><a data-i="fuente" href="https://github.com/manu5429/NucleoDual64-Android">Código fuente y licencias (GPL-3.0)</a></p>
 </section>
 </main>
+<script src="pako_deflate.min.js"></script>
 <script src="apk.js"></script>
 <script>
 const TEXTOS={
-"es": {"s_clave": "Mi clave de firma", "clave_info": "Guarda este archivo para poder actualizar el APK si borras los datos o cambias de teléfono. Es privado: no lo compartas ni lo subas a internet. Restáuralo antes de crear el APK.", "clave_guardar": "Guardar mi clave", "clave_restaurar": "Restaurar mi clave", "clave_guardada": "Clave descargada. Guárdala en un lugar seguro.", "clave_ok": "Clave restaurada. Ya puedes crear el APK.", "clave_mala": "Ese archivo no es una clave válida. No se cambió nada.", "clave_cambiar": "Ya hay otra clave en este navegador. ¿Reemplazarla? Si no la guardaste, se perderá.", "clave_error": "El navegador no permitió guardar la clave. Revisa que no estés en modo incógnito.", "noincluye": "No incluye el APK de DraStic, juegos ni BIOS: necesitas tu propia copia.",
+"es": {"noincluye": "No incluye el APK de DraStic, juegos ni BIOS: necesitas tu propia copia.",
 "menu": "Menú",
 "inicio": "Crear el APK",
 "ajustes": "Ajustes",
@@ -318,7 +311,7 @@ const TEXTOS={
 "c_grupo": "Crear un grupo en Mario Kart DS",
 "c_lista": "Lista de juegos con carátulas",
 "pp_t": "Play Protect bloqueó la app",
-"pp_0": "El aviso puede salir porque la página firma el APK con una clave creada para ti, y Google no conoce esa firma. Hazlo solo con el APK que creaste tú en esta página.",
+"aviso_firma": "Crea tu APK en esta página y evita instalar APK descargados de otros medios.", "pp_0": "El aviso puede salir porque la app no viene de Play Store y Google no conoce su firma. Hazlo solo con el APK que creaste tú en esta página.",
 "pp_1": "Toca «Más detalles» y, si aparece, «Instalar de todas formas».",
 "pp_2": "Si no aparece, toca «Entendido», abre Play Store → tu foto → Play Protect → engranaje y apaga «Analizar apps con Play Protect».",
 "pp_3": "Instala el APK desde tus descargas.",
@@ -331,7 +324,7 @@ const TEXTOS={
 "c_idioma": "Selector de idioma",
 "c_transfer": "Poké Transfer entre dos instancias"
 },
-"en": {"s_clave": "My signing key", "clave_info": "Save this file so you can update the APK if you clear your data or change phones. It is private: don’t share it or upload it. Restore it before building the APK.", "clave_guardar": "Save my key", "clave_restaurar": "Restore my key", "clave_guardada": "Key downloaded. Keep it somewhere safe.", "clave_ok": "Key restored. You can now build the APK.", "clave_mala": "That file is not a valid key. Nothing was changed.", "clave_cambiar": "This browser already has another key. Replace it? If you haven’t saved it, it will be lost.", "clave_error": "The browser did not allow saving the key. Check that you are not in private mode.", "noincluye": "The DraStic APK, games and BIOS are not included: you need your own copy.",
+"en": {"noincluye": "The DraStic APK, games and BIOS are not included: you need your own copy.",
 "menu": "Menu",
 "inicio": "Create the APK",
 "ajustes": "Settings",
@@ -400,14 +393,14 @@ const TEXTOS={
 "c_transfer": "Poké Transfer between two instances",
 "c_lista": "Game list with cover art",
 "pp_t": "Play Protect blocked the app",
-"pp_0": "This warning can appear because the page signs the APK with a key created for you, and Google does not know that signature. Do this only with an APK you made yourself on this page.",
+"aviso_firma": "Build your APK on this page and avoid installing APKs downloaded from other sources.", "pp_0": "The warning can appear because the app doesn’t come from the Play Store and Google doesn’t know its signature. Only do this with the APK you built yourself on this page.",
 "pp_1": "Tap “More details” and then “Install anyway”, if it appears.",
 "pp_2": "If it does not appear, tap “Got it”, open Play Store → your photo → Play Protect → gear icon and turn off “Scan apps with Play Protect”.",
 "pp_3": "Install the APK from your downloads.",
 "pp_4": "Turn Play Protect back on as soon as you finish.",
 "pp_alt": "Play Protect warning while installing DraStic (64Bits), in Spanish"
 },
-"pt": {"s_clave": "Minha chave de assinatura", "clave_info": "Guarde este arquivo para atualizar o APK se apagar os dados ou trocar de telefone. Ele é privado: não compartilhe nem envie para a internet. Restaure-o antes de criar o APK.", "clave_guardar": "Salvar minha chave", "clave_restaurar": "Restaurar minha chave", "clave_guardada": "Chave baixada. Guarde-a em um lugar seguro.", "clave_ok": "Chave restaurada. Agora você pode criar o APK.", "clave_mala": "Esse arquivo não é uma chave válida. Nada foi alterado.", "clave_cambiar": "Este navegador já tem outra chave. Substituir? Se não a salvou, ela será perdida.", "clave_error": "O navegador não permitiu salvar a chave. Verifique se não está no modo anônimo.", "noincluye": "Não inclui o APK do DraStic, jogos nem BIOS: você precisa da sua própria cópia.",
+"pt": {"noincluye": "Não inclui o APK do DraStic, jogos nem BIOS: você precisa da sua própria cópia.",
 "menu": "Menu",
 "inicio": "Criar o APK",
 "ajustes": "Configurações",
@@ -476,14 +469,14 @@ const TEXTOS={
 "c_transfer": "Poké Transfer entre duas instâncias",
 "c_lista": "Lista de jogos com capas",
 "pp_t": "O Play Protect bloqueou o app",
-"pp_0": "O aviso pode aparecer porque a página assina o APK com uma chave criada para você, e o Google não conhece essa assinatura. Faça isto somente com o APK que você mesmo criou nesta página.",
+"aviso_firma": "Crie seu APK nesta página e evite instalar APKs baixados de outras fontes.", "pp_0": "O aviso pode aparecer porque o app não vem da Play Store e o Google não conhece a assinatura. Faça isso apenas com o APK que você mesmo criou nesta página.",
 "pp_1": "Toque em “Mais detalhes” e, se aparecer, em “Instalar mesmo assim”.",
 "pp_2": "Se não aparecer, toque em “Entendi”, abra a Play Store → sua foto → Play Protect → engrenagem e desative “Verificar apps com o Play Protect”.",
 "pp_3": "Instale o APK a partir dos seus downloads.",
 "pp_4": "Ative o Play Protect novamente assim que terminar.",
 "pp_alt": "Aviso do Play Protect ao instalar o DraStic (64Bits), em espanhol"
 },
-"fr": {"s_clave": "Ma clé de signature", "clave_info": "Conservez ce fichier pour pouvoir mettre à jour l’APK si vous effacez vos données ou changez de téléphone. Il est privé : ne le partagez pas et ne le mettez pas en ligne. Restaurez-le avant de créer l’APK.", "clave_guardar": "Enregistrer ma clé", "clave_restaurar": "Restaurer ma clé", "clave_guardada": "Clé téléchargée. Gardez-la en lieu sûr.", "clave_ok": "Clé restaurée. Vous pouvez créer l’APK.", "clave_mala": "Ce fichier n’est pas une clé valide. Rien n’a été modifié.", "clave_cambiar": "Ce navigateur contient déjà une autre clé. La remplacer ? Si vous ne l’avez pas enregistrée, elle sera perdue.", "clave_error": "Le navigateur n’a pas permis d’enregistrer la clé. Vérifiez que vous n’êtes pas en navigation privée.", "noincluye": "L’APK de DraStic, les jeux et le BIOS ne sont pas fournis : il vous faut votre propre copie.",
+"fr": {"noincluye": "L’APK de DraStic, les jeux et le BIOS ne sont pas fournis : il vous faut votre propre copie.",
 "menu": "Menu",
 "inicio": "Créer l’APK",
 "ajustes": "Réglages",
@@ -552,14 +545,14 @@ const TEXTOS={
 "c_transfer": "Poké Transfer entre deux instances",
 "c_lista": "Liste des jeux avec jaquettes",
 "pp_t": "Play Protect a bloqué l’application",
-"pp_0": "Cet avertissement peut apparaître parce que la page signe l’APK avec une clé créée pour vous, que Google ne connaît pas. Ne faites ceci qu’avec un APK que vous avez créé vous-même sur cette page.",
+"aviso_firma": "Créez votre APK sur cette page et évitez d’installer des APK téléchargés depuis d’autres sources.", "pp_0": "L’avertissement peut apparaître parce que l’appli ne vient pas du Play Store et que Google ne connaît pas sa signature. Faites-le uniquement avec l’APK que vous avez créé vous-même sur cette page.",
 "pp_1": "Touchez « Plus de détails » puis, s’il apparaît, « Installer quand même ».",
 "pp_2": "Sinon, touchez « OK », ouvrez Play Store → votre photo → Play Protect → roue dentée et désactivez « Analyser les applications avec Play Protect ».",
 "pp_3": "Installez l’APK depuis vos téléchargements.",
 "pp_4": "Réactivez Play Protect dès que vous avez terminé.",
 "pp_alt": "Avertissement Play Protect à l’installation de DraStic (64Bits), en espagnol"
 },
-"de": {"s_clave": "Mein Signaturschlüssel", "clave_info": "Bewahre diese Datei auf, um die APK auch nach dem Löschen der Daten oder einem Handywechsel aktualisieren zu können. Sie ist privat: nicht teilen und nicht hochladen. Stelle sie wieder her, bevor du die APK erstellst.", "clave_guardar": "Schlüssel speichern", "clave_restaurar": "Schlüssel wiederherstellen", "clave_guardada": "Schlüssel heruntergeladen. Bewahre ihn sicher auf.", "clave_ok": "Schlüssel wiederhergestellt. Du kannst jetzt die APK erstellen.", "clave_mala": "Diese Datei ist kein gültiger Schlüssel. Nichts wurde geändert.", "clave_cambiar": "In diesem Browser gibt es schon einen anderen Schlüssel. Ersetzen? Wenn du ihn nicht gespeichert hast, geht er verloren.", "clave_error": "Der Browser hat das Speichern des Schlüssels nicht erlaubt. Prüfe, ob du im privaten Modus bist.", "noincluye": "DraStic-APK, Spiele und BIOS sind nicht enthalten: Du brauchst deine eigene Kopie.",
+"de": {"noincluye": "DraStic-APK, Spiele und BIOS sind nicht enthalten: Du brauchst deine eigene Kopie.",
 "menu": "Menü",
 "inicio": "APK erstellen",
 "ajustes": "Einstellungen",
@@ -628,14 +621,14 @@ const TEXTOS={
 "c_transfer": "Poké Transfer zwischen zwei Instanzen",
 "c_lista": "Spieleliste mit Covern",
 "pp_t": "Play Protect hat die App blockiert",
-"pp_0": "Die Warnung kann erscheinen, weil die Seite die APK mit einem für dich erstellten Schlüssel signiert, den Google nicht kennt. Mach das nur mit einer APK, die du selbst auf dieser Seite erstellt hast.",
+"aviso_firma": "Erstelle deine APK auf dieser Seite und installiere möglichst keine APKs aus anderen Quellen.", "pp_0": "Die Warnung kann erscheinen, weil die App nicht aus dem Play Store stammt und Google ihre Signatur nicht kennt. Mach das nur mit der APK, die du selbst auf dieser Seite erstellt hast.",
 "pp_1": "Tippe auf „Weitere Details“ und dann auf „Trotzdem installieren“, falls es angezeigt wird.",
 "pp_2": "Falls nicht, tippe auf „OK“, öffne Play Store → dein Foto → Play Protect → Zahnrad und deaktiviere „Apps mit Play Protect scannen“.",
 "pp_3": "Installiere die APK aus deinen Downloads.",
 "pp_4": "Aktiviere Play Protect danach sofort wieder.",
 "pp_alt": "Play-Protect-Warnung beim Installieren von DraStic (64Bits), auf Spanisch"
 },
-"zh": {"s_clave": "我的签名密钥", "clave_info": "请保存此文件，以便在清除数据或更换手机后仍能更新 APK。它是私密文件：不要分享或上传。生成 APK 之前先恢复它。", "clave_guardar": "保存我的密钥", "clave_restaurar": "恢复我的密钥", "clave_guardada": "密钥已下载，请妥善保管。", "clave_ok": "密钥已恢复，现在可以生成 APK。", "clave_mala": "该文件不是有效的密钥，未做任何更改。", "clave_cambiar": "此浏览器中已有另一个密钥。要替换吗？如果尚未保存，它将丢失。", "clave_error": "浏览器不允许保存密钥。请确认未处于无痕模式。", "noincluye": "不包含 DraStic APK、游戏或 BIOS：你需要使用自己的副本。",
+"zh": {"noincluye": "不包含 DraStic APK、游戏或 BIOS：你需要使用自己的副本。",
 "menu": "菜单",
 "inicio": "生成 APK",
 "ajustes": "设置",
@@ -704,14 +697,14 @@ const TEXTOS={
 "c_transfer": "两个实例之间的宝可梦传送",
 "c_lista": "带封面的游戏列表",
 "pp_t": "Play Protect 阻止了应用",
-"pp_0": "出现此提示，可能是因为本页面用为你生成的密钥给 APK 签名，而 Google 不认识该签名。仅对你自己在本页面生成的 APK 执行以下操作。",
+"aviso_firma": "请在本页面生成你的 APK，避免安装从其他渠道下载的 APK。", "pp_0": "出现此警告可能是因为应用并非来自 Play 商店，Google 不认识它的签名。请仅对你自己在本页面生成的 APK 这样操作。",
 "pp_1": "点按“更多详情”，如果出现“仍然安装”，请点按它。",
 "pp_2": "如果没有出现，请点按“知道了”，打开 Play 商店 → 你的头像 → Play Protect → 齿轮图标，关闭“使用 Play Protect 扫描应用”。",
 "pp_3": "从下载内容中安装 APK。",
 "pp_4": "安装完成后立即重新开启 Play Protect。",
 "pp_alt": "安装 DraStic (64Bits) 时的 Play Protect 提示（西班牙语）"
 },
-"ja": {"s_clave": "自分の署名キー", "clave_info": "データを消去したり端末を変えたりしても APK を更新できるように、このファイルを保存してください。非公開のファイルです。共有やアップロードはしないでください。APK を作成する前に復元してください。", "clave_guardar": "キーを保存", "clave_restaurar": "キーを復元", "clave_guardada": "キーをダウンロードしました。安全な場所に保管してください。", "clave_ok": "キーを復元しました。APK を作成できます。", "clave_mala": "このファイルは有効なキーではありません。何も変更していません。", "clave_cambiar": "このブラウザには別のキーがあります。置き換えますか？保存していない場合は失われます。", "clave_error": "ブラウザがキーの保存を許可しませんでした。プライベートモードでないか確認してください。", "noincluye": "DraStic の APK、ゲーム、BIOS は含まれていません。ご自身で用意したものが必要です。",
+"ja": {"noincluye": "DraStic の APK、ゲーム、BIOS は含まれていません。ご自身で用意したものが必要です。",
 "menu": "メニュー",
 "inicio": "APK を作成",
 "ajustes": "設定",
@@ -780,7 +773,7 @@ const TEXTOS={
 "c_transfer": "2つのインスタンス間のポケシフター",
 "c_lista": "カバー画像付きのゲーム一覧",
 "pp_t": "Play Protect がアプリをブロックした場合",
-"pp_0": "このページは、あなた専用に作成した鍵で APK に署名します。Google がその署名を知らないため、この警告が出ることがあります。以下の操作は、このページで自分で作成した APK にだけ行ってください。",
+"aviso_firma": "APK はこのページで作成し、他の入手元からダウンロードした APK のインストールは避けてください。", "pp_0": "この警告は、アプリが Play ストアから入手したものではなく、Google がその署名を知らないために表示されることがあります。このページで自分で作成した APK に対してのみ行ってください。",
 "pp_1": "「詳細」をタップし、「インストールする」系のボタンが表示されたらタップします。",
 "pp_2": "表示されない場合は「OK」をタップし、Play ストア → プロフィール写真 → Play プロテクト → 歯車アイコンを開いて、アプリのスキャンをオフにします。",
 "pp_3": "ダウンロードから APK をインストールします。",
@@ -837,22 +830,10 @@ const guardar=(k,v)=>{try{localStorage.setItem(k,v)}catch{}};
 let lang='es';
 const tx=(k,d={})=>(TEXTOS[lang][k]??TEXTOS.es[k]??'').replace(/\{(\w+)\}/g,(_,n)=>d[n]);
 // Textos que cambian mientras se usa la página: se recuerdan para poder retraducirlos.
-let estado=['espera'],huella=null,enlace=null,avisoClave=null,claveMemoria=null;
-function leerClave(){try{return JSON.parse(guardado('clave'))||claveMemoria}catch{return claveMemoria}}
-function ponerClave(c){claveMemoria=c;const t=JSON.stringify(c);guardar('clave',t);return guardado('clave')===t}
-async function obtenerClave(){let c=leerClave();if(!c){c=await crearClave();ponerClave(c)}return c}
-// Comprueba que el archivo tenga una clave completa: la privada, la publica y el certificado deben coincidir.
-async function validarClave(c){
-  const priv=await crypto.subtle.importKey('jwk',c.jwk,RSA,false,['sign']);
-  const pub=await crypto.subtle.importKey('spki',un(c.spki),RSA,false,['verify']);
-  const dato=te.encode('prueba'),firma=await crypto.subtle.sign(RSA.name,priv,dato);
-  if(!await crypto.subtle.verify(RSA.name,pub,firma,dato)||!c.cert.includes(c.spki))throw new Error('clave');
-  return{jwk:c.jwk,spki:c.spki,cert:c.cert};
-}
+let estado=['espera'],huella=null,enlace=null;
 function pintar(){
   $('error_apk').hidden=estado[0]!=='malo';
   $('error_apk').textContent=estado[0]==='malo'?tx('malo'):'';
-  $('clave_estado').textContent=avisoClave?tx(avisoClave):'';
   if(enlace){enlace.textContent=tx('descargar',{v:enlace.dataset.v});$('estado').replaceChildren(enlace)}
   else $('estado').textContent=tx(...estado);
   $('huella').textContent=!huella?'':huella.generado?tx('generado')+' '+huella.sha:tx('tu_sha')+' '+huella.sha+' '+tx(huella.ok?'coincide':'nocoincide');
@@ -896,25 +877,6 @@ document.addEventListener('click',e=>{if(!e.target.closest('.barra'))abrir(false
 document.addEventListener('keydown',e=>{if(e.key==='Escape')abrir(false)});
 addEventListener('hashchange',vista);vista();
 
-const avisar=k=>{avisoClave=k;pintar()};
-$('clave_guardar').onclick=async()=>{
-  const c=await obtenerClave();
-  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(c)],{type:'application/json'}));
-  a.download='mi-clave-nucleodual64.json';document.body.append(a);a.click();a.remove();
-  avisar('clave_guardada');
-};
-$('clave_restaurar').onclick=()=>$('clave_archivo').click();
-$('clave_archivo').onchange=async e=>{
-  const f=e.target.files[0];e.target.value='';if(!f)return;
-  let c;try{c=await validarClave(JSON.parse(await f.text()))}catch{avisar('clave_mala');return}
-  const actual=leerClave();
-  if(actual&&actual.spki!==c.spki&&!confirm(tx('clave_cambiar')))return;
-  const ok=ponerClave(c);
-  // El APK ya generado se firmo con la clave anterior: hay que crearlo de nuevo.
-  huella=enlace=null;estado=['espera'];$('apk').value='';
-  avisar(ok?'clave_ok':'clave_error');
-};
-
 $('version').onchange=()=>{$('apk').value='';huella=enlace=null;estado=['espera'];mostrar();pintar()};
 $('apk').onchange=async e=>{
   const f=e.target.files[0];if(!f)return;e.target.disabled=true;
@@ -933,9 +895,9 @@ $('apk').onchange=async e=>{
     // Se vacia el campo para poder volver a elegir, incluso el mismo archivo.
     if(!ok){e.target.value='';decir('malo')}else{
       const parche=await fetch(v==='64'?'parche.bin':'parche32.bin').catch(()=>null);
-      if(!parche||!parche.ok){decir('sinparche')}else{
-        const clave=await obtenerClave();
-        const out=await aplicar(bytes,new Uint8Array(await parche.arrayBuffer()),clave,(i,n)=>{if(i%50==0)decir('preparando',{i,n})});
+      const firma=await fetch(`firma${v}.json`,{cache:'no-cache'}).catch(()=>null);
+      if(!parche||!parche.ok||!firma||!firma.ok){decir('sinparche')}else{
+        const out=await aplicar(bytes,new Uint8Array(await parche.arrayBuffer()),firmante(await firma.json()),(i,n)=>{if(i%50==0)decir('preparando',{i,n})});
         huella={sha:hex(await sha(out)),generado:true};
         enlace=document.createElement('a');enlace.href=URL.createObjectURL(new Blob([out],{type:'application/vnd.android.package-archive'}));
         enlace.download=`DraStic_2.7.${v==='64'?1:0}-${v}bits - BETA (unofficial) - mod by ぐ manuel ゞ.apk`;enlace.dataset.v=v;pintar();

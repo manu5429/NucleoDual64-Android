@@ -41,8 +41,7 @@ async function firmar(body,cd,n,clave){
   for(const s of[body,cd,eocd])for(let p=0;p<s.length;p+=1048576){const c=s.subarray(p,p+1048576);ds.push(await sha(cat(new Uint8Array([0xa5]),u32(c.length),c)))}
   const top=await sha(cat(new Uint8Array([0x5a]),u32(ds.length),...ds));
   const signed=cat(lp(lp(u32(0x103),lp(top))),lp(lp(un(clave.cert))),lp());
-  const key=await crypto.subtle.importKey('jwk',clave.jwk,RSA,false,['sign']);
-  const sg=new Uint8Array(await crypto.subtle.sign(RSA.name,key,signed));
+  const sg=await clave.firmar(signed,'SHA-256');
   const val=lp(lp(lp(signed),lp(lp(u32(0x103),lp(sg))),lp(un(clave.spki))));
   const pair=cat(u64(val.length+4),u32(0x7109871a),val);
   const block=cat(u64(pair.length+24),pair,u64(pair.length+24),te.encode('APK Sig Block 42'));
@@ -152,6 +151,36 @@ async function cambiarTextos(d,cambios){
   new DataView(o.buffer).setUint32(8,((q<<16)|p)>>>0,true);
   return o;
 }
+// Firma v1 (JAR): Android 4 a 6 no entiende la v2. Usa SHA-1, que es lo que admiten esas versiones.
+async function firmaV1(resumenes,clave){
+  const h1=async b=>btoa(String.fromCharCode(...new Uint8Array(await crypto.subtle.digest('SHA-1',b))));
+  const linea=s=>{const b=te.encode(s),r=[b.subarray(0,70)];for(let i=70;i<b.length;i+=69)r.push(te.encode('\r\n '),b.subarray(i,i+69));return cat(...r,te.encode('\r\n'))};
+  const fin=te.encode('\r\n'),mf=[cat(linea('Manifest-Version: 1.0'),fin)],sf=[];
+  for(const[n,h]of resumenes){
+    const s=cat(linea('Name: '+n),linea('SHA1-Digest: '+h),fin);mf.push(s);
+    sf.push(cat(linea('Name: '+n),linea('SHA1-Digest: '+await h1(s)),fin));
+  }
+  const manifest=unir(mf);
+  const firmado=unir([cat(linea('Signature-Version: 1.0'),linea('SHA1-Digest-Manifest: '+await h1(manifest)),linea('X-Android-APK-Signed: 2'),fin),...sf]);
+  const sg=await clave.firmar(firmado,'SHA-1');
+  // PKCS#7: el emisor y el numero de serie se copian del certificado.
+  const cert=un(clave.cert);
+  const leer=p=>{let n=cert[p+1],c=2;if(n&128){const k=n&127;n=0;for(let i=0;i<k;i++)n=n*256+cert[p+2+i];c+=k}return{ini:p+c,fin:p+c+n}};
+  let p=leer(leer(0).ini).ini;if(cert[p]===0xa0)p=leer(p).fin;
+  const serie=cert.subarray(p,leer(p).fin);p=leer(leer(p).fin).fin;
+  const emisor=cert.subarray(p,leer(p).fin);
+  const uno=un('020101'),sha1=un('300906052b0e03021a0500'),rsa=un('300d06092a864886f70d0101010500');
+  const info=der(0x30,uno,der(0x30,emisor,serie),sha1,rsa,der(0x04,sg));
+  const datos=der(0x30,uno,der(0x31,sha1),der(0x30,un('06092a864886f70d010701')),der(0xa0,cert),der(0x31,info));
+  const p7=der(0x30,un('06092a864886f70d010702'),der(0xa0,datos));
+  return[['META-INF/MANIFEST.MF',manifest],['META-INF/CERT.SF',firmado],['META-INF/CERT.RSA',p7]];
+}
+// La pagina no tiene la clave privada: solo pega firmas ya calculadas con tools/firmar.mjs.
+const firmante=f=>({cert:f.cert,spki:f.spki,firmar:async d=>{
+  const s=f.firmas[hex(await sha(d))];
+  if(!s)throw new Error('Esta version todavia no esta firmada.');
+  return un(s);
+}});
 async function aplicar(original,parche,clave,avance=()=>{}){
   const blob=await pipe(parche,new DecompressionStream('deflate'));
   const hl=new DataView(blob.buffer).getUint32(0,true);
@@ -160,6 +189,16 @@ async function aplicar(original,parche,clave,avance=()=>{}){
   const sig=/^META-INF\/(MANIFEST\.MF|.*\.(SF|RSA|DSA|EC))$/;
   const src=cat(...(await leerZip(original)).filter(f=>!sig.test(f.n)).map(f=>f.d));
   let dp=4+hl,off=0,i=0;const body=[],cd=[];
+  const conV1=!h.files.some(f=>f.n.startsWith('lib/arm64-v8a/')),resumenes=[];
+  const meter=async(n,d,sin)=>{
+    const c=sin?d:pako.deflateRaw(d,{level:9}); // no CompressionStream: cada navegador comprime distinto
+    const name=te.encode(n),al=sin?(n.endsWith('.so')?16384:4):1;
+    const pad=(al-(off+30+name.length)%al)%al;
+    const meta=cat(u16(20),u16(0x800),u16(sin?0:8),u32(0x00210000),u32(crc(d)),u32(c.length),u32(d.length),u16(name.length));
+    const loc=cat(u32(0x04034b50),meta,u16(pad),name,new Uint8Array(pad),c);
+    cd.push(cat(u32(0x02014b50),u16(20),meta,u16(0),u16(0),u16(0),u16(0),u32(0),u32(off),name));
+    body.push(loc);off+=loc.length;
+  };
   for(const f of h.files){
     const partes=[];
     for(const[s,l,bo,bl]of f.o){
@@ -180,13 +219,9 @@ async function aplicar(original,parche,clave,avance=()=>{}){
     if(h.res&&f.n==='resources.arsc')d=agregarRecursos(d,h.res);
     if(h.dex&&f.n==='classes.dex')d=await cambiarTextos(d,h.dex);
     if(h.agregar&&h.agregar[f.n])d=cat(d,te.encode(h.agregar[f.n]));
-    const c=f.s?d:await pipe(d,new CompressionStream('deflate-raw'));
-    const name=te.encode(f.n),al=f.s?(f.n.endsWith('.so')?16384:4):1;
-    const pad=(al-(off+30+name.length)%al)%al;
-    const meta=cat(u16(20),u16(0x800),u16(f.s?0:8),u32(0x00210000),u32(crc(d)),u32(c.length),u32(d.length),u16(name.length));
-    const loc=cat(u32(0x04034b50),meta,u16(pad),name,new Uint8Array(pad),c);
-    cd.push(cat(u32(0x02014b50),u16(20),meta,u16(0),u16(0),u16(0),u16(0),u32(0),u32(off),name));
-    body.push(loc);off+=loc.length;avance(++i,h.files.length);
+    if(conV1)resumenes.push([f.n,btoa(String.fromCharCode(...new Uint8Array(await crypto.subtle.digest('SHA-1',d))))]);
+    await meter(f.n,d,f.s);avance(++i,h.files.length);
   }
-  return firmar(cat(...body),cat(...cd),h.files.length,clave);
+  if(conV1)for(const[n,d]of await firmaV1(resumenes,clave))await meter(n,d,false);
+  return firmar(cat(...body),cat(...cd),cd.length,clave);
 }
