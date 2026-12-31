@@ -2076,7 +2076,7 @@ void gpu3d_raster_band_bucket_classify_by_depth_hires(gpu3d_t *machine, gpu3d_ba
                     extra = 0x200000;
                 }
                 *pd = base | extra | (turn << 16);
-                gpu3d_poly_detect_axis_rect_fastpath((unsigned char *)o, (unsigned char *)e);
+                gpu3d_poly_detect_axis_rect_fastpath_hires((unsigned char *)o, (unsigned char *)e);
             }
 
             int16_t c = cnt[smaller];
@@ -2231,7 +2231,7 @@ void gpu3d_raster_band_bucket_classify_hires(gpu3d_t *machine, gpu3d_band_bucket
                 extra = 0x200000;
             }
             *pd = base | extra | (turn << 16);
-            gpu3d_poly_detect_axis_rect_fastpath((unsigned char *)o, (unsigned char *)e);
+            gpu3d_poly_detect_axis_rect_fastpath_hires((unsigned char *)o, (unsigned char *)e);
         }
 
         int32_t aj = cap - 1;

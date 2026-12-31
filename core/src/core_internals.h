@@ -601,6 +601,7 @@ void * gpu2d_line_process_range(gpu2d_engine_t *obj, uint32_t start, uint32_t en
 void gpu2d_obj_scan_oam(gpu2d_engine_t *R);
 void * gpu3d_context_init(gpu3d_t *o);
 void gpu3d_poly_detect_axis_rect_fastpath(unsigned char *o, unsigned char *ent);
+void gpu3d_poly_detect_axis_rect_fastpath_hires(unsigned char *o, unsigned char *ent);
 void gpu3d_raster_blend_fog_line(unsigned char *dst, const unsigned char *src, const unsigned char *factor, uint32_t color);
 long gpu3d_raster_pipeline_init(gpu_t *obj);
 void gpu3d_raster_pixel_alpha_max(uint8_t *param_1, const uint8_t *param_2, int32_t param_3, uint8_t *param_4);

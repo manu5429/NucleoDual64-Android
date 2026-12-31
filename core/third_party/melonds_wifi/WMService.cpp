@@ -1,3 +1,5 @@
+#include <sys/stat.h>
+#include <unistd.h>
 #include "WMService.h"
 #include "WMServiceTrace.h"
 #include "wm_console.h"
@@ -481,6 +483,8 @@ struct WMService::Impl
     bool ConnectPending = false;
     bool InfraEnabled = false;
     bool InfraChecked = false;
+    // Con otro telefono en la sala local el AP virtual se oculta, como con la WFC apagada (si ya estaba conectado, sigue).
+    bool InfraVisible() const { return InfraEnabled && (InfraConnected || !RemotePhones); }
     bool InfraConnected = false;
     u64 InfraNextBeacon = 0;
     std::string InfraDir;
@@ -536,6 +540,7 @@ struct WMService::Impl
     int LocalID = -1;
     int ParentID = -1;
     u16 Present = 0;
+    u16 RemotePhones = 0;
     u16 PresenceRecipients = 0;
     u16 OwnAID = 0;
     u16 Members = 0;
@@ -1217,6 +1222,7 @@ struct WMService::Impl
             Session = info.Session;
             LocalID = info.LocalID;
             Present = info.Peers;
+            RemotePhones = info.Remote;
             Capable = !info.Terminal;
             Mode = Backend::HLE;
             if (info.Terminal) { Fatal("strict transport violation"); return; }
@@ -1239,10 +1245,12 @@ struct WMService::Impl
                 Session = 0;
                 Capable = false;
                 Present = 0;
+                RemotePhones = 0;
                 // v11: volcado de la RAM principal para estudiar la libreria WM del juego y crear su perfil.
                 {
                     static bool ramDumped = false;
-                    if (!ramDumped)
+                    /* solo con los registros encendidos (DraStic/wfc_logs.txt) */
+                    if (!ramDumped && access("/storage/emulated/0/DraStic/wfc_logs.txt", F_OK) == 0)
                     {
                         ramDumped = true;
                         std::vector<std::string> dirs;
@@ -1254,8 +1262,9 @@ struct WMService::Impl
                             std::fclose(cmd);
                             if (char* colon = std::strchr(pkg, ':')) *colon = 0;
                         }
+                        mkdir("/storage/emulated/0/DraStic/logs", 0775);
+                        dirs.push_back("/storage/emulated/0/DraStic/logs");
                         if (pkg[0]) dirs.push_back(std::string("/storage/emulated/0/Android/data/") + pkg + "/files");
-                        dirs.push_back("/storage/emulated/0/DraStic");
                         for (const auto& dir : dirs)
                         {
                             const std::string path = dir + "/drastic_wm_ram.bin";
@@ -1307,6 +1316,24 @@ struct WMService::Impl
         }
         if (Requests.size() >= 16) { Fail("request capture capacity"); return; }
         Requests.push_back(std::move(request));
+    }
+
+    /* numero del aviso entregado que el juego todavia no confirmo; 0 si no hay ninguno */
+    unsigned long long PendingNotice() const
+    {
+        return InFlight && CallbackFlag && (Read16(CallbackFlag) & 1) ? PublishedCallbacks : 0;
+    }
+
+    /* solo lectura, para la traza del corte */
+    void DebugState(char* out, size_t size) const
+    {
+        const unsigned flag = CallbackFlag ? unsigned(Read16(CallbackFlag)) : 0u;
+        std::snprintf(out, size, "servicio: aviso_en_vuelo=%d bandera=%u api_en_vuelo=%u avisos_en_cola=%u "
+                      "pedidos_en_cola=%u pedido_activo=%u entregados=%llu aceptados=%llu",
+                      int(InFlight), flag & 1u, InFlight ? unsigned(U16(CurrentCallback.Data.data())) : 0u,
+                      unsigned(Callbacks.size()), unsigned(Requests.size()), unsigned(ActiveRequest.API),
+                      static_cast<unsigned long long>(PublishedCallbacks),
+                      static_cast<unsigned long long>(AcceptedRequests));
     }
 
     bool BlocksARM7() const
@@ -1418,6 +1445,41 @@ struct WMService::Impl
             Console.Interrupt(1, 18);
     }
 
+    /* DIAG-BYTES (temporal, solo registra): contenido que ve el juego al recibir las primeras
+     * respuestas y un segundo despues. Sirve para comparar 32 y 64 bits byte a byte. */
+    unsigned DiagShots = 0;
+    unsigned DiagLater = 0;
+    u64 DiagAt[2] = {};
+
+    void DiagBlock(const char* name, u32 address, unsigned size) const
+    {
+        if (!Range(address, size))
+        {
+            Platform::Log(Platform::LogLevel::Info, "BYTES %s dir=%08X fuera de la RAM\n", name, unsigned(address));
+            return;
+        }
+        const u8* ram = Memory(address);
+        for (unsigned at = 0; at < size; at += 32)
+        {
+            char hex[65] = {};
+            for (unsigned i = 0; i < 32 && at + i < size; ++i) std::snprintf(hex + i * 2, 3, "%02X", ram[at + i]);
+            Platform::Log(Platform::LogLevel::Info, "BYTES %s +%03X %s\n", name, at, hex);
+        }
+    }
+
+    void DiagDump(const char* when, unsigned shot) const
+    {
+        Platform::Log(Platform::LogLevel::Info, "BYTES INICIO %u %s wm9=%08X wm7=%08X estado=%08X respuesta=%08X\n",
+            shot, when, unsigned(WM9), unsigned(WM7), unsigned(Status), unsigned(Reply));
+        DiagBlock("respuesta", Reply, 0x80);
+        DiagBlock("estado", Status, 0x200);
+        DiagBlock("wm9", WM9, 0x200);
+        DiagBlock("wm7", WM7, 0x100);
+        DiagBlock("aviso", CallbackFlag & ~0x1Fu, 0x20);
+        DiagBlock("sistema", 0x027FFC00, 0x100);
+        Platform::Log(Platform::LogLevel::Info, "BYTES FIN %u %s\n", shot, when);
+    }
+
     void Publish()
     {
         if (InFlight)
@@ -1449,6 +1511,23 @@ struct WMService::Impl
             Write(CurrentCallback.ReceiveBase, CurrentCallback.Receive.data(), CurrentCallback.Receive.size());
         const u16 api = U16(CurrentCallback.Data.data());
         const u16 state = U16(CurrentCallback.Data.data() + 4);
+        /* diagnostico: que resultado de busqueda(38) recibe el juego, para comparar 32 y 64 bits */
+        static unsigned scanLogged = 0;
+        if (api == 38 && !CurrentCallback.Receive.empty() && CurrentCallback.Receive.size() >= 192 && scanLogged < 40)
+        {
+            ++scanLogged;
+            const u8* ram = Memory(CurrentCallback.ReceiveBase);
+            const bool same = !std::memcmp(ram, CurrentCallback.Receive.data(), 192);
+            Platform::Log(Platform::LogLevel::Info, "SCANRES hallados=%u dir=%08X bytes=%u en_ram=%s\n",
+                unsigned(U16(CurrentCallback.Data.data() + 14)), unsigned(CurrentCallback.ReceiveBase),
+                unsigned(CurrentCallback.Receive.size()), same ? "igual" : "DISTINTO");
+            for (unsigned at = 0; at < 192; at += 48)
+            {
+                char hex[97] = {};
+                for (unsigned i = 0; i < 48; ++i) std::snprintf(hex + i * 2, 3, "%02X", ram[at + i]);
+                Platform::Log(Platform::LogLevel::Info, "SCANRES +%02X %s\n", at, hex);
+            }
+        }
         if (api == 14 && state >= 11 && state <= 13)
         {
             Write(Reply, CurrentCallback.Data.data(), 6);
@@ -1481,6 +1560,11 @@ struct WMService::Impl
             Platform::Log(Platform::LogLevel::Info, "WMHLE-INFRA v7 callback entregado al juego: api=%u error=%u estado=%u\n",
                           unsigned(api), unsigned(U16(CurrentCallback.Data.data() + 2)), unsigned(U16(CurrentCallback.Data.data() + 8)));
         ++PublishedCallbacks;
+        if (DiagShots < 2)
+        {
+            DiagDump("al_entregar", DiagShots);
+            DiagAt[DiagShots++] = Platform::GetMSCount();
+        }
         Console.Reply((Reply << 6) | 0xA);
         if (CurrentCallback.ReturnsRequest) ReturnActiveRequest();
         if (CurrentCallback.ScanToken && OwnsScan(CurrentCallback))
@@ -1517,6 +1601,32 @@ struct WMService::Impl
     void Advertisement();
 
     // Union Room diagnostics: one summary line every 5 s of activity
+    // Diagnostico de la partida (MP): que paso de la ronda falla. Solo cuenta y anota.
+    struct MPStats
+    {
+        u32 Started, Finished, ParentLost, Replies, RepliesLate, Polls, PollsOverOpen, Acks, AckFailed,
+            ChildTimeout, SendOK, SendFail, SendFull;
+    } Stats{};
+    u64 StatsAt = 0;
+    unsigned StatsFailNotes = 0;
+    void ReportMP()
+    {
+        if (!MP || Platform::GetMSCount() - StatsAt < 5000) return;
+        StatsAt = Platform::GetMSCount();
+        Platform::Log(Platform::LogLevel::Info,
+            "MPDIAG %s rondas=%u/%u sin_respuesta=%u respuestas=%u tarde=%u polls=%u sobre_abierta=%u acks=%u "
+            "ack_fallo=%u hijo_vencida=%u envios_bien=%u mal=%u cola_llena=%u\n",
+            Parent ? "padre" : "hijo", Stats.Finished, Stats.Started, Stats.ParentLost, Stats.Replies, Stats.RepliesLate,
+            Stats.Polls, Stats.PollsOverOpen, Stats.Acks, Stats.AckFailed, Stats.ChildTimeout, Stats.SendOK,
+            Stats.SendFail, Stats.SendFull);
+        Platform::Log(Platform::LogLevel::Info,
+            "MPDIAG estado ronda=%llu cerrando=%d faltan=%04x envios_pendientes=%u cuenta=%d limite=%d "
+            "vida=%u/%u avisos=%u en_vuelo=%d moderno=%d antiguo=%d\n",
+            static_cast<unsigned long long>(Round.ID), int(Round.Closing), unsigned(Round.Remaining),
+            unsigned(Operations.size()), int(RoundCount), int(RoundLimit), unsigned(LifeTime), unsigned(FrameLifeTime),
+            unsigned(Callbacks.size()), int(InFlight), int(Layout().Modern), int(Layout().Early));
+    }
+
     u32 DiagAdvTx = 0, DiagAdvRx = 0, DiagProbeRx = 0, DiagRespRx = 0, DiagScans = 0, DiagFound = 0;
     int DiagAdvWhy = -1, DiagProbeWhy = -1, DiagSeeWhy = -1;
     u64 DiagLast = 0;
@@ -1855,6 +1965,21 @@ void WMService::Impl::AdvanceScanEx()
     if (!ScanPending || Failed) return;
     if (!ScanToken || ScanEpoch != Epoch || ScanOwner != WM9)
     { InvalidateScanEx(); return; }
+    // Respaldo para el escaneo 38 (Sala Union), como el que ya tiene el 10: el padre anuncia cada ~200 ms y
+    // casi nunca coincide con la ventana. Se entrega su ultimo anuncio reciente (< 700 ms); ObserveScanEx
+    // aplica los mismos filtros (canal, MAC, SSID, plazo) que a un anuncio recien llegado.
+    if (!ScanCount && Console.Timestamp() < ScanDeadline)
+    {
+        const u64 current = Now();
+        for (unsigned id = 0; id < Peers.size() && ScanPending; ++id)
+        {
+            const auto& peer = Peers[id];
+            if (!Negotiated(id) || peer.BSS.size() != 192 || !peer.BSSTime || current - peer.BSSTime > 700000) continue;
+            if (U16(peer.BSS.data() + 0x36) != ScanChannel) continue;
+            ObserveScanEx(id, peer.BSS.data(), peer.BSS.size());
+        }
+        if (!ScanPending) return;
+    }
     if (Console.Timestamp() < ScanDeadline) return;
     ScanElapsed += ScanInterval;
     if (ScanElapsed >= ScanRequest.Half(10))
@@ -1955,7 +2080,7 @@ void WMService::Impl::TryScan(unsigned received, u64 cause)
     }
 
     InfraCheck();
-    if (InfraEnabled && !ScanCount && ScanRequest.Half(2) == InfraChannel)
+    if (InfraVisible() && !ScanCount && ScanRequest.Half(2) == InfraChannel)
     {
         const MAC filter = ReadMAC(ScanRequest.Data.data() + 10);
         const bool wildcard = std::all_of(filter.begin(), filter.end(), [](u8 value) { return value == 0xFF; });
@@ -1996,7 +2121,7 @@ void WMService::Impl::TryConnect()
     const auto& request = ConnectRequest;
     const MAC parentMAC = ReadMAC(request.Payload.data() + 4);
     InfraCheck();
-    if (InfraEnabled && parentMAC == InfraAPMac && InfraTryConnect(request)) return;
+    if (InfraVisible() && parentMAC == InfraAPMac && InfraTryConnect(request)) return;
     int selected = -1;
     bool awaitingAdvertisement = false;
     for (unsigned id = 0; id < 16; id++)
@@ -2126,7 +2251,7 @@ Bytes WMService::Impl::InfraBSS() const
 void WMService::Impl::ObserveInfraAP()
 {
     InfraCheck();
-    if (!InfraEnabled || !ScanPending || ScanRequest.API() != 38 || Failed || ScanEpoch != Epoch || ScanOwner != WM9) return;
+    if (!InfraVisible() || !ScanPending || ScanRequest.API() != 38 || Failed || ScanEpoch != Epoch || ScanOwner != WM9) return;
     if (ScanChannel != InfraChannel || Console.Timestamp() >= ScanDeadline) return;
     const u16 ssidFilter = ScanRequest.Half(20);
     const u16 prefix = std::min<u16>(ssidFilter, ScanSSIDPrefix);
@@ -2653,6 +2778,23 @@ void WMService::Impl::InfraPump()
 
 void WMService::Impl::Complete(Operation& operation, u16 error)
 {
+    if (error == 0) ++Stats.SendOK;
+    else if (error == 10) ++Stats.SendFull;
+    else
+    {
+        ++Stats.SendFail;
+        if (StatsFailNotes < 20)
+        {
+            ++StatsFailNotes;
+            Platform::Log(Platform::LogLevel::Info,
+                "MPDIAG envio fallido error=%u puerto=%u destinos=%04x enviado=%04x pendiente=%04x reintentos=%u "
+                "edad=%llu vida=%llu mp=%d\n",
+                unsigned(error), unsigned(operation.Port), unsigned(operation.Destinations), unsigned(operation.Sent),
+                unsigned(operation.Pending), unsigned(operation.Retries),
+                static_cast<unsigned long long>(Console.Timestamp() - operation.Started),
+                static_cast<unsigned long long>(OperationLifetime()), int(MP));
+        }
+    }
     auto result = Result(0x81, error);
     Put16(result.Data.data() + 8, 20);
     Put16(result.Data.data() + 10, operation.Port);
@@ -2794,6 +2936,9 @@ void WMService::Impl::FinishMPStart()
 {
     MP = true;
     ClearRounds();
+    Stats = {};
+    StatsAt = Platform::GetMSCount();
+    StatsFailNotes = 0;
     MPGeneration = NextMPGeneration++;
     LastVCount = Console.VCount();
     ChildVSync = true;
@@ -3188,6 +3333,9 @@ void WMService::Impl::Handle(const Request& request)
     case 19:
     case 20:
         if (InfraEnabled && InfraConnected) { InfraDCFProbe(request); break; }
+        /* WM_SetWEPKey sin estar en el AP virtual (tambien con WFC activada): no se cifra, basta con decir que si.
+         * Sin esto, Inazuma Eleven no llegaba a crear el partido. */
+        if (api == 20) { Queue(Result(api)); break; }
         Platform::Log(Platform::LogLevel::Warn, "WMHLE unsupported api=%u profile=%u state=%u\n", api, Profile, State());
         Queue(Result(api, 4));
         break;
@@ -3407,8 +3555,7 @@ void WMService::Impl::Handle(const Request& request)
     case 39:
         // Probable WM_SetWEPKeyEx: el juego lo manda antes de conectar. En modo WFC se vuelcan los datos y se responde ok.
         if (InfraEnabled) { InfraDCFProbe(request); break; }
-        Platform::Log(Platform::LogLevel::Warn, "WMHLE unsupported api=%u profile=%u state=%u\n", api, Profile, State());
-        Queue(Result(api, 4));
+        Queue(Result(api));                          // WM_SetWEPKeyEx: igual que el 20
         break;
     default:
         Platform::Log(Platform::LogLevel::Warn, "WMHLE unsupported api=%u profile=%u state=%u\n", api, Profile, State());
@@ -3769,6 +3916,7 @@ void WMService::Impl::StartRound()
         if (next.Responses[id].Connection && (next.PollBitmap & (1u << next.Responses[id].AID))) next.Expected |= 1u << id;
     next.Remaining = next.Expected;
     Round = std::move(next);
+    ++Stats.Started;
     TrySendRound();
 }
 
@@ -3898,7 +4046,8 @@ void WMService::Impl::ReceivePoll(unsigned id, const u8* data, u16 size)
     if (prepared != (U64(data + 16) != 0) || (!prepared && (size != 48 || U16(data + 42)))) return;
     std::vector<PortPayload> parsed;
     if (!ParsePacket(U16(data + 42), data + 48, size - 48, parsed)) return;
-    if (Round.ID) FinishChild(1u << OwnAID, true);
+    ++Stats.Polls;
+    if (Round.ID) { ++Stats.PollsOverOpen; FinishChild(1u << OwnAID, true); }
     Round = {};
     Round.ID = LastParentRound = U64(data + 8);
     Round.Started = Console.Timestamp();
@@ -3962,7 +4111,9 @@ void WMService::Impl::ReceiveReply(unsigned id, const u8* data, u16 size)
         || U64(data) != Round.Responses[id].Connection || U64(data + 8) != Round.ID
         || peer.Epoch != Round.Responses[id].Epoch || U64(data + 24) != Round.Responses[id].MPGeneration
         || U64(data + 32) != MPGeneration || U16(data + 40) != Round.PollBitmap
-        || U16(data + 46) > 1 || size != 48 + U16(data + 44) || U16(data + 44) > ChildSize + 2) return;
+        || U16(data + 46) > 1 || size != 48 + U16(data + 44) || U16(data + 44) > ChildSize + 2)
+    { ++Stats.RepliesLate; return; }
+    ++Stats.Replies;
     const bool prepared = U16(data + 46) != 0;
     if (prepared != (U64(data + 16) != 0) || (!prepared && (U16(data + 42) || size != 48))) return;
     std::vector<PortPayload> parsed;
@@ -4001,6 +4152,8 @@ void WMService::Impl::FinishRound()
     { Fail("round parent receive capacity"); return; }
     if (Callbacks.size() + needed > MaxCallbacks) return;
     Round.Closing = true;
+    ++Stats.Finished;
+    if (Round.Failed) ++Stats.ParentLost;
     const u32 receiveBase = RX + RXSelector * RXSize;
     Bytes receive(Memory(receiveBase), Memory(receiveBase) + extent);
     Put16(receive.data(), Round.Failed);
@@ -4087,6 +4240,7 @@ void WMService::Impl::ReleaseRound(u64 id)
 void WMService::Impl::FinishChild(u16 failed, bool timeout, const u8* metadata)
 {
     if (!Round.ID) return;
+    if (timeout) ++Stats.ChildTimeout;
     const u64 id = Round.ID;
     if (!Intent.Data.empty() && U64(Intent.Data.data() + 8) == id) Intent.State = RoundIntent::Stage::Retired;
     const bool polled = Round.Polled;
@@ -4129,6 +4283,8 @@ void WMService::Impl::ReceiveRoundAck(unsigned id, const u8* data, u16 size)
     if (BeaconPhaseValid && Round.Polled && !(U16(data + 40) & (1u << OwnAID))
         && Round.Started >= RadioClock.BaseTick)
         ConfirmedReplyTick = Round.Started;
+    ++Stats.Acks;
+    if (U16(data + 40) & (1u << OwnAID)) ++Stats.AckFailed;
     FinishChild(U16(data + 40), false, data + 48);
 }
 
@@ -4612,7 +4768,13 @@ void WMService::Impl::Tick()
     if (Polling) return;
     Polling = true;
     struct PollGuard { bool& Flag; ~PollGuard() { Flag = false; } } guard{Polling};
+    if (DiagLater < DiagShots && Platform::GetMSCount() - DiagAt[DiagLater] >= 1000)
+    {
+        DiagDump("un_segundo_despues", DiagLater);
+        ++DiagLater;
+    }
     Publish();
+    ReportMP();
     if (Mode == Backend::LLE)
     {
         // v10: instancia en LLE: ignora la sala y descarta sus paquetes sin contestar (sin Reject, sin fatal).
@@ -4644,6 +4806,7 @@ void WMService::Impl::Tick()
                 if (Initialized) Disconnect(id, false);
             }
         Present = info.Peers;
+        RemotePhones = info.Remote;
         if (!Capable && Session && Profile) Fail("HLE room closed");
         ReceivePackets(false);
         if (Terminal) return;
@@ -4767,5 +4930,8 @@ void WMService::SetFrameDeadline(u64 deadline) { State->FrameDeadline = deadline
 void WMService::Capture(u32 word) { State->Capture(word); StopIfTerminal(); }
 void WMService::ClearFIFO() { State->Requests.clear(); }
 bool WMService::BlocksARM7() const { return State->BlocksARM7(); }
+void WMService::DebugState(char* out, size_t size) const { State->DebugState(out, size); }
+unsigned WMService::GameStatus() const { return State->State(); }
+unsigned long long WMService::PendingNotice() const { return State->PendingNotice(); }
 bool WMService::Active() const { return State->EverActive || State->Profile || State->Terminal; }
 }

@@ -761,6 +761,8 @@ void seedless_cartdiag_spi(int cpu, uint32_t out, uint32_t res)
 void seedless_ipc_diag(void *fifo, uint32_t value)
 {
     nds_t *m = &nds_machine;
+    extern void seedless_wm_ipc_trace(int from7, uint32_t word);
+    seedless_wm_ipc_trace(fifo != (void *)&m->bus.ipc_fifo[1], value);
     if (m->config.boot_from_firmware == 0) return;
     uint32_t tag = value & 0x1fu;
     if (tag == 5u || tag == 6u || tag == 7u || tag == 9u || tag == 10u) return;

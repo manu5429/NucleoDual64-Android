@@ -6,6 +6,10 @@
 #include "core/nds_state.h"
 #include "core_internals.h"
 #include "mem_access.h"
+#include "frontend/frontend.h"
+
+/* 1 when the emulated console switched itself off (read by the Android front end). */
+int spi_console_powered_off;
 
 uint32_t spi_tsc_transfer_byte(spi_tsc_t *tsc, unsigned char *base,
                             uint32_t value)
@@ -58,9 +62,6 @@ void spi_control_write(spi_t *spi, uint32_t value) {
 
 
 
-void nds_quit(nds_t *nds);
-int spi_console_powered_off;
-
 uint32_t spi_transfer_byte(spi_t *spi, uint32_t value) {
 
     uint32_t ctrl = spi->control;
@@ -86,12 +87,13 @@ uint32_t spi_transfer_byte(spi_t *spi, uint32_t value) {
             r = *cell;
             mark = 0;
 
-            if (!(prev & 0x80u) && idx != 1)
+            if (!(prev & 0x80u) && idx != 1) {
                 *cell = (uint8_t)value;
-            /* Registro 0, bit 6: la consola se apaga (p. ej. "Apagar" en el menu del firmware). */
-            if (prev == 0 && (value & 0x40u)) {
-                spi_console_powered_off = 1;
-                nds_quit((nds_t *)spi->machine);
+                /* register 0, bit 6: power off (firmware "The system will now shut down") */
+                if (idx == 0 && (value & 0x40u)) {
+                    spi_console_powered_off = 1;
+                    __atomic_store_n(&FRONTEND->quit_request, 1, __ATOMIC_RELEASE);
+                }
             }
         }
         pm->active = (uint8_t)(mark & (ctrl >> 11));
@@ -157,7 +159,7 @@ void spi_reset(spi_t *spi) {
     spi->tsc.state = 0;
     spi->powerman.active = 0;
     spi->powerman.index = 0;
-    spi->powerman.regs[0] = 0x7f;
+    spi->powerman.regs[0] = 0x3f;
     spi->powerman.regs[1] = 0;
     spi->powerman.regs[2] = 0;
     spi->powerman.regs[3] = 0;

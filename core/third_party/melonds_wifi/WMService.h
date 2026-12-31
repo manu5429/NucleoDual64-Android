@@ -1,6 +1,7 @@
 #ifndef MELONDS_WMSERVICE_H
 #define MELONDS_WMSERVICE_H
 
+#include <cstddef>
 #include <memory>
 #include "types.h"
 
@@ -26,6 +27,9 @@ public:
     void Capture(u32 word);
     void ClearFIFO();
     bool BlocksARM7() const;
+    void DebugState(char* out, size_t size) const;
+    unsigned GameStatus() const;
+    unsigned long long PendingNotice() const;
     bool Active() const;
 
 private:

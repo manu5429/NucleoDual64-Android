@@ -1,5 +1,20 @@
 por: ぐ manuel ゞ
-Última modificação: 26/12/2026
+Última modificação: 30/12/2026
+
+<b>Version 2.7.2 (64 Bits) (unofficial):
+
+- O nome do app mudou de DraStic para DraStic+.
+- O infravermelho entre celulares agora pede confirmação e mostra quem está conectado com quem.
+- Adicionado o botão Desconectar para o infravermelho entre celulares.
+- Adicionado o infravermelho entre as duas instâncias: na 5ª geração funciona com o Battle Subway, batalhas e outras funções; na 4ª (HeartGold e SoulSilver), com o Pokéwalker.
+- Agora é possível usar o infravermelho entre dois celulares por Wi-Fi local e ZeroTier.
+- Corrigido: dois celulares com o mesmo apelido ficavam com o mesmo MAC em uma sala.
+- Com o infravermelho entre celulares, as trapaças só funcionam se o anfitrião da sala permitir.
+- No infravermelho entre celulares, agora cada jogador escolhe manualmente com quem se conectar na sala.
+- Adicionadas as opções do Pokéwalker.
+- Corrigidas falhas visuais de sprites em HeartGold e Platinum.
+- Corrigida a conectividade de Inazuma Eleven.
+- Agora o Wi-Fi local e o ZeroTier funcionam entre aparelhos de 32 e 64 bits.
 
 <b>Version 2.7.1 (64 Bits) (unofficial):
 
@@ -42,8 +57,6 @@ por: ぐ manuel ゞ
 - Os jogos agora podem iniciar pelo firmware e pela BIOS do DS, que o Download Play precisa. Seu nome, aniversário, idioma e cor favorita do DraStic vão para o firmware, e o que você mudar no menu do DS fica guardado à parte. Você precisa de 3 arquivos do seu próprio console: nds_bios_arm7.bin, nds_bios_arm9.bin e nds_firmware.bin (também aceita bios7.bin, bios9.bin e firmware.bin).
 - Agora dá para passar Pokémon entre gerações: do GBA para a 4ª geração com o Pal Park, e da 4ª para a 5ª com o Poké Transfer (experimental).
 - Antes de passar Pokémon, faça uma cópia dos seus saves ("Export save" na tela do jogo): os Pokémon que você passa saem do jogo de origem e não podem ser devolvidos.
-- O app agora roda com um motor de 64 bits que se escolhe sozinho, e por isso se chama DraStic (64Bits).
-- Esta versão só funciona em celulares com processador de 64 bits (arm64). Se o seu celular for de 32 bits, ela não vai abrir.
 - Ainda em teste: a inicialização pelo firmware, o Pal Park, o Poké Transfer e o jogo pelo WFC (que depende de servidores da comunidade, às vezes fora do ar). Dependendo do jogo, podem falhar.
 - Créditos: o núcleo do motor de 64 bits é o SeedlessDS-Core (GPL-3.0 ou posterior). O Wi-Fi local e o WFC usam código do melonDS e do ENet. Os detalhes estão em Ajuda > Licenças e créditos e em Sobre.
 - A Ajuda tem um ícone em cada linha, uma nova linha "Licenças e créditos" e três novas seções em Instruções (a 9, a 10 e a 11).

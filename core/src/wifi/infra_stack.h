@@ -52,7 +52,21 @@ private:
         std::array<uint8_t, 6> guestMac{};
         uint32_t guestIP = 0, shownServerIP = 0;
         uint16_t guestPort = 0;
+#ifdef SEEDLESS_INFRA_DNS_TCP
+        // Respaldo por TCP cuando UDP no contesta (algunos operadores filtran el puerto 53 por UDP).
+        int tcpFd = -1;
+        uint64_t tcpAt = 0;
+        uint32_t upstream = 0;
+        bool tcpSent = false;
+        std::vector<uint8_t> query, rx;
+#endif
     };
+
+    static void ClosePending(PendingQuery& q);
+#ifdef SEEDLESS_INFRA_DNS_TCP
+    bool PumpDnsTcp(PendingQuery& q, std::vector<Frame>& out);
+    bool PreferDnsTcp = false;
+#endif
 
     struct TcpConn {
         int fd = -1;

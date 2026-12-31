@@ -1,0 +1,12 @@
+NucleoDual64 (no oficial): parcheador para computadora
+
+Necesitas:
+- Node.js 18 o superior (https://nodejs.org). Ya no hace falta Java, Python ni apktool.
+- Tu propia copia de DraStic r2.6.0.4a sin modificar. No se incluye.
+
+Windows: arrastra tu APK encima de parchear.bat.
+Linux o macOS: node parchear.mjs TuDrastic.apk
+
+El APK nuevo queda en la misma carpeta que el tuyo. Es identico al que crea la pagina,
+con la misma firma, asi que se puede actualizar de uno a otro sin desinstalar.
+Antes de instalar, respalda tus partidas. Si tienes DraStic con otra firma, hay que desinstalarlo una vez.

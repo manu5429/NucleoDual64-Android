@@ -1,3 +1,4 @@
+#include "../cart/ir.h"
 #include <stdint.h>
 #include "hires_runtime.h"
 #include "blob_symbols.h"
@@ -434,11 +435,10 @@ void io7_write8(bus_t *param_1, uint32_t param_2, uint32_t param_3)
         cart_t *base   = bus8->cart;
         uint32_t orig_out = param_3;
         uint16_t w20 = rd16(x23 + 32);
-        param_3 = base->rom == NULL ? 0xffu : spi_memory_transfer_byte
-                      (&((cart_t *)base)->backup, param_3 & 0xffu);
+        param_3 = base->rom == NULL ? 0xffu : cart_aux_transfer(base, param_3 & 0xffu);
         if ((w20 & 0x40u) == 0) {
             cart_t *base2 = bus8->cart;
-            spi_memory_deselect(&((cart_t *)base2)->backup);
+            cart_aux_release(base2);
         }
         seedless_cartdiag_spi(1, orig_out, param_3);
         wr8(x23 + 34, (uint8_t)param_3);

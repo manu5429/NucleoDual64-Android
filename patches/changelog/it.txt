@@ -1,5 +1,20 @@
 di: ぐ manuel ゞ
-Ultima modifica: 26/12/2026
+Ultima modifica: 30/12/2026
+
+<b>Version 2.7.2 (64 Bits) (unofficial):
+
+- Il nome dell’app è cambiato da DraStic a DraStic+.
+- L’infrarosso tra telefoni ora chiede conferma e mostra chi è connesso con chi.
+- Aggiunto il pulsante Disconnetti per gli infrarossi tra telefoni.
+- Aggiunto l’infrarosso tra le due istanze: nella quinta generazione funziona con il Metrò Lotta, le lotte e altre funzioni; nella quarta (HeartGold e SoulSilver), con il Pokéwalker.
+- Ora l’infrarosso si può usare tra due telefoni tramite Wi-Fi locale e ZeroTier.
+- Corretto il problema per cui due telefoni con lo stesso soprannome avevano lo stesso MAC in una stanza.
+- Con gli infrarossi tra telefoni, i trucchi funzionano solo se l’host della stanza li consente.
+- Per gli infrarossi tra telefoni, ora ogni giocatore sceglie manualmente con chi connettersi nella stanza.
+- Aggiunte le opzioni del Pokéwalker.
+- Corretti i difetti grafici degli sprite in HeartGold e Platino.
+- Corretta la connettività di Inazuma Eleven.
+- Ora il Wi-Fi locale e ZeroTier funzionano tra dispositivi a 32 e 64 bit.
 
 <b>Version 2.7.1 (64 Bits) (unofficial):
 
@@ -42,8 +57,6 @@ Ultima modifica: 26/12/2026
 - I giochi ora possono partire dal firmware e dal BIOS del DS, che servono per il Download DS. Nome, compleanno, lingua e colore preferito di DraStic passano al firmware, e ciò che cambi nel menu del DS viene salvato a parte. Servono 3 file della tua console: nds_bios_arm7.bin, nds_bios_arm9.bin e nds_firmware.bin (accetta anche bios7.bin, bios9.bin e firmware.bin).
 - Ora si possono passare i Pokémon tra le generazioni: da GBA alla 4ª gen. con il Pal Park, e dalla 4ª alla 5ª gen. con Poké Transfer (sperimentale).
 - Prima di passare i Pokémon, fai una copia dei tuoi salvataggi («Esporta salvataggio» nella schermata del gioco): i Pokémon passati escono dal gioco di origine e non si possono riportare indietro.
-- L'app ora funziona con un motore a 64 bit che si sceglie da solo, ed è per questo che si chiama DraStic (64Bits).
-- Questa versione funziona solo sui telefoni con processore a 64 bit (arm64). Se il tuo telefono è a 32 bit, non si aprirà.
 - Ancora in fase di prova: l'avvio dal firmware, il Pal Park, Poké Transfer e il gioco tramite WFC (che dipende da server della comunità, a volte fuori uso). A seconda del gioco possono non funzionare.
 - Crediti: il core del motore a 64 bit è SeedlessDS-Core (GPL-3.0 o successiva). Il Wi-Fi locale e il WFC usano codice di melonDS ed ENet. I dettagli sono in Aiuto > Licenze e crediti e in Informazioni.
 - L'Aiuto ha un'icona su ogni riga, una nuova riga «Licenze e crediti» e tre nuove sezioni in Istruzioni (la 9, la 10 e la 11).

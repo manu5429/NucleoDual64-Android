@@ -1,5 +1,20 @@
 by: ぐ manuel ゞ
-Last modified: 26/12/2026
+Last modified: 30/12/2026
+
+<b>Version 2.7.2 (64 Bits) (unofficial):
+
+- The app name changed from DraStic to DraStic+.
+- Infrared between phones now asks for confirmation and shows who is connected to whom.
+- Added a Disconnect button for infrared between phones.
+- Added infrared between the two instances: in Gen 5 it works with the Battle Subway, battles and other features; in Gen 4 (HeartGold and SoulSilver), with the Pokéwalker.
+- Infrared can now be used between two phones over local Wi-Fi and ZeroTier.
+- Fixed two phones with the same nickname ending up with the same MAC in a room.
+- With infrared between phones, cheats only work if the room host allows them.
+- For infrared between phones, each player now manually chooses who to connect with in the room.
+- Added Pokéwalker options.
+- Fixed visual sprite glitches in HeartGold and Platinum.
+- Fixed Inazuma Eleven connectivity.
+- Local Wi-Fi and ZeroTier now work between 32-bit and 64-bit devices.
 
 <b>Version 2.7.1 (64 Bits) (unofficial):
 
@@ -42,8 +57,6 @@ Last modified: 26/12/2026
 - Games can now start from the DS firmware and BIOS, which Download Play needs. Your DraStic name, birthday, language and favorite color are passed to the firmware, and whatever you change in the DS menu is kept separately. You need 3 files from your own console: nds_bios_arm7.bin, nds_bios_arm9.bin and nds_firmware.bin (it also accepts bios7.bin, bios9.bin and firmware.bin).
 - You can now move Pokémon between generations: from GBA to Gen 4 with Pal Park, and from Gen 4 to Gen 5 with Poké Transfer (it's experimental).
 - Before moving Pokémon, back up your saves ("Export save" on the game's screen): the Pokémon you move leave the original game and cannot be returned.
-- The app now runs on a 64-bit engine that picks itself, which is why it's called DraStic (64Bits).
-- This version only works on phones with a 64-bit processor (arm64). If your phone is 32-bit, it won't open.
 - Still in testing: booting from the firmware, Pal Park, Poké Transfer and playing over WFC (which relies on community servers that are sometimes down). They may fail depending on the game.
 - Credits: the 64-bit engine's core is SeedlessDS-Core (GPL-3.0 or later). Local Wi-Fi and WFC use code from melonDS and ENet. Details are in Help > Licenses and credits and in About.
 - Help has an icon on every row, a new "Licenses and credits" row and three new sections in Instructions (9, 10 and 11).

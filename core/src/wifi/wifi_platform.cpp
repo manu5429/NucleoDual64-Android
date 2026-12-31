@@ -1,3 +1,4 @@
+#include "wm_ipc_trace.h"
 #include "Platform.h"
 #include "Wifi.h"
 #include "seedlessds/wifi.h"
@@ -59,19 +60,23 @@ void FileLog(const char* format, va_list arguments)
 {
     static std::mutex& lock = *new std::mutex; // nunca se destruye: Log() puede llamarse durante exit()
     static FILE* file = nullptr;
-    static bool tried = false;
     static size_t written = 0;
     std::lock_guard<std::mutex> guard(lock);
-#ifndef DRASTIC_FILE_LOGS
-    return; // no se crea drastic_wfc_native.txt
-#endif
-    if (!tried)
+    if (!file)
     {
-        tried = true;
+        // Se escribe en la carpeta propia de la app (siempre permitida) y Java lo copia a
+        // DraStic/logs. La marca wfc_logs_on la pone Java si existe DraStic/wfc_logs.txt.
+        // Sin "tried": si todavia no se puede abrir, se reintenta en la siguiente linea.
         bool second = false;
         const std::string dir = FilesDir(&second);
         if (!dir.empty())
-            file = std::fopen((dir + (second ? "/drastic_wfc_native_2.txt" : "/drastic_wfc_native.txt")).c_str(), "w");
+        {
+            if (FILE* flag = std::fopen((dir + "/wfc_logs_on").c_str(), "r"))
+            {
+                std::fclose(flag);
+                file = std::fopen((dir + (second ? "/wfc_eventos64_2.txt" : "/wfc_eventos64.txt")).c_str(), "w");
+            }
+        }
     }
     if (!file || written >= 8 * 1024 * 1024) return;
     static const auto start = std::chrono::steady_clock::now();
@@ -150,6 +155,13 @@ u16 MP_RecvReplies(u8* data, u64 timestamp, u16 aid_mask, void* context)
     auto* host = static_cast<seedless_wifi_callbacks_t*>(context);
     return host->replies ? host->replies(host->transport, data, timestamp, aid_mask) : 0;
 }
+}
+
+extern "C" void seedless_wm_ipc_trace(int from7, uint32_t word)
+{
+    static WmIpcTrace trace;
+    trace.Add(from7, word, melonDS::Platform::GetMSCount(), [](const char* text) {
+        melonDS::Platform::Log(melonDS::Platform::LogLevel::Info, "%s\n", text); });
 }
 
 extern "C" int seedless_wfc_infra(const char* directory)

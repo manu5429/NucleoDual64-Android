@@ -35,6 +35,9 @@
     #include <sys/socket.h>
     #include <sys/ioctl.h>
     #include <net/if.h>
+    #include <dlfcn.h>
+    #include <ifaddrs.h>
+    #include <time.h>
 
     #define socket_t    int
     #define sockaddr_t  struct sockaddr
@@ -75,7 +78,7 @@ const u32 kPacketMagic = 0x4946494E; // NIFI
 // (CMake: -DSEEDLESS_APP_BUILD=N). Con otra version la sala no aparece en la busqueda y unirse por IP/ZeroTier
 // falla con el codigo -5.
 #ifndef SEEDLESS_APP_BUILD
-#define SEEDLESS_APP_BUILD 30
+#define SEEDLESS_APP_BUILD 31
 #endif
 const u32 kWireVersion = 6;
 const u32 kProtocolVersion = kWireVersion | ((u32)SEEDLESS_APP_BUILD << 8);
@@ -329,6 +332,8 @@ void LAN::EndDiscovery()
         Active = false;
 }
 
+extern "C" int enet_self_link_any;
+
 bool LAN::StartHost(const char* playername, int numplayers, bool hle, const GroupInterface* group, ENetSocketFailure* failure)
 {
     if (!Inited)
@@ -346,7 +351,7 @@ bool LAN::StartHost(const char* playername, int numplayers, bool hle, const Grou
     WMServiceTerminal = false;
 
     ENetAddress addr;
-    addr.host = group ? group->LocalAddress : ENET_HOST_ANY;
+    addr.host = group && !enet_self_link_any ? group->LocalAddress : ENET_HOST_ANY;
     addr.port = kLANPort;
 
     Host = enet_host_create_on_interface_report(&addr, 16, 2, 0, 0, group ? group->Index : 0, group != nullptr, failure);
@@ -393,7 +398,7 @@ bool LAN::StartClient(const char* playername, const char* host, bool hle, const 
     WMServiceSession = 0;
     WMServiceTerminal = false;
 
-    ENetAddress local{group ? group->LocalAddress : ENET_HOST_ANY, 0};
+    ENetAddress local{group && !enet_self_link_any ? group->LocalAddress : ENET_HOST_ANY, 0};
     Host = enet_host_create_on_interface_report(&local, 16, 2, 0, 0, group ? group->Index : 0, group != nullptr, failure);
     if (!Host)
     {
@@ -942,6 +947,7 @@ void LAN::ProcessClientEvent(ENetEvent& event)
                 break;
             }
 
+            Platform::Log(Platform::LogLevel::Info, "MPREASON LAN: conexion directa con id=%d\n", playerid);
             RemotePeers[playerid] = event.peer;
             WMConnections[playerid] = ++WMConnectionCounter;
             event.peer->data = &Players[playerid];
@@ -1008,6 +1014,9 @@ void LAN::ProcessClientEvent(ENetEvent& event)
                     for (int i = 0; i < 16; i++)
                     {
                         Players[i].Name[31] = '\0';
+                        /* la 2da instancia del anfitrion entra por 127.0.0.1: desde otro telefono
+                           su direccion es la del anfitrion */
+                        if (i != 0 && Players[i].Address == kLocalhost) Players[i].Address = HostAddress;
                     }
 
                     Platform::Mutex_Unlock(PlayersMutex);
@@ -1380,6 +1389,37 @@ bool LAN::SupportsWMService() const
     return found;
 }
 
+#ifndef _WIN32
+// true si la direccion (orden de red) es de este mismo telefono: 127.x o una de sus interfaces
+static bool SamePhone(u32 address)
+{
+    if ((address & 0xFF) == 127) return true;
+    static u32 own[16];
+    static int count = 0;
+    static time_t next = 0;
+    const time_t now = time(nullptr);
+    if (now >= next)
+    {
+        next = now + 2;
+        count = 0;
+        // getifaddrs solo existe desde Android 7: se busca al ejecutar
+        auto get = reinterpret_cast<int (*)(ifaddrs**)>(dlsym(RTLD_DEFAULT, "getifaddrs"));
+        auto release = reinterpret_cast<void (*)(ifaddrs*)>(dlsym(RTLD_DEFAULT, "freeifaddrs"));
+        ifaddrs* list = nullptr;
+        if (get && release && get(&list) == 0)
+        {
+            for (ifaddrs* i = list; i && count < 16; i = i->ifa_next)
+                if (i->ifa_addr && i->ifa_addr->sa_family == AF_INET)
+                    own[count++] = reinterpret_cast<sockaddr_in*>(i->ifa_addr)->sin_addr.s_addr;
+            release(list);
+        }
+    }
+    for (int i = 0; i < count; i++)
+        if (own[i] == address) return true;
+    return false;
+}
+#endif
+
 WMServiceInfo LAN::GetWMServiceInfo() const
 {
     if (!Host || !Active || !WMServiceHLE || !WMServiceSession) return {};
@@ -1388,6 +1428,14 @@ WMServiceInfo LAN::GetWMServiceInfo() const
     result.LocalID = MyPlayer.ID;
     result.Peers = GetWMServicePeerMask() & WMServiceCapabilities;
     result.Terminal = WMServiceTerminal;
+    for (int i = 0; i < 16; i++)
+    {
+        if (!(result.Peers & (1u << i))) continue;
+#ifndef _WIN32
+        if (SamePhone(RemotePeers[i]->address.host)) continue;
+#endif
+        result.Remote |= 1u << i;
+    }
     return result;
 }
 

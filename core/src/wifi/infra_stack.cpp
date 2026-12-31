@@ -237,13 +237,78 @@ InfraStack::~InfraStack() { Reset(); seedless_wfc_online = 0; }
 
 void InfraStack::Reset()
 {
-    for (auto& q : Pending) if (q.fd >= 0) ::close(q.fd);
+    for (auto& q : Pending) ClosePending(q);
     for (auto& c : Tcp) if (c.fd >= 0) ::close(c.fd);
     for (auto& u : Udp) if (u.fd >= 0) ::close(u.fd);
     Udp.clear();
     Pending.clear();
     Tcp.clear();
 }
+
+void InfraStack::ClosePending(PendingQuery& q)
+{
+    if (q.fd >= 0) ::close(q.fd);
+    q.fd = -1;
+#ifdef SEEDLESS_INFRA_DNS_TCP
+    if (q.tcpFd >= 0) ::close(q.tcpFd);
+    q.tcpFd = -1;
+#endif
+}
+
+#ifdef SEEDLESS_INFRA_DNS_TCP
+// Devuelve true cuando entrego al juego la respuesta recibida por TCP.
+bool InfraStack::PumpDnsTcp(PendingQuery& q, std::vector<Frame>& out)
+{
+    if (!q.tcpAt || NowMS() < q.tcpAt) return false;
+    auto fail = [&](const char* why, int error) {
+        INFRA_LOG("InfraStack DNS por TCP fallo: %s (%s)\n", why, std::strerror(error));
+        if (q.tcpFd >= 0) ::close(q.tcpFd);
+        q.tcpFd = -1;
+        q.tcpAt = 0; // no reintentar esta consulta
+        return false;
+    };
+    if (q.tcpFd < 0)
+    {
+        q.tcpFd = ::socket(AF_INET, SOCK_STREAM, 0);
+        if (q.tcpFd < 0) return fail("socket", errno);
+        ::fcntl(q.tcpFd, F_SETFL, ::fcntl(q.tcpFd, F_GETFL, 0) | O_NONBLOCK);
+        sockaddr_in to{};
+        to.sin_family = AF_INET;
+        to.sin_port = htons(53);
+        to.sin_addr.s_addr = htonl(q.upstream);
+        if (::connect(q.tcpFd, reinterpret_cast<sockaddr*>(&to), sizeof(to)) != 0 && errno != EINPROGRESS)
+            return fail("connect", errno);
+        return false;
+    }
+    if (!q.tcpSent)
+    {
+        pollfd p{q.tcpFd, POLLOUT, 0};
+        if (::poll(&p, 1, 0) <= 0) return false;
+        int error = 0;
+        socklen_t size = sizeof(error);
+        if (::getsockopt(q.tcpFd, SOL_SOCKET, SO_ERROR, &error, &size) < 0 || error) return fail("connect", error ? error : errno);
+        std::vector<uint8_t> msg{uint8_t(q.query.size() >> 8), uint8_t(q.query.size())};
+        msg.insert(msg.end(), q.query.begin(), q.query.end());
+        if (::send(q.tcpFd, msg.data(), msg.size(), MSG_NOSIGNAL) != ssize_t(msg.size())) return fail("send", errno);
+        q.tcpSent = true;
+        return false;
+    }
+    uint8_t buffer[1500];
+    const ssize_t got = ::recv(q.tcpFd, buffer, sizeof(buffer), 0);
+    if (got == 0) return fail("el servidor cerro", 0);
+    if (got < 0) return (errno == EAGAIN || errno == EWOULDBLOCK) ? false : fail("recv", errno);
+    q.rx.insert(q.rx.end(), buffer, buffer + got);
+    if (q.rx.size() < 2) return false;
+    const size_t len = R16(q.rx.data());
+    if (len < 12 || len > 1472) return fail("longitud no valida", 0);
+    if (q.rx.size() < 2 + len) return false;
+    out.push_back(BuildUDP(q.guestMac, GwMac, q.shownServerIP, q.guestIP, 53, q.guestPort, q.rx.data() + 2, len));
+    Counters.dnsAnswer++;
+    PreferDnsTcp = true;
+    INFRA_LOG("InfraStack DNS respuesta por TCP %s\n", DescribeDnsAnswer(q.rx.data() + 2, len).c_str());
+    return true;
+}
+#endif
 
 uint64_t InfraStack::NowMS()
 {
@@ -425,7 +490,7 @@ void InfraStack::HandleDNS(const uint8_t* ip, const uint8_t* udp, size_t udpLen,
     MarkWfcOnline("DNS");
     const uint32_t queried = R32(ip + 16);
     const uint32_t upstream = ChooseUpstream(q, n, queried);
-    if (Pending.size() >= 16) { ::close(Pending.front().fd); Pending.erase(Pending.begin()); }
+    if (Pending.size() >= 16) { ClosePending(Pending.front()); Pending.erase(Pending.begin()); }
 
     const int fd = ::socket(AF_INET, SOCK_DGRAM, 0);
     if (fd < 0) { INFRA_LOG("InfraStack DNS socket error %d\n", errno); return; }
@@ -447,6 +512,11 @@ void InfraStack::HandleDNS(const uint8_t* ip, const uint8_t* udp, size_t udpLen,
     pending.guestIP = R32(ip + 12);
     pending.guestPort = R16(udp);
     pending.shownServerIP = queried;
+#ifdef SEEDLESS_INFRA_DNS_TCP
+    pending.upstream = upstream;
+    pending.query.assign(q, q + n);
+    pending.tcpAt = NowMS() + (PreferDnsTcp ? 0 : 1000);
+#endif
     Pending.push_back(pending);
     INFRA_LOG("InfraStack DNS query '%s' -> %u.%u.%u.%u\n", LastQueryName.c_str(),
               upstream >> 24, (upstream >> 16) & 255, (upstream >> 8) & 255, upstream & 255);
@@ -821,14 +891,24 @@ void InfraStack::Poll(std::vector<Frame>& out)
             out.push_back(BuildUDP(p.guestMac, GwMac, p.shownServerIP, p.guestIP, 53, p.guestPort, buffer, size_t(got)));
             Counters.dnsAnswer++;
             INFRA_LOG("InfraStack DNS respuesta %s\n", DescribeDnsAnswer(buffer, size_t(got)).c_str());
-            ::close(p.fd);
+#ifdef SEEDLESS_INFRA_DNS_TCP
+            PreferDnsTcp = false;
+#endif
+            ClosePending(p);
             Pending.erase(Pending.begin() + i);
         }
+#ifdef SEEDLESS_INFRA_DNS_TCP
+        else if (PumpDnsTcp(p, out))
+        {
+            ClosePending(p);
+            Pending.erase(Pending.begin() + i);
+        }
+#endif
         else if (now >= p.deadline)
         {
             Counters.dnsTimeout++;
             INFRA_LOG("InfraStack DNS timeout\n");
-            ::close(p.fd);
+            ClosePending(p);
             Pending.erase(Pending.begin() + i);
         }
         else i++;

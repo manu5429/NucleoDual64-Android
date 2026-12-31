@@ -32,7 +32,9 @@ const uint32_t gpu3d_vertex_pattern_table[87] = {
 #define SZ(p) (*(int16_t *)((p) + 12))
 #define SW(p) (*(int16_t *)((p) + 14))
 
-void gpu3d_poly_detect_axis_rect_fastpath(unsigned char *o, unsigned char *ent) {
+/* scale: pixeles de pantalla por pixel del DS (1 en 3D normal). Las medidas en pantalla se dividen
+ * entre scale para que un sprite 1:1 se siga reconociendo en alta resolucion. */
+static void detect_axis_rect(unsigned char *o, unsigned char *ent, int32_t scale) {
 
     uint32_t d = *(uint32_t *)(o + 8);
     const uint32_t *table = gpu3d_vertex_pattern_table;
@@ -88,10 +90,14 @@ void gpu3d_poly_detect_axis_rect_fastpath(unsigned char *o, unsigned char *ent) 
 
     int32_t dx = qx - px;
     int32_t dz = qz - pz;
+    if (dx % scale != 0) return;
+    dx /= scale;
     if ((dx << 4) != dz && (dx << 4) != dz + 1) return;
 
     int32_t dy = (int32_t)(ry - y0);
     int32_t dw = rw - pw;
+    if (dy % scale != 0) return;
+    dy /= scale;
     uint32_t bad = (uint32_t)((dy << 4) != dw) & (uint32_t)((dy << 4) != dw + 1);
 
     if (!(d & (1u << 9))) return;
@@ -104,6 +110,13 @@ void gpu3d_poly_detect_axis_rect_fastpath(unsigned char *o, unsigned char *ent) 
     if ((uint32_t)(dy + (pw >> 4)) > (uint32_t)*(uint16_t *)(tex + 66)) return;
 
     *(uint32_t *)(o + 8) = d | 0x4000;
+}
+void gpu3d_poly_detect_axis_rect_fastpath(unsigned char *o, unsigned char *ent) {
+    detect_axis_rect(o, ent, 1);
+}
+
+void gpu3d_poly_detect_axis_rect_fastpath_hires(unsigned char *o, unsigned char *ent) {
+    detect_axis_rect(o, ent, (int32_t)recon_scale_geometry);
 }
 #undef VX
 #undef VY

@@ -1029,14 +1029,16 @@ static void dump_3d_images(void)
     slot++;
 }
 
+extern int seedless_wfc_online; /* wifi/infra_stack.cpp: el juego usa WFC online */
+
 DRASTIC(void, pauseSystem)(JNIEnv *env, jclass cls, jint paused)
 {
     (void)env; (void)cls;
     /* A networked game cannot be paused: the other players would time out and
      * freeze. The in-game menu / control changes pause on onPause, so ignore it. */
-    if (paused != 0 && seedless_mp_enabled()) {
-        LOGI("pauseSystem(%d) ignored: multiplayer room active", (int)paused);
-        life_log("pauseSystem(%d) ignorado: sala multijugador activa", (int)paused);
+    if (paused != 0 && (seedless_mp_enabled() || seedless_wfc_online)) {
+        LOGI("pauseSystem(%d) ignored: multiplayer room or WFC active", (int)paused);
+        life_log("pauseSystem(%d) ignorado: sala multijugador o WFC activo", (int)paused);
         return;
     }
     LOGI("pauseSystem(%d)", (int)paused);
@@ -1770,6 +1772,18 @@ MULTI(void, nativeSelfLink)(JNIEnv *env, jclass cls, jboolean on)
 
 /* trucos personalizados: permitidos cuando la sala es solo el enlace entre las 2 instancias del mismo telefono */
 extern int seedless_cheats_ok; /* definido en core/src/wifi/wifi_session.cpp */
+
+JNIEXPORT jstring JNICALL Java_com_dsemu_drastic_Pokewalker_nativeWalker(JNIEnv *env, jclass cls, jstring cmd)
+{
+    extern void walker_command(const char *, char *, size_t);
+    char out[4096];
+    (void)cls;
+    const char *c = (*env)->GetStringUTFChars(env, cmd, NULL);
+    if (c == NULL) return NULL;
+    walker_command(c, out, sizeof out);
+    (*env)->ReleaseStringUTFChars(env, cmd, c);
+    return (*env)->NewStringUTF(env, out);
+}
 
 MULTI(void, nativeCheatsOk)(JNIEnv *env, jclass cls, jboolean on)
 {

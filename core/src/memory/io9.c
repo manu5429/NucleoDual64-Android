@@ -1,3 +1,4 @@
+#include "../cart/ir.h"
 #include "wifi/wifi_core.h"
 #include <stdint.h>
 #include "hires_runtime.h"
@@ -594,10 +595,10 @@ void io9_write8(void *ctx, uint32_t reg, uint32_t val)
         uint8_t *b0 = rd_ptr_u8(bd);
 
         uint32_t res = ((cart_t *)b0)->rom == NULL ? 0xffu
-            : spi_memory_transfer_byte(&((cart_t *)b0)->backup, v8);
+            : cart_aux_transfer((cart_t *)b0, v8);
         if (!(ctl & 0x40))
 
-            spi_memory_deselect(&((cart_t *)rd_ptr(bd))->backup);
+            cart_aux_release((cart_t *)rd_ptr(bd));
         seedless_cartdiag_spi(0, v8, res);
         r[414] = (uint8_t)res;
         return;

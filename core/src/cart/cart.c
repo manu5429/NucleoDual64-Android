@@ -1,4 +1,5 @@
 #include <stdint.h>
+#include "pokewalker/walker.h"
 #include "hires_runtime.h"
 #include "blob_symbols.h"
 #include "core/data_paths.h"
@@ -406,6 +407,8 @@ typedef int      (*fn_cmp)(const void *, const void *, uint64_t);
 
 
 
+void recon_set_game(uint32_t code);
+
 uint64_t cart_boot_from_header(cart_t *ctx) {
     uint8_t *mod = (uint8_t *)ctx->machine;
     rom_image_t *cfg = ctx->rom;
@@ -424,6 +427,8 @@ uint64_t cart_boot_from_header(cart_t *ctx) {
 
     uint32_t code = rd32(h + 12);
     ctx->game_code = code;
+    walker_load(code);
+    recon_set_game(code);   /* ajustes 3D segun el juego */
     cart_dbg_left = 600;
     if (marks->boot_from_firmware != 0)
         __android_log_print(4, "cartfw", "boot_from_firmware=1 code=%08x bios_flags=%d size=%u",

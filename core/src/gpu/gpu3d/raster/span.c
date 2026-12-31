@@ -961,7 +961,8 @@ void gpu3d_raster_span_edge_ramp_dispatch_hires(uint8_t *param_1, const gpu3d_po
     uint32_t value19 = (table_ptr->gpu3d->swap_params_previous & 2u)
 
                      ? (uint32_t)a->w : (uint32_t)a->z * RECON_3D_WIDTH;
-    uint32_t value25 = (uint32_t)sbfx12(f14a);
+    /* value25: fila en pixeles de pantalla (fila de textura x escala) */
+    uint32_t value25 = (uint32_t)sbfx12(f14a) * recon_scale_geometry;
     uint32_t width = f6b - limit0;
     if (limit0 < param_4) {
         uint32_t d = param_4 - limit0;
@@ -1890,28 +1891,27 @@ void gpu3d_raster_span_row_compose_hires(uint8_t *param_1, const gpu3d_polygon_t
 
     if (uses_lut != 0) {
         uint8_t *lut = description->palette;
-        uint8_t *row_origin = origin + step * (uint32_t)param_7 +
-                               (int64_t)param_6;
         if (rows != 0 && columns != 0) {
             for (uint32_t row = 0; row != rows; row++) {
+                /* cada texel se repite scale x scale, igual que el 3D normal ampliado */
+                const uint8_t *row_origin = origin + step * (((uint32_t)param_7 + row) / recon_scale_geometry) +
+                                            (int64_t)param_6;
                 for (uint32_t column = 0; column != columns; column++) {
-                    uint32_t value = rd32(lut + (uint64_t)row_origin[column] * 4);
+                    uint32_t value = rd32(lut + (uint64_t)row_origin[column / recon_scale_geometry] * 4);
                     wr32(work8 + (uint64_t)(row * columns + column) * 4,
                           value);
                 }
-                row_origin += step;
             }
         }
     } else {
-        uint8_t *row_origin = origin + (uint64_t)step * (uint32_t)param_7 * 4 +
-                               (int64_t)param_6 * 4;
         if (rows != 0 && columns != 0) {
             for (uint32_t row = 0; row != rows; row++) {
+                const uint8_t *row_origin = origin +
+                    (uint64_t)step * (((uint32_t)param_7 + row) / recon_scale_geometry) * 4 + (int64_t)param_6 * 4;
                 for (uint32_t column = 0; column != columns; column++) {
                     wr32(work8 + (uint64_t)(row * columns + column) * 4,
-                          rd32(row_origin + (uint64_t)column * 4));
+                          rd32(row_origin + (uint64_t)(column / recon_scale_geometry) * 4));
                 }
-                row_origin += (uint64_t)step * 4;
             }
         }
     }

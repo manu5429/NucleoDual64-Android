@@ -1,5 +1,20 @@
 par : ぐ manuel ゞ
-Dernière modification : 26/12/2026
+Dernière modification : 30/12/2026
+
+<b>Version 2.7.2 (64 Bits) (unofficial):
+
+- Le nom de l’application est passé de DraStic à DraStic+.
+- L’infrarouge entre téléphones demande maintenant une confirmation et indique qui est connecté avec qui.
+- Ajout d’un bouton Déconnecter pour l’infrarouge entre téléphones.
+- Ajout de l’infrarouge entre les deux instances : en 5G, il fonctionne avec le Métro de Combat, les combats et d’autres fonctions ; en 4G (HeartGold et SoulSilver), avec le Pokéwalker.
+- L’infrarouge est désormais utilisable entre deux téléphones via le Wi-Fi local et ZeroTier.
+- Correction : deux téléphones avec le même pseudo obtenaient la même adresse MAC dans une salle.
+- Avec l’infrarouge entre téléphones, les codes de triche ne fonctionnent que si l’hôte de la salle les autorise.
+- Pour l’infrarouge entre téléphones, chaque joueur choisit désormais manuellement avec qui se connecter dans la salle.
+- Ajout des options du Pokéwalker.
+- Correction de défauts visuels des sprites dans HeartGold et Platine.
+- Correction de la connectivité d’Inazuma Eleven.
+- Le Wi-Fi local et ZeroTier fonctionnent désormais entre appareils 32 bits et 64 bits.
 
 <b>Version 2.7.1 (64 Bits) (unofficial):
 
@@ -42,8 +57,6 @@ Dernière modification : 26/12/2026
 - Les jeux peuvent maintenant démarrer depuis le firmware et le BIOS de la DS, ce qu'il faut pour le mode Téléchargement DS. Ton nom, ton anniversaire, ta langue et ta couleur préférée de DraStic passent dans le firmware, et ce que tu changes dans le menu de la DS est gardé à part. Il te faut 3 fichiers de ta propre console : nds_bios_arm7.bin, nds_bios_arm9.bin et nds_firmware.bin (bios7.bin, bios9.bin et firmware.bin sont aussi acceptés).
 - On peut maintenant transférer des Pokémon entre générations : de la GBA vers la 4e gén. avec le Parc Ami, et de la 4e vers la 5e gén. avec Poké Transfert (expérimental).
 - Avant de transférer des Pokémon, faites une copie de vos sauvegardes (« Exporter la sauvegarde » sur l'écran du jeu) : les Pokémon transférés quittent le jeu d'origine et ne peuvent pas y revenir.
-- L'application tourne maintenant sur un moteur 64 bits qui se choisit tout seul, d'où le nom DraStic (64Bits).
-- Cette version ne fonctionne que sur les téléphones avec un processeur 64 bits (arm64). Si ton téléphone est en 32 bits, elle ne s'ouvrira pas.
 - Encore en test : le démarrage depuis le firmware, le Parc Ami, Poké Transfert et le jeu via WFC (qui dépend de serveurs communautaires parfois en panne). Selon le jeu, ça peut échouer.
 - Crédits : le noyau du moteur 64 bits est SeedlessDS-Core (GPL-3.0 ou ultérieure). Le Wi-Fi local et le WFC utilisent du code de melonDS et d'ENet. Les détails se trouvent dans Aide > Licences et crédits et dans À propos.
 - L'aide a une icône sur chaque ligne, une nouvelle ligne « Licences et crédits » et trois nouvelles sections dans Instructions (9, 10 et 11).

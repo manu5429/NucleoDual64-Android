@@ -51,8 +51,8 @@ static void recon_crack_fill_native(uint32_t *buf)
 #define NK_FULL(v) ((((v) >> 24) & 0x1fu) != 0u)
 #define NK_BLACK(v) (((v) & 0x00ffffffu) == 0u)
 #define NK_DIFF(a, b, s) (abs((int)(((a) >> (s)) & 0xffu) - (int)(((b) >> (s)) & 0xffu)))
-#define NK_OK(v, a, b) (NK_FULL(a) && NK_FULL(b) && (!NK_FULL(v) || (NK_BLACK(v) && !NK_BLACK(a) && !NK_BLACK(b) \
-    && NK_DIFF(a, b, 0) <= 10 && NK_DIFF(a, b, 8) <= 10 && NK_DIFF(a, b, 16) <= 10)))
+/* Solo huecos vacios: un pixel negro pintado puede ser parte del dibujo (p. ej. ojos cerrados). */
+#define NK_OK(v, a, b) (!NK_FULL(v) && NK_FULL(a) && NK_FULL(b))
     for (int y = 0; y < H; y++) {
         uint32_t *row = buf + y * W, left = 0;
         for (int x = 0; x < W; x++) {
@@ -564,6 +564,16 @@ void recon_diag_set_fog(int on)
         __android_log_print(4, "reconDS3D", "AJUSTES: niebla=%d (0=sin niebla, 1=original, 2=selectiva)", on);
     recon_ov_fog = on;
 }
+/* Ajustes 3D por juego, segun el codigo de la cabecera (3 primeras letras, cualquier region).
+ * HeartGold (IPK) y SoulSilver (IPG): sin marcado de bordes salen rayas claras en el suelo (Encinar).
+ * Resto de juegos: con marcado de bordes salen rayas negras (Centro Pokemon de Platino). */
+void recon_set_game(uint32_t code)
+{
+    const uint32_t id = code & 0x00ffffffu;
+    const int hgss = id == 0x004b5049u /* "IPK" */ || id == 0x00475049u /* "IPG" */;
+    recon_diag_set_edge(hgss);
+    recon_diag_set_fog(hgss ? 2 : 0);
+}
 void recon_diag_set(int threads, int defer, int dynamic)
 {
     if (threads < 0) threads = 0;
@@ -636,7 +646,7 @@ static void recon_crack_fill(gpu3d_raster_t *state)
 #define CK_BLACK(v) (((v) & 0x00ffffffu) == 0u)
 /* Un pixel es hueco si esta vacio (alfa 0) o si es negro puro aislado: un punto negro de 1 pixel en alta resolucion
  * no puede venir de una textura (los texels miden 2x2), asi que es una grieta entre poligonos. */
-#define CK_GAP(v) (!CK_FULL(v) || CK_BLACK(v))
+#define CK_GAP(v) (!CK_FULL(v))   /* el negro pintado se respeta */
 /* vecino valido para rellenar: pintado y, si el hueco es un punto negro, tambien no negro */
 #define CK_NB(v, black) (CK_FULL(v) && (!(black) || !CK_BLACK(v)))
     for (int y = 0; y < H; y++) {
@@ -661,7 +671,7 @@ static void recon_crack_fill(gpu3d_raster_t *state)
     }
     /* Segunda pasada: rayas de 1 a 3 filas de alto (negras o vacias). Solo se rellenan si arriba y abajo hay
      * pixeles pintados de color parecido, para no borrar contornos entre zonas distintas. */
-#define CK_DARK(v) (!CK_FULL(v) || (((v) & 0xffu) <= 4u && (((v) >> 8) & 0xffu) <= 4u && (((v) >> 16) & 0xffu) <= 4u))
+#define CK_DARK(v) (!CK_FULL(v))   /* solo rayas vacias, no lineas oscuras del dibujo */
 #define CK_DIFF(a, b, s) (abs((int)(((a) >> (s)) & 0xffu) - (int)(((b) >> (s)) & 0xffu)))
     /* Se recorre por filas (memoria contigua): por columnas cada lectura saltaba 2 KB y provocaba tirones.
      * run[i] = fila donde empezo la racha abierta en la posicion i (0 = ninguna). Cada posicion de memoria de la
@@ -748,6 +758,30 @@ static unsigned pending_raster_threads;
 static unsigned pending_raster_scale;
 static int pending_raster_edge_enabled;
 
+/* Pantallas de solo sprites (resumen, cajas, combate): todos los poligonos son rectangulos 2D alineados.
+ * Ahi no hay grietas que tapar, y el relleno de huecos pintaba las zonas transparentes de los sprites (lineas y
+ * manchas negras solo en alta resolucion). */
+static int recon_frame_sprites;
+
+static int recon_only_rects(const gpu3d_polygon_list_t *list, const gpu3d_bank_vertex_t *ent)
+{
+    for (uint32_t i = 0; i < list->count; i++) {
+        const gpu3d_polygon_t *o = &list->polygon[i];
+        const uint32_t n = o->vertex_count & 0xfu;
+        if (n < 2u) continue;
+        if (n != 4u) return 0;
+        const gpu3d_bank_vertex_t *v = &ent[o->first_vertex];
+        for (unsigned k = 1; k < 4u; k++) {
+            if (v[k].w != v[0].w) return 0;          /* con perspectiva: 3D de verdad */
+        }
+        for (unsigned k = 0; k < 4u; k++) {          /* cada lado, horizontal o vertical */
+            const gpu3d_bank_vertex_t *a = &v[k], *b = &v[(k + 1u) & 3u];
+            if (a->x != b->x && a->y != b->y) return 0;
+        }
+    }
+    return 1;
+}
+
 static void finish_hires_raster(gpu_t *gpu, unsigned threads, int edge_enabled)
 {
     const nds_platform_threads_t *platform = &nds_platform_default()->threads;
@@ -796,7 +830,7 @@ static void finish_hires_raster(gpu_t *gpu, unsigned threads, int edge_enabled)
 
         recon_native_read();
         if (recon_scale_3d > 2u && !recon_native) recon_reduce_hires(machine, state);
-    recon_crack_fill(state);
+    if (!recon_frame_sprites) recon_crack_fill(state);
 #if RECON_RENDER_LOG
         dg_frame_end(state);
 #endif
@@ -805,7 +839,7 @@ static void finish_hires_raster(gpu_t *gpu, unsigned threads, int edge_enabled)
 
     recon_native_read();
     if (recon_scale_3d > 2u && !recon_native) recon_reduce_hires(machine, state);
-    recon_crack_fill(state);
+    if (!recon_frame_sprites) recon_crack_fill(state);
 #if RECON_RENDER_LOG
     dg_frame_end(state);
 #endif
@@ -888,6 +922,7 @@ static int dispatch_hires_raster(gpu_t *gpu, uint32_t mode, int defer) {
             g3, recon_buckets(machine, 0), a, com, 0);
         gpu3d_raster_band_bucket_classify_hires(
             g3, recon_buckets(machine, 1), b, com, 1);
+        recon_frame_sprites = recon_only_rects(a, com) && recon_only_rects(b, com);
 
         g = (unsigned char *)gpu->vram.config;
         uint32_t batch = *(uint32_t *)(g + 1180);

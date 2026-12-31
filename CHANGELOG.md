@@ -2,17 +2,44 @@
 
 Los otros idiomas estan en patches/changelog/.
 
-## Version 2.7.1 Beta (64 Bits) (unofficial)
+por: ぐ manuel ゞ  
+Última modificación: 30/12/2026
+
+## 2.7.2 (unofficial)
+
+### 64 bits
+
+- El nombre de la app cambió de DraStic a DraStic+.
+- El infrarrojo entre teléfonos ahora pide confirmación y muestra quién está conectado con quién.
+- Se agregó el botón Desconectar para el infrarrojo entre teléfonos.
+- Se agregó infrarrojo entre las dos instancias: en 5ª gen funciona con el Metro Batalla, combates y otras funciones; en 4ª gen (HeartGold y SoulSilver), con el Pokéwalker.
+- Ahora se puede usar el infrarrojo entre dos teléfonos por Wi-Fi local y ZeroTier.
+- Se corrigió que dos teléfonos con el mismo apodo quedaran con la misma MAC en una sala.
+- Con el infrarrojo entre teléfonos, los trucos solo funcionan si el anfitrión de la sala los permite.
+- En el infrarrojo entre teléfonos, ahora cada jugador elige manualmente con quién conectarse dentro de la sala.
+- Se agregaron las opciones del Pokéwalker.
+- Se corrigieron fallos visuales de sprites en HeartGold y Platino.
+- Se arregló la conectividad de Inazuma Eleven.
+- Ahora el Wi-Fi local y ZeroTier funcionan entre dispositivos de 32 y 64 bits.
+
+### 32 bits
+
+- El nombre de la app cambió de DraStic a DraStic+.
+- Se agregó soporte para una segunda instancia.
+- Se agregó conectividad Wi-Fi local y WFC.
+- Se agregó soporte para firmware y BIOS.
+- Se agregó soporte para direcciones MAC.
+- Se arregló la conectividad de Inazuma Eleven.
+- Ahora el Wi-Fi local y ZeroTier funcionan entre dispositivos de 32 y 64 bits.
+
+## Version 2.7.1 Beta (64 y 32 Bits) (unofficial)
 - Se agregó el sistema de actualizaciones.
 - Se arreglaron algunos fallos gráficos (HeartGold, SoulSilver y Platino).
 - Se añadieron más textos traducidos.
 - Ahora el apagado del firmware DS cierra el emulador y regresa a la lista de juegos.
-- Los iconos de Ayuda se ven en todos los idiomas.
-- La Ayuda, el historial de cambios y «Licencias y créditos» salen en el idioma elegido.
-- Los botones del menú principal también están en francés y portugués, y cambian al momento.
-- Las filas de trucos y estados guardados se bloquean correctamente en cualquier idioma.
 
-## Version 2.7 (64 Bits) (unofficial)
+## Version 2.7 (64 y 32 Bits) (unofficial)
+> En 32 bits, el multijugador, la 2ª instancia, el firmware/BIOS, la MAC y la transferencia de Pokémon no estaban en la 2.7 ni en la 2.7.1; todo esto llegó en la 2.7.2.
 - IMPORTANTE: esta NO es una versión oficial de DraStic. Es una versión no oficial y modificada, sin relación ni soporte de sus desarrolladores originales.
 - Se agregó la selección de 6 idiomas: español, inglés, japonés, alemán, francés y portugués (Brasil).
 - Se agregó un modo oscuro y claro.
@@ -45,8 +72,6 @@ Los otros idiomas estan en patches/changelog/.
 - Los juegos ya pueden arrancar desde el firmware y la BIOS del DS, algo necesario para el modo Descarga DS. Tu nombre, cumpleaños, idioma y color favorito de DraStic pasan al firmware, y lo que cambies en el menú del DS se guarda aparte. Necesitas 3 archivos de tu propia consola: nds_bios_arm7.bin, nds_bios_arm9.bin y nds_firmware.bin (también acepta bios7.bin, bios9.bin y firmware.bin).
 - Ya se pueden pasar Pokémon entre generaciones: de GBA a 4ª gen con Pal Park, y de 4ª a 5ª gen con Poké Transfer (es experimental).
 - Antes de pasar Pokémon, haz una copia de tus guardados («Exportar guardado» en la pantalla del juego): los Pokémon que pasas salen del juego de origen y no se pueden devolver.
-- La app ahora funciona con un motor de 64 bits que se elige solo, y por eso se llama DraStic (64Bits).
-- Esta versión solo funciona en teléfonos con procesador de 64 bits (arm64). Si tu teléfono es de 32 bits, no va a abrir.
 - Todavía están en prueba el arranque desde firmware, Pal Park, Poké Transfer y el juego por WFC (que depende de servidores de la comunidad y a veces fallan). Pueden fallar según el juego.
 - Créditos: el núcleo del motor de 64 bits es SeedlessDS-Core (GPL-3.0 o posterior). El Wi-Fi local y el WFC usan código de melonDS y ENet. Los detalles están en Ayuda > Licencias y créditos y en Acerca de.
 - La Ayuda tiene un icono en cada fila, una fila nueva de «Licencias y créditos» y tres secciones nuevas en Instrucciones (la 9, la 10 y la 11).

@@ -15,12 +15,16 @@
    the Wi-Fi device (SO_BINDTODEVICE) does not receive packets coming from the
    loopback path, so only the output interface is pinned (IP_UNICAST_IF). */
 int enet_skip_device_bind = 0;
+/* 32 bits, enlace entre instancias: escuchar en todas las redes sin fijar ninguna (loopback + Wi-Fi) */
+int enet_self_link_any = 0;
 
 static int
 enet_bind_host_interface (ENetSocket socket, const ENetAddress * address, unsigned index, int allowAddressBoundListener,
                           ENetSocketFailure * failure)
 {
 #ifdef __ANDROID__
+    if (enet_self_link_any)
+       return 0;
     if (enet_skip_device_bind)
     {
        (void) address;

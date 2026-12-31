@@ -6,7 +6,7 @@ Antes de seguir, algo importante: **no es una versión oficial de DraStic**. No 
 
 ## Qué necesitas
 
-- Android 8.0 o superior.
+- Android 7.0 o superior.
 - Procesador y sistema de 64 bits (arm64-v8a). En teléfonos de solo 32 bits, esta versión no funciona.
 - Tu propia copia de DraStic r2.6.0.4a.
 

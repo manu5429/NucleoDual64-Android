@@ -156,12 +156,20 @@ static void interrupt(void *context)
     }
 }
 
+extern int enet_skip_device_bind; /* 1: sala de las 2 instancias de este telefono */
+
 void wifi_core_prepare_firmware(uint8_t *firmware)
 {
     const int room = seedless_mp_enabled();
     if (!room && !seedless_wfc_infra(NULL)) return;
     if (!memcmp(firmware + 8, "MACP", 4)) seedless_wifi_default_calibration(firmware);
-    if (room) seedless_mp_mac(firmware + 0x36); /* sin sala se conserva la MAC del firmware */
+    /* Entre telefonos cada consola conserva su MAC (la elegida en Configurar opciones > MAC): la de la sala sale
+     * del apodo si el juego aun no estaba abierto, y con el apodo por defecto los dos quedaban iguales
+     * (00:09:BF:DD:01:1D). Solo el enlace entre las 2 instancias sigue usando la de la sala. */
+    if (room) {
+        if (enet_skip_device_bind) seedless_mp_mac(firmware + 0x36);
+        else seedless_mp_set_mac(firmware + 0x36);
+    }
     uint32_t length = firmware[0x2C] | ((uint32_t)firmware[0x2D] << 8);
     if (length > 0x1D4) length = 0x138;
     uint16_t crc = (uint16_t)firmware_crc16(0, firmware + 0x2C, length);

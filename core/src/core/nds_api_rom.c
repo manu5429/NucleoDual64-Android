@@ -100,7 +100,7 @@ static void frontend_prepare(frontend_t *g, const nds_rom_open_t *open)
 
 static void audio_prepare(uint32_t config_low)
 {
-    audio_out_set_mode_word((config_low >> 8) & 3u);
+    audio_out_set_mode_word(0u); /* latencia baja fija: ignora el ajuste de la app */
     audio_out_set_runtime_flag((~config_low) >> 31);
     audio_out_set_enabled_flag((config_low >> 26) & 1u);
     audio_out_set_runtime_word(0);

@@ -393,6 +393,7 @@ static uint32_t user_fields_hash(const nds_config_t *c) {
     h = (h ^ 0xffffu) * 16777619u;
     v[0] = c->language; v[1] = c->favorite_color; v[2] = c->birthday_month; v[3] = c->birthday_day;
     for (i = 0; i < 4; i++) h = (h ^ v[i]) * 16777619u;
+    h = (h ^ 2u) * 16777619u;   /* formato 2: el mes ya no lleva +1; obliga a reescribir las copias anteriores */
     return h;
 }
 
@@ -543,7 +544,7 @@ static void patch_user_blocks(const nds_config_t *c, uint8_t *image) {
         firmware_user_settings_t *b = (firmware_user_settings_t *)(image + offs[bi]);
         if (b->version == 0 || b->version == 0xffffu) b->version = 5;
         b->favorite_color = (uint8_t)(c->favorite_color & 0x0f);
-        b->birthday_month = (uint8_t)(c->birthday_month + 1);
+        b->birthday_month = (uint8_t)c->birthday_month;   /* la app guarda el mes de 1 a 12, igual que en 32 bits */
         b->birthday_day = (uint8_t)c->birthday_day;
         memset(b->nickname, 0, sizeof b->nickname);
         for (i = 0; i < n; i++) b->nickname[i] = (uint16_t)c->nickname[i];

@@ -1,5 +1,12 @@
 package com.dsemu.drastic;
 
+import java.util.Collections;
+import java.net.SocketException;
+import java.net.Inet4Address;
+import java.io.IOException;
+import java.io.FileWriter;
+import java.io.FileReader;
+import java.io.BufferedReader;
 import android.app.Activity;
 import android.graphics.drawable.RippleDrawable;
 import android.graphics.drawable.InsetDrawable;
@@ -63,6 +70,7 @@ import java.net.InterfaceAddress;
 import java.net.NetworkInterface;
 import java.net.SocketTimeoutException;
 import java.util.ArrayList;
+import java.util.List;
 import java.util.Enumeration;
 import java.util.HashSet;
 import org.json.JSONArray;
@@ -103,10 +111,86 @@ public final class Multiplayer implements View.OnClickListener {
         try {
             return nativeWfcOnline();
         } catch (Throwable t) {
-            return false;
+            return (wfc32(-1) & 1) != 0;
         }
     }
+    // ---- 32 bits: el motor original no tiene esos nativos; el estado lo lleva libwfcdiag + netd ----
+    private static native int nativeWfc32(int cheats);
+    private static long wfc32CheckAt;
+    private static long wfc32ListAt;
+    private static boolean wfc32WasOnline;
+    private static boolean wfc32HadFocus;
+
+    private static int wfc32(int cheats) {
+        try {
+            return nativeWfc32(cheats);
+        } catch (Throwable t) {
+            return 0; // 64 bits, o la biblioteca aun no esta cargada
+        }
+    }
+
+    /** Informa a netd si hay trucos activos y, estando en linea, apaga el interruptor de trucos. */
+    private static void watchWfc32(Activity a) {
+        long now = System.currentTimeMillis();
+        int state = wfc32(-1);
+        boolean online = (state & 1) != 0;
+        boolean focus = a.hasWindowFocus();
+        // al conectarse o al volver de un menu se revisa enseguida; los trucos se apagan cada medio segundo
+        boolean changed = (online && !wfc32WasOnline) || (focus && !wfc32HadFocus);
+        wfc32WasOnline = online;
+        wfc32HadFocus = focus;
+        if ((state & 4) == 0 || now - wfc32CheckAt < (changed ? 0L : 500L)) {
+            return; // solo cuando el juego ya se conecto al punto de acceso
+        }
+        wfc32CheckAt = now;
+        try {
+            Class<?> jni = Class.forName("com.dsemu.drastic.DraSticJNI");
+            if ((state & 1) != 0) {
+                jni.getMethod("updateCheats", boolean.class).invoke(null, false);
+                // El autoguardado por tiempo lo hace el motor y no pasa por saveStateApp: sin esto quedaba un
+                // estado a mitad de la partida online y "Continuar" la reanudaba. Vuelve al abrir el juego.
+                jni.getMethod("setAutosaveInterval", int.class).invoke(null, 0);
+            }
+            // repasar la lista truco por truco es lo que mas cuesta: en linea, solo cada 2 s
+            if (changed || !online || now - wfc32ListAt >= 2000L) {
+                wfc32ListAt = now;
+                wfc32(anyCheat(jni, "getCheatCount", "getCheatEnabled")
+                        || anyCheat(jni, "getCustomCheatCount", "getCustomCheatEnabled") ? 1 : 0);
+            }
+        } catch (Throwable ignored) {
+        }
+    }
+
+    private static WifiManager.MulticastLock lan32Lock;
+
+    /** 32 bits, modo local: sin este bloqueo algunos telefonos descartan los anuncios de sala. */
+    private static void lanLock32(Context c) {
+        if (lan32Lock != null || c == null) {
+            return;
+        }
+        try {
+            nativeWfc32(-1); // lanza si no esta libwfcdiag (64 bits o WFC apagado)
+            WifiManager wm = (WifiManager) c.getApplicationContext().getSystemService(Context.WIFI_SERVICE);
+            WifiManager.MulticastLock lock = wm.createMulticastLock("drastic-lan32");
+            lock.setReferenceCounted(false);
+            lock.acquire();
+            lan32Lock = lock;
+        } catch (Throwable ignored) {
+        }
+    }
+
+    private static boolean anyCheat(Class<?> jni, String count, String enabled) throws Exception {
+        int n = (Integer) jni.getMethod(count).invoke(null);
+        java.lang.reflect.Method on = jni.getMethod(enabled, int.class);
+        for (int i = 0; i < n; i++) {
+            if ((Boolean) on.invoke(null, i)) {
+                return true;
+            }
+        }
+        return false;
+    }
     public static native String nativeSnapshot();
+    private static native void nativeSetMac32(byte[] mac);
     public static native String nativeLocalAddress();
     public static native String nativeVpnAddress();
     /** Consejo para Wi-Fi local (no se usa en ZeroTier). */
@@ -196,11 +280,274 @@ public final class Multiplayer implements View.OnClickListener {
     @Override
     public void onClick(View v) {
         if (!engineAvailable()) {
-            message(tr("Multijugador"),
-                    tr("Solo est\u00E1 disponible con el motor de 64 bits. Este dispositivo est\u00E1 usando el motor de 32 bits."));
-            return;
+            wfcSync32(activity);
         }
         menu();
+    }
+
+    // ---- 32 bits: el motor original no aplica los DNS elegidos; lo hace la app, igual que firmware.c en 64 bits ----
+    private static synchronized byte[] wfcSync32(Context c) {
+        if (engineAvailable()) {
+            return null;
+        }
+        try {
+            byte[] dns = readSysBytes(c, WFC_DNS_FILE, 24);
+            byte[] empty = readSysBytes(c, WFC_EMPTY_FILE, 3);
+            if (dns == null) {
+                dns = new byte[24];
+            }
+            if (empty == null) {
+                empty = new byte[3];
+            }
+            // netd usa el primer DNS elegido; va en la carpeta propia de la app (la unica que siempre se puede escribir)
+            try {
+                File cfg = new File(c.getExternalFilesDir(null), "wfc_dns.txt");
+                String ip = null;
+                for (int i = 0; i < 3 && ip == null; i++) {
+                    if (slotSet(dns, i)) {
+                        ip = ipText(dns, i * 8);
+                    }
+                }
+                if (ip == null) {
+                    cfg.delete();
+                } else {
+                    cfg.getParentFile().mkdirs();
+                    FileOutputStream out = new FileOutputStream(cfg);
+                    out.write(("wfc_dns=" + ip + "\n").getBytes("UTF-8"));
+                    out.close();
+                }
+            } catch (Throwable ignored) {
+                // si falla, el firmware se actualiza igual
+            }
+            byte[] fw = readSysBytes(c, Fw32.gameFw(), GAME_FW_SIZE);
+            if (fw == null) {
+                return null; // el juego aun no ha creado su firmware
+            }
+            byte[] before = fw.clone();
+            renameForeignAp(fw);
+            byte[] wipe = readSysBytes(c, WFC_WIPE_FILE, 8);
+            byte[] done = readSysBytes(c, "nds_wfc_wipe.done", 4);
+            boolean wiping = wipe != null && (done == null
+                    || !java.util.Arrays.equals(done, java.util.Arrays.copyOf(wipe, 4)));
+            for (int i = 0; wiping && i < 3; i++) {
+                int o = 0x3FA00 + i * 0x100;
+                if ((wipe[4] & (1 << i)) != 0 && gameSlotSet(fw, i)) {
+                    java.util.Arrays.fill(fw, o + 0xC8, o + 0xD0, (byte) 0);
+                    slotCrc(fw, o);
+                }
+            }
+            byte[] first = new byte[0x100];
+            int src = -1;
+            for (int i = 0; i < 3 && src < 0; i++) {
+                if (gameSlotSet(fw, i)) {
+                    src = i;
+                }
+            }
+            if (src >= 0) {
+                System.arraycopy(fw, 0x3FA00 + src * 0x100, first, 0, 0x100);
+            } else {
+                System.arraycopy("Drastic".getBytes("UTF-8"), 0, first, 0x40, 7);
+                slotCrc(first, 0);
+            }
+            for (int i = 0; i < 3; i++) {
+                int o = 0x3FA00 + i * 0x100;
+                if (empty[i] != 0) {
+                    if (!gameSlotSet(fw, i)) {
+                        System.arraycopy(first, 0, fw, o, 0x100);
+                    }
+                    java.util.Arrays.fill(fw, o + 0x80, o + 0xD4, (byte) 0);
+                    fw[o + 0xE6] = 0;
+                    java.util.Arrays.fill(fw, o + 0x40, o + 0x60, (byte) 0);
+                    System.arraycopy("Drastic".getBytes("UTF-8"), 0, fw, o + 0x40, 7);
+                    slotCrc(fw, o);
+                } else if (slotSet(dns, i)) {
+                    if (!gameSlotSet(fw, i)) {
+                        byte[] id = java.util.Arrays.copyOfRange(fw, o + 0xF0, o + 0xFE);
+                        boolean hasId = false;
+                        for (byte b : id) {
+                            hasId |= b != 0 && b != (byte) 0xFF;
+                        }
+                        System.arraycopy(first, 0, fw, o, 0x100);
+                        if (src < 0 && hasId) {
+                            System.arraycopy(id, 0, fw, o + 0xF0, id.length);
+                        }
+                        if (fw[o + 0xE8] != 0) {
+                            fw[o + 0xE8] = 8;
+                        }
+                    }
+                    System.arraycopy(dns, i * 8, fw, o + 0xC8, 8);
+                    slotCrc(fw, o);
+                }
+            }
+            if (!java.util.Arrays.equals(before, fw)) {
+                if (readSysBytes(c, "nds_firmware_modified.bak", GAME_FW_SIZE) == null
+                        && !writeSysBytes(c, "nds_firmware_modified.bak", before)) {
+                    return null; // sin copia de seguridad no se toca el firmware
+                }
+                if (!writeSysBytes(c, Fw32.gameFw(), fw)) {
+                    return null;
+                }
+            }
+            if (wiping) {
+                writeSysBytes(c, "nds_wfc_wipe.done", java.util.Arrays.copyOf(wipe, 4));
+            }
+            return fw;
+        } catch (Throwable ignored) {
+            return null;
+        }
+    }
+
+    // ---- 32 bits: el motor ya tiene el firmware en memoria; se le cambian las conexiones al abrir, al reiniciar
+    //      y una vez si el juego las borra (igual que firmware.c en 64 bits) ----
+    private static native int nativeFwPatch32(byte[] firmware);
+    private static volatile boolean fwPending = true;
+    private static volatile boolean fwRestored;
+    private static volatile int fwTries;
+    private static volatile int fwGen;          // sube con cada apertura o reinicio
+    private static volatile boolean fwBusy;     // hay una revision en curso en otro hilo
+    private static long fwCheckAt;
+
+    private static void fwApply32(Context c) {
+        int gen = fwGen;
+        byte[] fw = wfcSync32(c);
+        // maximo 5 busquedas por apertura o reinicio, para no frenar el juego si no se encuentra
+        if (fw != null && (nativeFwPatch32(fw) > 0 || ++fwTries >= 5) && gen == fwGen) {
+            fwPending = false;
+        }
+    }
+
+    private static void fwWatch32(final Context c) {
+        long now = System.currentTimeMillis();
+        if (engineAvailable() || now - fwCheckAt < 2000L || fwBusy || (!fwPending && fwRestored)) {
+            return;
+        }
+        fwCheckAt = now;
+        fwBusy = true;
+        // lee y escribe archivos: fuera del hilo que recibe los toques
+        new Thread(new Runnable() {
+            public void run() {
+                try {
+                    fwCheck32(c);
+                } finally {
+                    fwBusy = false;
+                }
+            }
+        }, "DraSticFirmware").start();
+    }
+
+    private static void fwCheck32(Context c) {
+        try {
+            if (fwPending) {
+                fwApply32(c);
+                return;
+            }
+            byte[] dns = readSysBytes(c, WFC_DNS_FILE, 24);
+            byte[] fw = fwRestored || dns == null ? null : readSysBytes(c, GAME_FW_MODIFIED, GAME_FW_SIZE);
+            for (int i = 0; fw != null && i < 3; i++) {
+                if (slotSet(dns, i) && !gameSlotSet(fw, i)) {
+                    fwRestored = true;
+                    fwPending = true;
+                    fwTries = 0;
+                    fwApply32(c);
+                    return;
+                }
+            }
+        } catch (Throwable ignored) {
+        }
+    }
+
+    private static native void nativeGameStarted32();
+    private static native void nativeGameStopped32();
+
+    /** 32 bits (apply_patches32.py): como en 64 bits, con una sala activa o WFC en linea la partida no se pausa. */
+    public static void pause32(int paused) {
+        if (paused != 0 && (wfcOnline() || (roomsAvailable() && nativeEnabled()))) {
+            return;
+        }
+        try {
+            Class.forName("com.dsemu.drastic.DraSticJNI").getMethod("pauseSystem", int.class).invoke(null, paused);
+        } catch (Throwable ignored) {
+        }
+    }
+
+    public static void quit32() {
+        try {
+            Class.forName("com.dsemu.drastic.DraSticJNI").getMethod("quitSystem").invoke(null);
+        } catch (Throwable ignored) {
+        }
+        try {
+            nativeGameStopped32();
+        } catch (Throwable ignored) {
+        }
+    }
+
+    /** "Cargar nuevo juego" en 32 bits (GameMenu llama a insertGame, no a startGame; lo engancha
+     *  apply_patches32.py). Sin este aviso el servicio wifi seguia usando la memoria del juego anterior. */
+    public static boolean insertGame32(String path, int a, boolean b, long c) {
+        try {
+            nativeGameStarted32();                 // descartar el servicio y la memoria del juego anterior
+        } catch (Throwable ignored) {
+        }
+        boolean ok = false;
+        try {
+            ok = (Boolean) Class.forName("com.dsemu.drastic.DraSticJNI")
+                    .getMethod("insertGame", String.class, int.class, boolean.class, long.class)
+                    .invoke(null, path, a, b, c);
+        } catch (Throwable ignored) {
+        }
+        try {
+            cheatGame32 = gameBaseName(path);
+            cheatReady32 = System.currentTimeMillis() + 5000L;
+            nativeGameStarted32();                 // otra vez: la memoria nueva ya esta creada
+        } catch (Throwable ignored) {
+        }
+        return ok;
+    }
+
+    /** "Reiniciar juego" en 32 bits (lo engancha apply_patches32.py). */
+    public static void reset32() {
+        fwGen++;
+        fwPending = true;
+        fwRestored = false;
+        fwTries = 0;
+        fwCheckAt = 0L;
+        try {
+            Context c = (Context) Class.forName("android.app.ActivityThread")
+                    .getMethod("currentApplication").invoke(null);
+            fwApply32(c);
+        } catch (Throwable ignored) {
+        }
+        try {
+            Class.forName("com.dsemu.drastic.DraSticJNI").getMethod("resetDS").invoke(null);
+        } catch (Throwable ignored) {
+        }
+    }
+
+    /** CRC16 de un bloque de conexion Wi-Fi (bytes 0..0xFD, guardado en 0xFE). */
+    /** Firmware hecho con melonDS: la conexion se llama "melonAP" y el punto de acceso de la app es "Drastic"
+     *  (igual que firmware_rename_foreign_ap en 64 bits). */
+    private static void renameForeignAp(byte[] fw) {
+        byte[] from = java.util.Arrays.copyOf(new byte[] { 'm', 'e', 'l', 'o', 'n', 'A', 'P' }, 32);
+        byte[] to = java.util.Arrays.copyOf(new byte[] { 'D', 'r', 'a', 's', 't', 'i', 'c' }, 32);
+        for (int i = 0; i < 3; i++) {
+            int o = 0x3FA00 + i * 0x100;
+            if (java.util.Arrays.equals(java.util.Arrays.copyOfRange(fw, o + 0x40, o + 0x60), from)) {
+                System.arraycopy(to, 0, fw, o + 0x40, 32);
+                slotCrc(fw, o);
+            }
+        }
+    }
+
+    private static void slotCrc(byte[] d, int o) {
+        int crc = 0;
+        for (int i = 0; i < 0xFE; i++) {
+            crc ^= d[o + i] & 255;
+            for (int k = 0; k < 8; k++) {
+                crc = (crc & 1) != 0 ? (crc >>> 1) ^ 0xA001 : crc >>> 1;
+            }
+        }
+        d[o + 0xFE] = (byte) crc;
+        d[o + 0xFF] = (byte) (crc >>> 8);
     }
 
     // ======================= estilo (sigue el modo claro/oscuro de la app) =======================
@@ -214,9 +561,54 @@ public final class Multiplayer implements View.OnClickListener {
         }
     }
 
+    /** Lo llama DraSticActivity al terminar de dibujar la pantalla del logo (apply_patches.py). */
+    public static void mainReady(final Activity a) {
+        fixMainBackground(a);
+        try {
+            View decor = a.getWindow().getDecorView();
+            Runnable again = new Runnable() {
+                public void run() {
+                    fixMainBackground(a);
+                }
+            };
+            decor.post(again);
+            decor.postDelayed(again, 500L); // la app puede volver a acomodar la pantalla despues
+        } catch (Throwable ignored) {
+        }
+    }
+
+    /** Pantalla principal: pone el fondo del tema de la app (a veces quedaba el oscuro en modo claro). */
+    private static void fixMainBackground(Activity a) {
+        try {
+            if (!a.getClass().getSimpleName().startsWith("DraSticActivity")) {
+                return;
+            }
+            java.lang.reflect.Field custom = a.getClass().getDeclaredField("A"); // fondo propio del usuario
+            custom.setAccessible(true);
+            java.lang.reflect.Field tv = a.getClass().getDeclaredField("w");
+            tv.setAccessible(true);
+            java.lang.reflect.Field root = a.getClass().getDeclaredField("j");
+            root.setAccessible(true);
+            View main = (View) root.get(a);
+            if (main == null || custom.get(a) != null || tv.getBoolean(a)) {
+                return;
+            }
+            android.content.res.Configuration cfg =
+                    new android.content.res.Configuration(a.getResources().getConfiguration());
+            cfg.uiMode = (cfg.uiMode & ~0x30) | (dark(a) ? 0x20 : 0x10);
+            android.content.res.Resources res = a.createConfigurationContext(cfg).getResources();
+            int id = res.getIdentifier(cfg.orientation == android.content.res.Configuration.ORIENTATION_PORTRAIT
+                    ? "menubg_port" : "menubg", "drawable", a.getPackageName());
+            if (id != 0) {
+                main.setBackground(res.getDrawable(id, null));
+            }
+        } catch (Throwable ignored) {
+        }
+    }
+
     private static int surface(Context c) { return dark(c) ? 0xFF1A1E29 : 0xFFFFFFFF; }
     private static int card(Context c) { return dark(c) ? 0xFF252A3A : 0xFFF0F2FA; }
-    private static int ink(Context c) { return dark(c) ? 0xFFEEF0F7 : 0xFF1B2233; }
+    static int ink(Context c) { return dark(c) ? 0xFFEEF0F7 : 0xFF1B2233; }
     private static int muted(Context c) { return dark(c) ? 0xFFA3AABD : 0xFF5E667A; }
     private static int accent(Context c) { return dark(c) ? 0xFF7C9CFF : 0xFF4F6BED; }
 
@@ -231,12 +623,12 @@ public final class Multiplayer implements View.OnClickListener {
         return g;
     }
 
-    private static AlertDialog.Builder builder(Context c) {
+    static AlertDialog.Builder builder(Context c) {
         return new AlertDialog.Builder(c, dark(c) ? android.R.style.Theme_DeviceDefault_Dialog_Alert
                 : android.R.style.Theme_DeviceDefault_Light_Dialog_Alert);
     }
 
-    private static AlertDialog styled(AlertDialog d) {
+    static AlertDialog styled(AlertDialog d) {
         d.show();
         try {
             Context c = d.getContext();
@@ -389,9 +781,11 @@ public final class Multiplayer implements View.OnClickListener {
         box.addView(label(activity, tr("Elige c\u00F3mo quieres jugar"), 14, muted(activity), false));
         final AlertDialog[] d = new AlertDialog[1];
         int c = ink(activity);
-        row(box, d, tr("Local"), tr("Crear sala, buscar salas, IP, ZeroTier y estado"), c, new Runnable() {
-            public void run() { menuLocal(); }
-        }, roomStatusText());
+        if (roomsAvailable()) {
+            row(box, d, tr("Local"), tr("Crear sala, buscar salas, IP, ZeroTier y estado"), c, new Runnable() {
+                public void run() { menuLocal(); }
+            }, roomStatusText());
+        }
         row(box, d, tr("Multijugador por Internet"), tr("Conexi\u00F3n WFC, DNS y prueba"), c, new Runnable() {
             public void run() { menuInternet(); }
         });
@@ -403,7 +797,7 @@ public final class Multiplayer implements View.OnClickListener {
     /** Submenu "Local": same Wi-Fi network. */
     /** "Sala activa..." line shown in the Multijugador menu and in Local; null when there is no room. */
     private String roomStatusText() {
-        if (!nativeEnabled()) {
+        if (!roomsAvailable() || !nativeEnabled()) {
             return null;
         }
         int shown = playerCount();
@@ -465,6 +859,16 @@ public final class Multiplayer implements View.OnClickListener {
             rowIn(box, d, tr("Jugar por ZeroTier"), tr("Con jugadores de tu red ZeroTier"), c, toLocal, new Runnable() {
                 public void run() { zeroTier(); }
             });
+        }
+        if (!is32()) {
+            if (nativeEnabled() || bothActive(activity)) {
+                rowIn(box, d, tr("Infrarrojo con otro teléfono"), tr("Wi-Fi local o ZeroTier (experimental)"), c, toLocal,
+                        new Runnable() {
+                    public void run() { irPeer(); }
+                });
+            } else {
+                rowOff(box, tr("Infrarrojo con otro teléfono"), tr("Primero entra a una sala o usa las 2 instancias"));
+            }
         }
         final boolean noticeOff = roomNoticeHidden(activity);
         row(box, d, noticeOff ? tr("Avisos de Salas Cercanas: NO") : tr("Avisos de Salas Cercanas: S\u00CD"),
@@ -681,7 +1085,15 @@ public final class Multiplayer implements View.OnClickListener {
     private static final String FW_AUTO_KEY = "auto_asked";
 
     /** True once: files complete in "system", none in the fixed folder, and the person was never asked. */
+    /** 32 bits: el motor original no arranca desde el firmware; sus opciones quedan a la vista pero apagadas. */
+    private static void firmwareNotYet(Context c) {
+        Toast.makeText(c, tr("No disponible por el momento"), Toast.LENGTH_LONG).show();
+    }
+
     private static boolean autoCopyDue(Context c) {
+        if (is32()) {
+            return false;
+        }
         try {
             if (c.getSharedPreferences("mp_fw", Context.MODE_PRIVATE).getBoolean(FW_AUTO_KEY, false)) {
                 return false;
@@ -834,17 +1246,18 @@ public final class Multiplayer implements View.OnClickListener {
         try {
             Context c = appRef != null ? appRef : current;
             if (c != null) {
-                firmwareGame = c.getSharedPreferences("mp_fw", Context.MODE_PRIVATE).getBoolean(fwPrefKey(), false);
+                firmwareGame = fwPrefs(c).getBoolean(fwPrefKey(), false);
             }
         } catch (Throwable ignored) {
         }
     }
 
     private static void setFirmwareFlag(Context c, boolean on) {
+        sync32(c, on);
         firmwareLoaded = true;
         firmwareGame = on;
         try {
-            c.getSharedPreferences("mp_fw", Context.MODE_PRIVATE).edit().putBoolean(fwPrefKey(), on).commit();
+            fwPrefs(c).edit().putBoolean(fwPrefKey(), on).commit();
         } catch (Throwable ignored) {
         }
     }
@@ -854,12 +1267,30 @@ public final class Multiplayer implements View.OnClickListener {
      * must boot through the DS firmware (BIOS + firmware, cartridge inserted) and returns the path unchanged.
      */
     public static String firmwarePath(String path) {
+        noteGame(path);
+
         try {
             // La MAC se decide ANTES de abrir el juego (el core la lee al montar el firmware); luego queda bloqueada
             if (isSecond()) {
                 ensureMac2(appRef != null ? appRef : current);
             } else {
                 ensureMac(appRef != null ? appRef : current);
+            }
+        } catch (Throwable ignored) {
+        }
+        try {
+            if (is32()) {
+                cheatGame32 = gameBaseName(path);
+                cheatReady32 = System.currentTimeMillis() + 5000L;
+                Context mc = appRef != null ? appRef : current;
+                byte[] mac = mc == null ? null : (isSecond() ? mac2Now(mc) : mac1Base(mc));
+                try {
+                    nativeSetMac32(macUsable(mac) ? mac : null);
+                } catch (Throwable ignored) {
+                }
+                refresh32(mc);
+                Fw32.prepare();
+                nativeGameStarted32();
             }
         } catch (Throwable ignored) {
         }
@@ -969,6 +1400,177 @@ public final class Multiplayer implements View.OnClickListener {
                             } : null).create());
         } catch (Throwable ignored) {
         }
+    }
+
+    // ---- 32 bits: motor con arranque por BIOS/firmware ----
+
+    /** Nombre del motor que carga DraSticJNI (lo engancha apply_patches32.py). */
+    public static String engine32() {
+        engineBios32 = mark32(new File("/data/data/com.dsemu.drastic/files")).exists();
+        if (!engineBios32.booleanValue()) {
+            // instancia 2: copia del motor con su propia cache (solo la trae el APK de motor_ci.py)
+            return isSecond() && hasLib32("libi2_libdrastic_compat.so") ? "i2_libdrastic_compat" : "drastic_compat";
+        }
+        // cada instancia carga su copia: asi cada una tiene su propia marca de apagado
+        return isSecond() ? "bios2_libdrastic_compat" : "bios_libdrastic_compat";
+    }
+
+    private static boolean hasLib32(String name) {
+        try {
+            Context c = (Context) Class.forName("android.app.ActivityThread")
+                    .getMethod("currentApplication").invoke(null);
+            return new File(c.getApplicationInfo().nativeLibraryDir, name).exists();
+        } catch (Throwable t) {
+            return false;
+        }
+    }
+
+    /** Motor que cargo ESTE proceso (null si aun no cargo ninguno). */
+    private static Boolean engineBios32;
+
+    static boolean biosLoaded32() {
+        return Boolean.TRUE.equals(engineBios32);
+    }
+
+    /** Marca "usar el motor de firmware", una por instancia. */
+    private static File mark32(File dir) {
+        return new File(dir, isSecond() ? "bios32_2.on" : "bios32.on");
+    }
+
+    /** 32 bits: un motor cargado no se puede cambiar; si toca el otro, se reinicia esta instancia sola. */
+    private static boolean applyEngine32(Activity a) {
+        try {
+            if (!is32() || a == null || engineBios32 == null
+                    || mark32(a.getFilesDir()).exists() == engineBios32.booleanValue()) {
+                return false;
+            }
+            Toast.makeText(a, tr("Reiniciando para aplicar el cambio..."), Toast.LENGTH_LONG).show();
+            writeOpenListMark(a); // al volver se abre la lista de juegos
+            Class.forName("com.dsemu.drastic.ThemedActivity").getMethod("restartApp", Activity.class).invoke(null, a);
+            return true;
+        } catch (Throwable t) {
+            return false;
+        }
+    }
+
+    /** 32 bits, pantalla principal: la marca del motor debe coincidir con el SI/NO de esta instancia. */
+    private static boolean checkEngine32(Activity a) {
+        if (!is32()) {
+            return false;
+        }
+        try {
+            boolean on = fwPrefs(a).getBoolean(fwPrefKey(), false);
+            if (on != mark32(a.getFilesDir()).exists()) {
+                sync32(a, on);
+            }
+        } catch (Throwable ignored) {
+        }
+        return applyEngine32(a);
+    }
+
+    /** En 32 bits las 2 instancias (2 procesos) comparten este archivo: 4 = MODE_MULTI_PROCESS, lo relee. */
+    private static android.content.SharedPreferences fwPrefs(Context c) {
+        return c.getSharedPreferences("mp_fw", is32() ? 4 : Context.MODE_PRIVATE);
+    }
+
+    /** Activar: copia BIOS y firmware a system (donde los lee el motor) y deja la marca; desactivar: la quita. */
+    private static void sync32(Context c, boolean on) {
+        try {
+            if (!is32()) {
+                return;
+            }
+            File mark = mark32(c.getFilesDir());
+            mark.delete();
+            if (!on) {
+                return;
+            }
+            File d = fwDir(c);
+            boolean ok = put32(c, d, "nds_bios_arm7.bin", "nds_bios_arm7.bin", 0x4000)
+                    && put32(c, d, "nds_bios_arm9.bin", "nds_bios_arm9.bin", 0x1000)
+                    && put32(c, d, "nds_firmware.bin", "nds_firmware.bin", 0x40000);
+            if (ok) {
+                mark.createNewFile();
+            }
+            if (!ok) {
+                Toast.makeText(c, "No se pudieron copiar los archivos a la carpeta system", Toast.LENGTH_LONG).show();
+            }
+        } catch (Throwable ignored) {
+        }
+    }
+
+    /** 32 bits: el motor lee de "system"; si los archivos de la carpeta fija cambiaron, se copian antes del juego. */
+    private static void refresh32(Context c) {
+        if (c == null || !biosLoaded32()) {
+            return;
+        }
+        String[] names = { "nds_bios_arm7.bin", "nds_bios_arm9.bin", "nds_firmware.bin" };
+        int[] sizes = { 0x4000, 0x1000, 0x40000 };
+        for (int i = 0; i < names.length; i++) {
+            try {
+                File d = fwDir(c);
+                File f = d == null ? null : new File(d, names[i]);
+                if (f == null || f.length() != sizes[i]) {
+                    continue;
+                }
+                byte[] want = new byte[sizes[i]];
+                java.io.DataInputStream in = new java.io.DataInputStream(new FileInputStream(f));
+                try {
+                    in.readFully(want);
+                } finally {
+                    in.close();
+                }
+                if (sizes[i] == 0x40000) {
+                    manual32(want); // se compara con lo que put32 escribe
+                }
+                if (!java.util.Arrays.equals(want, readSysBytes(c, names[i], sizes[i]))
+                        && put32(c, d, names[i], names[i], sizes[i]) && sizes[i] == 0x40000) {
+                    dropBootCopy(c); // firmware nuevo: la copia de arranque ya no vale
+                }
+            } catch (Throwable ignored) {
+            }
+        }
+    }
+
+    private static boolean put32(Context c, File dir, String from, String to, int len) throws Exception {
+        byte[] data = new byte[len];
+        java.io.DataInputStream in = new java.io.DataInputStream(new FileInputStream(new File(dir, from)));
+        in.readFully(data);
+        in.close();
+        if (len == 0x40000 && manual32(data) > 0) {
+            Toast.makeText(c, "Inicio automatico del firmware: cambiado a manual", Toast.LENGTH_LONG).show();
+        }
+        byte[] old = readSysBytes(c, to, len);
+        if (old != null && readSysBytes(c, to + ".bak", len) == null && !writeSysBytes(c, to + ".bak", old)) {
+            return false;
+        }
+        return writeSysBytes(c, to, data);
+    }
+
+    /** Quita el "arranque automatico" de los datos de usuario, para que se vea el menu de la DS. */
+    private static int manual32(byte[] f) {
+        int base = ((f[0x20] & 0xff) | ((f[0x21] & 0xff) << 8)) << 3;
+        if (base + 0x200 > f.length) {
+            return -1;
+        }
+        int changed = 0;
+        for (int b = 0; b < 2; b++) {
+            int o = base + b * 0x100;
+            if ((f[o + 0x64] & 0x40) == 0) {
+                continue;
+            }
+            changed++;
+            f[o + 0x64] &= (byte) ~0x40;
+            int crc = 0xffff;
+            for (int i = 0; i < 0x70; i++) {
+                crc ^= f[o + i] & 0xff;
+                for (int k = 0; k < 8; k++) {
+                    crc = (crc & 1) != 0 ? (crc >>> 1) ^ 0xa001 : crc >>> 1;
+                }
+            }
+            f[o + 0x72] = (byte) crc;
+            f[o + 0x73] = (byte) (crc >>> 8);
+        }
+        return changed;
     }
 
     // ---- the app's own file layer (reflection): the same "system" folder where the core looks for the BIOS ----
@@ -1472,7 +2074,8 @@ public final class Multiplayer implements View.OnClickListener {
         try {
             loadFirmwareFlag();
             styled(builder(a).setTitle(tr("Usar Firmware y Bios"))
-                    .setMessage(tr("Ahora: ") + (firmwareGame ? tr("S\u00CD") : tr("NO")) + tr("\n\n"
+                    .setMessage((is32() ? tr("Al cambiarlo, la app se reinicia sola. Si tienes un juego abierto, "
+                            + "guarda antes.\n\n") : "") + tr("Ahora: ") + (firmwareGame ? tr("S\u00CD") : tr("NO")) + tr("\n\n"
                             + "S\u00CD: los juegos arrancan pasando por el firmware del DS (men\u00FA del sistema, "
                             + "Descarga DS), con su cartucho puesto. Es una prueba.\n"
                             + "NO: arranque normal.\n\n"
@@ -1484,6 +2087,7 @@ public final class Multiplayer implements View.OnClickListener {
                             if (firmwareReady(a)) {
                                 setFirmwareFlag(a, true);
                                 Toast.makeText(a, tr("Usar Firmware y Bios: S\u00CD"), Toast.LENGTH_SHORT).show();
+                                applyEngine32(a);
                             } else {
                                 setFirmwareFlag(a, false);
                                 styled(builder(a).setTitle(tr("Faltan archivos"))
@@ -1504,6 +2108,7 @@ public final class Multiplayer implements View.OnClickListener {
                         public void onClick(DialogInterface dialog, int which) {
                             setFirmwareFlag(a, false);
                             Toast.makeText(a, tr("Usar Firmware y Bios: NO"), Toast.LENGTH_SHORT).show();
+                            applyEngine32(a);
                         }
                     })
                     .setNeutralButton(tr("Cancelar"), null).create());
@@ -1866,6 +2471,12 @@ public final class Multiplayer implements View.OnClickListener {
 
     /** MAC stored in the real firmware (offset 0x36), or null when it is missing or just the filler. */
     private static byte[] firmwareMac(Context c) {
+        if (is32()) {
+            byte[] fixed = Fw32.fixedMac(c);
+            if (fixed != null) {
+                return fixed;
+            }
+        }
         byte[] m = readSystemBytes(c, "nds_firmware.bin", 0x36, 6);
         if (macUsable(m)) {
             return m;
@@ -2332,7 +2943,9 @@ public final class Multiplayer implements View.OnClickListener {
     }
 
     private boolean storeWfcEmpty(byte[] em) {
-        return (em[0] | em[1] | em[2]) != 0 ? writeSysBytes(activity, WFC_EMPTY_FILE, em) : removeMacFile(activity, WFC_EMPTY_FILE);
+        boolean ok = (em[0] | em[1] | em[2]) != 0 ? writeSysBytes(activity, WFC_EMPTY_FILE, em) : removeMacFile(activity, WFC_EMPTY_FILE);
+        wfcSync32(activity);
+        return ok;
     }
 
     private static boolean slotSet(byte[] all, int slot) {
@@ -2469,6 +3082,12 @@ public final class Multiplayer implements View.OnClickListener {
     }
 
     private boolean storeWfcDns(byte[] all) {
+        boolean ok = storeWfcDnsFile(all);
+        wfcSync32(activity);
+        return ok;
+    }
+
+    private boolean storeWfcDnsFile(byte[] all) {
         return usedSlots(all) > 0 ? writeSysBytes(activity, WFC_DNS_FILE, all) : removeMacFile(activity, WFC_DNS_FILE);
     }
 
@@ -2540,7 +3159,7 @@ public final class Multiplayer implements View.OnClickListener {
 
     /** The game's own firmware image (where its 3 Wi-Fi connections live), or null when it was never created. */
     private byte[] gameFirmware() {
-        byte[] b = readSysBytes(activity, GAME_FW_BOOT, GAME_FW_SIZE);
+        byte[] b = engineAvailable() ? readSysBytes(activity, GAME_FW_BOOT, GAME_FW_SIZE) : null;
         return b != null ? b : readSysBytes(activity, GAME_FW_MODIFIED, GAME_FW_SIZE);
     }
 
@@ -2593,6 +3212,12 @@ public final class Multiplayer implements View.OnClickListener {
     /** Erases the DNS stored inside the game for the chosen connections (mask bit 0..2) and the app's choice for them. */
     /** Makes the core erase DNS 1/2 inside the game for the connections of the mask (bit 0..2) once, on the next open or restart. */
     private boolean wfcWriteWipeToken(int mask) {
+        boolean ok = wfcWriteWipeTokenFile(mask);
+        wfcSync32(activity);
+        return ok;
+    }
+
+    private boolean wfcWriteWipeTokenFile(int mask) {
         long t = System.nanoTime() ^ System.currentTimeMillis();
         byte[] token = new byte[8];
         token[0] = (byte) t;
@@ -3138,6 +3763,7 @@ public final class Multiplayer implements View.OnClickListener {
         try {
             refused = nativeWfcRefused();
         } catch (Throwable ignored) {
+            refused = (wfc32(-1) & 2) != 0; // 32 bits
         }
         final boolean refusedNow = refused;
         Toast.makeText(activity, tr("Probando DNS WFC..."), Toast.LENGTH_SHORT).show();
@@ -3221,11 +3847,13 @@ public final class Multiplayer implements View.OnClickListener {
 
     /** Called from DraSticApplication.onCreate: keeps the chat icon on whatever screen is visible. */
     public static void init(Application app) {
+        Pokewalker.listen(app);
         if (installed) {
             return;
         }
         installed = true;
         appRef = app;
+        crashLogInit(app);
         lifeInit(app);
         app.registerActivityLifecycleCallbacks(new Application.ActivityLifecycleCallbacks() {
             public void onActivityResumed(Activity a) {
@@ -3241,12 +3869,20 @@ public final class Multiplayer implements View.OnClickListener {
                 }
             }
             public void onActivityCreated(Activity a, Bundle b) {
+                if (isGameScreen(a)) {
+                    openGames++;
+                }
                 lifeLog("act created " + actDesc(a) + (b != null ? " conEstadoGuardado" : "") + " " + memInfo());
             }
             public void onActivityStarted(Activity a) { lifeLog("act started " + actDesc(a)); }
             public void onActivityStopped(Activity a) { lifeLog("act stopped " + actDesc(a)); }
             public void onActivitySaveInstanceState(Activity a, Bundle b) { }
-            public void onActivityDestroyed(Activity a) { lifeLog("act destroyed " + actDesc(a)); }
+            public void onActivityDestroyed(Activity a) {
+                if (isGameScreen(a) && openGames > 0) {
+                    openGames--;
+                }
+                lifeLog("act destroyed " + actDesc(a));
+            }
         });
         new Handler(Looper.getMainLooper()).post(new Runnable() {
             public void run() {
@@ -3288,8 +3924,10 @@ public final class Multiplayer implements View.OnClickListener {
                         return;
                     }
                     watchRoom(current);
+                    KeepAlive.sync(current);
                     chat(current);
                     announceNewRooms(current);
+                    restoreRoom(current);
                     autoJoinFromLink(current);
                     updateSwitchButton(current);
                 }
@@ -3391,7 +4029,302 @@ public final class Multiplayer implements View.OnClickListener {
         }
     }
 
+    // ---- por que se cerro un proceso: en DraStic/wfc_cierres.txt, solo con DraStic/wfc_logs.txt ----
+    private static synchronized void crashWrite(Context c, String text) {
+        File[] files = { new File("/storage/emulated/0/DraStic/wfc_cierres.txt"),
+                c.getExternalFilesDir(null) == null ? null : new File(c.getExternalFilesDir(null), "wfc_cierres.txt") };
+        for (File f : files) {
+            if (f == null) {
+                continue;
+            }
+            try {
+                FileOutputStream o = new FileOutputStream(f, f.length() < 300 * 1024);
+                o.write(text.getBytes("UTF-8"));
+                o.close();
+                return;
+            } catch (Throwable ignored) {
+                // sin permiso en esa carpeta: se prueba la siguiente
+            }
+        }
+    }
+
+    private static String crashStamp() {
+        return new java.text.SimpleDateFormat("MM-dd HH:mm:ss", java.util.Locale.US).format(new java.util.Date());
+    }
+
+    private static void crashLogInit(final Application app) {
+        if (!LOGS_ON) {   // sin DraStic/wfc_logs.txt no se crea wfc_cierres.txt
+            return;
+        }
+        try {
+            final String who = (isSecond() ? "instancia 2" : "instancia 1") + " pid=" + android.os.Process.myPid();
+            final Thread.UncaughtExceptionHandler before = Thread.getDefaultUncaughtExceptionHandler();
+            Thread.setDefaultUncaughtExceptionHandler(new Thread.UncaughtExceptionHandler() {
+                public void uncaughtException(Thread t, Throwable e) {
+                    try {
+                        crashWrite(app, crashStamp() + " ERROR JAVA " + who + " hilo=" + t.getName() + "\n"
+                                + android.util.Log.getStackTraceString(e) + "\n");
+                    } catch (Throwable ignored) {
+                    }
+                    if (before != null) {
+                        before.uncaughtException(t, e);
+                    }
+                }
+            });
+            new Thread(new Runnable() {
+                public void run() {
+                    // unos segundos despues: el permiso de archivos ya esta concedido
+                    try {
+                        Thread.sleep(3000L);
+                    } catch (InterruptedException ignored) {
+                    }
+                    crashWrite(app, crashStamp() + " arranca " + who + " Android sdk=" + Build.VERSION.SDK_INT + " registro=2\n");
+                    crashPreviousExits(app);
+                }
+            }, "DraSticCierres").start();
+            watchJavaHeap(app, who);
+        } catch (Throwable ignored) {
+        }
+    }
+
+    /** Cuando la memoria de Java da un salto, anota que estaban haciendo los hilos (maximo 15 veces). */
+    private static void watchJavaHeap(final Context app, final String who) {
+        Thread t = new Thread(new Runnable() {
+            public void run() {
+                long mark = 100;
+                int left = 15;
+                while (left > 0) {
+                    try {
+                        Thread.sleep(100L);
+                    } catch (InterruptedException e) {
+                        return;
+                    }
+                    try {
+                        Runtime r = Runtime.getRuntime();
+                        long used = (r.totalMemory() - r.freeMemory()) >> 20;
+                        if (used < mark) {
+                            // despues de una limpieza se vuelve a vigilar desde abajo
+                            mark = Math.max(100, Math.min(mark, used + 80));
+                            continue;
+                        }
+                        mark = used + 80;
+                        left--;
+                        StringBuilder sb = new StringBuilder();
+                        sb.append("JAVA ").append(crashStamp()).append(' ').append(who)
+                                .append(" usada=").append(used).append("MB maximo=").append(r.maxMemory() >> 20).append("MB\n");
+                        for (java.util.Map.Entry<Thread, StackTraceElement[]> e : Thread.getAllStackTraces().entrySet()) {
+                            Thread th = e.getKey();
+                            StackTraceElement[] st = e.getValue();
+                            if (th == Thread.currentThread() || th.getState() != Thread.State.RUNNABLE || st.length == 0
+                                    || "nativePollOnce".equals(st[0].getMethodName())) {
+                                continue;
+                            }
+                            sb.append("  hilo ").append(th.getName()).append('\n');
+                            for (int i = 0; i < st.length && i < 14; i++) {
+                                sb.append("    ").append(st[i]).append('\n');
+                            }
+                        }
+                        crashWrite(app, sb.toString());
+                    } catch (Throwable ignored) {
+                        // sin memoria para anotar: se intenta en la siguiente vuelta
+                    }
+                }
+            }
+        }, "DraSticMemoria");
+        t.setDaemon(true);
+        t.start();
+    }
+
+    /** Android 11+: el sistema guarda por que termino cada proceso (se usa reflexion). */
+    private static void crashPreviousExits(Context c) {
+        if (Build.VERSION.SDK_INT < 30) {
+            return;
+        }
+        try {
+            Object am = c.getSystemService(Context.ACTIVITY_SERVICE);
+            java.util.List<?> list = (java.util.List<?>) am.getClass()
+                    .getMethod("getHistoricalProcessExitReasons", String.class, int.class, int.class)
+                    .invoke(am, null, 0, 16);
+            SharedPreferences sp = c.getSharedPreferences(isSecond() ? "crash_b" : "crash_main", Context.MODE_PRIVATE);
+            long last = sp.getLong("last", 0L);
+            long newest = last;
+            for (int i = list.size() - 1; i >= 0; i--) {          // primero los mas antiguos
+                Object e = list.get(i);
+                long when = (Long) exitValue(e, "getTimestamp");
+                saveFullTrace(e);   // tambien de cierres ya anotados, si Android aun la conserva
+                writeCrashSummary(c, sp, e);
+                if (when <= last) {
+                    continue;
+                }
+                newest = Math.max(newest, when);
+                StringBuilder sb = new StringBuilder();
+                sb.append("CIERRE ").append(new java.text.SimpleDateFormat("MM-dd HH:mm:ss", java.util.Locale.US)
+                                .format(new java.util.Date(when)))
+                        .append(" pid=").append(exitValue(e, "getPid"))
+                        .append(" proceso=").append(exitValue(e, "getProcessName"))
+                        .append(" motivo=").append(exitValue(e, "getReason"))
+                        .append(" estado=").append(exitValue(e, "getStatus"))
+                        .append(" memoria=").append(exitValue(e, "getRss")).append("KB")
+                        .append(" detalle=").append(exitValue(e, "getDescription")).append('\n');
+                crashTrace(e, sb);
+                crashWrite(c, sb.toString());
+            }
+            sp.edit().putLong("last", newest).apply();
+        } catch (Throwable t) {
+            crashWrite(c, "no se pudo leer los cierres anteriores: " + t + "\n");
+        }
+    }
+
+    private static Object exitValue(Object info, String getter) throws Exception {
+        return Class.forName("android.app.ApplicationExitInfo").getMethod(getter).invoke(info);
+    }
+
+    /** Fallo nativo: lo importante, dentro de wfc_cierres.txt (una vez por cierre). */
+    private static void writeCrashSummary(Context c, SharedPreferences sp, Object info) {
+        try {
+            if ((Integer) exitValue(info, "getReason") != 5) {
+                return;
+            }
+            String key = "res_" + exitValue(info, "getTimestamp");
+            if (sp.getBoolean(key, false)) {
+                return;
+            }
+            java.io.InputStream in = (java.io.InputStream) exitValue(info, "getTraceInputStream");
+            if (in == null) {
+                return;
+            }
+            try {
+                crashWrite(c, "RESUMEN pid=" + exitValue(info, "getPid") + "\n" + Tombstone.summary(in));
+            } finally {
+                in.close();
+            }
+            sp.edit().putBoolean(key, true).apply();
+        } catch (Throwable t) {
+            crashWrite(c, "RESUMEN fallido: " + t + "\n");
+        }
+    }
+
+    /** Fallo nativo: copia sin recortar en DraStic/cierre_PID.pb (senal, direccion, hilo que fallo y mapa de memoria). */
+    private static void saveFullTrace(Object info) {
+        try {
+            if ((Integer) exitValue(info, "getReason") != 5) {   // 5 = REASON_CRASH_NATIVE
+                return;
+            }
+            File out = new File("/storage/emulated/0/DraStic/cierre_" + exitValue(info, "getPid") + ".pb");
+            if (out.length() > 0) {
+                return;
+            }
+            java.io.InputStream in = (java.io.InputStream) exitValue(info, "getTraceInputStream");
+            if (in == null) {
+                return;
+            }
+            try {
+                FileOutputStream o = new FileOutputStream(out);
+                try {
+                    byte[] buf = new byte[16384];
+                    int n, total = 0;
+                    while ((n = in.read(buf)) > 0 && total < 4 * 1024 * 1024) {
+                        o.write(buf, 0, n);
+                        total += n;
+                    }
+                } finally {
+                    o.close();
+                }
+            } finally {
+                in.close();
+            }
+        } catch (Throwable ignored) {
+        }
+    }
+
+    /** Traza de un fallo nativo o bloqueo: se guardan solo los trozos de texto (funciones, librerias, senal). */
+    private static void crashTrace(Object info, StringBuilder sb) {
+        try {
+            java.io.InputStream in = (java.io.InputStream) exitValue(info, "getTraceInputStream");
+            if (in == null) {
+                return;
+            }
+            StringBuilder word = new StringBuilder();
+            int total = 0;
+            int kept = 0;
+            int b;
+            java.io.BufferedInputStream bin = new java.io.BufferedInputStream(in);
+            while (total++ < 400000 && kept < 6000 && (b = bin.read()) >= 0) {
+                if (b >= 32 && b < 127) {
+                    word.append((char) b);
+                    continue;
+                }
+                if (word.length() >= 4) {
+                    sb.append("  ").append(word).append('\n');
+                    kept += word.length();
+                }
+                word.setLength(0);
+            }
+            bin.close();
+        } catch (Throwable ignored) {
+        }
+    }
+
+    /** 32 y 64 bits: el motor nativo anota en la carpeta de la app; aqui se copia a DraStic/logs. */
+    private static void mirrorNativeLog(Application app) {
+        try {
+            File base = app.getExternalFilesDir(null);
+            if (base == null) {
+                return;
+            }
+            File mark = new File(base, "wfc_logs_on");
+            if (!LOGS_ON) {
+                mark.delete();
+                return;
+            }
+            String n = isSecond() ? "_2.txt" : ".txt";
+            // 64 bits conserva su nombre; el de 32 se copia como wfc_eventos(_2).txt
+            final String[] names = {"wfc_eventos64" + n, "wfc_eventos" + n};
+            final File[] srcs = {new File(base, "wfc_eventos64" + n), new File(base, "wfc_eventos32" + n)};
+            for (File src : srcs) {
+                src.delete();                                      // el de la vez anterior
+            }
+            mark.createNewFile();
+            Thread t = new Thread(new Runnable() {
+                @Override
+                public void run() {
+                    long[] done = new long[srcs.length];
+                    while (true) {
+                        try {
+                            Thread.sleep(2000L);
+                        } catch (InterruptedException e) {
+                            return;
+                        }
+                        for (int i = 0; i < srcs.length; i++) {
+                            try {
+                                long len = srcs[i].length();
+                                if (len <= done[i]) {
+                                    continue;
+                                }
+                                byte[] b = new byte[(int) Math.min(len - done[i], 100000L)];
+                                java.io.RandomAccessFile in = new java.io.RandomAccessFile(srcs[i], "r");
+                                try {
+                                    in.seek(done[i]);
+                                    in.readFully(b);
+                                } finally {
+                                    in.close();
+                                }
+                                done[i] += b.length;
+                                diagWrite(names[i], new String(b, "UTF-8"));
+                            } catch (Throwable ignored) {
+                            }
+                        }
+                    }
+                }
+            }, "DraSticNativeLog");
+            t.setDaemon(true);
+            t.start();
+        } catch (Throwable ignored) {
+        }
+    }
+
     private static void lifeInit(Application app) {
+        mirrorNativeLog(app);
         if (!LOGS_ON) {
             return;
         }
@@ -3944,6 +4877,14 @@ public final class Multiplayer implements View.OnClickListener {
                             }
                         });
                 macRowNow(a);
+                if (Pokewalker.available()) {
+                    at = addOptionRow(a, parent, ref, line, at, Pokewalker.ROW_ID, "Pok\u00E9walker", Pokewalker.ICON,
+                            new View.OnClickListener() {
+                                public void onClick(View v) {
+                                    Pokewalker.show(a);
+                                }
+                            });
+                }
                 addOptionRow(a, parent, ref, line, at, SECOND_BUTTON_ID, "Cerrar Instancia", ICON_SECOND,
                         new View.OnClickListener() {
                             public void onClick(View v) {
@@ -3987,6 +4928,14 @@ public final class Multiplayer implements View.OnClickListener {
                 }
             };
             at = addOptionRow(a, parent, ref, line, at, FIRMWARE_BUTTON_ID, tr("Firmware y BIOS"), ICON_BIOS, firmware);
+            if (Pokewalker.available()) {
+                at = addOptionRow(a, parent, ref, line, at, Pokewalker.ROW_ID, "Pok\u00E9walker", Pokewalker.ICON,
+                        new View.OnClickListener() {
+                            public void onClick(View v) {
+                                Pokewalker.show(a);
+                            }
+                        });
+            }
         } catch (Throwable ignored) {
         }
     }
@@ -4172,6 +5121,12 @@ public final class Multiplayer implements View.OnClickListener {
                     mk.invoke(bk, c);
                 }
                 dc.getMethod("s", bi).invoke(null, ud);
+                if (is32()) {   // carpeta de cache propia de la instancia 2 (ver motor_ci.py)
+                    Object cache = u.invoke(root, "unzip_cach2");
+                    if (!((Boolean) exists.invoke(cache, c)).booleanValue()) {
+                        mk.invoke(cache, c);
+                    }
+                }
                 userDirDone = true;
                 startCheatDbCopy(c.getApplicationContext(), root, ud);
             }
@@ -4815,6 +5770,7 @@ public final class Multiplayer implements View.OnClickListener {
             try {
                 refused = nativeWfcRefused();
             } catch (Throwable ignored) {
+                refused = (wfc32(-1) & 2) != 0;
             }
             if (!refused) {
                 wfcRefusedShown = false;
@@ -4833,13 +5789,82 @@ public final class Multiplayer implements View.OnClickListener {
         }
     }
 
+    // ---- "Continuar" despues de jugar en WFC: el juego empieza desde el inicio, sin cargar estado (32 y 64 bits) ----
+    private static String wfcGame;     // juego abierto en esta instancia
+    private static String wfcMarked;   // para no escribir la marca en cada vuelta
+    // En 32 bits "en linea" no se apaga al cambiar de juego: solo se marca el primero que se vio conectado
+    private static String wfcOwner;
+
+    private static android.content.SharedPreferences wfcContinuePrefs() {
+        Context c = appRef != null ? appRef : current;
+        return c == null ? null
+                : c.getSharedPreferences(isSecond() ? "drastic_wfc_continue_2" : "drastic_wfc_continue", Context.MODE_PRIVATE);
+    }
+
+    /** Antes de "Cargar nuevo juego" (lo engancha apply_patches.py). */
+    public static void noteGame(String path) {
+        try {
+            wfcGame = gameBaseName(path);
+            wfcMarked = null;
+            artPath = path;
+            artRequested = null;
+        } catch (Throwable ignored) {
+        }
+    }
+
+    private static void markWfcSession() {
+        try {
+            if (wfcOwner == null) {
+                wfcOwner = wfcGame;
+            }
+            if (wfcGame != null && wfcGame.equals(wfcOwner) && !wfcGame.equals(wfcMarked)) {
+                forgetStates(wfcGame);
+                wfcMarked = wfcGame;
+            }
+        } catch (Throwable ignored) {
+        }
+    }
+
+    /** El estado que DraSticEmuActivity le pide a startGame (-1: ninguno). */
+    public static int continueSlot(int slot) {
+        try {
+            wfcMarked = null;
+            // marca que dejaba la v55: se convierte a la nueva
+            android.content.SharedPreferences old = wfcContinuePrefs();
+            if (old != null && wfcGame != null && old.getBoolean(wfcGame, false)) {
+                forgetStates(wfcGame);
+                old.edit().remove(wfcGame).commit();
+            }
+            if (slot < 0 || !stateTooOld(slot)) {
+                return slot;
+            }
+            if (slot >= 0) {
+                final Context c = appRef != null ? appRef : current;
+                ui.post(new Runnable() {
+                    public void run() {
+                        Toast.makeText(c, tr("Jugaste en l\u00EDnea: el juego empieza desde el inicio"),
+                                Toast.LENGTH_LONG).show();
+                    }
+                });
+            }
+            return -1;
+        } catch (Throwable t) {
+            return slot;
+        }
+    }
+
     private static void lockFastForward(Activity a) {
         try {
             if (a == null) {
                 return;
             }
+            watchWfc32(a);
+            autoFireLocked = wfcOnline();
+            lanLock32(a);
+            fwWatch32(a);
             noticeWfcRefused(a);
             if (wfcOnline()) {
+                markWfcSession();
                 if (!wfcNoticeShown) {
                     wfcNoticeShown = true;
                     Toast.makeText(a, tr("Conexi\u00F3n WFC detectada: trucos, estados guardados y avance r\u00E1pido desactivados"),
@@ -4847,6 +5872,7 @@ public final class Multiplayer implements View.OnClickListener {
                 }
             } else {
                 wfcNoticeShown = false;
+                wfcOwner = null;
             }
             if (ffClasses == null) {
                 ffClasses = appClasses("f0.h");
@@ -5208,14 +6234,12 @@ public final class Multiplayer implements View.OnClickListener {
      * folder (users/instancia2) so it is handled separately, but only when instance 1 is running this same game
      * and instance 2 has no save file of this game yet
      * (an existing own save or copy is never overwritten); "Importar guardado" can copy instance 1's later.
-     * No save in instance 1: just starts.
+     * No save in instance 1 (or an empty one, or the copy fails): the game starts anyway.
      */
     private static void askFirstSave(final Activity a, final View row) {
         try {
             if (isSecond() && firstIsPlayingSelected(a) && !ownHasSave(a) && firstHasSave(a)) {
-                if (!copyFromFirst(a)) { // if the copy fails the game is not started
-                    return;
-                }
+                copyFromFirst(a, true); // sin partida que copiar, el juego se abre igual
             }
         } catch (Throwable ignored) {
         }
@@ -5455,10 +6479,34 @@ public final class Multiplayer implements View.OnClickListener {
             return;
         }
         try {
-            nativeMuteAudio(mute);
+            if (is32()) {
+                muted32 = mute;
+                if (volume32 >= 0) {
+                    applyVolume32();
+                }
+            } else {
+                nativeMuteAudio(mute);
+            }
             lastMuteSent = Boolean.valueOf(mute);
         } catch (Throwable ignored) {
         }
+    }
+
+    private static volatile boolean muted32;
+    private static volatile int volume32 = -1;
+
+    private static void applyVolume32() {
+        try {
+            Class.forName("com.dsemu.drastic.DraSticJNI").getMethod("setAudioVolume", int.class)
+                    .invoke(null, muted32 ? 0 : volume32);
+        } catch (Throwable ignored) {
+        }
+    }
+
+    /** 32 bits (apply_patches32.py): guarda el volumen que pide la app para poder silenciar y devolverlo. */
+    public static void setVolume32(int volume) {
+        volume32 = volume;
+        applyVolume32();
     }
 
     private static void setSoundFlag(boolean v) {
@@ -5678,6 +6726,11 @@ public final class Multiplayer implements View.OnClickListener {
 
     /** Copies instance 1's save of the selected game into instance 2's own folder. */
     private static boolean copyFromFirst(Activity a) {
+        return copyFromFirst(a, false);
+    }
+
+    /** quietIfNone: no notice when instance 1 has nothing to copy (automatic copy on "Iniciar juego"). */
+    private static boolean copyFromFirst(Activity a, boolean quietIfNone) {
         String mine = SECOND_PROFILE;
         try {
             Object game = selectedGame(a);
@@ -5713,7 +6766,10 @@ public final class Multiplayer implements View.OnClickListener {
                 setProfileName(mine);
             }
             if (data == null || data.length == 0) {
-                Toast.makeText(a, tr("La instancia 1 no tiene guardado de este juego"), Toast.LENGTH_LONG).show();
+                detect.invoke(null, c, game); // detect() remembers the format: leave it as this instance's
+                if (!quietIfNone) {
+                    Toast.makeText(a, tr("La instancia 1 no tiene guardado de este juego"), Toast.LENGTH_LONG).show();
+                }
                 return false;
             }
             Object dst = file.invoke(null, c, game, ext);
@@ -5921,6 +6977,7 @@ public final class Multiplayer implements View.OnClickListener {
      */
     public static boolean restartSecond(Activity a) {
         markPowerOff(a);
+        markRoomRestore(a);
         try {
             if (!isSecond()) {
                 return false;
@@ -5935,6 +6992,69 @@ public final class Multiplayer implements View.OnClickListener {
         return true;
     }
 
+    // ---- la instancia 1 es la anfitriona: si se apaga desde el firmware, al volver crea la sala otra vez ----
+    private static final String ROOM_RESTORE = "room_restore.txt";
+
+    private static void markRoomRestore(Context c) {
+        try {
+            if (isSecond() || !selfRoom || !nativeEnabled() || roomMode() != MODE_HOST || !secondProcessAlive(c)
+                    || !(is32() ? Fw32.poweredOff() : nativePoweredOff())) {
+                return;
+            }
+            FileOutputStream o = new FileOutputStream(new File(c.getFilesDir(), ROOM_RESTORE));
+            o.write(String.valueOf(android.os.Process.myPid()).getBytes("UTF-8"));
+            o.close();
+        } catch (Throwable ignored) {
+        }
+    }
+
+    private static void restoreRoom(Activity a) {
+        try {
+            if (isSecond() || a == null || !roomsAvailable() || nativeEnabled()) {
+                return;
+            }
+            File f = new File(a.getFilesDir(), ROOM_RESTORE);
+            if (!f.exists()) {
+                return;
+            }
+            byte[] b = new byte[32];
+            FileInputStream in = new FileInputStream(f);
+            int n = in.read(b);
+            in.close();
+            if (new String(b, 0, Math.max(n, 0), "UTF-8").equals(String.valueOf(android.os.Process.myPid()))) {
+                return; // el proceso que se esta cerrando no usa su propia marca
+            }
+            boolean fresh = System.currentTimeMillis() - f.lastModified() < 30000L;
+            f.delete();
+            if (!fresh || !secondProcessAlive(a)) {
+                return;
+            }
+            String ip = is32() ? LOOPBACK : nativeLocalAddress();
+            if (ip == null || ip.length() == 0) {
+                ip = LOOPBACK;
+            }
+            nativeSelfLink(true);
+            int r = nativeStart(MODE_HOST, playerName(), is32() ? LOOPBACK : "", MAX_PLAYERS);
+            refreshLabel();
+            if (r != 0) {
+                nativeSelfLink(false);
+                Toast.makeText(a, tr("No se pudo crear la sala (c\u00F3digo ") + r + ")", Toast.LENGTH_LONG).show();
+                return;
+            }
+            selfRoom = true;
+            selfIp = ip;
+            startTrace("host (restaurada)");
+            if (is32() || !LOOPBACK.equals(ip)) {
+                startAnnouncer(a, playerName(), ip);
+            }
+            // tercera linea: la instancia 2 espera a salir de su juego en vez de rendirse
+            FileOutputStream out = new FileOutputStream(linkFile(a));
+            out.write((ip + "\n" + System.currentTimeMillis() + "\nrestore").getBytes("UTF-8"));
+            out.close();
+        } catch (Throwable ignored) {
+        }
+    }
+
     // ---- apagado desde el firmware: despues de reiniciar la app se abre la lista de juegos ----
 
     private static String powerOffMark() {
@@ -5943,20 +7063,27 @@ public final class Multiplayer implements View.OnClickListener {
 
     private static void markPowerOff(Context c) {
         try {
-            if (!nativePoweredOff()) {
+            if (!(is32() ? Fw32.poweredOff() : nativePoweredOff())) {
                 return;
             }
-            FileOutputStream o = new FileOutputStream(new File(c.getFilesDir(), powerOffMark()));
-            o.write(String.valueOf(android.os.Process.myPid()).getBytes("UTF-8"));
-            o.close();
+            writeOpenListMark(c);
         } catch (Throwable ignored) {
         }
+    }
+
+    private static void writeOpenListMark(Context c) throws java.io.IOException {
+        FileOutputStream o = new FileOutputStream(new File(c.getFilesDir(), powerOffMark()));
+        o.write(String.valueOf(android.os.Process.myPid()).getBytes("UTF-8"));
+        o.close();
     }
 
     /** Main menu: if the console was just switched off, press "load game" once to show the game list. */
     private static void openListAfterPowerOff(final Activity a) {
         try {
             if (!a.getClass().getSimpleName().startsWith("DraSticActivity")) {
+                return;
+            }
+            if (checkEngine32(a)) {
                 return;
             }
             final File f = new File(a.getFilesDir(), powerOffMark());
@@ -6169,19 +7296,25 @@ public final class Multiplayer implements View.OnClickListener {
 
     private static void secondInstanceDialog(final Activity a) {
         try {
+            if (Build.VERSION.SDK_INT < 24) {
+                Toast.makeText(a, tr("Las instancias requieren Android 7.0 o superior"), Toast.LENGTH_LONG).show();
+                return;
+            }
             if (bothActive(a)) {
                 Toast.makeText(a, tr("Las 2 instancias ya est\u00E1n abiertas"), Toast.LENGTH_SHORT).show();
                 return;
             }
             styled(builder(a).setTitle(tr("2da instancia"))
-                    .setMessage(tr("Abre una segunda copia del emulador, independiente de esta, y la conecta sola con esta "
+                    .setMessage(roomsAvailable() ? tr("Abre una segunda copia del emulador, independiente de esta, y la conecta sola con esta "
                             + "para cargar otro juego en el mismo tel\u00E9fono y usar la conexi\u00F3n local entre los dos "
                             + "(por ejemplo intercambios de Pok\u00E9mon, como en melonDS).\n\n"
                             + "M\u00E1ximo 2 instancias. Se crea la sala aqu\u00ED y la instancia 2 se une sola. Solo elige un juego en cada instancia "
                             + "y entra a su modo inal\u00E1mbrico.\n\n"
                             + "Pon las dos en pantalla dividida para que ninguna se pause. "
                             + "Usa juegos o guardados distintos en cada instancia (si es el mismo juego, copia la ROM con otro nombre). "
-                            + "Funciona con o sin Wi-Fi y con o sin datos móviles."))
+                            + "Funciona con o sin Wi-Fi y con o sin datos móviles.")
+                            : tr("Abre una segunda copia del emulador, independiente de esta, para cargar otro juego. "
+                            + "En 32 bits las dos instancias no se conectan entre s\u00ED (no hay conexi\u00F3n local)."))
                     .setPositiveButton(tr("Abrir 2da instancia"), new DialogInterface.OnClickListener() {
                         @Override
                         public void onClick(DialogInterface dialog, int which) {
@@ -6682,8 +7815,15 @@ public final class Multiplayer implements View.OnClickListener {
                 splitHintDialog(a);
                 return;
             }
-            if (!engineAvailable()) {
-                Toast.makeText(a, tr("Solo disponible con el motor de 64 bits"), Toast.LENGTH_LONG).show();
+            if (!roomsAvailable()) {
+                // sin libwfcdiag no hay salas: solo se abre la otra copia, solo se abre la otra copia
+                FileOutputStream mark = new FileOutputStream(linkFile(a));
+                mark.write(("-\n" + System.currentTimeMillis()).getBytes("UTF-8"));
+                mark.close();
+                Intent second = new Intent();
+                second.setComponent(new ComponentName(a.getPackageName(), SECOND_ACTIVITY));
+                second.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | 0x00001000);
+                a.startActivity(second);
                 return;
             }
             String ip = nativeLocalAddress();
@@ -6704,7 +7844,12 @@ public final class Multiplayer implements View.OnClickListener {
             }
             if (!on) {
                 nativeSelfLink(true);
-                int r = nativeStart(MODE_HOST, playerName(), "", MAX_PLAYERS);
+                // 32 bits: el enlace entre instancias va siempre por dentro del telefono (127.0.0.1), asi no
+                // depende de que el Wi-Fi o los datos esten encendidos, apagados o cambien
+                if (is32()) {
+                    ip = LOOPBACK;
+                }
+                int r = nativeStart(MODE_HOST, playerName(), is32() ? LOOPBACK : "", MAX_PLAYERS);
                 refreshLabel();
                 if (r != 0) {
                     nativeSelfLink(false);
@@ -6718,7 +7863,9 @@ public final class Multiplayer implements View.OnClickListener {
                 selfRoom = true;
                 selfIp = ip;
                 startTrace("host (instancia 2)");
-                if (!LOOPBACK.equals(ip)) {
+                // 32 bits: la sala tambien admite otros telefonos; con LOOPBACK el anuncio usa la direccion
+                // que haya en cada momento (nada si no hay red)
+                if (is32() || !LOOPBACK.equals(ip)) {
                     startAnnouncer(a, playerName(), ip);
                 }
             }
@@ -6758,11 +7905,12 @@ public final class Multiplayer implements View.OnClickListener {
 
     private static volatile boolean autoJoining;
     private static int autoTries;
+    private static boolean restoreHint;
 
     /** Instance 2: joins the room that instance 1 announced in second_link.txt (retries a few times). */
     private static void autoJoinFromLink(final Activity a) {
         try {
-            if (!isSecond() || autoJoining || a == null || !engineAvailable() || nativeEnabled()) {
+            if (!isSecond() || autoJoining || a == null || !roomsAvailable() || nativeEnabled()) {
                 return;
             }
             final File f = linkFile(a);
@@ -6775,7 +7923,8 @@ public final class Multiplayer implements View.OnClickListener {
             in.close();
             String[] t = new String(b, 0, Math.max(n, 0), "UTF-8").split("\n");
             long when = t.length > 1 ? Long.parseLong(t[1].trim()) : 0L;
-            if (t.length < 2 || System.currentTimeMillis() - when > 120000L || autoTries >= 20) {
+            final boolean restore = t.length > 2 && "restore".equals(t[2].trim());
+            if (t.length < 2 || System.currentTimeMillis() - when > (restore ? 600000L : 120000L) || autoTries >= 20) {
                 f.delete();
                 autoTries = 0;
                 return;
@@ -6796,11 +7945,19 @@ public final class Multiplayer implements View.OnClickListener {
                             autoJoining = false;
                             if (code == 0) {
                                 joinedHost = host;
+                                restoreHint = false;
                                 f.delete();
                                 autoTries = 0;
                                 refreshLabel();
                                 startTrace("join " + host);
                                 Toast.makeText(a, tr("Conectado a la instancia 1. Elige el juego y entra a su modo inalámbrico."), Toast.LENGTH_LONG).show();
+                            } else if (code == -2 && restore) {
+                                // hay un juego abierto: se conserva el enlace y se reintenta al salir del juego
+                                autoTries = 0;
+                                if (!restoreHint) {
+                                    restoreHint = true;
+                                    Toast.makeText(a, tr("Sal del juego en la instancia 2 para volver a conectarla."), Toast.LENGTH_LONG).show();
+                                }
                             } else if (code == -2) {
                                 f.delete();
                                 autoTries = 0;
@@ -6815,7 +7972,22 @@ public final class Multiplayer implements View.OnClickListener {
         }
     }
 
+    /** Motor de 64 bits (2da instancia, firmware...). Las salas de Wi-Fi local estan en los dos. */
     private static boolean engineAvailable() {
+        return roomsAvailable() && !is32();
+    }
+
+    private static boolean is32() {
+        try {
+            nativeWfc32(-1);
+            return true;
+        } catch (Throwable t) {
+            return false;
+        }
+    }
+
+    private static boolean roomsAvailable() {
+        loadWfcDiag();
         try {
             nativeEnabled();
             return true;
@@ -6905,6 +8077,115 @@ public final class Multiplayer implements View.OnClickListener {
                 .create());
     }
 
+
+    // ======================= Infrarrojo con otro telefono =======================
+
+    /**
+     * El infrarrojo solo habla con el jugador elegido aqui: su IP queda en files/ir_peer.txt, que lee el nucleo
+     * (cart/ir.c). No hay nadie marcado hasta que cada quien elige; el archivo se borra al salir de la sala.
+     */
+    private void irPeer() {
+        final File file = new File(activity.getFilesDir(), "ir_peer.txt");
+        String saved = null;
+        try {
+            BufferedReader r = new BufferedReader(new FileReader(file));
+            saved = r.readLine();
+            r.close();
+        } catch (IOException e) {
+            // automatico
+        }
+        final List<String> ips = new ArrayList<String>();
+        final List<String> names = new ArrayList<String>();
+        try {
+            JSONArray ps = new JSONObject(nativeSnapshot()).optJSONArray("players");
+            for (int i = 0; ps != null && i < ps.length(); i++) {
+                JSONObject p = ps.getJSONObject(i);
+                String ip = p.optString("ip");
+                if (!p.optBoolean("local") && validIpv4(ip) && !ip.startsWith("127.") && !"0.0.0.0".equals(ip)) {
+                    ips.add(ip);
+                    names.add(p.optString("name"));
+                }
+            }
+        } catch (Throwable ignored) {
+        }
+        LinearLayout box = new LinearLayout(activity);
+        box.setOrientation(LinearLayout.VERTICAL);
+        box.setPadding(dp(activity, 24), dp(activity, 8), dp(activity, 24), 0);
+        box.addView(label(activity, tr("Solo se conecta con el jugador que elijas.") + "\n\n"
+                + irConnectedText() + "\n\n"
+                + tr("Desconectar no termina un combate o intercambio ya iniciado.") + "\n\n"
+                + tr("Al usar el infrarrojo, solo hay trucos si el anfitrión de la sala los permite."), 15, ink(activity), false));
+        final android.widget.RadioGroup group = new android.widget.RadioGroup(activity);
+        final boolean choose = !ips.isEmpty();
+        if (!choose) {
+            TextView none = label(activity, tr("No hay otros teléfonos en la sala."), 15, muted(activity), false);
+            none.setPadding(0, dp(activity, 16), 0, 0);
+            box.addView(none);
+        }
+        if (choose) {
+            TextView ask = label(activity, tr("Elige con quién conectar (esa persona debe aceptar):"), 15, ink(activity), true);
+            ask.setPadding(0, dp(activity, 16), 0, dp(activity, 4));
+            box.addView(ask);
+            int checked = 0;
+            for (int i = 1; i <= ips.size(); i++) {
+                android.widget.RadioButton option = new android.widget.RadioButton(activity);
+                option.setId(1000 + i);
+                option.setText(names.get(i - 1) + " (" + ips.get(i - 1) + ")");
+                option.setTextColor(ink(activity));
+                group.addView(option);
+                if (ips.get(i - 1).equals(saved)) {
+                    checked = i;
+                }
+            }
+            if (checked > 0) {
+                group.check(1000 + checked);
+            }
+            box.addView(group);
+        }
+        ScrollView scroll = new ScrollView(activity);
+        scroll.addView(box);
+        AlertDialog.Builder dialog = builder(activity)
+                .setTitle(tr("Infrarrojo con otro teléfono"))
+                .setView(scroll)
+                .setNegativeButton(tr("Cancelar"), null);
+        if (choose) {
+            dialog.setPositiveButton(tr("Conectar"), new DialogInterface.OnClickListener() {
+                @Override
+                public void onClick(DialogInterface d, int which) {
+                    int i = group.getCheckedRadioButtonId() - 1000;
+                    if (i <= 0) {
+                        return; // no eligio a nadie
+                    }
+                    irPeerName = null;
+                    irPeerAddress = null;
+                    try {
+                        if (!irLinked(activity, ips.get(i - 1))) {
+                            new File(activity.getFilesDir(), "ir_link.txt").delete();
+                        }
+                        irSwitch(activity, ips.get(i - 1));
+                        FileWriter w = new FileWriter(file);
+                        w.write(ips.get(i - 1));
+                        w.close();
+                        irAskId = System.currentTimeMillis();
+                        irAskLeft = 5;
+                        irAskAddress = ips.get(i - 1);
+                        Toast.makeText(activity, tr("Solicitud enviada. Esperando respuesta..."), Toast.LENGTH_LONG).show();
+                    } catch (IOException e) {
+                        message(tr("Infrarrojo con otro teléfono"), tr("No se pudo guardar."));
+                    }
+                }
+            });
+        }
+        if (irChosen(activity) != null) {
+            dialog.setNeutralButton(tr("Desconectar"), new DialogInterface.OnClickListener() {
+                @Override
+                public void onClick(DialogInterface d, int which) {
+                    irDisconnect(activity.getApplicationContext());
+                }
+            });
+        }
+        styled(dialog.create());
+    }
 
     // ======================= ZeroTier (VPN) =======================
 
@@ -7414,16 +8695,21 @@ public final class Multiplayer implements View.OnClickListener {
                     DatagramSocket socket = null;
                     try {
                         socket = discoverySocket();
-                        byte[] data = ("DSMP1|" + name + "|" + ip + "|" + appBuild()).getBytes("UTF-8");
+                        byte[] data = null;
                         byte[] in = new byte[512];
                         long next = 0;
                         while (announcing && round == announceRound && nativeEnabled()) {
                             if (System.currentTimeMillis() >= next) {
                                 next = System.currentTimeMillis() + 1000L;
-                                for (InetAddress target : broadcastTargets()) {
-                                    send(socket, data, target);
+                                String cur = LOOPBACK.equals(ip) ? nativeLocalAddress() : ip;
+                                data = cur == null || cur.length() == 0 ? null
+                                        : ("DSMP1|" + name + "|" + cur + "|" + appBuild()).getBytes("UTF-8");
+                                if (data != null) {
+                                    for (InetAddress target : broadcastTargets()) {
+                                        send(socket, data, target);
+                                    }
+                                    sent++;
                                 }
-                                sent++;
                             }
                             DatagramPacket p = new DatagramPacket(in, in.length);
                             try {
@@ -7431,7 +8717,7 @@ public final class Multiplayer implements View.OnClickListener {
                             } catch (SocketTimeoutException e) {
                                 continue;
                             }
-                            if (PROBE.equals(new String(in, 0, p.getLength(), "UTF-8"))) {
+                            if (data != null && PROBE.equals(new String(in, 0, p.getLength(), "UTF-8"))) {
                                 send(socket, data, p.getAddress());
                             }
                         }
@@ -8000,9 +9286,536 @@ public final class Multiplayer implements View.OnClickListener {
     /** Keeps Wi-Fi out of power saving during a room, and leaves a room whose host is gone. */
     private static int rejectedSeen = 0;
 
+    private static WifiManager.WifiLock irWifi;
+    private static WifiManager.MulticastLock irMulticast;
+
+    /**
+     * While the game uses the infrared (the core rewrites ir_diag_N.txt every second), keep Wi-Fi awake:
+     * power saving delays packets and many phones drop the broadcast that finds the other phone.
+     */
+    private static final int IR_NAME_PORT = 47613;
+    private static volatile String irPeerName, irPeerAddress;
+    private static volatile long irPeerTime;
+    private static volatile boolean irHello;
+    private static Thread irNames;
+    private static volatile String irAskAddress;   /* jugador al que hay que avisar que lo elegimos */
+    private static volatile long irAskId;
+    private static volatile int irAskLeft;         /* envios que faltan: UDP puede perder alguno */
+
+    private static volatile String irReplyAddress, irReplyText; /* respuesta (acepto o rechazo) por enviar */
+    private static volatile int irReplyLeft;
+    private static volatile String irByeAddress, irByeText; /* aviso "ya no estamos conectados" por enviar */
+    private static volatile int irByeLeft;
+    private static int irGone;                              /* revisiones seguidas sin el companero en la sala */
+    private static java.lang.ref.WeakReference<Activity> irActivity;
+    private static AlertDialog irDialog;
+    private static String irAskingIp;                       /* quien espera nuestra respuesta en pantalla */
+
+    private static void irReply(String ip, boolean yes, long id) {
+        irReplyText = (yes ? "DSIRY|" : "DSIRN|") + id;
+        irReplyAddress = ip;
+        irReplyLeft = 5;
+    }
+
+    /** Ventana de infrarrojo sobre la pantalla actual; si no hay pantalla, un aviso corto. */
+    private static boolean irWindow(Context app, String text, String yes, DialogInterface.OnClickListener onYes,
+            String no, DialogInterface.OnClickListener onNo) {
+        irAskingIp = null;
+        Activity a = irActivity == null ? null : irActivity.get();
+        try {
+            if (a != null && !a.isFinishing()) {
+                if (irDialog != null && irDialog.isShowing()) {
+                    irDialog.dismiss();
+                }
+                AlertDialog.Builder b = builder(a).setTitle(tr("Infrarrojo con otro teléfono")).setMessage(text)
+                        .setPositiveButton(yes, onYes);
+                if (no != null) {
+                    b.setNegativeButton(no, onNo).setCancelable(false);
+                }
+                irDialog = styled(b.create());
+                return true;
+            }
+        } catch (Throwable ignored) {
+        }
+        Toast.makeText(app, text, Toast.LENGTH_LONG).show();
+        return false;
+    }
+
+    /** IP del jugador elegido (files/ir_peer.txt), o null. */
+    private static String irChosen(Context c) {
+        try {
+            BufferedReader r = new BufferedReader(new FileReader(new File(c.getFilesDir(), "ir_peer.txt")));
+            String ip = r.readLine();
+            r.close();
+            return ip == null || ip.trim().length() == 0 ? null : ip.trim();
+        } catch (IOException e) {
+            return null;
+        }
+    }
+
+    /** files/ir_link.txt: IP con la que los dos aceptaron conectar. */
+    private static void irLink(Context c, String ip) {
+        try {
+            FileWriter w = new FileWriter(new File(c.getFilesDir(), "ir_link.txt"));
+            w.write(ip);
+            w.close();
+        } catch (IOException ignored) {
+        }
+    }
+
+    private static boolean irLinked(Context c, String ip) {
+        try {
+            BufferedReader r = new BufferedReader(new FileReader(new File(c.getFilesDir(), "ir_link.txt")));
+            String saved = r.readLine();
+            r.close();
+            return ip.equals(saved);
+        } catch (IOException e) {
+            return false;
+        }
+    }
+
+    private static void irForget(Context c) {
+        new File(c.getFilesDir(), "ir_link.txt").delete();
+        new File(c.getFilesDir(), "ir_peer.txt").delete();
+        irPeerName = null;
+        irPeerAddress = null;
+        irAskAddress = null;
+    }
+
+    private static void irBye(String ip) {
+        irByeText = "DSIRX|" + System.currentTimeMillis();
+        irByeAddress = ip;
+        irByeLeft = 5;
+    }
+
+    /** Antes de elegir a otra persona: avisar a la anterior. */
+    private static void irSwitch(Context c, String next) {
+        String old = irChosen(c);
+        if (old != null && !old.equals(next)) {
+            irBye(old);
+        }
+    }
+
+    /** Si el companero salio de la sala o cerro la app, deja de figurar como conectado. */
+    private static void irCheckPartner(Context app) {
+        String ip = irChosen(app);
+        boolean present = false;
+        try {
+            JSONArray ps = new JSONObject(nativeSnapshot()).optJSONArray("players");
+            if (ip == null || ps == null) {
+                irGone = 0;
+                return;
+            }
+            for (int i = 0; i < ps.length(); i++) {
+                present |= ip.equals(ps.getJSONObject(i).optString("ip"));
+            }
+        } catch (Throwable e) {
+            return;
+        }
+        irGone = present ? 0 : irGone + 1;
+        if (irGone >= 5) { // una lista incompleta suelta no corta nada
+            irGone = 0;
+            irForget(app);
+            Toast.makeText(app, tr("La otra persona ya no está en la sala. Infrarrojo desconectado."),
+                    Toast.LENGTH_LONG).show();
+        }
+    }
+
+    /** Una solicitud sin respuesta caduca: se quita la eleccion y se cierra la ventana del otro. */
+    private static void irExpire(Context app) {
+        String ip = irAskAddress;
+        if (ip == null || System.currentTimeMillis() - irAskId < 30000L) {
+            return;
+        }
+        irAskAddress = null;
+        if (irLinked(app, ip) || !ip.equals(irChosen(app))) {
+            return; // ya estaban conectados, o ya no es el elegido
+        }
+        irForget(app);
+        irBye(ip);
+        Toast.makeText(app, tr("No hubo respuesta a la solicitud de infrarrojo."), Toast.LENGTH_LONG).show();
+    }
+
+    /** Corta la conexion y avisa a la otra persona. */
+    private static void irDisconnect(Context app) {
+        String ip = irChosen(app);
+        irForget(app);
+        if (ip != null) {
+            irBye(ip);
+        }
+        Toast.makeText(app, tr("Infrarrojo desconectado."), Toast.LENGTH_SHORT).show();
+    }
+
+    /** La otra persona se desconecto. */
+    private static void irClosed(Context app, String ip) {
+        if (ip.equals(irAskingIp) && irDialog != null && irDialog.isShowing()) {
+            irDialog.dismiss(); // cancelo antes de que contestaramos
+            String who = irNickname(ip);
+            irWindow(app, (who != null ? who : ip) + tr(" canceló la solicitud de infrarrojo."), "OK", null, null, null);
+            return;
+        }
+        if (!ip.equals(irChosen(app))) {
+            return;
+        }
+        String nick = irNickname(ip);
+        irForget(app);
+        irWindow(app, (nick != null ? nick : ip) + tr(" se desconectó del infrarrojo."), "OK", null, null, null);
+    }
+
+    /** Muestra en este telefono quien esta conectado con quien. */
+    private static void irShowLink(Context app, String other) {
+        String own = null;
+        try {
+            JSONArray ps = new JSONObject(nativeSnapshot()).optJSONArray("players");
+            for (int i = 0; ps != null && i < ps.length(); i++) {
+                JSONObject p = ps.getJSONObject(i);
+                if (p.optBoolean("local")) {
+                    own = p.optString("name");
+                }
+            }
+        } catch (Throwable ignored) {
+        }
+        if (own == null || own.length() == 0) {
+            own = irDeviceName(app);
+        }
+        irWindow(app, tr("Conectados por infrarrojo:") + "\n\n" + own + "  \u2194  " + other + "\n\n"
+                + tr("Desconectar no termina un combate o intercambio ya iniciado."), "OK", null,
+                tr("Desconectar"), new DialogInterface.OnClickListener() {
+                    public void onClick(DialogInterface d, int which) {
+                        irDisconnect(app);
+                    }
+                });
+    }
+
+    private static void irAccept(Context app, String ip, String nick, long id) {
+        irSwitch(app, ip);
+        try {
+            FileWriter w = new FileWriter(new File(app.getFilesDir(), "ir_peer.txt"));
+            w.write(ip);
+            w.close();
+        } catch (IOException e) {
+            Toast.makeText(app, tr("No se pudo guardar."), Toast.LENGTH_LONG).show();
+            return;
+        }
+        irPeerName = null;
+        irPeerAddress = null;
+        irLink(app, ip);
+        irReply(ip, true, id);
+        irShowLink(app, nick);
+    }
+
+    /** Otro jugador nos eligio: pedir confirmacion (si ya lo habiamos elegido, se acepta solo). */
+    private static void irRequest(final Context app, final String ip, final long id) {
+        final String nick = irNickname(ip); // solo jugadores de la sala
+        if (nick == null) {
+            return;
+        }
+        String chosen = null;
+        try {
+            BufferedReader r = new BufferedReader(new FileReader(new File(app.getFilesDir(), "ir_peer.txt")));
+            chosen = r.readLine();
+            r.close();
+        } catch (IOException ignored) {
+        }
+        if (ip.equals(chosen)) {
+            irLink(app, ip);
+            irReply(ip, true, id);
+            irShowLink(app, nick);
+            return;
+        }
+        irWindow(app, nick + tr(" quiere conectarse contigo por infrarrojo"),
+                tr("Aceptar"), new DialogInterface.OnClickListener() {
+                    public void onClick(DialogInterface d, int which) {
+                        irAccept(app, ip, nick, id);
+                    }
+                }, tr("Rechazar"), new DialogInterface.OnClickListener() {
+                    public void onClick(DialogInterface d, int which) {
+                        irReply(ip, false, id);
+                    }
+                });
+        irAskingIp = ip; // irWindow la borra cada vez que abre otra ventana
+    }
+
+    /** Respuesta a nuestra solicitud. */
+    private static void irAnswer(Context app, String ip, boolean yes) {
+        String nick = irNickname(ip);
+        if (nick == null) {
+            return;
+        }
+        if (yes) {
+            irLink(app, ip);
+            irShowLink(app, nick);
+            return;
+        }
+        File file = new File(app.getFilesDir(), "ir_peer.txt");
+        try {
+            BufferedReader r = new BufferedReader(new FileReader(file));
+            String chosen = r.readLine();
+            r.close();
+            if (ip.equals(chosen)) {
+                file.delete();
+            }
+        } catch (IOException ignored) {
+        }
+        irWindow(app, nick + tr(" rechazó la conexión por infrarrojo."), "OK", null, null, null);
+    }
+
+    /** Apodo del jugador de la sala con esa IP, o null. */
+    private static String irNickname(String ip) {
+        try {
+            JSONArray ps = new JSONObject(nativeSnapshot()).optJSONArray("players");
+            for (int i = 0; ps != null && i < ps.length(); i++) {
+                JSONObject p = ps.getJSONObject(i);
+                if (!p.optBoolean("local") && p.optString("ip").equals(ip)) {
+                    String name = p.optString("name");
+                    return name.length() > 0 ? name : null;
+                }
+            }
+        } catch (Throwable ignored) {
+        }
+        return null;
+    }
+
+    private static String irDeviceName(Context c) {
+        String name = null;
+        try {
+            name = android.provider.Settings.Global.getString(c.getContentResolver(), "device_name");
+        } catch (Throwable ignored) {
+        }
+        return name != null && name.trim().length() > 0 ? name.trim() : Build.MANUFACTURER + " " + Build.MODEL;
+    }
+
+    /** Address of the phone the core is exchanging infrared with ("con=" in ir_diag_1.txt), or null. */
+    private static String irCorePeer(File dir) {
+        try {
+            BufferedReader r = new BufferedReader(new FileReader(new File(dir, "ir_diag_1.txt")));
+            String line = r.readLine();
+            r.close();
+            int i = line == null ? -1 : line.indexOf(" con=");
+            String ip = i < 0 ? "-" : line.substring(i + 5).trim();
+            return "-".equals(ip) || ip.length() == 0 ? null : ip;
+        } catch (IOException e) {
+            return null;
+        }
+    }
+
+    /** In a room: tells the chosen player, and while the infrared is in use both phones confirm the link. */
+    private static void irExchangeNames(Activity a) {
+        if (irNames != null && irNames.isAlive()) {
+            return;
+        }
+        final Context app = a.getApplicationContext();
+        final Handler main = new Handler(Looper.getMainLooper());
+        irNames = new Thread(new Runnable() {
+            public void run() {
+                java.net.DatagramSocket socket = null;
+                try {
+                    socket = new java.net.DatagramSocket(IR_NAME_PORT);
+                    socket.setSoTimeout(1000);
+                    byte[] own = ("DSIR|" + irDeviceName(app)).getBytes("UTF-8");
+                    byte[] in = new byte[200];
+                    long sent = 0;
+                    long asked = 0;
+                    long seen = 0;
+                    String closedSeen = null;
+                    while (irHello) {
+                        long now = System.currentTimeMillis();
+                        File diag = new File(app.getFilesDir(), "ir_diag_1.txt");
+                        String core = now - diag.lastModified() < 5000L ? irCorePeer(app.getFilesDir()) : null;
+                        if (core != null && now - sent >= 1000L) {
+                            sent = now;
+                            socket.send(new java.net.DatagramPacket(own, own.length, InetAddress.getByName(core), IR_NAME_PORT));
+                        }
+                        String ask = irAskAddress;
+                        if (ask != null && irAskLeft > 0 && now - asked >= 500L) {
+                            asked = now;
+                            irAskLeft--;
+                            byte[] out = ("DSIRQ|" + irAskId).getBytes("UTF-8");
+                            try {
+                                socket.send(new java.net.DatagramPacket(out, out.length, InetAddress.getByName(ask),
+                                        IR_NAME_PORT));
+                            } catch (IOException ignored) {
+                            }
+                        }
+                        String reply = irReplyAddress;
+                        if (reply != null && irReplyLeft > 0) {
+                            irReplyLeft--;
+                            byte[] out = irReplyText.getBytes("UTF-8");
+                            try {
+                                socket.send(new java.net.DatagramPacket(out, out.length, InetAddress.getByName(reply),
+                                        IR_NAME_PORT));
+                            } catch (IOException ignored) {
+                            }
+                        }
+                        String bye = irByeAddress;
+                        if (bye != null && irByeLeft > 0) {
+                            irByeLeft--;
+                            byte[] out = irByeText.getBytes("UTF-8");
+                            try {
+                                socket.send(new java.net.DatagramPacket(out, out.length, InetAddress.getByName(bye),
+                                        IR_NAME_PORT));
+                            } catch (IOException ignored) {
+                            }
+                        }
+                        java.net.DatagramPacket p = new java.net.DatagramPacket(in, in.length);
+                        try {
+                            socket.receive(p);
+                        } catch (java.net.SocketTimeoutException e) {
+                            continue;
+                        }
+                        String text = new String(in, 0, p.getLength(), "UTF-8");
+                        if (text.startsWith("DSIRQ|")) {
+                            long id;
+                            try {
+                                id = Long.parseLong(text.substring(6));
+                            } catch (NumberFormatException e) {
+                                continue;
+                            }
+                            if (id == seen) {
+                                continue; // repeticion del mismo aviso
+                            }
+                            seen = id;
+                            final String asker = p.getAddress().getHostAddress();
+                            final long askId = id;
+                            main.post(new Runnable() {
+                                public void run() {
+                                    irRequest(app, asker, askId);
+                                }
+                            });
+                            continue;
+                        }
+                        if (text.startsWith("DSIRY|") || text.startsWith("DSIRN|")) {
+                            final String from = p.getAddress().getHostAddress();
+                            if (from.equals(irAskAddress) && text.substring(6).equals(String.valueOf(irAskId))) {
+                                irAskAddress = null; // las repeticiones ya no cuentan
+                                final boolean yes = text.startsWith("DSIRY|");
+                                main.post(new Runnable() {
+                                    public void run() {
+                                        irAnswer(app, from, yes);
+                                    }
+                                });
+                            } else if (text.startsWith("DSIRY|") && !from.equals(irChosen(app))) {
+                                irBye(from); // acepto tarde: ya no lo tenemos elegido
+                            }
+                            continue;
+                        }
+                        if (text.startsWith("DSIRX|")) {
+                            if (!text.equals(closedSeen)) { // las repeticiones no cuentan
+                                closedSeen = text;
+                                final String from = p.getAddress().getHostAddress();
+                                main.post(new Runnable() {
+                                    public void run() {
+                                        irClosed(app, from);
+                                    }
+                                });
+                            }
+                            continue;
+                        }
+                        if (!text.startsWith("DSIR|")) {
+                            continue;
+                        }
+                        String name = text.substring(5).replaceAll("\\p{Cntrl}", "");
+                        final String device = name.length() > 40 ? name.substring(0, 40) : name;
+                        String from = p.getAddress().getHostAddress();
+                        if (!from.equals(irChosen(app)) || !irLinked(app, from)) {
+                            continue;
+                        }
+                        boolean fresh = !from.equals(irPeerAddress) || System.currentTimeMillis() - irPeerTime > 60000L;
+                        irPeerName = device;
+                        irPeerAddress = from;
+                        irPeerTime = System.currentTimeMillis();
+                        if (fresh) {
+                            main.post(new Runnable() {
+                                public void run() {
+                                    String nick = irNickname(irPeerAddress);
+                                    Toast.makeText(app, tr("Conectado por infrarrojo con: ") + (nick != null ? nick : device),
+                                            Toast.LENGTH_LONG).show();
+                                }
+                            });
+                        }
+                    }
+                } catch (Throwable ignored) {
+                } finally {
+                    if (socket != null) {
+                        socket.close();
+                    }
+                }
+            }
+        }, "ir-names");
+        irNames.setDaemon(true);
+        irNames.start();
+    }
+
+    private String irConnectedText() {
+        String ip = irChosen(activity);
+        if (ip == null) {
+            return tr("Todavía no se ha conectado ningún teléfono.");
+        }
+        String nick = irNickname(ip);
+        return tr(irLinked(activity, ip) ? "Conectado por infrarrojo con: " : "Esperando respuesta de: ")
+                + (nick != null ? nick : ip);
+    }
+
+    private static boolean irAsked;
+
+    private static void watchInfrared(Activity a) {
+        irActivity = new java.lang.ref.WeakReference<Activity>(a);
+        try {
+            long last = 0;
+            for (int i = 1; i <= 2; i++) {
+                last = Math.max(last, new File(a.getFilesDir(), "ir_diag_" + i + ".txt").lastModified());
+            }
+            boolean on = System.currentTimeMillis() - last < 15000L;
+            irHello = !isSecond() && (on || nativeEnabled()); // en sala se escucha aunque no haya juego
+            if (irHello) {
+                irExchangeNames(a);
+            }
+            if (!isSecond()) {
+                irExpire(a.getApplicationContext());
+            }
+            if (!isSecond() && nativeEnabled()) {
+                irCheckPartner(a.getApplicationContext());
+            }
+            if (on && !isSecond()) {
+                boolean missing = nativeEnabled() && !bothActive(a) && !new File(a.getFilesDir(), "ir_peer.txt").exists();
+                if (missing && !irAsked) {
+                    Toast.makeText(a, tr("Para usar el infrarrojo, elige al jugador en Multijugador > Local."),
+                            Toast.LENGTH_LONG).show();
+                }
+                irAsked = missing;
+            } else {
+                irAsked = false;
+            }
+            if (irWifi == null) {
+                WifiManager wm = (WifiManager) a.getApplicationContext().getSystemService(Context.WIFI_SERVICE);
+                irWifi = wm.createWifiLock(Build.VERSION.SDK_INT >= 29 ? 4 : 3, "drastic-ir");
+                irWifi.setReferenceCounted(false);
+                irMulticast = wm.createMulticastLock("drastic-ir");
+                irMulticast.setReferenceCounted(false);
+            }
+            if (on && !irWifi.isHeld()) {
+                irWifi.acquire();
+                irMulticast.acquire();
+            } else if (!on && irWifi.isHeld()) {
+                irWifi.release();
+                irMulticast.release();
+            }
+        } catch (Throwable ignored) {
+        }
+    }
+
     private static void watchRoom(Activity a) {
+        watchInfrared(a);
         try {
             boolean on = nativeEnabled();
+            if (!on && !isSecond()) {
+                new File(a.getFilesDir(), "ir_peer.txt").delete(); // la eleccion vale solo para esa sala
+                new File(a.getFilesDir(), "ir_link.txt").delete();
+                irPeerName = null;
+                irPeerAddress = null;
+                irAskAddress = null;
+                irReplyAddress = null;
+            }
             if (wifiLock == null) {
                 WifiManager wm = (WifiManager) a.getApplicationContext().getSystemService(Context.WIFI_SERVICE);
                 // 4 = low latency (Android 10+), 3 = high performance
@@ -8113,7 +9926,16 @@ public final class Multiplayer implements View.OnClickListener {
     /** Logs of the app go to <DraStic data folder>/logs (test only). Falls back to the app's own folder if that fails. */
     /** Interruptor general de logs: false = no se escribe ningun archivo de log ni se envia nada a logcat
      *  (drastic_life_*, drastic_crash_java, drastic_mp_trace, drastic_jni_error...). Poner true para reactivarlos. */
-    static final boolean LOGS_ON = false;
+    static final boolean LOGS_ON = logsEnabled();
+
+    /** 32 y 64 bits: apagados, salvo que exista DraStic/wfc_logs.txt. */
+    private static boolean logsEnabled() {
+        try {
+            return new File("/storage/emulated/0/DraStic/wfc_logs.txt").exists();
+        } catch (Throwable t) {
+            return false;
+        }
+    }
 
     private static void diagWrite(String file, String text) {
         if (!LOGS_ON) {
@@ -8560,6 +10382,407 @@ public final class Multiplayer implements View.OnClickListener {
      * of this phone (the same person plays both, 2 players at most). With real Wi-Fi multiplayer they stay off.
      * Tells the engine too.
      */
+    private static final String CHEATS32_PREFS = "mp_cheats32";
+    private static volatile String cheatGame32 = "";
+    private static long cheatReady32;
+
+    /**
+     * 32 bits: en 64 el nucleo no ejecuta los trucos personalizados en una sala sin permiso. El motor cerrado si,
+     * asi que aqui se desmarcan uno por uno (los de la base de datos siguen) y despues se vuelven a marcar.
+     * La lista de los desmarcados queda guardada antes de tocar nada: si el juego se cierra en plena sala, se
+     * devuelven la proxima vez que se abra ese juego.
+     */
+    private static synchronized void enforceCheats32(boolean allowed) {
+        try {
+            Context c = appRef != null ? appRef : current;
+            if (c == null || !is32() || !gameStarted || cheatGame32.length() == 0
+                    || System.currentTimeMillis() < cheatReady32) {
+                return;
+            }
+            SharedPreferences sp = c.getSharedPreferences(CHEATS32_PREFS + (isSecond() ? "2" : ""),
+                    Context.MODE_PRIVATE);
+            allowed = allowed || !nativeEnabled();
+            String saved = sp.getString(cheatGame32, "");
+            if (allowed && saved.length() == 0) {
+                return;
+            }
+            Class<?> jni = Class.forName("com.dsemu.drastic.DraSticJNI");
+            int n = (Integer) jni.getMethod("getCustomCheatCount").invoke(null);
+            if (n <= 0) {
+                return; // sin lista cargada: la nota se conserva
+            }
+            java.lang.reflect.Method on = jni.getMethod("getCustomCheatEnabled", int.class);
+            java.lang.reflect.Method name = jni.getMethod("getCustomCheatName", int.class);
+            java.lang.reflect.Method set = jni.getMethod("setCustomCheatEnabled", int.class, boolean.class);
+            java.util.LinkedHashSet<String> off = new java.util.LinkedHashSet<String>();
+            for (String line : saved.split("\n")) {
+                if (line.length() > 0) {
+                    off.add(line);
+                }
+            }
+            ArrayList<Integer> change = new ArrayList<Integer>();
+            for (int i = 0; i < n; i++) {
+                byte[] raw = (byte[]) name.invoke(null, i);
+                String id = raw == null ? "" : new String(raw, "ISO-8859-1").replace('\n', ' ');
+                String key = i + ":" + id;
+                boolean enabled = (Boolean) on.invoke(null, i);
+                if (!allowed && enabled) {
+                    off.add(key);
+                    change.add(i);
+                } else if (allowed && !enabled && off.contains(key)) {
+                    change.add(i);
+                }
+            }
+            if (!allowed) {
+                if (change.isEmpty()) {
+                    return;
+                }
+                StringBuilder b = new StringBuilder();
+                for (String line : off) {
+                    b.append(line).append('\n');
+                }
+                if (!sp.edit().putString(cheatGame32, b.toString()).commit()) {
+                    return;
+                }
+            }
+            for (int i : change) {
+                set.invoke(null, i, allowed);
+            }
+            if (allowed) {
+                sp.edit().remove(cheatGame32).commit();
+            }
+        } catch (Throwable ignored) {
+        }
+    }
+
+    private static int openGames; // pantallas de juego de este proceso
+
+    private static boolean isGameScreen(Activity a) {
+        return a.getClass().getSimpleName().startsWith("DraSticEmuActivity");
+    }
+
+    /** El servicio hace falta con conexion o, sin ella, con un juego abierto (aunque este en pausa). */
+    static boolean keepAliveNeeded() {
+        return openGames > 0 || connectionActive();
+    }
+
+    // ---- imagen de la notificacion: caratula de DraStic/covers/ o, si no hay, el icono del juego ----
+    private static volatile String artPath;      // juego que entro por noteGame()
+    private static volatile String artRequested; // juego cuya imagen ya se pidio
+    private static volatile String artOwner;     // juego al que pertenece artImage
+    private static volatile android.graphics.Bitmap artImage;
+
+    /** Null si no hay juego o imagen. Se lee en otro hilo y aparece en la siguiente vuelta del servicio. */
+    static android.graphics.Bitmap keepAliveArt() {
+        final String path = artPath;
+        final String game = wfcGame;
+        if (openGames == 0 || path == null || game == null || game.length() == 0) {
+            return null;
+        }
+        if (!path.equals(artRequested)) {
+            artRequested = path;
+            artOwner = null;
+            new Thread(new Runnable() {
+                public void run() {
+                    android.graphics.Bitmap b = null;
+                    try {
+                        b = coverImage(game);
+                        if (b == null) {
+                            b = romIcon(path);
+                        }
+                    } catch (Throwable ignored) {
+                    }
+                    if (path.equals(artRequested)) {
+                        artImage = b;
+                        artOwner = path;
+                    }
+                }
+            }, "DraSticImagen").start();
+        }
+        return path.equals(artOwner) ? artImage : null;
+    }
+
+    private static android.graphics.Bitmap coverImage(String game) {
+        Context c = appRef != null ? appRef : current;
+        Object dir = fsChild("covers");
+        if (c == null || dir == null) {
+            return null;
+        }
+        for (String ext : new String[] { ".png", ".jpg", ".jpeg", ".webp" }) {
+            try {
+                Object f = fsCall(dir, "u", game + ext);
+                if (!((Boolean) fsCall(f, "c", c)).booleanValue()) {
+                    continue;
+                }
+                android.graphics.BitmapFactory.Options o = new android.graphics.BitmapFactory.Options();
+                o.inJustDecodeBounds = true;
+                java.io.InputStream in = (java.io.InputStream) fsCall(f, "h", c);
+                try {
+                    android.graphics.BitmapFactory.decodeStream(in, null, o);
+                } finally {
+                    in.close();
+                }
+                o.inSampleSize = 1;
+                while (Math.max(o.outWidth, o.outHeight) / o.inSampleSize > 512) {
+                    o.inSampleSize *= 2;
+                }
+                o.inJustDecodeBounds = false;
+                in = (java.io.InputStream) fsCall(f, "h", c);
+                android.graphics.Bitmap b;
+                try {
+                    b = android.graphics.BitmapFactory.decodeStream(in, null, o);
+                } finally {
+                    in.close();
+                }
+                if (b != null) {
+                    return squared(b);
+                }
+            } catch (Throwable ignored) {
+            }
+        }
+        return null;
+    }
+
+    /** La caratula entera dentro de un cuadrado, para que Android no la recorte. */
+    private static android.graphics.Bitmap squared(android.graphics.Bitmap b) {
+        float scale = 256f / Math.max(b.getWidth(), b.getHeight());
+        float w = b.getWidth() * scale;
+        float h = b.getHeight() * scale;
+        android.graphics.Bitmap out = android.graphics.Bitmap.createBitmap(256, 256,
+                android.graphics.Bitmap.Config.ARGB_8888);
+        new android.graphics.Canvas(out).drawBitmap(b, null,
+                new android.graphics.RectF((256 - w) / 2, (256 - h) / 2, (256 + w) / 2, (256 + h) / 2),
+                new android.graphics.Paint(android.graphics.Paint.FILTER_BITMAP_FLAG));
+        return out;
+    }
+
+    /** Icono de 32x32 que trae el juego (.nds o .zip; en .7z y .rar no se lee). */
+    private static android.graphics.Bitmap romIcon(String path) throws java.io.IOException {
+        Context c = appRef != null ? appRef : current;
+        String low = path.toLowerCase(java.util.Locale.US);
+        if (low.endsWith(".7z") || low.endsWith(".rar")) {
+            return null;
+        }
+        java.io.InputStream in = path.startsWith("content:")
+                ? c.getContentResolver().openInputStream(android.net.Uri.parse(path))
+                : new java.io.FileInputStream(path);
+        try {
+            if (low.endsWith(".zip")) {
+                java.util.zip.ZipInputStream zip = new java.util.zip.ZipInputStream(in);
+                in = zip;
+                java.util.zip.ZipEntry e = zip.getNextEntry();
+                while (e != null && !e.getName().toLowerCase(java.util.Locale.US).endsWith(".nds")) {
+                    e = zip.getNextEntry();
+                }
+                if (e == null) {
+                    return null;
+                }
+            }
+            java.io.DataInputStream d = new java.io.DataInputStream(in);
+            byte[] head = new byte[0x200];
+            d.readFully(head);
+            long at = (head[0x68] & 255L) | (head[0x69] & 255L) << 8
+                    | (head[0x6a] & 255L) << 16 | (head[0x6b] & 255L) << 24;
+            if (at < head.length) {
+                return null;
+            }
+            long left = at - head.length;
+            byte[] skip = new byte[65536];
+            while (left > 0) {
+                int n = (int) Math.min(left, skip.length);
+                d.readFully(skip, 0, n);
+                left -= n;
+            }
+            byte[] banner = new byte[0x240];
+            d.readFully(banner);
+            // 16 mosaicos de 8x8 a 4 bits por pixel; paleta BGR555 y el color 0 es transparente
+            int[] pixels = new int[32 * 32];
+            for (int i = 0; i < pixels.length; i++) {
+                int index = (banner[0x20 + i / 2] >> ((i & 1) * 4)) & 15;
+                if (index == 0) {
+                    continue;
+                }
+                int v = (banner[0x220 + index * 2] & 255) | (banner[0x221 + index * 2] & 255) << 8;
+                int x = (i / 64 % 4) * 8 + i % 8;
+                int y = (i / 256) * 8 + i % 64 / 8;
+                pixels[y * 32 + x] = 0xff000000 | ((v & 31) * 255 / 31) << 16
+                        | ((v >> 5 & 31) * 255 / 31) << 8 | (v >> 10 & 31) * 255 / 31;
+            }
+            android.graphics.Bitmap small = android.graphics.Bitmap.createBitmap(pixels, 32, 32,
+                    android.graphics.Bitmap.Config.ARGB_8888);
+            return android.graphics.Bitmap.createScaledBitmap(small, 128, 128, false);
+        } finally {
+            in.close();
+        }
+    }
+
+    static String keepAliveText() {
+        String text;
+        if (connectionActive()) {
+            text = isSecond() ? tr("Conexión activa (instancia 2)") : tr("Conexión activa");
+        } else {
+            text = isSecond() ? tr("Juego abierto (instancia 2)") : tr("Juego abierto");
+        }
+        // Nombre del archivo del juego; vacio en el menu de la DS sin juego
+        String game = openGames > 0 ? wfcGame : null;
+        return game == null || game.length() == 0 ? text : text + ": " + game;
+    }
+
+    static boolean connectionActive() {
+        try {
+            return wfcOnline() || (roomsAvailable() && nativeEnabled());
+        } catch (Throwable t) {
+            return false;
+        }
+    }
+
+    private static boolean statesBlocked32() {
+        try {
+            return wfcOnline() || (roomsAvailable() && nativeEnabled());
+        } catch (Throwable t) {
+            return false;
+        }
+    }
+
+    // ---- estados guardados (apply_patches.py, 32 y 64 bits) ----
+    private static android.content.SharedPreferences stateMarks() {
+        Context c = appRef != null ? appRef : current;
+        return c == null ? null
+                : c.getSharedPreferences(isSecond() ? "drastic_wfc_states_2" : "drastic_wfc_states", Context.MODE_PRIVATE);
+    }
+
+    /** Se jugo en linea: ningun estado de este juego vale hasta que se vuelva a guardar. */
+    private static void forgetStates(String game) {
+        android.content.SharedPreferences sp = stateMarks();
+        if (sp == null) {
+            return;
+        }
+        android.content.SharedPreferences.Editor e = sp.edit().putBoolean("online:" + game, true);
+        for (String k : sp.getAll().keySet()) {
+            if (k.startsWith("fresh:" + game + ":")) {
+                e.remove(k);
+            }
+        }
+        e.commit();
+    }
+
+    private static boolean stateTooOld(int slot) {
+        android.content.SharedPreferences sp = stateMarks();
+        return sp != null && wfcGame != null && sp.getBoolean("online:" + wfcGame, false)
+                && !sp.getBoolean("fresh:" + wfcGame + ":" + slot, false);
+    }
+
+    /** Un estado importado puede ser anterior a la partida en linea (lo engancha apply_patches.py). */
+    public static void stateImported() {
+        try {
+            android.content.SharedPreferences sp = stateMarks();
+            if (sp == null) {
+                return;
+            }
+            android.content.SharedPreferences.Editor e = sp.edit();
+            for (String k : sp.getAll().keySet()) {
+                if (k.startsWith("fresh:")) {
+                    e.remove(k);
+                }
+            }
+            e.commit();
+        } catch (Throwable ignored) {
+        }
+    }
+
+    // Guardar el estado espera al hilo del emulador: en el hilo de la pantalla se espera como mucho 4 s
+    // y el guardado sigue por detras, para que Android no muestre "la app no responde".
+    private static Thread saveThread;
+
+    public static boolean saveStateApp(final int slot, final boolean flag) {
+        if (is32() && statesBlocked32()) {
+            return false;
+        }
+        if (android.os.Looper.myLooper() != android.os.Looper.getMainLooper()) {
+            return saveStateNow(slot, flag);
+        }
+        if (saveThread != null && saveThread.isAlive()) {
+            return false;
+        }
+        final boolean[] ok = new boolean[1];
+        saveThread = new Thread(new Runnable() {
+            public void run() {
+                ok[0] = saveStateNow(slot, flag);
+            }
+        }, "DraSticGuardado");
+        saveThread.start();
+        try {
+            saveThread.join(4000L);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        }
+        return !saveThread.isAlive() && ok[0];
+    }
+
+    /** Lista de juegos: por la extension, sin abrir cada comprimido en el hilo de la pantalla. */
+    public static boolean isNdsList(String path) {
+        if (path == null) {
+            return false;
+        }
+        String p = path.toLowerCase(java.util.Locale.US);
+        if (p.endsWith("drastic_bios.zip")) {
+            return false;
+        }
+        if (p.endsWith(".nds") || p.endsWith(".zip") || p.endsWith(".7z") || p.endsWith(".rar")) {
+            return true;
+        }
+        try {
+            return (Boolean) Class.forName("com.dsemu.drastic.DraSticJNI")
+                    .getMethod("isNdsFile", String.class).invoke(null, path);
+        } catch (Throwable t) {
+            return false;
+        }
+    }
+
+    private static boolean saveStateNow(int slot, boolean flag) {
+        try {
+            boolean ok = (Boolean) Class.forName("com.dsemu.drastic.DraSticJNI")
+                    .getMethod("saveState", int.class, boolean.class).invoke(null, slot, flag);
+            android.content.SharedPreferences sp = stateMarks();
+            if (ok && !wfcOnline() && sp != null && wfcGame != null) {
+                sp.edit().putBoolean("fresh:" + wfcGame + ":" + slot, true).commit();
+            }
+            return ok;
+        } catch (Throwable t) {
+            return false;
+        }
+    }
+
+    public static boolean loadStateApp(int slot) {
+        if (is32() && statesBlocked32()) {
+            return false;
+        }
+        try {
+            if (!wfcOnline() && stateTooOld(slot)) {
+                final Context c = appRef != null ? appRef : current;
+                ui.post(new Runnable() {
+                    public void run() {
+                        Toast.makeText(c, tr("Ese estado es anterior a tu partida en l\u00EDnea y no se puede cargar"),
+                                Toast.LENGTH_LONG).show();
+                    }
+                });
+                return false;
+            }
+            return (Boolean) Class.forName("com.dsemu.drastic.DraSticJNI")
+                    .getMethod("loadState", int.class).invoke(null, slot);
+        } catch (Throwable t) {
+            return false;
+        }
+    }
+
+    // ---- autodisparo: apagado mientras el juego este en linea ----
+    private static volatile boolean autoFireLocked;
+
+    /** La mascara de autodisparo que se le pasa al motor (lo engancha apply_patches.py). */
+    public static int autoFire(int mask) {
+        return autoFireLocked ? 0 : mask;
+    }
+
     private static boolean updateCheatsAllowed() {
         boolean ok = false;
         try {
@@ -8573,6 +10796,7 @@ public final class Multiplayer implements View.OnClickListener {
             }
         } catch (Throwable ignored) {
         }
+        enforceCheats32(ok);
         return ok;
     }
 
@@ -8616,19 +10840,37 @@ public final class Multiplayer implements View.OnClickListener {
                 }
                 return;
             }
-            int f = nativeFrames();
-            long now = System.currentTimeMillis();
-            if (lastFrames >= 0 && now > lastFrameTime && f >= lastFrames) {
-                myFps = (int) Math.round((f - lastFrames) * 1000.0 / (now - lastFrameTime));
+            if (is32()) {
+                myFps = fps32();
             } else {
-                myFps = 0;
+                int f = nativeFrames();
+                long now = System.currentTimeMillis();
+                if (lastFrames >= 0 && now > lastFrameTime && f >= lastFrames) {
+                    myFps = (int) Math.round((f - lastFrames) * 1000.0 / (now - lastFrameTime));
+                } else {
+                    myFps = 0;
+                }
+                lastFrames = f;
+                lastFrameTime = now;
             }
-            lastFrames = f;
-            lastFrameTime = now;
             if (playerCount() >= 2) {
                 sendPerf();
             }
         } catch (Throwable ignored) {
+        }
+    }
+
+    /** 32 bits: la velocidad que muestra "Mostrar FPS" (parte alta, % x 16; 100% = 60 fps). 0 = sin dato. */
+    private static int fps32() {
+        try {
+            if (!gameStarted || System.currentTimeMillis() < cheatReady32) {
+                return 0;
+            }
+            int w = (Integer) Class.forName("com.dsemu.drastic.DraSticJNI")
+                    .getMethod("getPerformanceCounters").invoke(null);
+            return w == -1 ? 0 : (int) Math.round((w >>> 16) / 16.0 * 0.6);
+        } catch (Throwable t) {
+            return 0;
         }
     }
 
@@ -8829,6 +11071,7 @@ public final class Multiplayer implements View.OnClickListener {
         hookCrashLog(a);
         if (a != null) {
             openListAfterPowerOff(a);
+            fixMainBackground(a);
         }
         try {
             if (a == null || a.isFinishing() || isSecond()) {
@@ -9166,6 +11409,7 @@ public final class Multiplayer implements View.OnClickListener {
             + "bajo la licencia GPL-3.0 o posterior.\n\n"
             + "\u2022 El n\u00FAcleo de emulaci\u00F3n es SeedlessDS-Core, bajo la licencia GPL-3.0 o posterior.\n\n"
             + "\u2022 La red usa ENet (\u00A9 Lee Salzman), licencia MIT.\n\n"
+            + "• El Pokéwalker virtual (solo en 64 bits) usa código de silver115/WatermelonDS y silver115/melonDS-android (rama melonds-pokewalker), bajo la licencia GPL-3.0 o posterior. Se basa en la investigación pública de Dmitry Grinberg, mamba2410 (reverse-pokewalker), picowalker, melonDS-IR (DaveuRrr, Ceravia) y pret/pokeheartgold. Los nombres de Pokémon y objetos son datos de PokeAPI, licencia BSD-3-Clause.\n\n"
             + "\u2022 Este software se ofrece sin garant\u00EDa de ning\u00FAn tipo. Los textos completos de las licencias y el c\u00F3digo "
             + "fuente correspondiente se pueden solicitar al autor de esta versi\u00F3n.";
 
@@ -9509,7 +11753,22 @@ public final class Multiplayer implements View.OnClickListener {
     }
 
     /** Automatic check (once a day) and delayed display: never on top of a running game. */
+    private static boolean wfcDiagTried;
+
+    /** Solo en el APK de 32 bits existe libwfcdiag; en 64 bits no se carga nada. */
+    private static void loadWfcDiag() {
+        if (wfcDiagTried) {
+            return;
+        }
+        wfcDiagTried = true;
+        try {
+            System.loadLibrary("wfcdiag");
+        } catch (Throwable ignored) {
+        }
+    }
+
     private static void autoUpdateCheck(Activity a) {
+        loadWfcDiag();
         try {
             if (a == null || a.isFinishing() || gameStarted || isSecond()) {
                 return;
@@ -9601,7 +11860,16 @@ public final class Multiplayer implements View.OnClickListener {
 
     /** Novedades de la APK instalada. CAMBIAR en cada version nueva (aqui y su traduccion en Tx). */
     private static final String NEW_IN_THIS_BUILD =
-            "\u2022 Se agreg\u00F3 el sistema de actualizaciones.\n\u2022 Se arreglaron algunos fallos gr\u00E1ficos (HeartGold, SoulSilver y Platino).\n\u2022 Se a\u00F1adieron m\u00E1s textos traducidos.\n\u2022 Ahora el apagado del firmware DS cierra el emulador y regresa a la lista de juegos.";
+            "\u2022 Se agreg\u00F3 el sistema de actualizaciones.\n\u2022 Se arreglaron algunos fallos gr\u00E1ficos (HeartGold, SoulSilver y Platino).\n\u2022 Se a\u00F1adieron m\u00E1s textos traducidos.\n\u2022 Ahora el apagado del firmware DS cierra el emulador y regresa a la lista de juegos.\n\u2022 El nombre de la app cambió de DraStic a DraStic+.\n\u2022 El infrarrojo entre teléfonos ahora pide confirmación y muestra quién está conectado con quién.\n\u2022 Se agregó el botón Desconectar para el infrarrojo entre teléfonos.";
+
+    /** 32 bits: el firmware DS todavia no esta disponible, asi que sus novedades no se muestran. */
+    private static String newsFor32(String news) {
+        loadWfcDiag(); // 32 bits ya muestra todas las novedades, tambien las del firmware
+        if (is32()) { // pero no tiene infrarrojo entre telefonos
+            news = news.replaceAll("\\n[^\\n]*(nfrarroj|nfrared|nfrarot|nfrarouge|nfraross|nfravermelho|\u8D64\u5916\u7DDA|\u7EA2\u5916)[^\\n]*", "");
+        }
+        return news;
+    }
 
     /** Ventana del boton cuando no hay nada que instalar (o no hay conexion): muestra lo ultimo agregado. */
     private static void showInstalledNews(Activity a, String title) {
@@ -9609,7 +11877,7 @@ public final class Multiplayer implements View.OnClickListener {
             if (a == null || a.isFinishing()) {
                 return;
             }
-            String msg = tr("Novedades de esta versi\u00F3n:") + " (build " + installedBuild(a) + ")\n\n" + tr(NEW_IN_THIS_BUILD);
+            String msg = tr("Novedades de esta versi\u00F3n:") + " (build " + installedBuild(a) + ")\n\n" + newsFor32(tr(NEW_IN_THIS_BUILD));
             styled(builder(a).setTitle(tr(title)).setMessage(msg).setPositiveButton(tr("Cerrar"), null).create());
         } catch (Throwable ignored) {
         }
@@ -9628,7 +11896,7 @@ public final class Multiplayer implements View.OnClickListener {
             }
             final String url = link;
             String msg = tr("Nueva versi\u00F3n disponible:") + " " + j.optString("version", "") + " (build " + build + ")";
-            String changes = j.optString("cambios", "");
+            String changes = newsFor32(j.optString("cambios", ""));
             if (changes.length() > 0) {
                 msg += "\n\n" + changes;
             }
@@ -9742,7 +12010,8 @@ public final class Multiplayer implements View.OnClickListener {
             android.widget.TextView lic = label(a, tr(LICENSE_TEXT)
                     + "\n\n" + tr("P\u00E1gina web del proyecto:") + "\nhttps://manu5429.github.io/NucleoDual64-Android/"
                     + "\n\n" + tr("C\u00F3digo fuente del proyecto:") + "\nhttps://github.com/manu5429/NucleoDual64-Android"
-                    + "\n\n" + tr("Para obtener esta APK, cada persona debe tener su propia copia original de DraStic, adquirida leg\u00EDtimamente."),
+                    + "\n\n" + tr("Para obtener esta APK, cada persona debe tener su propia copia original de DraStic, adquirida leg\u00EDtimamente.")
+                    + "\n\n" + tr("Si alguien te vendió este software, por favor exige la devolución de tu dinero."),
                     15, ink(a), false);
             android.text.util.Linkify.addLinks(lic, android.text.util.Linkify.WEB_URLS);
             box.addView(lic);
@@ -9910,6 +12179,7 @@ public final class Multiplayer implements View.OnClickListener {
             load6();
             load7();
             load8();
+            load32();
                 }
                 String[] r = MAP.get(es);
                 if (r == null) {
@@ -9936,6 +12206,9 @@ public final class Multiplayer implements View.OnClickListener {
         }
 
         private static void load0() {
+            a("No disponible por el momento", "Not available for now", "Vorerst nicht verf\u00FCgbar",
+                    "Indisponible pour le moment", "Non disponibile per ora", "\u73FE\u5728\u306F\u5229\u7528\u3067\u304D\u307E\u305B\u3093",
+                    "Indispon\u00EDvel no momento", "\u6682\u65F6\u4E0D\u53EF\u7528");
             a("Consejo: para jugar con menos retraso, usa anclaje a red (punto de acceso): un tel\u00e9fono comparte su Wi-Fi y el otro se conecta a esa red, sin router de por medio.", "Tip: to play with less lag, use tethering (hotspot): one phone shares its Wi-Fi and the other connects to that network, with no router in between.", "Tipp: F\u00fcr weniger Verz\u00f6gerung nutze Tethering (Hotspot): Ein Telefon teilt sein WLAN und das andere verbindet sich damit, ganz ohne Router.", "Astuce : pour jouer avec moins de latence, utilisez le partage de connexion (point d'acc\u00e8s) : un t\u00e9l\u00e9phone partage son Wi-Fi et l'autre s'y connecte, sans routeur entre les deux.", "Suggerimento: per giocare con meno lag, usa il tethering (hotspot): un telefono condivide il suo Wi-Fi e l'altro si collega a quella rete, senza router di mezzo.", "\u30d2\u30f3\u30c8:\u9045\u5ef6\u3092\u6e1b\u3089\u3059\u306b\u306f\u30c6\u30b6\u30ea\u30f3\u30b0(\u30a2\u30af\u30bb\u30b9\u30dd\u30a4\u30f3\u30c8)\u3092\u4f7f\u3044\u307e\u3059\u3002\u7247\u65b9\u306e\u30b9\u30de\u30db\u304cWi-Fi\u3092\u5171\u6709\u3057\u3001\u3082\u3046\u7247\u65b9\u304c\u305d\u306e\u30cd\u30c3\u30c8\u30ef\u30fc\u30af\u306b\u63a5\u7d9a\u3057\u307e\u3059\u3002\u30eb\u30fc\u30bf\u30fc\u306f\u4e0d\u8981\u3067\u3059\u3002", "Dica: para jogar com menos atraso, use o compartilhamento de internet (ponto de acesso): um celular compartilha o Wi-Fi e o outro se conecta a essa rede, sem roteador no meio.", "\u63d0\u793a\uff1a\u60f3\u51cf\u5c11\u5ef6\u8fdf\uff0c\u53ef\u4ee5\u4f7f\u7528\u7f51\u7edc\u5171\u4eab\uff08\u70ed\u70b9\uff09\uff1a\u4e00\u90e8\u624b\u673a\u5171\u4eab Wi-Fi\uff0c\u53e6\u4e00\u90e8\u8fde\u63a5\u5230\u8fd9\u4e2a\u7f51\u7edc\uff0c\u4e2d\u95f4\u4e0d\u9700\u8981\u8def\u7531\u5668\u3002");
             a("Multijugador", "Multiplayer", "Mehrspieler", "Multijoueur", "Multigiocatore", "\u30de\u30eb\u30c1\u30d7\u30ec\u30a4", "Multijogador", "\u591a\u4eba\u8054\u673a");
             a("Multijugador \u25cf", "Multiplayer \u25cf", "Mehrspieler \u25cf", "Multijoueur \u25cf", "Multigiocatore \u25cf", "\u30de\u30eb\u30c1\u30d7\u30ec\u30a4 \u25cf", "Multijogador \u25cf", "\u591a\u4eba\u8054\u673a \u25cf");
@@ -9945,6 +12218,37 @@ public final class Multiplayer implements View.OnClickListener {
             a("Abrir igual", "Open anyway", "Trotzdem \u00f6ffnen", "Ouvrir quand m\u00eame", "Apri comunque", "\u305d\u306e\u307e\u307e\u958b\u304f", "Abrir mesmo assim", "\u4ecd\u7136\u6253\u5f00");
             a("Atras", "Back", "Zur\u00fcck", "Retour", "Indietro", "\u623b\u308b", "Voltar", "\u8fd4\u56de");
             a("Atr\u00e1s", "Back", "Zur\u00fcck", "Retour", "Indietro", "\u623b\u308b", "Voltar", "\u8fd4\u56de");
+            a("Infrarrojo con otro teléfono", "Infrared with another phone", "Infrarot mit einem anderen Handy", "Infrarouge avec un autre téléphone", "Infrarossi con un altro telefono", "別のスマホと赤外線通信", "Infravermelho com outro celular", "与另一部手机进行红外通信");
+            a("Wi-Fi local o ZeroTier (experimental)", "Local Wi-Fi or ZeroTier (experimental)", "Lokales WLAN oder ZeroTier (experimentell)", "Wi-Fi local ou ZeroTier (expérimental)", "Wi-Fi locale o ZeroTier (sperimentale)", "ローカルWi-FiまたはZeroTier（実験的）", "Wi-Fi local ou ZeroTier (experimental)", "本地 Wi-Fi 或 ZeroTier（实验性）");
+            a("IP del otro teléfono", "The other phone's IP", "IP des anderen Handys", "IP de l'autre téléphone", "IP dell'altro telefono", "相手のスマホのIP", "IP do outro celular", "另一部手机的 IP");
+            a("Elige con quién conectar (esa persona debe aceptar):", "Choose who to connect with (that person must accept):", "Wähle, mit wem du dich verbindest (die Person muss annehmen):", "Choisissez avec qui vous connecter (cette personne doit accepter) :", "Scegli con chi connetterti (quella persona deve accettare):", "接続する相手を選んでください（相手の承認が必要です）：", "Escolha com quem conectar (essa pessoa precisa aceitar):", "选择要连接的人（对方需要接受）：");
+            a("Solo se conecta con el jugador que elijas.", "It only connects with the player you choose.", "Verbindet sich nur mit dem Spieler, den du wählst.", "La connexion se fait uniquement avec le joueur choisi.", "Si collega solo al giocatore che scegli.", "選んだプレイヤーにのみ接続します。", "Conecta apenas com o jogador que você escolher.", "只会与你选择的玩家连接。");
+            a("Conectar", "Connect", "Verbinden", "Connecter", "Connetti", "接続", "Conectar", "连接");
+            a("No hay otros teléfonos en la sala.", "There are no other phones in the room.", "Es sind keine anderen Handys im Raum.", "Aucun autre téléphone dans la salle.", "Non ci sono altri telefoni nella stanza.", "ルームに他のスマホはいません。", "Não há outros celulares na sala.", "房间里没有其他手机。");
+            a("Para usar el infrarrojo, elige al jugador en Multijugador > Local.", "To use infrared, choose the player in Multiplayer > Local.", "Für Infrarot wähle den Spieler unter Mehrspieler > Lokal.", "Pour utiliser l'infrarouge, choisissez le joueur dans Multijoueur > Local.", "Per usare gli infrarossi, scegli il giocatore in Multigiocatore > Locale.", "赤外線通信を使うには、マルチプレイヤー＞ローカルで相手を選んでください。", "Para usar o infravermelho, escolha o jogador em Multijogador > Local.", "要使用红外线，请在“多人游戏 > 本地”中选择玩家。");
+            a("Guardado", "Saved", "Gespeichert", "Enregistré", "Salvato", "保存しました", "Salvo", "已保存");
+            a("Desactivar", "Turn off", "Deaktivieren", "Désactiver", "Disattiva", "無効にする", "Desativar", "停用");
+            a("Esa IP no es válida.", "That IP is not valid.", "Diese IP ist ungültig.", "Cette IP n'est pas valide.", "Questo IP non è valido.", "このIPは無効です。", "Esse IP não é válido.", "该 IP 无效。");
+            a("Automático", "Automatic", "Automatisch", "Automatique", "Automatico", "自動", "Automático", "自动");
+            a("Todavía no se ha conectado ningún teléfono.", "No phone has connected yet.", "Noch kein Telefon verbunden.", "Aucun téléphone connecté pour l'instant.", "Nessun telefono ancora connesso.", "まだどの端末も接続されていません。", "Nenhum telefone conectado ainda.", "尚未连接任何手机。");
+            a("Aceptar", "Accept", "Annehmen", "Accepter", "Accetta", "承認", "Aceitar", "接受");
+            a("Rechazar", "Decline", "Ablehnen", "Refuser", "Rifiuta", "拒否", "Recusar", "拒绝");
+            a("Conectados por infrarrojo:", "Connected by infrared:", "Per Infrarot verbunden:", "Connectés par infrarouge :", "Connessi via infrarossi:", "赤外線で接続中：", "Conectados por infravermelho:", "已通过红外连接：");
+            a(" rechazó la conexión por infrarrojo.", " declined the infrared connection.", " hat die Infrarotverbindung abgelehnt.", " a refusé la connexion infrarouge.", " ha rifiutato la connessione a infrarossi.", "さんが赤外線接続を拒否しました。", " recusou a conexão por infravermelho.", " 拒绝了红外连接。");
+            a("Solicitud enviada. Esperando respuesta...", "Request sent. Waiting for a reply...", "Anfrage gesendet. Warte auf Antwort...", "Demande envoyée. En attente de réponse...", "Richiesta inviata. In attesa di risposta...", "リクエストを送信しました。返事を待っています...", "Solicitação enviada. Aguardando resposta...", "请求已发送，等待回应...");
+            a("Desconectar", "Disconnect", "Trennen", "Déconnecter", "Disconnetti", "切断", "Desconectar", "断开连接");
+            a("Infrarrojo desconectado.", "Infrared disconnected.", "Infrarot getrennt.", "Infrarouge déconnecté.", "Infrarossi disconnessi.", "赤外線を切断しました。", "Infravermelho desconectado.", "红外已断开。");
+            a(" se desconectó del infrarrojo.", " disconnected from infrared.", " hat die Infrarotverbindung getrennt.", " a coupé la connexion infrarouge.", " si è disconnesso dagli infrarossi.", "さんが赤外線を切断しました。", " se desconectou do infravermelho.", " 已断开红外连接。");
+            a("Esperando respuesta de: ", "Waiting for a reply from: ", "Warte auf Antwort von: ", "En attente de réponse de : ", "In attesa di risposta da: ", "返事を待っています: ", "Aguardando resposta de: ", "等待回应：");
+            a("Desconectar no termina un combate o intercambio ya iniciado.", "Disconnecting does not end a battle or trade already in progress.", "Trennen beendet keinen bereits begonnenen Kampf oder Tausch.", "Se déconnecter ne met pas fin à un combat ou un échange déjà commencé.", "Disconnettersi non termina una lotta o uno scambio già iniziato.", "切断しても、始まっているバトルや交換は終わりません。", "Desconectar não encerra uma batalha ou troca já iniciada.", "断开连接不会结束已经开始的对战或交换。");
+            a("La otra persona ya no está en la sala. Infrarrojo desconectado.", "The other person is no longer in the room. Infrared disconnected.", "Die andere Person ist nicht mehr im Raum. Infrarot getrennt.", "L’autre personne n’est plus dans la salle. Infrarouge déconnecté.", "L’altra persona non è più nella stanza. Infrarossi disconnessi.", "相手はもうルームにいません。赤外線を切断しました。", "A outra pessoa não está mais na sala. Infravermelho desconectado.", "对方已不在房间内。红外已断开。");
+            a(" canceló la solicitud de infrarrojo.", " cancelled the infrared request.", " hat die Infrarotanfrage abgebrochen.", " a annulé la demande infrarouge.", " ha annullato la richiesta a infrarossi.", "さんが赤外線のリクエストをキャンセルしました。", " cancelou a solicitação de infravermelho.", " 已取消红外请求。");
+            a("No hubo respuesta a la solicitud de infrarrojo.", "No reply to the infrared request.", "Keine Antwort auf die Infrarotanfrage.", "Aucune réponse à la demande infrarouge.", "Nessuna risposta alla richiesta a infrarossi.", "赤外線のリクエストに返事がありませんでした。", "Sem resposta à solicitação de infravermelho.", "红外请求无人回应。");
+            a(" quiere conectarse contigo por infrarrojo", " wants to connect with you by infrared", " möchte sich per Infrarot mit dir verbinden", " veut se connecter avec vous par infrarouge", " vuole connettersi con te via infrarossi", " さんが赤外線で接続しようとしています", " quer se conectar com você por infravermelho", " 想通过红外与你连接");
+            a("Conectado por infrarrojo con: ", "Connected by infrared with: ", "Per Infrarot verbunden mit: ", "Connecté par infrarouge avec : ", "Connesso via infrarossi con: ", "赤外線で接続中: ", "Conectado por infravermelho com: ", "已通过红外连接：");
+            a("Infrarrojo listo con: ", "Infrared ready with: ", "Infrarot bereit mit: ", "Infrarouge prêt avec : ", "Infrarossi pronti con: ", "赤外線の準備完了: ", "Infravermelho pronto com: ", "红外已就绪：");
+            a("Primero entra a una sala o usa las 2 instancias", "Join a room or use both instances first", "Zuerst einem Raum beitreten oder beide Instanzen nutzen", "Rejoignez d'abord une salle ou utilisez les 2 instances", "Prima entra in una stanza o usa le 2 istanze", "先にルームに入るか、2つのインスタンスを使ってください", "Primeiro entre em uma sala ou use as 2 instâncias", "请先加入房间或使用两个实例");
+            a("Al usar el infrarrojo, solo hay trucos si el anfitrión de la sala los permite.", "With infrared, cheats work only if the room host allows them.", "Bei Infrarot gibt es Cheats nur, wenn der Gastgeber des Raums sie erlaubt.", "Avec l'infrarouge, les codes de triche ne fonctionnent que si l'hôte de la salle les autorise.", "Con gli infrarossi, i trucchi funzionano solo se l'host della stanza li consente.", "赤外線通信では、ルームのホストが許可した場合のみチートが使えます。", "Com o infravermelho, as trapaças só funcionam se o anfitrião da sala permitir.", "使用红外线时，只有房主允许才能使用金手指。");
             a("Elige c\u00f3mo quieres jugar", "Choose how you want to play", "W\u00e4hle, wie du spielen m\u00f6chtest", "Choisissez comment jouer", "Scegli come vuoi giocare", "\u904a\u3073\u65b9\u3092\u9078\u3093\u3067\u304f\u3060\u3055\u3044", "Escolha como voc\u00ea quer jogar", "\u9009\u62e9\u6e38\u620f\u65b9\u5f0f");
             a("Local", "Local", "Lokal", "Local", "Locale", "\u30ed\u30fc\u30ab\u30eb", "Local", "\u672c\u5730");
             a("Crear sala, buscar salas, IP, ZeroTier y estado", "Create room, find rooms, IP, ZeroTier and status", "Raum erstellen, R\u00e4ume suchen, IP, ZeroTier und Status", "Cr\u00e9er une salle, chercher des salles, IP, ZeroTier et \u00e9tat", "Crea stanza, cerca stanze, IP, ZeroTier e stato", "\u30eb\u30fc\u30e0\u4f5c\u6210\u3001\u30eb\u30fc\u30e0\u691c\u7d22\u3001IP\u3001ZeroTier\u3001\u72b6\u614b", "Criar sala, buscar salas, IP, ZeroTier e status", "\u521b\u5efa\u623f\u95f4\u3001\u67e5\u627e\u623f\u95f4\u3001IP\u3001ZeroTier \u548c\u72b6\u6001");
@@ -9977,6 +12281,12 @@ public final class Multiplayer implements View.OnClickListener {
             a("Detener multijugador", "Stop multiplayer", "Mehrspieler beenden", "Arr\u00eater le multijoueur", "Interrompi il multigiocatore", "\u30de\u30eb\u30c1\u30d7\u30ec\u30a4\u3092\u505c\u6b62", "Parar multijogador", "\u505c\u6b62\u591a\u4eba\u8054\u673a");
             a("Sales de la sala actual", "You leave the current room", "Du verl\u00e4sst den aktuellen Raum", "Vous quittez la salle actuelle", "Esci dalla stanza attuale", "\u73fe\u5728\u306e\u30eb\u30fc\u30e0\u304b\u3089\u9000\u51fa\u3057\u307e\u3059", "Voc\u00ea sai da sala atual", "\u4f60\u5c06\u79bb\u5f00\u5f53\u524d\u623f\u95f4");
             a("Juega online con servidores WFC", "Play online with WFC servers", "Spiele online mit WFC-Servern", "Jouez en ligne avec les serveurs WFC", "Gioca online con i server WFC", "WFC\u30b5\u30fc\u30d0\u30fc\u3067\u30aa\u30f3\u30e9\u30a4\u30f3\u5bfe\u6226", "Jogue online com servidores WFC", "\u901a\u8fc7 WFC \u670d\u52a1\u5668\u5728\u7ebf\u6e38\u73a9");
+            a("\nEl m\u00e1s lento: ", "\nSlowest: ", "\nAm langsamsten: ", "\nLe plus lent : ", "\nIl pi\u00f9 lento: ", "\n\u6700\u3082\u9045\u3044\u7aef\u672b: ", "\nO mais lento: ", "\n\u6700\u6162\u7684\u8bbe\u5907:");
+            a("Conectado a la instancia 1. Elige el juego y entra a su modo inal\u00e1mbrico.", "Connected to instance 1. Pick the game and enter its wireless mode.", "Mit Instanz 1 verbunden. W\u00e4hle das Spiel und \u00f6ffne seinen Drahtlosmodus.", "Connect\u00e9 \u00e0 l'instance 1. Choisis le jeu et entre dans son mode sans fil.", "Connesso all'istanza 1. Scegli il gioco ed entra nella modalit\u00e0 wireless.", "\u30a4\u30f3\u30b9\u30bf\u30f3\u30b91\u306b\u63a5\u7d9a\u3057\u307e\u3057\u305f\u3002\u30b2\u30fc\u30e0\u3092\u9078\u3093\u3067\u30ef\u30a4\u30e4\u30ec\u30b9\u30e2\u30fc\u30c9\u306b\u5165\u3063\u3066\u304f\u3060\u3055\u3044\u3002", "Conectado \u00e0 inst\u00e2ncia 1. Escolha o jogo e entre no modo sem fio.", "\u5df2\u8fde\u63a5\u5230\u5b9e\u4f8b 1\u3002\u8bf7\u9009\u62e9\u6e38\u620f\u5e76\u8fdb\u5165\u65e0\u7ebf\u6a21\u5f0f\u3002");
+            a("Novedades de esta versi\u00f3n:", "What's new in this version:", "Neu in dieser Version:", "Nouveaut\u00e9s de cette version :", "Novit\u00e0 di questa versione:", "\u3053\u306e\u30d0\u30fc\u30b8\u30e7\u30f3\u306e\u65b0\u6a5f\u80fd:", "Novidades desta vers\u00e3o:", "\u6b64\u7248\u672c\u65b0\u589e\u5185\u5bb9:");
+            a("Sala creada. La instancia 2 se unir\u00e1 sola; elige el juego en cada una.", "Room created. Instance 2 will join by itself; pick the game on each one.", "Raum erstellt. Instanz 2 tritt selbst bei; w\u00e4hle in jeder das Spiel.", "Salon cr\u00e9\u00e9. L'instance 2 rejoindra seule ; choisis le jeu dans chacune.", "Stanza creata. L'istanza 2 si unir\u00e0 da sola; scegli il gioco in ognuna.", "\u30eb\u30fc\u30e0\u3092\u4f5c\u6210\u3057\u307e\u3057\u305f\u3002\u30a4\u30f3\u30b9\u30bf\u30f3\u30b92\u306f\u81ea\u52d5\u3067\u53c2\u52a0\u3057\u307e\u3059\u3002\u305d\u308c\u305e\u308c\u3067\u30b2\u30fc\u30e0\u3092\u9078\u3093\u3067\u304f\u3060\u3055\u3044\u3002", "Sala criada. A inst\u00e2ncia 2 entrar\u00e1 sozinha; escolha o jogo em cada uma.", "\u623f\u95f4\u5df2\u521b\u5efa\u3002\u5b9e\u4f8b 2 \u4f1a\u81ea\u52a8\u52a0\u5165;\u8bf7\u5728\u6bcf\u4e2a\u5b9e\u4f8b\u4e2d\u9009\u62e9\u6e38\u620f\u3002");
+            a("T\u00fa: ", "You: ", "Du: ", "Toi : ", "Tu: ", "\u3042\u306a\u305f: ", "Voc\u00ea: ", "\u4f60:");
+            a("t\u00fa", "you", "du", "toi", "tu", "\u3042\u306a\u305f", "voc\u00ea", "\u4f60");
             a("Conexi\u00f3n WFC: Activado", "WFC connection: On", "WFC-Verbindung: An", "Connexion WFC : activ\u00e9e", "Connessione WFC: attiva", "WFC\u63a5\u7d9a:\u30aa\u30f3", "Conex\u00e3o WFC: Ativada", "WFC \u8fde\u63a5\uff1a\u5df2\u5f00\u542f");
             a("Conexi\u00f3n WFC: Desactivado", "WFC connection: Off", "WFC-Verbindung: Aus", "Connexion WFC : d\u00e9sactiv\u00e9e", "Connessione WFC: disattivata", "WFC\u63a5\u7d9a:\u30aa\u30d5", "Conex\u00e3o WFC: Desativada", "WFC \u8fde\u63a5\uff1a\u5df2\u5173\u95ed");
             a("Juega online: Wiimmfi, AltWFC, Kaeru", "Play online: Wiimmfi, AltWFC, Kaeru", "Online spielen: Wiimmfi, AltWFC, Kaeru", "Jouez en ligne : Wiimmfi, AltWFC, Kaeru", "Gioca online: Wiimmfi, AltWFC, Kaeru", "\u30aa\u30f3\u30e9\u30a4\u30f3\u5bfe\u6226:Wiimmfi\u3001AltWFC\u3001Kaeru", "Jogue online: Wiimmfi, AltWFC, Kaeru", "\u5728\u7ebf\u6e38\u73a9\uff1aWiimmfi\u3001AltWFC\u3001Kaeru");
@@ -10245,6 +12555,7 @@ public final class Multiplayer implements View.OnClickListener {
             a("Conexi\u00f3n WFC detectada: trucos, estados guardados y avance r\u00e1pido desactivados", "WFC connection detected: cheats, save states and fast-forward turned off", "WFC-Verbindung erkannt: Cheats, Savestates und Vorspulen ausgeschaltet", "Connexion WFC d\u00e9tect\u00e9e : triches, sauvegardes d'\u00e9tat et avance rapide d\u00e9sactiv\u00e9es", "Connessione WFC rilevata: trucchi, salvataggi di stato e avanzamento rapido disattivati", "WFC\u63a5\u7d9a\u3092\u691c\u51fa:\u30c1\u30fc\u30c8\u3001\u30b9\u30c6\u30fc\u30c8\u30bb\u30fc\u30d6\u3001\u65e9\u9001\u308a\u3092\u7121\u52b9\u306b\u3057\u307e\u3057\u305f", "Conex\u00e3o WFC detectada: truques, estados salvos e avan\u00e7o r\u00e1pido desativados", "\u68c0\u6d4b\u5230 WFC \u8fde\u63a5\uff1a\u91d1\u624b\u6307\u3001\u5373\u65f6\u5b58\u6863\u548c\u5feb\u8fdb\u5df2\u5173\u95ed");
             a("Avance r\u00e1pido desactivado: el juego est\u00e1 conectado a WFC y no se permiten trampas online.", "Fast-forward turned off: the game is connected to WFC and cheating is not allowed online.", "Vorspulen ausgeschaltet: Das Spiel ist mit WFC verbunden und Schummeln ist online nicht erlaubt.", "Avance rapide d\u00e9sactiv\u00e9e : le jeu est connect\u00e9 \u00e0 WFC et la triche n'est pas autoris\u00e9e en ligne.", "Avanzamento rapido disattivato: il gioco \u00e8 connesso a WFC e imbrogliare online non \u00e8 consentito.", "\u65e9\u9001\u308a\u3092\u7121\u52b9\u306b\u3057\u307e\u3057\u305f:\u30b2\u30fc\u30e0\u306fWFC\u306b\u63a5\u7d9a\u3055\u308c\u3066\u304a\u308a\u3001\u30aa\u30f3\u30e9\u30a4\u30f3\u3067\u306e\u4e0d\u6b63\u306f\u8a31\u53ef\u3055\u308c\u3066\u3044\u307e\u305b\u3093\u3002", "Avan\u00e7o r\u00e1pido desativado: o jogo est\u00e1 conectado ao WFC e trapa\u00e7as online n\u00e3o s\u00e3o permitidas.", "\u5feb\u8fdb\u5df2\u5173\u95ed\uff1a\u6e38\u620f\u5df2\u8fde\u63a5\u5230 WFC\uff0c\u5728\u7ebf\u6e38\u620f\u4e0d\u5141\u8bb8\u4f5c\u5f0a\u3002");
             a("Funci\u00f3n no disponible por el momento: con las 2 instancias abiertas o una sala Wi-Fi activa, el avance r\u00e1pido desincronizar\u00eda el juego.", "Feature not available for now: with both instances open or a Wi-Fi room active, fast-forward would desync the game.", "Funktion derzeit nicht verf\u00fcgbar: Bei zwei ge\u00f6ffneten Instanzen oder einem aktiven WLAN-Raum w\u00fcrde das Vorspulen das Spiel desynchronisieren.", "Fonction indisponible pour le moment : avec les 2 instances ouvertes ou une salle Wi-Fi active, l'avance rapide d\u00e9synchroniserait le jeu.", "Funzione al momento non disponibile: con le 2 istanze aperte o una stanza Wi-Fi attiva, l'avanzamento rapido desincronizzerebbe il gioco.", "\u73fe\u5728\u3053\u306e\u6a5f\u80fd\u306f\u5229\u7528\u3067\u304d\u307e\u305b\u3093:2\u3064\u306e\u30a4\u30f3\u30b9\u30bf\u30f3\u30b9\u3092\u958b\u3044\u3066\u3044\u308b\u304b\u3001Wi-Fi\u30eb\u30fc\u30e0\u304c\u6709\u52b9\u306a\u9593\u306f\u3001\u65e9\u9001\u308a\u3059\u308b\u3068\u30b2\u30fc\u30e0\u306e\u540c\u671f\u304c\u305a\u308c\u307e\u3059\u3002", "Fun\u00e7\u00e3o indispon\u00edvel no momento: com as 2 inst\u00e2ncias abertas ou uma sala Wi-Fi ativa, o avan\u00e7o r\u00e1pido dessincronizaria o jogo.", "\u8be5\u529f\u80fd\u6682\u65f6\u4e0d\u53ef\u7528\uff1a\u5728\u4e24\u4e2a\u5b9e\u4f8b\u90fd\u5df2\u6253\u5f00\u6216\u6709 Wi-Fi \u623f\u95f4\u5904\u4e8e\u6d3b\u52a8\u72b6\u6001\u65f6\uff0c\u5feb\u8fdb\u4f1a\u5bfc\u81f4\u6e38\u620f\u4e0d\u540c\u6b65\u3002");
+            a("Jugaste en l\u00ednea: el juego empieza desde el inicio", "You played online: the game starts from the beginning", "Du hast online gespielt: Das Spiel startet von vorn", "Vous avez jou\u00e9 en ligne : le jeu d\u00e9marre depuis le d\u00e9but", "Hai giocato online: il gioco riparte dall'inizio", "\u30aa\u30f3\u30e9\u30a4\u30f3\u3067\u30d7\u30ec\u30a4\u3057\u305f\u305f\u3081\u3001\u30b2\u30fc\u30e0\u306f\u6700\u521d\u304b\u3089\u59cb\u307e\u308a\u307e\u3059", "Voc\u00ea jogou online: o jogo come\u00e7a do in\u00edcio", "\u4f60\u73a9\u8fc7\u5728\u7ebf\u6a21\u5f0f\uff1a\u6e38\u620f\u5c06\u4ece\u5934\u5f00\u59cb");
             a("Los estados guardados est\u00e1n desactivados mientras el juego usa WFC online", "Save states are turned off while the game uses online WFC", "Savestates sind ausgeschaltet, solange das Spiel Online-WFC nutzt", "Les sauvegardes d'\u00e9tat sont d\u00e9sactiv\u00e9es tant que le jeu utilise WFC en ligne", "I salvataggi di stato sono disattivati mentre il gioco usa WFC online", "\u30b2\u30fc\u30e0\u304c\u30aa\u30f3\u30e9\u30a4\u30f3WFC\u3092\u4f7f\u7528\u3057\u3066\u3044\u308b\u9593\u306f\u3001\u30b9\u30c6\u30fc\u30c8\u30bb\u30fc\u30d6\u306f\u7121\u52b9\u3067\u3059", "Os estados salvos ficam desativados enquanto o jogo usa o WFC online", "\u6e38\u620f\u4f7f\u7528\u5728\u7ebf WFC \u671f\u95f4\uff0c\u5373\u65f6\u5b58\u6863\u5df2\u5173\u95ed");
             a("Los estados guardados est\u00e1n desactivados en multijugador Wi-Fi", "Save states are turned off in Wi-Fi multiplayer", "Savestates sind im WLAN-Mehrspielermodus ausgeschaltet", "Les sauvegardes d'\u00e9tat sont d\u00e9sactiv\u00e9es en multijoueur Wi-Fi", "I salvataggi di stato sono disattivati nel multigiocatore Wi-Fi", "Wi-Fi\u30de\u30eb\u30c1\u30d7\u30ec\u30a4\u4e2d\u306f\u3001\u30b9\u30c6\u30fc\u30c8\u30bb\u30fc\u30d6\u306f\u7121\u52b9\u3067\u3059", "Os estados salvos ficam desativados no multijogador Wi-Fi", "Wi-Fi \u591a\u4eba\u8054\u673a\u65f6\uff0c\u5373\u65f6\u5b58\u6863\u5df2\u5173\u95ed");
             a("Los trucos est\u00e1n desactivados mientras el juego usa WFC online", "Cheats are turned off while the game uses online WFC", "Cheats sind ausgeschaltet, solange das Spiel Online-WFC nutzt", "Les triches sont d\u00e9sactiv\u00e9es tant que le jeu utilise WFC en ligne", "I trucchi sono disattivati mentre il gioco usa WFC online", "\u30b2\u30fc\u30e0\u304c\u30aa\u30f3\u30e9\u30a4\u30f3WFC\u3092\u4f7f\u7528\u3057\u3066\u3044\u308b\u9593\u306f\u3001\u30c1\u30fc\u30c8\u306f\u7121\u52b9\u3067\u3059", "Os truques ficam desativados enquanto o jogo usa o WFC online", "\u6e38\u620f\u4f7f\u7528\u5728\u7ebf WFC \u671f\u95f4\uff0c\u91d1\u624b\u6307\u5df2\u5173\u95ed");
@@ -10369,6 +12680,7 @@ public final class Multiplayer implements View.OnClickListener {
             a("Todos los jugadores de la sala podr\u00e1n usar trucos, y se avisa a los invitados.\n\nPonte de acuerdo con ellos antes. En juegos que intercambian datos en casi cada fotograma, como Mario Kart DS, los trucos pueden desincronizar o cerrar la partida.\n\nLos estados guardados siguen bloqueados y esto no vale para WFC online.", "All players in the room will be able to use cheats, and the guests are notified.\n\nAgree with them first. In games that exchange data almost every frame, like Mario Kart DS, cheats can desync or end the match.\n\nSave states remain blocked and this does not apply to online WFC.", "Alle Spieler im Raum k\u00f6nnen Cheats verwenden, und die G\u00e4ste werden benachrichtigt.\n\nSprich dich vorher mit ihnen ab. In Spielen, die fast in jedem Frame Daten austauschen, wie Mario Kart DS, k\u00f6nnen Cheats das Spiel desynchronisieren oder beenden.\n\nSavestates bleiben gesperrt und das gilt nicht f\u00fcr Online-WFC.", "Tous les joueurs de la salle pourront utiliser des triches, et les invit\u00e9s sont pr\u00e9venus.\n\nMettez-vous d'accord avec eux avant. Dans les jeux qui \u00e9changent des donn\u00e9es presque \u00e0 chaque image, comme Mario Kart DS, les triches peuvent d\u00e9synchroniser ou interrompre la partie.\n\nLes sauvegardes d'\u00e9tat restent bloqu\u00e9es et cela ne s'applique pas \u00e0 WFC en ligne.", "Tutti i giocatori della stanza potranno usare i trucchi e gli ospiti vengono avvisati.\n\nMettiti d'accordo con loro prima. Nei giochi che scambiano dati quasi a ogni fotogramma, come Mario Kart DS, i trucchi possono desincronizzare o chiudere la partita.\n\nI salvataggi di stato restano bloccati e questo non vale per il WFC online.", "\u30eb\u30fc\u30e0\u306e\u5168\u30d7\u30ec\u30a4\u30e4\u30fc\u304c\u30c1\u30fc\u30c8\u3092\u4f7f\u3048\u308b\u3088\u3046\u306b\u306a\u308a\u3001\u30b2\u30b9\u30c8\u306b\u306f\u901a\u77e5\u3055\u308c\u307e\u3059\u3002\n\n\u4e8b\u524d\u306b\u5168\u54e1\u3067\u8a71\u3057\u5408\u3063\u3066\u304f\u3060\u3055\u3044\u3002\u30de\u30ea\u30aa\u30ab\u30fc\u30c8DS\u306e\u3088\u3046\u306b\u3001\u307b\u307c\u6bce\u30d5\u30ec\u30fc\u30e0\u30c7\u30fc\u30bf\u3092\u3084\u308a\u53d6\u308a\u3059\u308b\u30b2\u30fc\u30e0\u3067\u306f\u3001\u30c1\u30fc\u30c8\u306b\u3088\u3063\u3066\u540c\u671f\u304c\u305a\u308c\u305f\u308a\u3001\u5bfe\u6226\u304c\u7d42\u4e86\u3057\u305f\u308a\u3059\u308b\u3053\u3068\u304c\u3042\u308a\u307e\u3059\u3002\n\n\u30b9\u30c6\u30fc\u30c8\u30bb\u30fc\u30d6\u306f\u5f15\u304d\u7d9a\u304d\u7981\u6b62\u3067\u3001\u30aa\u30f3\u30e9\u30a4\u30f3WFC\u306b\u306f\u9069\u7528\u3055\u308c\u307e\u305b\u3093\u3002", "Todos os jogadores da sala poder\u00e3o usar truques, e os convidados s\u00e3o avisados.\n\nCombine com eles antes. Em jogos que trocam dados quase a cada quadro, como Mario Kart DS, os truques podem dessincronizar ou encerrar a partida.\n\nOs estados salvos continuam bloqueados e isto n\u00e3o vale para o WFC online.", "\u623f\u95f4\u5185\u7684\u6240\u6709\u73a9\u5bb6\u90fd\u5c06\u53ef\u4ee5\u4f7f\u7528\u91d1\u624b\u6307\uff0c\u5e76\u4e14\u4f1a\u901a\u77e5\u5176\u4ed6\u52a0\u5165\u8005\u3002\n\n\u8bf7\u4e8b\u5148\u4e0e\u4ed6\u4eec\u5546\u91cf\u597d\u3002\u5728\u51e0\u4e4e\u6bcf\u4e00\u5e27\u90fd\u8981\u4ea4\u6362\u6570\u636e\u7684\u6e38\u620f\u4e2d\uff08\u4f8b\u5982 Mario Kart DS\uff09\uff0c\u91d1\u624b\u6307\u53ef\u80fd\u5bfc\u81f4\u4e0d\u540c\u6b65\u6216\u4f7f\u5bf9\u6218\u4e2d\u65ad\u3002\n\n\u5373\u65f6\u5b58\u6863\u4ecd\u7136\u4fdd\u6301\u7981\u7528\uff0c\u5e76\u4e14\u6b64\u8bbe\u7f6e\u4e0d\u9002\u7528\u4e8e\u5728\u7ebf WFC\u3002");
             a("Permitir", "Allow", "Erlauben", "Autoriser", "Consenti", "\u8a31\u53ef\u3059\u308b", "Permitir", "\u5141\u8bb8");
             a("Trucos permitidos en la sala", "Cheats allowed in the room", "Cheats im Raum erlaubt", "Triches autoris\u00e9es dans la salle", "Trucchi consentiti nella stanza", "\u30eb\u30fc\u30e0\u5185\u306e\u30c1\u30fc\u30c8\u3092\u8a31\u53ef\u3057\u307e\u3057\u305f", "Truques permitidos na sala", "\u623f\u95f4\u5185\u5df2\u5141\u8bb8\u91d1\u624b\u6307");
+            a("Ese estado es anterior a tu partida en l\u00ednea y no se puede cargar", "That state is older than your online session and cannot be loaded", "Dieser Spielstand ist \u00e4lter als deine Online-Sitzung und kann nicht geladen werden", "Cette sauvegarde est ant\u00e9rieure \u00e0 votre partie en ligne et ne peut pas \u00eatre charg\u00e9e", "Questo stato \u00e8 precedente alla tua partita online e non pu\u00f2 essere caricato", "\u3053\u306e\u30b9\u30c6\u30fc\u30c8\u306f\u30aa\u30f3\u30e9\u30a4\u30f3\u30d7\u30ec\u30a4\u3088\u308a\u524d\u306e\u3082\u306e\u306a\u306e\u3067\u8aad\u307f\u8fbc\u3081\u307e\u305b\u3093", "Esse estado \u00e9 anterior \u00e0 sua partida online e n\u00e3o pode ser carregado", "\u8be5\u5373\u65f6\u5b58\u6863\u65e9\u4e8e\u60a8\u7684\u8054\u673a\u6e38\u620f\uff0c\u65e0\u6cd5\u8bfb\u53d6");
             a("Trucos bloqueados en la sala", "Cheats blocked in the room", "Cheats im Raum gesperrt", "Triches bloqu\u00e9es dans la salle", "Trucchi bloccati nella stanza", "\u30eb\u30fc\u30e0\u5185\u306e\u30c1\u30fc\u30c8\u3092\u7981\u6b62\u3057\u307e\u3057\u305f", "Truques bloqueados na sala", "\u623f\u95f4\u5185\u5df2\u7981\u6b62\u91d1\u624b\u6307");
             a("Multijugador: ", "Multiplayer: ", "Mehrspieler: ", "Multijoueur : ", "Multigiocatore: ", "\u30de\u30eb\u30c1\u30d7\u30ec\u30a4:", "Multijogador: ", "\u591a\u4eba\u8054\u673a\uff1a");
             a("\nTu nombre: ", "\nYour name: ", "\nDein Name: ", "\nVotre nom : ", "\nIl tuo nome: ", "\n\u540d\u524d:", "\nSeu nome: ", "\n\u4f60\u7684\u540d\u5b57\uff1a");
@@ -10395,6 +12707,14 @@ public final class Multiplayer implements View.OnClickListener {
             a("Escribe un mensaje", "Type a message", "Nachricht eingeben", "\u00c9crivez un message", "Scrivi un messaggio", "\u30e1\u30c3\u30bb\u30fc\u30b8\u3092\u5165\u529b", "Digite uma mensagem", "\u8f93\u5165\u6d88\u606f");
             a("Enviar", "Send", "Senden", "Envoyer", "Invia", "\u9001\u4fe1", "Enviar", "\u53d1\u9001");
             a("\u2630 Chat \u00b7 ", "\u2630 Chat \u00b7 ", "\u2630 Chat \u00b7 ", "\u2630 Chat \u00b7 ", "\u2630 Chat \u00b7 ", "\u2630 \u30c1\u30e3\u30c3\u30c8 \u00b7 ", "\u2630 Chat \u00b7 ", "\u2630 \u804a\u5929 \u00b7 ");
+        }
+
+        private static void load32() {
+            a("Servidor WFC (32 bits)", "WFC server (32-bit)", "WFC-Server (32 Bit)", "Serveur WFC (32 bits)", "Server WFC (32 bit)", "WFC\u30b5\u30fc\u30d0\u30fc\uff0832\u30d3\u30c3\u30c8\uff09", "Servidor WFC (32 bits)", "WFC \u670d\u52a1\u5668\uff0832 \u4f4d\uff09");
+            a("Guardado. Cierra el emulador por completo y \u00e1brelo de nuevo. Deja el DNS del juego en autom\u00e1tico.", "Saved. Close the emulator completely and open it again. Leave the game\u2019s DNS on automatic.", "Gespeichert. Schlie\u00dfe den Emulator vollst\u00e4ndig und \u00f6ffne ihn erneut. Lass den DNS im Spiel auf automatisch.", "Enregistr\u00e9. Fermez compl\u00e8tement l\u2019\u00e9mulateur puis rouvrez-le. Laissez le DNS du jeu en automatique.", "Salvato. Chiudi completamente l\u2019emulatore e riaprilo. Lascia il DNS del gioco su automatico.", "\u4fdd\u5b58\u3057\u307e\u3057\u305f\u3002\u30a8\u30df\u30e5\u30ec\u30fc\u30bf\u30fc\u3092\u5b8c\u5168\u306b\u7d42\u4e86\u3057\u3066\u3001\u3082\u3046\u4e00\u5ea6\u958b\u3044\u3066\u304f\u3060\u3055\u3044\u3002\u30b2\u30fc\u30e0\u306eDNS\u306f\u81ea\u52d5\u306e\u307e\u307e\u306b\u3057\u3066\u304f\u3060\u3055\u3044\u3002", "Salvo. Feche o emulador completamente e abra de novo. Deixe o DNS do jogo em autom\u00e1tico.", "\u5df2\u4fdd\u5b58\u3002\u8bf7\u5b8c\u5168\u5173\u95ed\u6a21\u62df\u5668\u540e\u91cd\u65b0\u6253\u5f00\u3002\u6e38\u620f\u5185\u7684 DNS \u4fdd\u6301\u81ea\u52a8\u3002");
+            a("No se pudo guardar el servidor", "Could not save the server", "Server konnte nicht gespeichert werden", "Impossible d\u2019enregistrer le serveur", "Impossibile salvare il server", "\u30b5\u30fc\u30d0\u30fc\u3092\u4fdd\u5b58\u3067\u304d\u307e\u305b\u3093\u3067\u3057\u305f", "N\u00e3o foi poss\u00edvel salvar o servidor", "\u65e0\u6cd5\u4fdd\u5b58\u670d\u52a1\u5668");
+            a("Las instancias requieren Android 7.0 o superior", "Instances require Android 7.0 or later", "Instanzen erfordern Android 7.0 oder neuer", "Les instances n\u00e9cessitent Android 7.0 ou plus r\u00e9cent", "Le istanze richiedono Android 7.0 o successivo", "\u30a4\u30f3\u30b9\u30bf\u30f3\u30b9\u306b\u306fAndroid 7.0\u4ee5\u964d\u304c\u5fc5\u8981\u3067\u3059", "As inst\u00e2ncias exigem Android 7.0 ou superior", "\u591a\u5f00\u5b9e\u4f8b\u9700\u8981 Android 7.0 \u6216\u66f4\u9ad8\u7248\u672c");
+            a("Abre una segunda copia del emulador, independiente de esta, para cargar otro juego. En 32 bits las dos instancias no se conectan entre s\u00ed (no hay conexi\u00f3n local).", "Opens a second copy of the emulator, separate from this one, to load another game. On 32-bit the two instances do not connect to each other (no local wireless).", "\u00d6ffnet eine zweite, unabh\u00e4ngige Kopie des Emulators f\u00fcr ein anderes Spiel. Mit 32 Bit verbinden sich die beiden Instanzen nicht (keine lokale Verbindung).", "Ouvre une seconde copie ind\u00e9pendante de l\u2019\u00e9mulateur pour charger un autre jeu. En 32 bits, les deux instances ne se connectent pas entre elles (pas de connexion locale).", "Apre una seconda copia indipendente dell\u2019emulatore per caricare un altro gioco. A 32 bit le due istanze non si collegano tra loro (nessuna connessione locale).", "\u5225\u306e\u30b2\u30fc\u30e0\u3092\u8aad\u307f\u8fbc\u3080\u305f\u3081\u306b\u3001\u72ec\u7acb\u3057\u305f2\u3064\u76ee\u306e\u30a8\u30df\u30e5\u30ec\u30fc\u30bf\u30fc\u3092\u958b\u304d\u307e\u3059\u300232\u30d3\u30c3\u30c8\u3067\u306f2\u3064\u306e\u30a4\u30f3\u30b9\u30bf\u30f3\u30b9\u306f\u4e92\u3044\u306b\u63a5\u7d9a\u3067\u304d\u307e\u305b\u3093\uff08\u30ed\u30fc\u30ab\u30eb\u901a\u4fe1\u306a\u3057\uff09\u3002", "Abre uma segunda c\u00f3pia independente do emulador para carregar outro jogo. Em 32 bits, as duas inst\u00e2ncias n\u00e3o se conectam entre si (sem conex\u00e3o local).", "\u6253\u5f00\u6a21\u62df\u5668\u7684\u7b2c\u4e8c\u4e2a\u72ec\u7acb\u526f\u672c\u4ee5\u8f7d\u5165\u53e6\u4e00\u4e2a\u6e38\u620f\u300232 \u4f4d\u7248\u672c\u4e2d\u4e24\u4e2a\u5b9e\u4f8b\u65e0\u6cd5\u4e92\u76f8\u8fde\u63a5\uff08\u6ca1\u6709\u672c\u5730\u8054\u673a\uff09\u3002");
         }
 
         private static void load8() {
@@ -10465,12 +12785,16 @@ public final class Multiplayer implements View.OnClickListener {
             a("(sin detalle: fall\u00f3 la llamada nativa de arranque)", "(no details: the native startup call failed)", "(keine Details: der native Startaufruf ist fehlgeschlagen)", "(aucun d\u00e9tail : l\u2019appel natif de d\u00e9marrage a \u00e9chou\u00e9)", "(nessun dettaglio: chiamata nativa di avvio non riuscita)", "\uff08\u8a73\u7d30\u306a\u3057\uff1a\u30cd\u30a4\u30c6\u30a3\u30d6\u306e\u8d77\u52d5\u547c\u3073\u51fa\u3057\u306b\u5931\u6557\u3057\u307e\u3057\u305f\uff09", "(sem detalhes: a chamada nativa de inicializa\u00e7\u00e3o falhou)", "\uff08\u65e0\u8be6\u7ec6\u4fe1\u606f\uff1a\u539f\u751f\u542f\u52a8\u8c03\u7528\u5931\u8d25\uff09");
             a("Detalle t\u00e9cnico:", "Technical details:", "Technische Details:", "D\u00e9tails techniques :", "Dettagli tecnici:", "\u6280\u8853\u7684\u306a\u8a73\u7d30\uff1a", "Detalhes t\u00e9cnicos:", "\u6280\u672f\u8be6\u60c5\uff1a");
             a("Novedades de esta versión:", "What’s new in this version:", "Neu in dieser Version:", "Nouveautés de cette version :", "Novità di questa versione:", "このバージョンの新機能：", "Novidades desta versão:", "本版本更新内容：");
-            a("• Se agregó el sistema de actualizaciones.\n• Se arreglaron algunos fallos gráficos (HeartGold, SoulSilver y Platino).\n• Se añadieron más textos traducidos.\n• Ahora el apagado del firmware DS cierra el emulador y regresa a la lista de juegos.", "• Added the update system.\n• Fixed some graphical bugs (HeartGold, SoulSilver and Platinum).\n• Added more translated text.\n• Shutting down from the DS firmware now closes the emulator and returns to the game list.", "• Update-System hinzugefügt.\n• Einige Grafikfehler behoben (HeartGold, SoulSilver und Platin).\n• Weitere übersetzte Texte hinzugefügt.\n• Das Ausschalten über die DS-Firmware beendet jetzt den Emulator und führt zur Spieleliste zurück.", "• Ajout du système de mises à jour.\n• Correction de quelques bugs graphiques (HeartGold, SoulSilver et Platine).\n• Ajout de textes traduits supplémentaires.\n• L’extinction depuis le firmware DS ferme maintenant l’émulateur et revient à la liste des jeux.", "• Aggiunto il sistema di aggiornamenti.\n• Corretti alcuni errori grafici (HeartGold, SoulSilver e Platino).\n• Aggiunti altri testi tradotti.\n• Lo spegnimento dal firmware DS ora chiude l’emulatore e torna all’elenco dei giochi.", "• アップデート通知の仕組みを追加しました。\n• 一部の描画の不具合を修正しました（ハートゴールド・ソウルシルバー・プラチナ）。\n• 翻訳されたテキストを追加しました。\n• DSファームウェアから電源を切ると、エミュレータが終了してゲーム一覧に戻るようになりました。", "• Adicionado o sistema de atualizações.\n• Corrigidas algumas falhas gráficas (HeartGold, SoulSilver e Platinum).\n• Adicionados mais textos traduzidos.\n• Desligar pelo firmware do DS agora fecha o emulador e volta à lista de jogos.", "• 新增更新系统。\n• 修复了一些图形问题（心金、魂银和白金）。\n• 新增了更多翻译文本。\n• 现在从 DS 固件关机会关闭模拟器并返回游戏列表。");
+            a("• Se agregó el sistema de actualizaciones.\n• Se arreglaron algunos fallos gráficos (HeartGold, SoulSilver y Platino).\n• Se añadieron más textos traducidos.\n• Ahora el apagado del firmware DS cierra el emulador y regresa a la lista de juegos.\n\u2022 El nombre de la app cambió de DraStic a DraStic+.\n\u2022 El infrarrojo entre teléfonos ahora pide confirmación y muestra quién está conectado con quién.\n\u2022 Se agregó el botón Desconectar para el infrarrojo entre teléfonos.", "• Added the update system.\n• Fixed some graphical bugs (HeartGold, SoulSilver and Platinum).\n• Added more translated text.\n• Shutting down from the DS firmware now closes the emulator and returns to the game list.\n\u2022 The app name changed from DraStic to DraStic+.\n\u2022 Infrared between phones now asks for confirmation and shows who is connected to whom.\n\u2022 Added a Disconnect button for infrared between phones.", "• Update-System hinzugefügt.\n• Einige Grafikfehler behoben (HeartGold, SoulSilver und Platin).\n• Weitere übersetzte Texte hinzugefügt.\n• Das Ausschalten über die DS-Firmware beendet jetzt den Emulator und führt zur Spieleliste zurück.\n\u2022 Der Name der App wurde von DraStic in DraStic+ geändert.\n\u2022 Infrarot zwischen Handys fragt jetzt nach Bestätigung und zeigt, wer mit wem verbunden ist.\n\u2022 Neue Schaltfläche „Trennen“ für Infrarot zwischen Handys.", "• Ajout du système de mises à jour.\n• Correction de quelques bugs graphiques (HeartGold, SoulSilver et Platine).\n• Ajout de textes traduits supplémentaires.\n• L’extinction depuis le firmware DS ferme maintenant l’émulateur et revient à la liste des jeux.\n\u2022 Le nom de l’application est passé de DraStic à DraStic+.\n\u2022 L’infrarouge entre téléphones demande maintenant une confirmation et indique qui est connecté avec qui.\n\u2022 Ajout d’un bouton Déconnecter pour l’infrarouge entre téléphones.", "• Aggiunto il sistema di aggiornamenti.\n• Corretti alcuni errori grafici (HeartGold, SoulSilver e Platino).\n• Aggiunti altri testi tradotti.\n• Lo spegnimento dal firmware DS ora chiude l’emulatore e torna all’elenco dei giochi.\n\u2022 Il nome dell’app è cambiato da DraStic a DraStic+.\n\u2022 L’infrarosso tra telefoni ora chiede conferma e mostra chi è connesso con chi.\n\u2022 Aggiunto il pulsante Disconnetti per gli infrarossi tra telefoni.", "• アップデート通知の仕組みを追加しました。\n• 一部の描画の不具合を修正しました（ハートゴールド・ソウルシルバー・プラチナ）。\n• 翻訳されたテキストを追加しました。\n• DSファームウェアから電源を切ると、エミュレータが終了してゲーム一覧に戻るようになりました。\n\u2022 アプリ名が DraStic から DraStic+ に変わりました。\n\u2022 端末間の赤外線は確認を求め、誰と誰が接続中かを表示するようになりました。\n\u2022 端末間の赤外線に「切断」ボタンを追加しました。", "• Adicionado o sistema de atualizações.\n• Corrigidas algumas falhas gráficas (HeartGold, SoulSilver e Platinum).\n• Adicionados mais textos traduzidos.\n• Desligar pelo firmware do DS agora fecha o emulador e volta à lista de jogos.\n\u2022 O nome do app mudou de DraStic para DraStic+.\n\u2022 O infravermelho entre celulares agora pede confirmação e mostra quem está conectado com quem.\n\u2022 Adicionado o botão Desconectar para o infravermelho entre celulares.", "• 新增更新系统。\n• 修复了一些图形问题（心金、魂银和白金）。\n• 新增了更多翻译文本。\n• 现在从 DS 固件关机会关闭模拟器并返回游戏列表。\n\u2022 应用名称已从 DraStic 改为 DraStic+。\n\u2022 手机间红外现在需要确认，并显示谁与谁已连接。\n\u2022 手机间红外新增“断开连接”按钮。");
             a("Buscar actualizaciones", "Check for updates", "Nach Updates suchen", "Rechercher des mises \u00e0 jour", "Cerca aggiornamenti", "\u30a2\u30c3\u30d7\u30c7\u30fc\u30c8\u3092\u78ba\u8a8d", "Procurar atualiza\u00e7\u00f5es", "\u68c0\u67e5\u66f4\u65b0");
             a("No se pudo buscar actualizaciones", "Could not check for updates", "Updates konnten nicht gesucht werden", "Impossible de rechercher des mises \u00e0 jour", "Impossibile cercare aggiornamenti", "\u30a2\u30c3\u30d7\u30c7\u30fc\u30c8\u3092\u78ba\u8a8d\u3067\u304d\u307e\u305b\u3093\u3067\u3057\u305f", "N\u00e3o foi poss\u00edvel procurar atualiza\u00e7\u00f5es", "\u65e0\u6cd5\u68c0\u67e5\u66f4\u65b0");
             a("Ya tienes la versi\u00f3n m\u00e1s reciente", "You already have the latest version", "Du hast bereits die neueste Version", "Vous avez d\u00e9j\u00e0 la derni\u00e8re version", "Hai gi\u00e0 la versione pi\u00f9 recente", "\u6700\u65b0\u30d0\u30fc\u30b8\u30e7\u30f3\u3092\u4f7f\u7528\u3057\u3066\u3044\u307e\u3059", "Voc\u00ea j\u00e1 tem a vers\u00e3o mais recente", "\u5df2\u662f\u6700\u65b0\u7248\u672c");
             a("Nueva versi\u00f3n disponible:", "New version available:", "Neue Version verf\u00fcgbar:", "Nouvelle version disponible :", "Nuova versione disponibile:", "\u65b0\u3057\u3044\u30d0\u30fc\u30b8\u30e7\u30f3\u304c\u3042\u308a\u307e\u3059\uff1a", "Nova vers\u00e3o dispon\u00edvel:", "\u6709\u65b0\u7248\u672c\uff1a");
             a("Actualizaci\u00f3n disponible", "Update available", "Update verf\u00fcgbar", "Mise \u00e0 jour disponible", "Aggiornamento disponibile", "\u30a2\u30c3\u30d7\u30c7\u30fc\u30c8\u304c\u3042\u308a\u307e\u3059", "Atualiza\u00e7\u00e3o dispon\u00edvel", "\u6709\u53ef\u7528\u66f4\u65b0");
+            a("Conexión activa", "Connection active", "Verbindung aktiv", "Connexion active", "Connessione attiva", "接続中", "Conexão ativa", "连接中");
+            a("Conexión activa (instancia 2)", "Connection active (instance 2)", "Verbindung aktiv (Instanz 2)", "Connexion active (instance 2)", "Connessione attiva (istanza 2)", "接続中（インスタンス2）", "Conexão ativa (instância 2)", "连接中（实例 2）");
+            a("Juego abierto", "Game open", "Spiel geöffnet", "Jeu ouvert", "Gioco aperto", "ゲーム起動中", "Jogo aberto", "游戏已打开");
+            a("Juego abierto (instancia 2)", "Game open (instance 2)", "Spiel geöffnet (Instanz 2)", "Jeu ouvert (instance 2)", "Gioco aperto (istanza 2)", "ゲーム起動中（インスタンス2）", "Jogo aberto (instância 2)", "游戏已打开（实例 2）");
             a("Actualizar", "Update", "Aktualisieren", "Mettre \u00e0 jour", "Aggiorna", "\u66f4\u65b0", "Atualizar", "\u66f4\u65b0");
             a("M\u00e1s tarde", "Later", "Sp\u00e4ter", "Plus tard", "Pi\u00f9 tardi", "\u5f8c\u3067", "Mais tarde", "\u7a0d\u540e");
             a("No volver a mostrar", "Don’t show again", "Nicht mehr anzeigen", "Ne plus afficher", "Non mostrare più", "今後表示しない", "Não mostrar novamente", "不再显示");
@@ -10480,7 +12804,8 @@ public final class Multiplayer implements View.OnClickListener {
             a("Licencias y creditos", "Licenses and credits", "Lizenzen und Danksagungen", "Licences et cr\u00e9dits", "Licenze e crediti", "\u30e9\u30a4\u30bb\u30f3\u30b9\u3068\u30af\u30ec\u30b8\u30c3\u30c8", "Licen\u00e7as e cr\u00e9ditos", "\u8bb8\u53ef\u8bc1\u548c\u81f4\u8c22");
             a("Acerca de", "About", "\u00dcber", "\u00c0 propos", "Informazioni", "\u3053\u306e\u30a2\u30d7\u30ea\u306b\u3064\u3044\u3066", "Sobre", "\u5173\u4e8e");
             a("Licencias y cr\u00e9ditos", "Licenses and credits", "Lizenzen und Danksagungen", "Licences et cr\u00e9dits", "Licenze e crediti", "\u30e9\u30a4\u30bb\u30f3\u30b9\u3068\u30af\u30ec\u30b8\u30c3\u30c8", "Licen\u00e7as e cr\u00e9ditos", "\u8bb8\u53ef\u8bc1\u548c\u81f4\u8c22");
-            a("\u2022 Esta es una versi\u00f3n no oficial y modificada de DraStic, sin relaci\u00f3n con sus desarrolladores originales.\n\n\u2022 El multijugador Wi-Fi local y la conexi\u00f3n WFC usan c\u00f3digo de melonDS (\u00a9 equipo de melonDS), bajo la licencia GPL-3.0 o posterior.\n\n\u2022 El n\u00facleo de emulaci\u00f3n es SeedlessDS-Core, bajo la licencia GPL-3.0 o posterior.\n\n\u2022 La red usa ENet (\u00a9 Lee Salzman), licencia MIT.\n\n\u2022 Este software se ofrece sin garant\u00eda de ning\u00fan tipo. Los textos completos de las licencias y el c\u00f3digo fuente correspondiente se pueden solicitar al autor de esta versi\u00f3n.", "\u2022 This is an unofficial, modified version of DraStic, unrelated to its original developers.\n\n\u2022 The local Wi-Fi multiplayer and the WFC connection use code from melonDS (\u00a9 the melonDS team), under the GPL-3.0 license or later.\n\n\u2022 The emulation core is SeedlessDS-Core, under the GPL-3.0 license or later.\n\n\u2022 Networking uses ENet (\u00a9 Lee Salzman), MIT license.\n\n\u2022 This software is provided without warranty of any kind. The full license texts and the corresponding source code can be requested from the author of this version.", "\u2022 Dies ist eine inoffizielle, modifizierte Version von DraStic, die in keiner Verbindung zu den urspr\u00fcnglichen Entwicklern steht.\n\n\u2022 Der lokale WLAN-Mehrspielermodus und die WFC-Verbindung verwenden Code von melonDS (\u00a9 das melonDS-Team) unter der Lizenz GPL-3.0 oder neuer.\n\n\u2022 Der Emulationskern ist SeedlessDS-Core unter der Lizenz GPL-3.0 oder neuer.\n\n\u2022 Das Netzwerk nutzt ENet (\u00a9 Lee Salzman), MIT-Lizenz.\n\n\u2022 Diese Software wird ohne jegliche Garantie bereitgestellt. Die vollst\u00e4ndigen Lizenztexte und der zugeh\u00f6rige Quellcode k\u00f6nnen beim Autor dieser Version angefordert werden.", "\u2022 Il s'agit d'une version non officielle et modifi\u00e9e de DraStic, sans lien avec ses d\u00e9veloppeurs d'origine.\n\n\u2022 Le multijoueur Wi-Fi local et la connexion WFC utilisent du code de melonDS (\u00a9 l'\u00e9quipe melonDS), sous licence GPL-3.0 ou ult\u00e9rieure.\n\n\u2022 Le noyau d'\u00e9mulation est SeedlessDS-Core, sous licence GPL-3.0 ou ult\u00e9rieure.\n\n\u2022 Le r\u00e9seau utilise ENet (\u00a9 Lee Salzman), licence MIT.\n\n\u2022 Ce logiciel est fourni sans garantie d'aucune sorte. Les textes complets des licences et le code source correspondant peuvent \u00eatre demand\u00e9s \u00e0 l'auteur de cette version.", "\u2022 Questa \u00e8 una versione non ufficiale e modificata di DraStic, senza alcun legame con i suoi sviluppatori originali.\n\n\u2022 Il multigiocatore Wi-Fi locale e la connessione WFC usano codice di melonDS (\u00a9 il team di melonDS), con licenza GPL-3.0 o successiva.\n\n\u2022 Il core di emulazione \u00e8 SeedlessDS-Core, con licenza GPL-3.0 o successiva.\n\n\u2022 La rete usa ENet (\u00a9 Lee Salzman), licenza MIT.\n\n\u2022 Questo software \u00e8 fornito senza garanzia di alcun tipo. I testi completi delle licenze e il codice sorgente corrispondente possono essere richiesti all'autore di questa versione.", "\u2022 \u3053\u308c\u306fDraStic\u306e\u975e\u516c\u5f0f\u306e\u6539\u5909\u7248\u3067\u3042\u308a\u3001\u5143\u306e\u958b\u767a\u8005\u3068\u306f\u95a2\u4fc2\u3042\u308a\u307e\u305b\u3093\u3002\n\n\u2022 \u30ed\u30fc\u30ab\u30ebWi-Fi\u30de\u30eb\u30c1\u30d7\u30ec\u30a4\u3068WFC\u63a5\u7d9a\u306b\u306f\u3001melonDS(\u00a9 melonDS\u30c1\u30fc\u30e0)\u306e\u30b3\u30fc\u30c9\u3092\u4f7f\u7528\u3057\u3066\u304a\u308a\u3001GPL-3.0\u4ee5\u964d\u306e\u30e9\u30a4\u30bb\u30f3\u30b9\u306b\u57fa\u3065\u304d\u307e\u3059\u3002\n\n\u2022 \u30a8\u30df\u30e5\u30ec\u30fc\u30b7\u30e7\u30f3\u30b3\u30a2\u306fSeedlessDS-Core\u3067\u3001GPL-3.0\u4ee5\u964d\u306e\u30e9\u30a4\u30bb\u30f3\u30b9\u306b\u57fa\u3065\u304d\u307e\u3059\u3002\n\n\u2022 \u30cd\u30c3\u30c8\u30ef\u30fc\u30af\u306b\u306fENet(\u00a9 Lee Salzman)\u3092\u4f7f\u7528\u3057\u3066\u304a\u308a\u3001MIT\u30e9\u30a4\u30bb\u30f3\u30b9\u3067\u3059\u3002\n\n\u2022 \u672c\u30bd\u30d5\u30c8\u30a6\u30a7\u30a2\u306f\u3044\u304b\u306a\u308b\u4fdd\u8a3c\u3082\u306a\u304f\u63d0\u4f9b\u3055\u308c\u307e\u3059\u3002\u30e9\u30a4\u30bb\u30f3\u30b9\u306e\u5168\u6587\u3068\u5bfe\u5fdc\u3059\u308b\u30bd\u30fc\u30b9\u30b3\u30fc\u30c9\u306f\u3001\u3053\u306e\u30d0\u30fc\u30b8\u30e7\u30f3\u306e\u4f5c\u8005\u306b\u8acb\u6c42\u3067\u304d\u307e\u3059\u3002", "\u2022 Esta \u00e9 uma vers\u00e3o n\u00e3o oficial e modificada do DraStic, sem rela\u00e7\u00e3o com seus desenvolvedores originais.\n\n\u2022 O multijogador Wi-Fi local e a conex\u00e3o WFC usam c\u00f3digo do melonDS (\u00a9 equipe do melonDS), sob a licen\u00e7a GPL-3.0 ou posterior.\n\n\u2022 O n\u00facleo de emula\u00e7\u00e3o \u00e9 o SeedlessDS-Core, sob a licen\u00e7a GPL-3.0 ou posterior.\n\n\u2022 A rede usa o ENet (\u00a9 Lee Salzman), licen\u00e7a MIT.\n\n\u2022 Este software \u00e9 oferecido sem garantia de nenhum tipo. Os textos completos das licen\u00e7as e o c\u00f3digo-fonte correspondente podem ser solicitados ao autor desta vers\u00e3o.", "\u2022 \u8fd9\u662f DraStic \u7684\u975e\u5b98\u65b9\u4fee\u6539\u7248\uff0c\u4e0e\u5176\u539f\u5f00\u53d1\u8005\u6ca1\u6709\u5173\u7cfb\u3002\n\n\u2022 \u672c\u5730 Wi-Fi \u591a\u4eba\u8054\u673a\u548c WFC \u8fde\u63a5\u4f7f\u7528\u4e86 melonDS\uff08\u00a9 melonDS \u56e2\u961f\uff09\u7684\u4ee3\u7801\uff0c\u9075\u5faa GPL-3.0 \u6216\u66f4\u9ad8\u7248\u672c\u8bb8\u53ef\u8bc1\u3002\n\n\u2022 \u6a21\u62df\u5185\u6838\u662f SeedlessDS-Core\uff0c\u9075\u5faa GPL-3.0 \u6216\u66f4\u9ad8\u7248\u672c\u8bb8\u53ef\u8bc1\u3002\n\n\u2022 \u7f51\u7edc\u90e8\u5206\u4f7f\u7528 ENet\uff08\u00a9 Lee Salzman\uff09\uff0cMIT \u8bb8\u53ef\u8bc1\u3002\n\n\u2022 \u672c\u8f6f\u4ef6\u4e0d\u63d0\u4f9b\u4efb\u4f55\u5f62\u5f0f\u7684\u62c5\u4fdd\u3002\u8bb8\u53ef\u8bc1\u5168\u6587\u4ee5\u53ca\u5bf9\u5e94\u7684\u6e90\u4ee3\u7801\u53ef\u5411\u672c\u7248\u672c\u7684\u4f5c\u8005\u7d22\u53d6\u3002");
+            a("\u2022 Esta es una versi\u00f3n no oficial y modificada de DraStic, sin relaci\u00f3n con sus desarrolladores originales.\n\n\u2022 El multijugador Wi-Fi local y la conexi\u00f3n WFC usan c\u00f3digo de melonDS (\u00a9 equipo de melonDS), bajo la licencia GPL-3.0 o posterior.\n\n\u2022 El n\u00facleo de emulaci\u00f3n es SeedlessDS-Core, bajo la licencia GPL-3.0 o posterior.\n\n\u2022 La red usa ENet (\u00a9 Lee Salzman), licencia MIT.\n\n• El Pokéwalker virtual (solo en 64 bits) usa código de silver115/WatermelonDS y silver115/melonDS-android (rama melonds-pokewalker), bajo la licencia GPL-3.0 o posterior. Se basa en la investigación pública de Dmitry Grinberg, mamba2410 (reverse-pokewalker), picowalker, melonDS-IR (DaveuRrr, Ceravia) y pret/pokeheartgold. Los nombres de Pokémon y objetos son datos de PokeAPI, licencia BSD-3-Clause.\n\n\u2022 Este software se ofrece sin garant\u00eda de ning\u00fan tipo. Los textos completos de las licencias y el c\u00f3digo fuente correspondiente se pueden solicitar al autor de esta versi\u00f3n.", "\u2022 This is an unofficial, modified version of DraStic, unrelated to its original developers.\n\n\u2022 The local Wi-Fi multiplayer and the WFC connection use code from melonDS (\u00a9 the melonDS team), under the GPL-3.0 license or later.\n\n\u2022 The emulation core is SeedlessDS-Core, under the GPL-3.0 license or later.\n\n\u2022 Networking uses ENet (\u00a9 Lee Salzman), MIT license.\n\n• The virtual Pokéwalker (64-bit only) uses code from silver115/WatermelonDS and silver115/melonDS-android (melonds-pokewalker branch), under the GPL-3.0 license or later. It is based on public research by Dmitry Grinberg, mamba2410 (reverse-pokewalker), picowalker, melonDS-IR (DaveuRrr, Ceravia) and pret/pokeheartgold. Pokémon and item names are data from PokeAPI, BSD-3-Clause license.\n\n\u2022 This software is provided without warranty of any kind. The full license texts and the corresponding source code can be requested from the author of this version.", "\u2022 Dies ist eine inoffizielle, modifizierte Version von DraStic, die in keiner Verbindung zu den urspr\u00fcnglichen Entwicklern steht.\n\n\u2022 Der lokale WLAN-Mehrspielermodus und die WFC-Verbindung verwenden Code von melonDS (\u00a9 das melonDS-Team) unter der Lizenz GPL-3.0 oder neuer.\n\n\u2022 Der Emulationskern ist SeedlessDS-Core unter der Lizenz GPL-3.0 oder neuer.\n\n\u2022 Das Netzwerk nutzt ENet (\u00a9 Lee Salzman), MIT-Lizenz.\n\n• Der virtuelle Pokéwalker (nur 64 Bit) verwendet Code von silver115/WatermelonDS und silver115/melonDS-android (Zweig melonds-pokewalker) unter der Lizenz GPL-3.0 oder neuer. Er basiert auf öffentlicher Forschung von Dmitry Grinberg, mamba2410 (reverse-pokewalker), picowalker, melonDS-IR (DaveuRrr, Ceravia) und pret/pokeheartgold. Die Namen der Pokémon und Items sind Daten von PokeAPI, BSD-3-Clause-Lizenz.\n\n\u2022 Diese Software wird ohne jegliche Garantie bereitgestellt. Die vollst\u00e4ndigen Lizenztexte und der zugeh\u00f6rige Quellcode k\u00f6nnen beim Autor dieser Version angefordert werden.", "\u2022 Il s'agit d'une version non officielle et modifi\u00e9e de DraStic, sans lien avec ses d\u00e9veloppeurs d'origine.\n\n\u2022 Le multijoueur Wi-Fi local et la connexion WFC utilisent du code de melonDS (\u00a9 l'\u00e9quipe melonDS), sous licence GPL-3.0 ou ult\u00e9rieure.\n\n\u2022 Le noyau d'\u00e9mulation est SeedlessDS-Core, sous licence GPL-3.0 ou ult\u00e9rieure.\n\n\u2022 Le r\u00e9seau utilise ENet (\u00a9 Lee Salzman), licence MIT.\n\n• Le Pokéwalker virtuel (64 bits uniquement) utilise du code de silver115/WatermelonDS et silver115/melonDS-android (branche melonds-pokewalker), sous licence GPL-3.0 ou ultérieure. Il s'appuie sur les recherches publiques de Dmitry Grinberg, mamba2410 (reverse-pokewalker), picowalker, melonDS-IR (DaveuRrr, Ceravia) et pret/pokeheartgold. Les noms des Pokémon et des objets sont des données de PokeAPI, licence BSD-3-Clause.\n\n\u2022 Ce logiciel est fourni sans garantie d'aucune sorte. Les textes complets des licences et le code source correspondant peuvent \u00eatre demand\u00e9s \u00e0 l'auteur de cette version.", "\u2022 Questa \u00e8 una versione non ufficiale e modificata di DraStic, senza alcun legame con i suoi sviluppatori originali.\n\n\u2022 Il multigiocatore Wi-Fi locale e la connessione WFC usano codice di melonDS (\u00a9 il team di melonDS), con licenza GPL-3.0 o successiva.\n\n\u2022 Il core di emulazione \u00e8 SeedlessDS-Core, con licenza GPL-3.0 o successiva.\n\n\u2022 La rete usa ENet (\u00a9 Lee Salzman), licenza MIT.\n\n• Il Pokéwalker virtuale (solo 64 bit) usa codice di silver115/WatermelonDS e silver115/melonDS-android (ramo melonds-pokewalker), con licenza GPL-3.0 o successiva. Si basa sulle ricerche pubbliche di Dmitry Grinberg, mamba2410 (reverse-pokewalker), picowalker, melonDS-IR (DaveuRrr, Ceravia) e pret/pokeheartgold. I nomi di Pokémon e strumenti sono dati di PokeAPI, licenza BSD-3-Clause.\n\n\u2022 Questo software \u00e8 fornito senza garanzia di alcun tipo. I testi completi delle licenze e il codice sorgente corrispondente possono essere richiesti all'autore di questa versione.", "\u2022 \u3053\u308c\u306fDraStic\u306e\u975e\u516c\u5f0f\u306e\u6539\u5909\u7248\u3067\u3042\u308a\u3001\u5143\u306e\u958b\u767a\u8005\u3068\u306f\u95a2\u4fc2\u3042\u308a\u307e\u305b\u3093\u3002\n\n\u2022 \u30ed\u30fc\u30ab\u30ebWi-Fi\u30de\u30eb\u30c1\u30d7\u30ec\u30a4\u3068WFC\u63a5\u7d9a\u306b\u306f\u3001melonDS(\u00a9 melonDS\u30c1\u30fc\u30e0)\u306e\u30b3\u30fc\u30c9\u3092\u4f7f\u7528\u3057\u3066\u304a\u308a\u3001GPL-3.0\u4ee5\u964d\u306e\u30e9\u30a4\u30bb\u30f3\u30b9\u306b\u57fa\u3065\u304d\u307e\u3059\u3002\n\n\u2022 \u30a8\u30df\u30e5\u30ec\u30fc\u30b7\u30e7\u30f3\u30b3\u30a2\u306fSeedlessDS-Core\u3067\u3001GPL-3.0\u4ee5\u964d\u306e\u30e9\u30a4\u30bb\u30f3\u30b9\u306b\u57fa\u3065\u304d\u307e\u3059\u3002\n\n\u2022 \u30cd\u30c3\u30c8\u30ef\u30fc\u30af\u306b\u306fENet(\u00a9 Lee Salzman)\u3092\u4f7f\u7528\u3057\u3066\u304a\u308a\u3001MIT\u30e9\u30a4\u30bb\u30f3\u30b9\u3067\u3059\u3002\n\n• バーチャルポケウォーカー（64ビット版のみ）は、silver115/WatermelonDSとsilver115/melonDS-android（melonds-pokewalkerブランチ）のコードを使用しており、GPL-3.0以降のライセンスに基づきます。Dmitry Grinberg、mamba2410（reverse-pokewalker）、picowalker、melonDS-IR（DaveuRrr、Ceravia）、pret/pokeheartgoldの公開研究を基にしています。ポケモンと道具の名前はPokeAPIのデータで、BSD-3-Clauseライセンスです。\n\n\u2022 \u672c\u30bd\u30d5\u30c8\u30a6\u30a7\u30a2\u306f\u3044\u304b\u306a\u308b\u4fdd\u8a3c\u3082\u306a\u304f\u63d0\u4f9b\u3055\u308c\u307e\u3059\u3002\u30e9\u30a4\u30bb\u30f3\u30b9\u306e\u5168\u6587\u3068\u5bfe\u5fdc\u3059\u308b\u30bd\u30fc\u30b9\u30b3\u30fc\u30c9\u306f\u3001\u3053\u306e\u30d0\u30fc\u30b8\u30e7\u30f3\u306e\u4f5c\u8005\u306b\u8acb\u6c42\u3067\u304d\u307e\u3059\u3002", "\u2022 Esta \u00e9 uma vers\u00e3o n\u00e3o oficial e modificada do DraStic, sem rela\u00e7\u00e3o com seus desenvolvedores originais.\n\n\u2022 O multijogador Wi-Fi local e a conex\u00e3o WFC usam c\u00f3digo do melonDS (\u00a9 equipe do melonDS), sob a licen\u00e7a GPL-3.0 ou posterior.\n\n\u2022 O n\u00facleo de emula\u00e7\u00e3o \u00e9 o SeedlessDS-Core, sob a licen\u00e7a GPL-3.0 ou posterior.\n\n\u2022 A rede usa o ENet (\u00a9 Lee Salzman), licen\u00e7a MIT.\n\n• O Pokéwalker virtual (somente 64 bits) usa código de silver115/WatermelonDS e silver115/melonDS-android (ramo melonds-pokewalker), sob a licença GPL-3.0 ou posterior. É baseado em pesquisas públicas de Dmitry Grinberg, mamba2410 (reverse-pokewalker), picowalker, melonDS-IR (DaveuRrr, Ceravia) e pret/pokeheartgold. Os nomes de Pokémon e itens são dados da PokeAPI, licença BSD-3-Clause.\n\n\u2022 Este software \u00e9 oferecido sem garantia de nenhum tipo. Os textos completos das licen\u00e7as e o c\u00f3digo-fonte correspondente podem ser solicitados ao autor desta vers\u00e3o.", "\u2022 \u8fd9\u662f DraStic \u7684\u975e\u5b98\u65b9\u4fee\u6539\u7248\uff0c\u4e0e\u5176\u539f\u5f00\u53d1\u8005\u6ca1\u6709\u5173\u7cfb\u3002\n\n\u2022 \u672c\u5730 Wi-Fi \u591a\u4eba\u8054\u673a\u548c WFC \u8fde\u63a5\u4f7f\u7528\u4e86 melonDS\uff08\u00a9 melonDS \u56e2\u961f\uff09\u7684\u4ee3\u7801\uff0c\u9075\u5faa GPL-3.0 \u6216\u66f4\u9ad8\u7248\u672c\u8bb8\u53ef\u8bc1\u3002\n\n\u2022 \u6a21\u62df\u5185\u6838\u662f SeedlessDS-Core\uff0c\u9075\u5faa GPL-3.0 \u6216\u66f4\u9ad8\u7248\u672c\u8bb8\u53ef\u8bc1\u3002\n\n\u2022 \u7f51\u7edc\u90e8\u5206\u4f7f\u7528 ENet\uff08\u00a9 Lee Salzman\uff09\uff0cMIT \u8bb8\u53ef\u8bc1\u3002\n\n• 虚拟 Pokéwalker（仅限 64 位）使用了 silver115/WatermelonDS 和 silver115/melonDS-android（melonds-pokewalker 分支）的代码，遵循 GPL-3.0 或更高版本许可证。它基于 Dmitry Grinberg、mamba2410（reverse-pokewalker）、picowalker、melonDS-IR（DaveuRrr、Ceravia）和 pret/pokeheartgold 的公开研究。宝可梦和道具名称数据来自 PokeAPI，采用 BSD-3-Clause 许可证。\n\n\u2022 \u672c\u8f6f\u4ef6\u4e0d\u63d0\u4f9b\u4efb\u4f55\u5f62\u5f0f\u7684\u62c5\u4fdd\u3002\u8bb8\u53ef\u8bc1\u5168\u6587\u4ee5\u53ca\u5bf9\u5e94\u7684\u6e90\u4ee3\u7801\u53ef\u5411\u672c\u7248\u672c\u7684\u4f5c\u8005\u7d22\u53d6\u3002");
+            a("Si alguien te vendió este software, por favor exige la devolución de tu dinero.", "If someone sold you this software, please demand your money back.", "Falls dir jemand diese Software verkauft hat, verlange bitte dein Geld zurück.", "Si quelqu’un vous a vendu ce logiciel, veuillez exiger le remboursement de votre argent.", "Se qualcuno ti ha venduto questo software, pretendi la restituzione dei tuoi soldi.", "このソフトウェアを誰かから購入した場合は、返金を求めてください。", "Se alguém vendeu este software para você, exija seu dinheiro de volta.", "如果有人向你出售了本软件，请要求退款。");
             a("En Android 10 o superior, DraStic usar\u00E1 su carpeta interna de datos para las partidas guardadas. Puedes acceder a ella con la app Archivos de Android y elegir otra carpeta en Opciones \u2192 Ajustes generales.", "On Android 10+, DraStic will use its internal app data folder for saves. You can access it with the Android Files app, and you can choose a different folder in Options \u2192 General.", "Ab Android 10 verwendet DraStic seinen internen App-Datenordner f\u00FCr Spielst\u00E4nde. Du kannst mit der Android-App \u201EDateien\u201C darauf zugreifen und unter Optionen \u2192 Allgemein einen anderen Ordner w\u00E4hlen.", "Sur Android 10 et versions ult\u00E9rieures, DraStic utilise son dossier de donn\u00E9es interne pour les sauvegardes. Vous pouvez y acc\u00E9der avec l\u2019application Fichiers d\u2019Android et choisir un autre dossier dans Options \u2192 G\u00E9n\u00E9ral.", "Su Android 10 e versioni successive, DraStic user\u00E0 la propria cartella dati interna per i salvataggi. Puoi accedervi con l\u2019app File di Android e scegliere un\u2019altra cartella in Opzioni \u2192 Generali.", "Android 10\u4EE5\u964D\u3067\u306F\u3001DraStic\u306F\u30BB\u30FC\u30D6\u30C7\u30FC\u30BF\u306B\u30A2\u30D7\u30EA\u5185\u90E8\u306E\u30C7\u30FC\u30BF\u30D5\u30A9\u30EB\u30C0\u3092\u4F7F\u7528\u3057\u307E\u3059\u3002Android\u306E\u300C\u30D5\u30A1\u30A4\u30EB\u300D\u30A2\u30D7\u30EA\u304B\u3089\u30A2\u30AF\u30BB\u30B9\u3067\u304D\u3001\u30AA\u30D7\u30B7\u30E7\u30F3 \u2192 \u4E00\u822C\u3067\u5225\u306E\u30D5\u30A9\u30EB\u30C0\u3092\u9078\u3079\u307E\u3059\u3002", "No Android 10 ou superior, o DraStic usar\u00E1 sua pasta interna de dados para os saves. Voc\u00EA pode acess\u00E1-la pelo app Arquivos do Android e escolher outra pasta em Op\u00E7\u00F5es \u2192 Geral.", "\u5728 Android 10 \u53CA\u4EE5\u4E0A\u7248\u672C\u4E2D\uFF0CDraStic \u5C06\u4F7F\u7528\u5E94\u7528\u7684\u5185\u90E8\u6570\u636E\u6587\u4EF6\u5939\u4FDD\u5B58\u5B58\u6863\u3002\u53EF\u901A\u8FC7 Android \u7684\u201C\u6587\u4EF6\u201D\u5E94\u7528\u8BBF\u95EE\uFF0C\u4E5F\u53EF\u5728\u201C\u9009\u9879 \u2192 \u5E38\u89C4\u201D\u4E2D\u9009\u62E9\u5176\u4ED6\u6587\u4EF6\u5939\u3002");
             a("Cierra el juego para cambiar System Directory", "Close the game to change System Directory", "Beende das Spiel, um System Directory zu \u00e4ndern", "Fermez le jeu pour changer System Directory", "Chiudi il gioco per cambiare System Directory", "System Directory \u3092\u5909\u66f4\u3059\u308b\u306b\u306f\u30b2\u30fc\u30e0\u3092\u7d42\u4e86\u3057\u3066\u304f\u3060\u3055\u3044", "Feche o jogo para alterar o System Directory", "\u8bf7\u5173\u95ed\u6e38\u620f\u540e\u518d\u66f4\u6539 System Directory");
             a("System Directory no est\u00e1 disponible con las 2 instancias activas", "System Directory is not available with both instances active", "System Directory ist nicht verf\u00fcgbar, wenn beide Instanzen aktiv sind", "System Directory est indisponible avec les 2 instances actives", "System Directory non \u00e8 disponibile con le 2 istanze attive", "2\u3064\u306e\u30a4\u30f3\u30b9\u30bf\u30f3\u30b9\u304c\u52d5\u4f5c\u4e2d\u306f System Directory \u3092\u5229\u7528\u3067\u304d\u307e\u305b\u3093", "O System Directory n\u00e3o est\u00e1 dispon\u00edvel com as 2 inst\u00e2ncias ativas", "\u4e24\u4e2a\u5b9e\u4f8b\u90fd\u5728\u8fd0\u884c\u65f6\uff0cSystem Directory \u4e0d\u53ef\u7528");

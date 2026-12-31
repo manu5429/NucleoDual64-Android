@@ -395,7 +395,7 @@ extern "C" volatile int seedless_mp_peer_build = 0;       /* invitado: version d
 extern "C" volatile int seedless_mp_rejected_build = 0;   /* anfitrion: version de la app del ultimo que intento entrar */
 extern "C" volatile int seedless_mp_rejected_count = 0;   /* anfitrion: intentos de entrar con otra version */
 #ifndef SEEDLESS_APP_BUILD
-#define SEEDLESS_APP_BUILD 30
+#define SEEDLESS_APP_BUILD 31
 #endif
 extern "C" int seedless_mp_app_build(void) { return SEEDLESS_APP_BUILD; }
 
@@ -586,6 +586,27 @@ extern "C" void seedless_mp_game_stopped()
     if (!value.lan) value.enabled = false;
     value.update();
 }
+extern "C" void seedless_mp_set_mac(const uint8_t mac[6])
+{
+    auto& value = session();
+    std::lock_guard<std::mutex> lock(value.mutex);
+    std::memcpy(value.mac, mac, sizeof(value.mac));
+    value.update();
+}
+/* IP (en orden de red) de los demas jugadores de la sala: el infrarrojo solo habla con ellos. */
+extern "C" int seedless_mp_peers(uint32_t* ips, int maximum)
+{
+    auto& value = session();
+    std::lock_guard<std::mutex> lock(value.mutex);
+    if (!value.enabled || !value.lan) return 0;
+    int count = 0;
+    for (const auto& player : value.lan->GetPlayerList()) {
+        if (player.IsLocalPlayer || (player.Status != melonDS::LAN::Player_Client && player.Status != melonDS::LAN::Player_Host)
+            || player.Address == 0 || address(player.Address).rfind("127.", 0) == 0 || count >= maximum) continue;
+        ips[count++] = player.Address;
+    }
+    return count;
+}
 extern "C" void seedless_mp_mac(uint8_t mac[6])
 {
     auto& value = session();
@@ -609,6 +630,9 @@ extern "C" void seedless_mp_bind_wm(void* owner)
     std::lock_guard<std::mutex> lock(value.mutex);
     value.wm_owner = owner;
 }
+
+/* medicion: microsegundos que el servicio WM paso esperando datos (wm64.cpp) */
+std::atomic<unsigned> seedless_wm_slept_us{0};
 
 namespace melonDS::Platform {
 static bool owns(const Session& value, const void* owner)
@@ -679,6 +703,9 @@ void MP_WMReset(void* owner)
 
 void Sleep(u64 microseconds)
 {
+    const auto before = std::chrono::steady_clock::now();
     std::this_thread::sleep_for(std::chrono::microseconds(microseconds));
+    seedless_wm_slept_us += static_cast<unsigned>(std::chrono::duration_cast<std::chrono::microseconds>(
+        std::chrono::steady_clock::now() - before).count());
 }
 }

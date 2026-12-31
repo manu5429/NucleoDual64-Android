@@ -1,0 +1,9 @@
+<b>Version 2.7.2 (32 Bits) (unofficial):
+
+- Il nome dell’app è cambiato da DraStic a DraStic+.
+- Aggiunto il supporto a una seconda istanza.
+- Aggiunta la connettività Wi-Fi locale e WFC.
+- Aggiunto il supporto a firmware e BIOS.
+- Aggiunto il supporto agli indirizzi MAC.
+- Corretta la connettività di Inazuma Eleven.
+- Ora il Wi-Fi locale e ZeroTier funzionano tra dispositivi a 32 e 64 bit.

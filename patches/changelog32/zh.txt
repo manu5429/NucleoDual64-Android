@@ -1,0 +1,9 @@
+<b>Version 2.7.2 (32 Bits) (unofficial):
+
+- 应用名称已从 DraStic 改为 DraStic+。
+- 新增第二实例支持。
+- 新增本地 Wi-Fi 和 WFC 连接。
+- 新增固件和 BIOS 支持。
+- 新增 MAC 地址支持。
+- 修复了《闪电十一人》的连接问题。
+- 现在本地 Wi-Fi 和 ZeroTier 可在 32 位与 64 位设备之间使用。

@@ -32,6 +32,8 @@ int seedless_mp_enabled(void);
 int seedless_mp_game_started(int firmware_boot);
 void seedless_mp_game_stopped(void);
 void seedless_mp_mac(uint8_t mac[6]);
+int seedless_mp_peers(uint32_t *ips, int maximum); /* los demas jugadores de la sala */
+void seedless_mp_set_mac(const uint8_t mac[6]);   /* la MAC con la que el juego esta en la sala */
 void seedless_mp_bind(seedless_wifi_callbacks_t *callbacks);
 
 #ifdef __cplusplus

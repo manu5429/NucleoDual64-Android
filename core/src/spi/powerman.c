@@ -31,7 +31,7 @@ void spi_powerman_deselect(spi_powerman_t *pm)
 }
 
 void spi_powerman_reset(spi_powerman_t *pm) {
-    pm->regs[0] = 0x7f;
+    pm->regs[0] = 0x3f;
     pm->regs[1] = 0;
     pm->regs[2] = 0;
     pm->regs[3] = 0;

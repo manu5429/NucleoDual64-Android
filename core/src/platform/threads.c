@@ -7,6 +7,7 @@
 #include "blob_symbols.h"
 #include "present_hook.h"
 #include "frontend/video_out_gl.h"
+#include "frontend/frontend.h"
 #include <stdlib.h>
 #include <time.h>
 #include <pthread.h>
@@ -424,6 +425,18 @@ int nds_wait_screen_update(nds_t *nds)
     return frame_ready;
 }
 
+/* Espera corta (ms) sobre la condicion de pantalla; g->cond usa el reloj por defecto (CLOCK_REALTIME). */
+static int screen_cond_wait_ms(void *cond, void *mutex, long ms)
+{
+    struct timespec ts;
+    clock_gettime(CLOCK_REALTIME, &ts);
+    ts.tv_nsec += ms * 1000000L;
+    if (ts.tv_nsec >= 1000000000L) { ts.tv_sec++; ts.tv_nsec -= 1000000000L; }
+    return pthread_cond_timedwait((pthread_cond_t *)cond, (pthread_mutex_t *)mutex, &ts);
+}
+
+/* El hilo de pantalla espera aqui cada cuadro. Si el juego ya termino (apagado desde el firmware o salir), no llegan
+ * mas cuadros: esperar sin limite dejaba colgado GLSurfaceView.onPause() en el hilo principal ("no responde"). */
 int platform_doublebuffer_wait(void) {
 
     void *m = VIDEO_OUT_GL->mutex;
@@ -431,14 +444,16 @@ int platform_doublebuffer_wait(void) {
 
     nds_platform_default()->threads.mutex_lock(m);
 
-    if (recon_present_mode & RECON_PRESENT_PREDICATE) {
-        while (recon_present_seen == recon_present_flips) {
-            nds_platform_default()->threads.cond_wait(cond, m);
+    int predicate = (recon_present_mode & RECON_PRESENT_PREDICATE) != 0;
+    while (!predicate || recon_present_seen == recon_present_flips) {
+        if (__atomic_load_n(&FRONTEND->quit_request, __ATOMIC_ACQUIRE) != 0) {
+            screen_cond_wait_ms(cond, m, 16);      /* sin girar en vacio */
+            break;
         }
-        recon_present_seen = recon_present_flips;
-        return nds_platform_default()->threads.mutex_unlock(m);
+        if (screen_cond_wait_ms(cond, m, 50) != ETIMEDOUT && !predicate)
+            break;                                 /* sin predicado: una senal = un cuadro, como antes */
     }
-    nds_platform_default()->threads.cond_wait(cond, m);
+    if (predicate) recon_present_seen = recon_present_flips;
     return nds_platform_default()->threads.mutex_unlock(m);
 }
 static int (*core_lock_2)(void *);

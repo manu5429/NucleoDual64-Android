@@ -1870,6 +1870,7 @@ void state_read_spi_block(spi_t *spi, uint8_t *reader, uint32_t size)
     spi->powerman.index = cur[1];
     cur += 2;
     memcpy(spi->powerman.regs, cur, sizeof spi->powerman.regs);
+    spi->powerman.regs[0] &= 0xbf; /* older states had the power off bit set */
     memcpy(spi->reserved_0, cur + sizeof spi->powerman.regs, 8 - sizeof spi->powerman.regs);
     cur += 8;
     state_stream_seek(reader, cur);

@@ -2,32 +2,56 @@
 
 Este es un proyecto hecho para seguir disfrutando los juegos de Nintendo DS en teléfonos Android de 64 y 32 bits, con multijugador y varias mejoras.
 
-**Importante:** el multijugador, el WFC, la 2da instancia y las demás funciones nuevas son solo de la versión de 64 bits (2.7.1 Beta). La de 32 bits (2.7.0 Beta) no las tiene.
+**Versión actual: 2.7.2 BETA para 64 y 32 bits.** La app ahora se llama **DraStic+**. La de 32 bits ya tiene 2da instancia, Wi-Fi local, WFC y firmware/BIOS, pero no las funciones de infrarrojo ni el Pokéwalker.
 
 Antes de seguir, algo importante: **no es una versión oficial de DraStic**. No tengo relación con sus creadores y ellos no dan soporte a este proyecto. Aquí tampoco encontrarás juegos, BIOS ni el APK de DraStic: cada persona usa su propia copia.
 
 ## Qué necesitas
 
-- Android 8.0 o superior para la versión de 64 bits.
-- Para la versión de 64 bits: procesador y sistema arm64-v8a. Usa el motor SeedlessDS-Core, reconstruido a partir de DraStic.
-- Para la versión de 32 bits: Android 4.0 o superior y un teléfono que admita apps de 32 bits.
+- Para la versión de 64 bits: Android 7.0 o superior y un teléfono que admita apps de 64 bits (arm64-v8a). Usa el motor SeedlessDS-Core, reconstruido a partir de DraStic. Algunos teléfonos de 64 bits también admiten apps de 32 bits.
+- Para la versión de 32 bits: Android 7.0 o superior y un teléfono que admita apps de 32 bits.
 - Tu propia copia de DraStic r2.6.0.4a.
 
 Si algo falla, cuéntalo en la pestaña *Issues*: di qué teléfono usas, tu versión de Android, el juego y qué estabas haciendo. Con eso es mucho más fácil encontrar el problema.
 
 ## Qué hay de nuevo
 
-### Versión 2.7.1 Beta (64 Bits) (unofficial)
+por: ぐ manuel ゞ  
+Última modificación: 30/12/2026
+
+### Versión 2.7.2 (64 Bits) (unofficial)
+
+- El nombre de la app cambió de DraStic a DraStic+.
+- El infrarrojo entre teléfonos ahora pide confirmación y muestra quién está conectado con quién.
+- Se agregó el botón Desconectar para el infrarrojo entre teléfonos.
+- Se agregó infrarrojo entre las dos instancias: en 5ª gen funciona con el Metro Batalla, combates y otras funciones; en 4ª gen (HeartGold y SoulSilver), con el Pokéwalker.
+- Ahora se puede usar el infrarrojo entre dos teléfonos por Wi-Fi local y ZeroTier.
+- Se corrigió que dos teléfonos con el mismo apodo quedaran con la misma MAC en una sala.
+- Con el infrarrojo entre teléfonos, los trucos solo funcionan si el anfitrión de la sala los permite.
+- En el infrarrojo entre teléfonos, ahora cada jugador elige manualmente con quién conectarse dentro de la sala.
+- Se agregaron las opciones del Pokéwalker.
+- Se corrigieron fallos visuales de sprites en HeartGold y Platino.
+- Se arregló la conectividad de Inazuma Eleven.
+- Ahora el Wi-Fi local y ZeroTier funcionan entre dispositivos de 32 y 64 bits.
+
+### Versión 2.7.2 (32 Bits) (unofficial)
+
+- El nombre de la app cambió de DraStic a DraStic+.
+- Se agregó soporte para una segunda instancia.
+- Se agregó conectividad Wi-Fi local y WFC.
+- Se agregó soporte para firmware y BIOS.
+- Se agregó soporte para direcciones MAC.
+- Se arregló la conectividad de Inazuma Eleven.
+- Ahora el Wi-Fi local y ZeroTier funcionan entre dispositivos de 32 y 64 bits.
+
+### Versión 2.7.1 Beta (64 y 32 Bits) (unofficial)
 - Se agregó el sistema de actualizaciones.
 - Se arreglaron algunos fallos gráficos (HeartGold, SoulSilver y Platino).
 - Se añadieron más textos traducidos.
 - Ahora el apagado del firmware DS cierra el emulador y regresa a la lista de juegos.
-- Los iconos de Ayuda se ven en todos los idiomas.
-- La Ayuda, el historial de cambios y «Licencias y créditos» salen en el idioma elegido.
-- Los botones del menú principal también están en francés y portugués, y cambian al momento.
-- Las filas de trucos y estados guardados se bloquean correctamente en cualquier idioma.
 
-### Versión 2.7 (64 Bits) (unofficial)
+### Versión 2.7 (64 y 32 Bits) (unofficial)
+> En 32 bits, el multijugador, la 2ª instancia, el firmware/BIOS, la MAC y la transferencia de Pokémon no estaban en la 2.7 ni en la 2.7.1; todo esto llegó en la 2.7.2.
 - IMPORTANTE: esta NO es una versión oficial de DraStic. Es una versión no oficial y modificada, sin relación ni soporte de sus desarrolladores originales.
 - Se agregó la selección de 6 idiomas: español, inglés, japonés, alemán, francés y portugués (Brasil).
 - Se agregó un modo oscuro y claro.
@@ -60,8 +84,6 @@ Si algo falla, cuéntalo en la pestaña *Issues*: di qué teléfono usas, tu ver
 - Los juegos ya pueden arrancar desde el firmware y la BIOS del DS, algo necesario para el modo Descarga DS. Tu nombre, cumpleaños, idioma y color favorito de DraStic pasan al firmware, y lo que cambies en el menú del DS se guarda aparte. Necesitas 3 archivos de tu propia consola: nds_bios_arm7.bin, nds_bios_arm9.bin y nds_firmware.bin (también acepta bios7.bin, bios9.bin y firmware.bin).
 - Ya se pueden pasar Pokémon entre generaciones: de GBA a 4ª gen con Pal Park, y de 4ª a 5ª gen con Poké Transfer (es experimental).
 - Antes de pasar Pokémon, haz una copia de tus guardados («Exportar guardado» en la pantalla del juego): los Pokémon que pasas salen del juego de origen y no se pueden devolver.
-- La app ahora funciona con un motor de 64 bits que se elige solo, y por eso se llama DraStic (64Bits).
-- Esta versión solo funciona en teléfonos con procesador de 64 bits (arm64). Si tu teléfono es de 32 bits, no va a abrir.
 - Todavía están en prueba el arranque desde firmware, Pal Park, Poké Transfer y el juego por WFC (que depende de servidores de la comunidad y a veces fallan). Pueden fallar según el juego.
 - Créditos: el núcleo del motor de 64 bits es SeedlessDS-Core (GPL-3.0 o posterior). El Wi-Fi local y el WFC usan código de melonDS y ENet. Los detalles están en Ayuda > Licencias y créditos y en Acerca de.
 - La Ayuda tiene un icono en cada fila, una fila nueva de «Licencias y créditos» y tres secciones nuevas en Instrucciones (la 9, la 10 y la 11).
@@ -80,8 +102,9 @@ Si algo falla, cuéntalo en la pestaña *Issues*: di qué teléfono usas, tu ver
 - Ayuda: el paso 3 de WFC ahora explica «Vacío», «Ninguno», la X y los servidores desactivados, y hay viñetas nuevas sobre «Borrar DNS dentro del juego», cuándo se aplica «Vacío» y qué hacer si el juego no tiene ninguna conexión configurada.
 - Versión distinta: el aviso ahora muestra también la versión del anfitrión, y el anfitrión recibe un aviso corto cuando alguien con otra versión intenta entrar a su sala.
 
-por: ぐ manuel ゞ
-Última modificación: 26/12/2026
+## Análisis en VirusTotal
+
+Al escanear el APK, en la pestaña «Relations» pueden salir IP (185.199.108.153 – 185.199.111.153) marcadas por 1 de 92 motores. Son las IP de GitHub Pages, que comparten muchísimas páginas; la app se conecta a manu5429.github.io para ver si hay actualizaciones. Esa marca es de la IP, no del archivo: el resultado del APK se ve en la pestaña «Detection».
 
 ## Gracias
 
@@ -90,5 +113,15 @@ Este proyecto se apoya en el trabajo de otras personas: DraStic es obra de Exoph
 ## Contenido
 
 - `web/`: página que parchea tu APK para 64 o 32 bits.
-- `parcheador-32bits/` y `parcheador-64bits/`: para computadora; ver `LEEME.txt`.
+- `parcheador/`: para computadora (necesita Node.js). Crea los mismos APK que la página; ver `LEEME.txt`.
 - `core/`, `jni/`, `java/`, `patches/`, `tools/`: código fuente; ver `COMPILAR.md`.
+
+## Créditos y licencias: el proyecto del Pokéwalker
+
+La versión de 64 bits incluye un Pokéwalker virtual para Pokémon HeartGold y SoulSilver, que se comunica por infrarrojo. No hace falta el aparato real.
+
+El protocolo y el modelo vienen de WatermelonDS y melonDS-android (rama melonds-pokewalker) de silver115, con licencia GPL-3.0 o posterior. Se basan en la investigación pública de Dmitry Grinberg, mamba2410, picowalker, melonDS-IR (DaveuRrr y Ceravia) y pret/pokeheartgold. Los nombres de Pokémon y objetos son de PokeAPI.
+
+- [silver115/WatermelonDS](https://github.com/silver115/WatermelonDS)
+- [Código fuente de este proyecto](https://github.com/manu5429/NucleoDual64-Android) (GPL-3.0)
+- Más detalles en [NOTICE.md](NOTICE.md)

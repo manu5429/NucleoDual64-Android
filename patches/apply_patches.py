@@ -17,6 +17,7 @@ necesita el multijugador:
  10. Ayuda > Preguntas frecuentes: preguntas nuevas al principio, en todos los idiomas (patches/faq/).
  11. Ayuda > Acerca de: seccion final que aclara que es una version modificada y quien hace la emulacion (patches/about/).
 """
+import glob
 import sys, os
 
 root = sys.argv[1]
@@ -95,19 +96,20 @@ def rebrand(rel, pairs):
 
 bits = [("32bits", "64bits"), ("32Bits", "64Bits"), ("32 Bits", "64 Bits")]
 rebrand("res/values/strings.xml", bits)                  # app_name "DraStic (64Bits)"
+rebrand("res/values/strings.xml", [("DraStic (64Bits)", "DraStic+ (64Bits)")])  # nombre visible
 rebrand("res/raw/help_changelog.txt", [("(32 Bits)", "(64 Bits)")])
 rebrand("smali/com/dsemu/drastic/DraSticActivity.smali", bits)   # version en "Acerca de"
 rebrand("apktool.yml", bits)                             # versionName
 
-# ---- Numero de compilacion del APK: 120 (solo versionCode; el nombre de version no cambia) ----
-#   Es independiente de la conectividad multijugador (SEEDLESS_APP_BUILD = 30 en CMakeLists.txt).
+# ---- Numero de compilacion del APK: 122 (solo versionCode; el nombre de version no cambia) ----
+#   Es independiente de la conectividad multijugador (SEEDLESS_APP_BUILD = 31 en CMakeLists.txt).
 #   Subir APK_BUILD en cada APK nuevo (el versionCode debe ser mayor que el instalado para poder actualizar encima).
-APK_BUILD = 121
+APK_BUILD = 122
 # ---- Nombre de version en pantalla ----
-#   APK / "Informacion de la aplicacion": 2.7.1-64bits
-#   Pantalla principal del emulador y Ayuda: 2.7.1-64bits (unofficial_BETA)
-VER_APK = "2.7.1-64bits (unofficial_BETA)"
-VER_UI = "2.7.1-64bits (unofficial_BETA)"
+#   APK / "Informacion de la aplicacion": 2.7.2-64bits
+#   Pantalla principal del emulador y Ayuda: 2.7.2-64bits (unofficial_BETA)
+VER_APK = "2.7.2-64bits (unofficial_BETA)"
+VER_UI = "2.7.2-64bits (unofficial_BETA)"
 import re as _re
 def _sub(rel, pattern, repl, label):
     path = os.path.join(root, rel)
@@ -122,7 +124,7 @@ def _sub(rel, pattern, repl, label):
 _sub("apktool.yml", r"versionName: .*", "versionName: " + VER_APK, "versionName")
 _sub("apktool.yml", r"versionCode: .*", "versionCode: '" + str(APK_BUILD) + "'", "versionCode")
 # Android 8.0 (API 26) como minimo para instalar
-_sub("apktool.yml", r"minSdkVersion: .*", "minSdkVersion: '26'", "minSdkVersion")
+_sub("apktool.yml", r"minSdkVersion: .*", "minSdkVersion: '24'", "minSdkVersion")
 _sub("smali/com/dsemu/drastic/DraSticActivity.smali",
      r'const-string v3, "2\.7[^"]*"', 'const-string v3, "' + VER_UI + '"', "version en pantalla del emulador")
 _sub("smali/com/dsemu/drastic/ui/Help.smali",
@@ -182,7 +184,9 @@ s = open(p).read()
 force = ("    sput v1, Lcom/dsemu/drastic/DraSticJNI;->JniCpuType:I\n\n"
          "    goto :goto_1\n\n    nop\n\n")
 if force in s:
-    s = s.replace(force, "    sput v1, Lcom/dsemu/drastic/DraSticJNI;->JniCpuType:I\n\n")
+    # 32 bits con NEON devuelve tipo 0, que sin salto no carga ningun motor: se manda a compat.
+    s = s.replace(force, "    sput v1, Lcom/dsemu/drastic/DraSticJNI;->JniCpuType:I\n\n"
+                          "    if-eqz v1, :goto_1\n\n")
     open(p, "w").write(s)
     print("DraSticJNI.smali: se quito el salto que forzaba libdrastic_compat")
 else:
@@ -236,6 +240,26 @@ else:
         + ('' if 'android.permission.WAKE_LOCK"' in s else '    <uses-permission android:name="android.permission.WAKE_LOCK"/>\n'), 1)
     open(p, "w").write(s)
     print("AndroidManifest.xml: parchado")
+
+# ---- servicio en primer plano: la conexion sigue al minimizar (java/KeepAlive.java) ----
+s = open(p).read()
+if "com.dsemu.drastic.KeepAlive" in s:
+    print("AndroidManifest.xml (servicio): ya parchado")
+else:
+    for perm in ("FOREGROUND_SERVICE", "FOREGROUND_SERVICE_SPECIAL_USE", "POST_NOTIFICATIONS", "ACTIVITY_RECOGNITION"):
+        if 'android.permission.%s"' % perm not in s:
+            s = s.replace(anchor, anchor + '    <uses-permission android:name="android.permission.%s"/>\n' % perm, 1)
+    services = ""
+    for name, extra in (("KeepAlive", ""), ("KeepAlive2", ' android:process=":b"')):
+        services += ('        <service android:name="com.dsemu.drastic.%s" android:exported="false"'
+                     ' android:foregroundServiceType="specialUse"%s>\n'
+                     '            <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"'
+                     ' android:value="keeps an open game or multiplayer connection"/>\n'
+                     '        </service>\n') % (name, extra)
+    assert s.count("</application>") == 1, "no se encontro </application>"
+    s = s.replace("</application>", services + "    </application>")
+    open(p, "w").write(s)
+    print("AndroidManifest.xml (servicio): parchado")
 
 # ---- chat en todas las pantallas ----
 p = os.path.join(root, "smali/com/dsemu/drastic/DraSticApplication.smali")
@@ -374,7 +398,7 @@ def clone_second_instance(root):
         attrs = t.group(1)
         attrs = re.sub(r'\s*android:(name|exported|process|taskAffinity|label)="[^"]*"', "", attrs)
         attrs = re.sub(r"\s+", " ", attrs).strip()
-        label = ' android:label="DraStic 2"' if a == "com/dsemu/drastic/DraSticActivity" else ""
+        label = ' android:label="DraStic+ 2"' if a == "com/dsemu/drastic/DraSticActivity" else ""
         entries += ('        <activity %s android:exported="false"%s android:name="%sB" '
                     'android:process=":b" android:taskAffinity="com.dsemu.drastic.b" />\n'
                     % (attrs, label, a.replace("/", ".")))
@@ -400,6 +424,33 @@ for name in ("DraSticEmuActivity.smali", "DraSticEmuActivityB.smali"):
                 "    move-result-object v2\n" + m.group(2), s)
     open(p, "w").write(s)
     print(name + " (firmware): parchado")
+
+# ---- "Continuar" despues de jugar en WFC: Multiplayer.continueSlot() cambia el estado que se le pide a startGame,
+#      y noteGame() anota el juego que entra por "Cargar nuevo juego" ----
+for name in ("DraSticEmuActivity.smali", "DraSticEmuActivityB.smali"):
+    p = os.path.join(root, "smali/com/dsemu/drastic", name)
+    if not os.path.exists(p):
+        continue
+    s = open(p).read()
+    if "Multiplayer;->continueSlot" in s:
+        continue
+    s, n = re.subn(r"(\n    iget v3, p0, Lcom/dsemu/drastic/DraSticEmuActivity(?:B)?;->o:I\n)",
+                   r"\1\n    invoke-static {v3}, Lcom/dsemu/drastic/Multiplayer;->continueSlot(I)I\n\n    move-result v3\n", s)
+    assert n == 2, "no se encontraron los 2 startGame (continuar) en " + name
+    open(p, "w").write(s)
+    print(name + " (continuar): parchado")
+
+hits = 0
+for p in glob.glob(os.path.join(root, "smali*/**/*.smali"), recursive=True):
+    s = open(p).read()
+    if "Multiplayer;->noteGame" in s or os.path.basename(p).startswith("Multiplayer"):
+        continue
+    s, n = re.subn(r"\n    (invoke-static(?:/range)? \{([vp]\d+)[^}]*\}, Lcom/dsemu/drastic/DraSticJNI;->insertGame\()",
+                   r"\n    invoke-static/range {\2 .. \2}, Lcom/dsemu/drastic/Multiplayer;->noteGame(Ljava/lang/String;)V\n\n    \1", s)
+    if n:
+        open(p, "w").write(s)
+        hits += n
+print("noteGame: %d llamadas" % hits)
 
 # ---- "Nueva partida" > 3 puntos > "Mas opciones" (CoverAll.menu): item "Usar Firmware y Bios: SI / NO" ----
 p = os.path.join(root, "smali/com/dsemu/drastic/ui/CoverAll.smali")
@@ -783,3 +834,71 @@ def add_menu_buttons(root):
         print("Menu principal: botones en " + folder)
 
 add_menu_buttons(root)
+
+# ---- Titulo "DraStic+" en los fondos del menu principal (patches/title/) ----
+import shutil
+_title = os.path.join(os.path.dirname(os.path.abspath(__file__)), "title")
+for _folder in sorted(os.listdir(_title)):
+    for _name in os.listdir(os.path.join(_title, _folder)):
+        _dst = os.path.join(root, "res", _folder, _name)
+        assert os.path.exists(_dst), "no se encontro el fondo " + _folder + "/" + _name
+        shutil.copyfile(os.path.join(_title, _folder, _name), _dst)
+print("Menu principal: titulo DraStic+")
+
+
+# ---- estados guardados y autodisparo (32 y 64 bits), al final para incluir la copia de la instancia 2 ----
+_hits = {"saveState": 0, "loadState": 0, "autoFire": 0}
+for _p in glob.glob(os.path.join(root, "smali*/**/*.smali"), recursive=True):
+    if os.path.basename(_p).startswith("Multiplayer"):
+        continue
+    _s = open(_p, encoding="utf-8").read()
+    _new = _s
+    for _name, _sig in (("saveState", "(IZ)Z"), ("loadState", "(I)Z")):
+        _old = "Lcom/dsemu/drastic/DraSticJNI;->" + _name + _sig
+        _hits[_name] += _new.count(_old)
+        _new = _new.replace(_old, "Lcom/dsemu/drastic/Multiplayer;->" + _name + "App" + _sig)
+    if "Multiplayer;->autoFire" not in _new:
+        _new, _n = re.subn(r"\n    (invoke-static \{[vp]\d+, [vp]\d+, ([vp]\d+)\}, Lcom/dsemu/drastic/DraSticJNI;->updateInput\(III\)V)",
+                           r"\n    invoke-static {\2}, Lcom/dsemu/drastic/Multiplayer;->autoFire(I)I\n\n    move-result \2\n\n    \1", _new)
+        _hits["autoFire"] += _n
+    if os.path.basename(_p) in ("StateIo.smali", "StateIoB.smali") and "Multiplayer;->stateImported" not in _new:
+        _new, _n = re.subn(r"(\n\.method static importState\([^\n]*\n    \.(?:locals|registers) \d+\n)",
+                           r"\1\n    invoke-static {}, Lcom/dsemu/drastic/Multiplayer;->stateImported()V\n", _new)
+        assert _n == 1, "no se encontro StateIo.importState"
+    if _new != _s:
+        open(_p, "w", encoding="utf-8").write(_new)
+print("estados y autodisparo: %s" % _hits)
+
+# ---- ventanas originales: mismo claro/oscuro que la app (ThemedBuilder.java). Va al final: otros parches
+#      buscan el texto AlertDialog$Builder ----
+import glob, re
+themed = 0
+rx = re.compile(r"new-instance ([vp]\d+), Landroid/app/AlertDialog\$Builder;(.*?)invoke-direct(/range)? \{\1(, [vp]\d+| \.\. [vp]\d+)\}, "
+                r"Landroid/app/AlertDialog\$Builder;-><init>\(Landroid/content/Context;\)V", re.S)
+for p in glob.glob(os.path.join(root, "smali*/**/*.smali"), recursive=True):
+    if os.path.basename(p).startswith("Multiplayer"):
+        continue
+    s = open(p, encoding="utf-8").read()
+    s, n = rx.subn(lambda m: "new-instance %s, Lcom/dsemu/drastic/ThemedBuilder;%sinvoke-direct%s {%s%s}, "
+                   "Lcom/dsemu/drastic/ThemedBuilder;-><init>(Landroid/content/Context;)V"
+                   % (m[1], m[2], m[3] or "", m[1], m[4]), s)
+    if n:
+        open(p, "w", encoding="utf-8").write(s)
+        themed += n
+assert themed, "no se encontraron ventanas para el tema"
+print("tema de ventanas: %d" % themed)
+
+# ---- pantalla del logo: el fondo se corrige cada vez que la app la dibuja (T0), no solo al volver a ella ----
+mains = 0
+for p in glob.glob(os.path.join(root, "smali*/com/dsemu/drastic/DraSticActivity*.smali")):
+    s = open(p, encoding="utf-8").read()
+    m = re.search(r"\.method private T0\(\)V\n.*?\.end method", s, re.S)
+    if not m or "Multiplayer;->mainReady" in m[0]:
+        continue
+    body, n = re.subn(r"\n    return-void\n", "\n    invoke-static/range {p0 .. p0}, "
+                      "Lcom/dsemu/drastic/Multiplayer;->mainReady(Landroid/app/Activity;)V\n\n    return-void\n", m[0])
+    assert n, "T0 sin return-void en " + p
+    open(p, "w", encoding="utf-8").write(s[:m.start()] + body + s[m.end():])
+    mains += 1
+assert mains, "no se encontro DraSticActivity.T0()"
+print("fondo principal: %d pantallas" % mains)

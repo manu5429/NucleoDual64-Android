@@ -15,5 +15,14 @@ Los textos completos estan en `core/LICENSE`, `core/third_party/melonds_wifi/LIC
 
 - Conservar los avisos de copyright y los textos de licencia (Ayuda > "Licencias y creditos" muestra un resumen).
 - Ofrecer el codigo fuente correspondiente de las partes GPL: este proyecto, las dependencias fijadas y los parches aplicados.
-- Indicar aqui la direccion donde se publica ese codigo fuente: **https://github.com/manu5429/NucleoDual64-Android**.
-- El APK de DraStic no se incluye en este repositorio: cada persona usa su propia copia. DraStic es software de terceros con sus propios terminos y no se cubre con las licencias de arriba.
+- Indicar aqui la direccion donde se publica ese codigo fuente: https://github.com/manu5429/NucleoDual64-Android.
+- La base de DraStic (APK en `base/`) es software de terceros con sus propios terminos; no se cubre con las licencias de arriba.
+
+## Pokewalker virtual (core/src/cart/pokewalker/)
+
+Protocolo y modelo (Pw*, EepromStore*, VirtualPokewalker*) tomados de silver115/WatermelonDS y
+silver115/melonDS-android, rama `melonds-pokewalker`, GPL-3.0-or-later. Basados en la investigacion publica de
+Dmitry Grinberg, mamba2410 (reverse-pokewalker), picowalker, melonDS-IR (DaveuRrr, Ceravia) y pret/pokeheartgold.
+`walker.cpp` y `walker.h` son el enlace con este proyecto.
+
+- Nombres de Pokemon y objetos (java/PwNames.java): datos de PokeAPI (https://github.com/PokeAPI/pokeapi), licencia BSD-3-Clause.

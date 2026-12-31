@@ -51,6 +51,7 @@ struct WMServiceInfo
     u64 Session = 0;
     int LocalID = -1;
     u16 Peers = 0;
+    u16 Remote = 0; // companeros que estan en otro telefono (la otra instancia no cuenta)
     bool Terminal = false;
 };
 

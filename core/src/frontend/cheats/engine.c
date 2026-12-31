@@ -380,6 +380,7 @@ extern int seedless_mp_enabled(void);
 extern int seedless_cheats_ok;
 extern int seedless_wfc_online; /* wifi/infra_stack.cpp */
 extern int seedless_cheats_running;
+extern int seedless_ir_used; /* cart/ir.c */
 
 /* Al conectarse a WFC se apagan todos los trucos que el usuario tuviera activos (solo en memoria:
    el archivo no se toca, asi que al cerrar el juego vuelven a estar como los dejo). */
@@ -410,6 +411,11 @@ void cheats_apply_active(void *machine, cheats_t *jit_block_ptr, uint32_t mask)
         return;
     }
     switched_off = 0;
+
+    /* despues de usar el infrarrojo con otro telefono solo hay trucos si el anfitrion de la sala los permite
+     * (fuera de una sala no hay permiso: ninguno, ni de la base ni personal) */
+    if (seedless_ir_used && !seedless_cheats_ok)
+        return;
 
     uint64_t idx;
     uint32_t type_prev;

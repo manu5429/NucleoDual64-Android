@@ -811,6 +811,8 @@ static uint64_t ushl64_7(uint64_t v, int s) {
     return (r >= 64) ? 0u : (v >> r);
 }
 
+/* w de recorte de una proyeccion ortografica (1.0 en 20.12): la usan los sprites 2D dibujados en 3D */
+#define FLAT_W 4096u
 void gpu3d_raster_advance_vertex_accumulators_scaled(gpu3d_t *ctx, const uint32_t *rec, const uint32_t *zeros) {
 
     uint32_t w4raw = ctx->viewport_origin[1];
@@ -869,6 +871,15 @@ void gpu3d_raster_advance_vertex_accumulators_scaled(gpu3d_t *ctx, const uint32_
                                    : vcombine_u32(vshrn_n_u64(q0, 6),  vshrn_n_u64(q1, 6));
             uint32x4_t oc = (sh3 == 15u) ? vcombine_u32(vshrn_n_u64(r0, 14), vshrn_n_u64(r1, 14))
                                          : vcombine_u32(vshrn_n_u64(r0, 8),  vshrn_n_u64(r1, 8));
+            /* Poligonos 2D (w == 1.0): mismo pixel entero que el 3D normal y despues x2, para que
+             * los sprites no muestreen el texel del contorno vecino (lineas negras). */
+            const uint32x4_t flat = vceqq_u32(d, vdupq_n_u32(FLAT_W));
+            uint32x4_t nb = uses_m2 ? vcombine_u32(vshrn_n_u64(q0, 15), vshrn_n_u64(q1, 15))
+                                    : vcombine_u32(vshrn_n_u64(q0, 7),  vshrn_n_u64(q1, 7));
+            uint32x4_t nc = (sh3 == 15u) ? vcombine_u32(vshrn_n_u64(r0, 15), vshrn_n_u64(r1, 15))
+                                         : vcombine_u32(vshrn_n_u64(r0, 9),  vshrn_n_u64(r1, 9));
+            ob = vbslq_u32(flat, vshlq_n_u32(nb, 1), ob);
+            oc = vbslq_u32(flat, vshlq_n_u32(nc, 1), oc);
             vst1q_u32((uint32_t *)pb, vaddq_u32(ob, vsb));
             vst1q_u32((uint32_t *)pc, vaddq_u32(oc, vsc));
             rec   += 4;
@@ -901,11 +912,13 @@ void gpu3d_raster_advance_vertex_accumulators_scaled(gpu3d_t *ctx, const uint32_
 
             uint32_t bb = uses_m2 ? (uint32_t)(b * w6) : b;
             uint64_t q = ushl64_7((uint64_t)bb * rc, s);
-            wr32(pb + i * 4, (uint32_t)((q * recon_scale_geometry) >> sh2) + bias_b);
+            wr32(pb + i * 4, (uint32_t)(d == FLAT_W ? (q >> sh2) * recon_scale_geometry
+                                                 : (q * recon_scale_geometry) >> sh2) + bias_b);
 
             uint32_t cc = (uint32_t)(c * m3);
             uint64_t r = ushl64_7((uint64_t)cc * rc, s);
-            wr32(pc + i * 4, (uint32_t)((r * recon_scale_geometry) >> sh3) + bias_c);
+            wr32(pc + i * 4, (uint32_t)(d == FLAT_W ? (r >> sh3) * recon_scale_geometry
+                                                 : (r * recon_scale_geometry) >> sh3) + bias_c);
         }
         rec   += 4;
         zeros += 4;
