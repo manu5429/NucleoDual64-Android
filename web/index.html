@@ -132,6 +132,7 @@ main{padding-top:4.5rem}
 <li>Tu propia copia de DraStic r2.6.0.4a.</li>
 </ul>
 </div>
+<p data-i="ram">2ª instancia (32 y 64 bits): se recomiendan 4 GB de RAM (mínimo estimado: 3 GB).</p>
 </section>
 <section id="s_capturas" hidden>
 <h2 data-i="s_capturas" tabindex="-1">Capturas</h2>
@@ -154,6 +155,12 @@ main{padding-top:4.5rem}
 <figure><a href="captura16.webp"><img src="captura16.webp" alt="" data-a="c_idioma" loading="lazy" width="540" height="1080"></a><figcaption data-i="c_idioma">Selector de idioma</figcaption></figure>
 <figure><a href="captura17.webp"><img src="captura17.webp" alt="" data-a="c_transfer" loading="lazy" width="540" height="1100"></a><figcaption data-i="c_transfer">Poké Transfer entre dos instancias</figcaption></figure>
 <figure><a href="captura18.webp"><img src="captura18.webp" alt="" data-a="c_lista" loading="lazy" width="540" height="1089"></a><figcaption data-i="c_lista">Lista de juegos con carátulas</figcaption></figure>
+<figure><a href="captura_walker.webp"><img src="captura_walker.webp" alt="Menú del Pokéwalker (solo 64 bits)" data-a="c_walker" loading="lazy" width="540" height="1058"></a><figcaption data-i="c_walker">Menú del Pokéwalker (solo 64 bits)</figcaption></figure>
+<figure><a href="captura_paseo.webp"><img src="captura_paseo.webp" alt="Pokémon de paseo en HeartGold/SoulSilver" data-a="c_paseo" loading="lazy" width="540" height="1148"></a><figcaption data-i="c_paseo">Pokémon de paseo en HeartGold/SoulSilver</figcaption></figure>
+<figure><a href="captura_multi.webp"><img src="captura_multi.webp" alt="Menú de multijugador (64 bits)" data-a="c_multi" loading="lazy" width="540" height="1065"></a><figcaption data-i="c_multi">Menú de multijugador (64 bits)</figcaption></figure>
+<figure><a href="captura_metro.webp"><img src="captura_metro.webp" alt="Dos instancias en Metro Batalla (64 bits)" data-a="c_metro" loading="lazy" width="540" height="1156"></a><figcaption data-i="c_metro">Dos instancias en Metro Batalla (64 bits)</figcaption></figure>
+<figure><a href="captura_dos32.webp"><img src="captura_dos32.webp" alt="Dos instancias en pantalla (32 bits)" data-a="c_dos32" loading="lazy" width="540" height="1168"></a><figcaption data-i="c_dos32">Dos instancias en pantalla (32 bits)</figcaption></figure>
+<figure><a href="captura_radar.webp"><img src="captura_radar.webp" alt="Poké Radar en el Pokéwalker (solo 64 bits)" data-a="c_radar" loading="lazy" width="540" height="1152"></a><figcaption data-i="c_radar">Poké Radar en el Pokéwalker (solo 64 bits)</figcaption></figure>
 </div>
 </section>
 <section id="s_nuevo" hidden>
@@ -221,6 +228,15 @@ main{padding-top:4.5rem}
 <h3>Análisis en VirusTotal</h3>
 <p>Al escanear el APK, en la pestaña «Relations» pueden salir IP (185.199.108.153 – 185.199.111.153) marcadas por 1 de 92 motores. Son las IP de GitHub Pages, que comparten muchísimas páginas; la app se conecta a manu5429.github.io para ver si hay actualizaciones. Esa marca es de la IP, no del archivo: el resultado del APK se ve en la pestaña «Detection».</p>
 </div>
+<h3 data-i="firma_t">«Conflicto con un paquete»: cómo arreglarlo</h3>
+<img src="conflicto.webp" data-a="firma_alt" alt="Aviso de Android: no se instaló la app por un conflicto con un paquete" loading="lazy" width="704" height="314" style="display:block;max-width:100%;height:auto">
+<p data-i="firma">Este error sale cuando la versión instalada tiene otra firma. Hay que desinstalar la versión anterior antes de instalar la nueva. Importante: haz una copia de tus partidas antes de desinstalar, o podrías perderlas.</p>
+<ol>
+<li data-i="firma1">Abre la versión anterior y exporta tus partidas y estados guardados fuera de la carpeta de la app.</li>
+<li data-i="firma2">Comprueba que los archivos copiados estén ahí.</li>
+<li data-i="firma3">Desinstala la versión anterior: Ajustes → Apps → DraStic → Desinstalar. Esto puede borrar los datos de la app.</li>
+<li data-i="firma4">Instala la versión nueva, ábrela e importa tus partidas.</li>
+</ol>
 <h3 data-i="pp_t">Play Protect bloqueó la app</h3>
 <img src="playprotect.webp" data-a="pp_alt" alt="Aviso de Play Protect al instalar DraStic (64Bits)" loading="lazy" width="540" height="658" style="display:block;width:100%;max-width:18rem;height:auto;margin:.5rem auto;border-radius:16px">
 <p data-i="pp_0">El aviso puede salir porque la app no viene de Play Store y Google no conoce su firma. Hazlo solo con el APK que creaste tú en esta página.</p>
@@ -253,7 +269,11 @@ main{padding-top:4.5rem}
 <script src="apk.js"></script>
 <script>
 const TEXTOS={
-"es": {"noincluye": "No incluye el APK de DraStic, juegos ni BIOS: necesitas tu propia copia.",
+"es": {"c_metro": "Dos instancias en Metro Batalla (64 bits)", "c_dos32": "Dos instancias en pantalla (32 bits)", "c_radar": "Poké Radar en el Pokéwalker (solo 64 bits)",
+"c_walker": "Menú del Pokéwalker (solo 64 bits)", "c_paseo": "Pokémon de paseo en HeartGold/SoulSilver", "c_multi": "Menú de multijugador (64 bits)",
+"ram": "2ª instancia (32 y 64 bits): se recomiendan 4 GB de RAM (mínimo estimado: 3 GB).",
+"firma_t": "«Conflicto con un paquete»: cómo arreglarlo", "firma": "Este error sale cuando la versión instalada tiene otra firma. Hay que desinstalar la versión anterior antes de instalar la nueva. Importante: haz una copia de tus partidas antes de desinstalar, o podrías perderlas.", "firma1": "Abre la versión anterior y exporta tus partidas y estados guardados fuera de la carpeta de la app.", "firma2": "Comprueba que los archivos copiados estén ahí.", "firma3": "Desinstala la versión anterior: Ajustes → Apps → DraStic → Desinstalar. Esto puede borrar los datos de la app.", "firma4": "Instala la versión nueva, ábrela e importa tus partidas.", "firma_alt": "Aviso de Android: no se instaló la app por un conflicto con un paquete",
+"noincluye": "No incluye el APK de DraStic, juegos ni BIOS: necesitas tu propia copia.",
 "menu": "Menú",
 "inicio": "Crear el APK",
 "ajustes": "Ajustes",
@@ -346,7 +366,11 @@ const TEXTOS={
 "c_idioma": "Selector de idioma",
 "c_transfer": "Poké Transfer entre dos instancias"
 },
-"en": {"noincluye": "The DraStic APK, games and BIOS are not included: you need your own copy.",
+"en": {"c_metro": "Two instances in the Battle Subway (64-bit)", "c_dos32": "Two instances on screen (32-bit)", "c_radar": "Poké Radar on the Pokéwalker (64-bit only)",
+"c_walker": "Pokéwalker menu (64-bit only)", "c_paseo": "Pokémon on a stroll in HeartGold/SoulSilver", "c_multi": "Multiplayer menu (64-bit)",
+"ram": "2nd instance (32 and 64-bit): 4 GB of RAM recommended (estimated minimum: 3 GB).",
+"firma_t": "“Package conflict”: how to fix it", "firma": "This error appears when the installed version has a different signature. You need to uninstall the previous version before installing the new one. Important: back up your saves before uninstalling, or you could lose them.", "firma1": "Open the previous version and export your saves and save states outside the app’s folder.", "firma2": "Check that the copied files are there.", "firma3": "Uninstall the previous version: Settings → Apps → DraStic → Uninstall. This can delete the app’s data.", "firma4": "Install the new version, open it and import your saves.", "firma_alt": "Android notice: app not installed because of a package conflict",
+"noincluye": "The DraStic APK, games and BIOS are not included: you need your own copy.",
 "menu": "Menu",
 "inicio": "Create the APK",
 "ajustes": "Settings",
@@ -439,7 +463,11 @@ const TEXTOS={
 "pp_4": "Turn Play Protect back on as soon as you finish.",
 "pp_alt": "Play Protect warning while installing DraStic (64Bits), in Spanish"
 },
-"pt": {"noincluye": "Não inclui o APK do DraStic, jogos nem BIOS: você precisa da sua própria cópia.",
+"pt": {"c_metro": "Duas instâncias no Metrô de Batalha (64 bits)", "c_dos32": "Duas instâncias na tela (32 bits)", "c_radar": "Poké Radar no Pokéwalker (só 64 bits)",
+"c_walker": "Menu do Pokéwalker (só 64 bits)", "c_paseo": "Pokémon passeando em HeartGold/SoulSilver", "c_multi": "Menu multijogador (64 bits)",
+"ram": "2ª instância (32 e 64 bits): recomendam-se 4 GB de RAM (mínimo estimado: 3 GB).",
+"firma_t": "“Conflito com um pacote”: como resolver", "firma": "Esse erro aparece quando a versão instalada tem outra assinatura. É preciso desinstalar a versão anterior antes de instalar a nova. Importante: faça uma cópia dos seus saves antes de desinstalar, ou você pode perdê-los.", "firma1": "Abra a versão anterior e exporte seus saves e save states para fora da pasta do app.", "firma2": "Confira se os arquivos copiados estão lá.", "firma3": "Desinstale a versão anterior: Configurações → Apps → DraStic → Desinstalar. Isso pode apagar os dados do app.", "firma4": "Instale a versão nova, abra-a e importe seus saves.", "firma_alt": "Aviso do Android: app não instalado por conflito com um pacote",
+"noincluye": "Não inclui o APK do DraStic, jogos nem BIOS: você precisa da sua própria cópia.",
 "menu": "Menu",
 "inicio": "Criar o APK",
 "ajustes": "Configurações",
@@ -532,7 +560,11 @@ const TEXTOS={
 "pp_4": "Ative o Play Protect novamente assim que terminar.",
 "pp_alt": "Aviso do Play Protect ao instalar o DraStic (64Bits), em espanhol"
 },
-"fr": {"noincluye": "L’APK de DraStic, les jeux et le BIOS ne sont pas fournis : il vous faut votre propre copie.",
+"fr": {"c_metro": "Deux instances dans le Métro de Combat (64 bits)", "c_dos32": "Deux instances à l’écran (32 bits)", "c_radar": "Poké Radar sur le Pokéwalker (64 bits uniquement)",
+"c_walker": "Menu du Pokéwalker (64 bits uniquement)", "c_paseo": "Pokémon en balade dans HeartGold/SoulSilver", "c_multi": "Menu multijoueur (64 bits)",
+"ram": "2e instance (32 et 64 bits) : 4 Go de RAM recommandés (minimum estimé : 3 Go).",
+"firma_t": "« Conflit avec un package » : comment le résoudre", "firma": "Cette erreur apparaît quand la version installée a une autre signature. Il faut désinstaller l’ancienne version avant d’installer la nouvelle. Important : faites une copie de vos sauvegardes avant de désinstaller, sinon vous risquez de les perdre.", "firma1": "Ouvrez l’ancienne version et exportez vos sauvegardes et états sauvegardés hors du dossier de l’application.", "firma2": "Vérifiez que les fichiers copiés sont bien là.", "firma3": "Désinstallez l’ancienne version : Paramètres → Applications → DraStic → Désinstaller. Cela peut supprimer les données de l’application.", "firma4": "Installez la nouvelle version, ouvrez-la et importez vos sauvegardes.", "firma_alt": "Message Android : application non installée à cause d’un conflit de package",
+"noincluye": "L’APK de DraStic, les jeux et le BIOS ne sont pas fournis : il vous faut votre propre copie.",
 "menu": "Menu",
 "inicio": "Créer l’APK",
 "ajustes": "Réglages",
@@ -625,7 +657,11 @@ const TEXTOS={
 "pp_4": "Réactivez Play Protect dès que vous avez terminé.",
 "pp_alt": "Avertissement Play Protect à l’installation de DraStic (64Bits), en espagnol"
 },
-"de": {"noincluye": "DraStic-APK, Spiele und BIOS sind nicht enthalten: Du brauchst deine eigene Kopie.",
+"de": {"c_metro": "Zwei Instanzen in der Kampfmetro (64 Bit)", "c_dos32": "Zwei Instanzen auf dem Bildschirm (32 Bit)", "c_radar": "Poké-Radar im Pokéwalker (nur 64 Bit)",
+"c_walker": "Pokéwalker-Menü (nur 64 Bit)", "c_paseo": "Pokémon beim Spaziergang in HeartGold/SoulSilver", "c_multi": "Mehrspielermenü (64 Bit)",
+"ram": "2. Instanz (32 und 64 Bit): 4 GB RAM empfohlen (geschätztes Minimum: 3 GB).",
+"firma_t": "„Paketkonflikt“: So behebst du ihn", "firma": "Dieser Fehler erscheint, wenn die installierte Version eine andere Signatur hat. Du musst die alte Version deinstallieren, bevor du die neue installierst. Wichtig: Sichere deine Spielstände vor dem Deinstallieren, sonst könntest du sie verlieren.", "firma1": "Öffne die alte Version und exportiere Spielstände und Savestates aus dem App-Ordner.", "firma2": "Prüfe, ob die kopierten Dateien vorhanden sind.", "firma3": "Deinstalliere die alte Version: Einstellungen → Apps → DraStic → Deinstallieren. Dabei können die App-Daten gelöscht werden.", "firma4": "Installiere die neue Version, öffne sie und importiere deine Spielstände.", "firma_alt": "Android-Hinweis: App wegen eines Paketkonflikts nicht installiert",
+"noincluye": "DraStic-APK, Spiele und BIOS sind nicht enthalten: Du brauchst deine eigene Kopie.",
 "menu": "Menü",
 "inicio": "APK erstellen",
 "ajustes": "Einstellungen",
@@ -718,7 +754,11 @@ const TEXTOS={
 "pp_4": "Aktiviere Play Protect danach sofort wieder.",
 "pp_alt": "Play-Protect-Warnung beim Installieren von DraStic (64Bits), auf Spanisch"
 },
-"zh": {"noincluye": "不包含 DraStic APK、游戏或 BIOS：你需要使用自己的副本。",
+"zh": {"c_metro": "对战地铁中的两个实例（64 位）", "c_dos32": "同屏运行两个实例（32 位）", "c_radar": "计步器上的宝可雷达（仅 64 位）",
+"c_walker": "计步器菜单（仅 64 位）", "c_paseo": "HeartGold/SoulSilver 中正在散步的宝可梦", "c_multi": "多人游戏菜单（64 位）",
+"ram": "第二实例（32 位和 64 位）：建议 4 GB 运行内存（估计最低 3 GB）。",
+"firma_t": "“软件包冲突”：解决方法", "firma": "当已安装版本的签名不同时，会出现此错误。安装新版本前，需要先卸载旧版本。重要提示：卸载前请先备份游戏存档，否则可能会丢失。", "firma1": "打开旧版本，把游戏存档和即时存档导出到应用文件夹之外。", "firma2": "确认复制的文件确实存在。", "firma3": "卸载旧版本：设置 → 应用 → DraStic → 卸载。这可能会删除应用数据。", "firma4": "安装新版本，打开后导入存档。", "firma_alt": "Android 提示：由于软件包冲突，应用未安装",
+"noincluye": "不包含 DraStic APK、游戏或 BIOS：你需要使用自己的副本。",
 "menu": "菜单",
 "inicio": "生成 APK",
 "ajustes": "设置",
@@ -811,7 +851,11 @@ const TEXTOS={
 "pp_4": "安装完成后立即重新开启 Play Protect。",
 "pp_alt": "安装 DraStic (64Bits) 时的 Play Protect 提示（西班牙语）"
 },
-"ja": {"noincluye": "DraStic の APK、ゲーム、BIOS は含まれていません。ご自身で用意したものが必要です。",
+"ja": {"c_metro": "バトルサブウェイでの2インスタンス（64ビット）", "c_dos32": "画面上の2インスタンス（32ビット）", "c_radar": "ポケウォーカーのポケトレ（64ビットのみ）",
+"c_walker": "ポケウォーカーのメニュー（64ビットのみ）", "c_paseo": "HeartGold/SoulSilver でおさんぽ中のポケモン", "c_multi": "マルチプレイのメニュー（64ビット）",
+"ram": "2つ目のインスタンス（32ビット・64ビット）：RAM 4 GB を推奨します（推定最低 3 GB）。",
+"firma_t": "「パッケージの競合」の解決方法", "firma": "このエラーは、インストール済みのバージョンの署名が異なる場合に表示されます。新しいバージョンをインストールする前に、以前のバージョンをアンインストールしてください。重要：アンインストールする前にセーブデータのコピーを作成してください。作成しないと失われる可能性があります。", "firma1": "以前のバージョンを開き、セーブデータとステートセーブをアプリのフォルダー外にエクスポートします。", "firma2": "コピーしたファイルがあることを確認します。", "firma3": "以前のバージョンをアンインストールします：設定 → アプリ → DraStic → アンインストール。アプリのデータが消えることがあります。", "firma4": "新しいバージョンをインストールして開き、セーブデータをインポートします。", "firma_alt": "Android の表示：パッケージの競合によりアプリがインストールされませんでした",
+"noincluye": "DraStic の APK、ゲーム、BIOS は含まれていません。ご自身で用意したものが必要です。",
 "menu": "メニュー",
 "inicio": "APK を作成",
 "ajustes": "設定",

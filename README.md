@@ -6,6 +6,15 @@ Este es un proyecto hecho para seguir disfrutando los juegos de Nintendo DS en t
 
 Antes de seguir, algo importante: **no es una versión oficial de DraStic**. No tengo relación con sus creadores y ellos no dan soporte a este proyecto. Aquí tampoco encontrarás juegos, BIOS ni el APK de DraStic: cada persona usa su propia copia.
 
+## «Conflicto con un paquete»: cómo arreglarlo
+
+Este error sale cuando la versión instalada tiene otra firma. Hay que desinstalar la versión anterior antes de instalar la nueva. Importante: haz una copia de tus partidas antes de desinstalar, o podrías perderlas.
+
+1. Abre la versión anterior y exporta tus partidas y estados guardados fuera de la carpeta de la app.
+2. Comprueba que los archivos copiados estén ahí.
+3. Desinstala la versión anterior: Ajustes → Apps → DraStic → Desinstalar. Esto puede borrar los datos de la app.
+4. Instala la versión nueva, ábrela e importa tus partidas.
+
 ## Qué necesitas
 
 - Para la versión de 64 bits: Android 7.0 o superior y un teléfono que admita apps de 64 bits (arm64-v8a). Usa el motor SeedlessDS-Core, reconstruido a partir de DraStic. Algunos teléfonos de 64 bits también admiten apps de 32 bits.
@@ -13,6 +22,8 @@ Antes de seguir, algo importante: **no es una versión oficial de DraStic**. No 
 - Tu propia copia de DraStic r2.6.0.4a.
 
 Si algo falla, cuéntalo en la pestaña *Issues*: di qué teléfono usas, tu versión de Android, el juego y qué estabas haciendo. Con eso es mucho más fácil encontrar el problema.
+
+2ª instancia (32 y 64 bits): se recomiendan 4 GB de RAM (mínimo estimado: 3 GB).
 
 ## Qué hay de nuevo
 
